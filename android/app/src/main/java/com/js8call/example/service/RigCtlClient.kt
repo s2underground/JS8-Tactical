@@ -80,7 +80,11 @@ class RigCtlClient(
             out.write("\n")
             out.flush()
             // Bounded: a reply line has a length limit and an overall deadline (BoundedLine).
-            BoundedLine.read(input, System.currentTimeMillis() + replyTimeoutMs)
+            val reply = BoundedLine.read(input, System.currentTimeMillis() + replyTimeoutMs)
+            // End of stream: rigctld closed the link. Drop it so the next command reconnects
+            // instead of writing into a dead socket.
+            if (reply == null) disconnect()
+            reply
         } catch (_: Exception) {
             disconnect()
             null

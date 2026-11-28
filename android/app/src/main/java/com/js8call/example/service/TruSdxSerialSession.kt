@@ -3,7 +3,6 @@ package com.js8call.example.service
 import android.os.SystemClock
 import android.util.Log
 import com.js8call.core.TruSdxDirectSerial
-import java.io.ByteArrayOutputStream
 import java.nio.charset.StandardCharsets
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
@@ -24,19 +23,17 @@ class TruSdxSerialSession(
     private val writeLock = Any()
     @Volatile private var txActive = false
     @Volatile private var speakerEnabled = false
-    @Volatile private var rxStreaming = false
     private var txRateWindowStartNs = 0L
     private var txRateWindowSamples = 0L
     private var txRateWindowWrites = 0L
     private var txRateWindowMaxWriteNs = 0L
-    private val serialFrameBuffer = ByteArrayOutputStream(READ_BUFFER_SIZE * 2)
-    private val rxAudioBuffer = ByteArrayOutputStream(RX_AUDIO_FLUSH_BYTES * 2)
-    private var parserTotalBytes = 0L
-    private var parserAudioBytes = 0L
-    private var parserCatBytes = 0L
-    private var parserCatMessages = 0L
+    // CAT replies and receive audio share the serial stream; TruSdxStreamParser separates them.
+    private val parser = TruSdxStreamParser(object : TruSdxStreamParser.Sink {
+        override fun onCatMessage(message: String) = listener.onCatMessage(message)
+        override fun onAudioFrame(samplesU8: ByteArray) = listener.onAudioFrame(samplesU8)
+        override fun onResync(reason: String) = listener.onParserResync(reason)
+    })
     private var parserLastLogNs = 0L
-    private var parserResyncCount = 0L
 
     fun start(deviceId: Int, portIndex: Int): Boolean {
         directSerial.setListener(object : TruSdxDirectSerial.Listener {
@@ -274,15 +271,8 @@ class TruSdxSerialSession(
     }
 
     private fun clearParserState() {
-        serialFrameBuffer.reset()
-        rxAudioBuffer.reset()
-        rxStreaming = false
-        parserTotalBytes = 0L
-        parserAudioBytes = 0L
-        parserCatBytes = 0L
-        parserCatMessages = 0L
+        parser.reset()
         parserLastLogNs = 0L
-        parserResyncCount = 0L
     }
 
     private fun startReadLoop() {
@@ -291,81 +281,14 @@ class TruSdxSerialSession(
 
     private fun processIncomingBytes(buffer: ByteArray, length: Int) {
         if (length <= 0) return
-
+        parser.feed(buffer, length)
         val now = System.nanoTime()
-        parserTotalBytes += length.toLong()
-        if (serialFrameBuffer.size() + length > MAX_SERIAL_FRAME_BYTES) {
-            serialFrameBuffer.reset()
-            parserResyncCount += 1
-            listener.onParserResync("frame-overflow")
-        }
-        serialFrameBuffer.write(buffer, 0, length)
-
-        val data = serialFrameBuffer.toByteArray()
-        var start = 0
-        var index = 0
-        while (index < data.size) {
-            if (data[index] == ';'.code.toByte()) {
-                val segment = data.copyOfRange(start, index)
-                if (rxStreaming) {
-                    appendRxAudio(segment, force = true)
-                    rxStreaming = false
-                } else {
-                    handleCatSegment(segment)
-                }
-                start = index + 1
-            }
-            index++
-        }
-
-        serialFrameBuffer.reset()
-        if (start < data.size) {
-            val remain = data.copyOfRange(start, data.size)
-            if (rxStreaming) {
-                appendRxAudio(remain, force = false)
-            } else if (remain.size >= 2 && remain[0] == 'U'.code.toByte() && remain[1] == 'S'.code.toByte()) {
-                rxStreaming = true
-                appendRxAudio(remain.copyOfRange(2, remain.size), force = false)
-            } else {
-                serialFrameBuffer.write(remain)
-            }
-        }
-
         if (parserLastLogNs == 0L || now - parserLastLogNs >= PARSER_LOG_INTERVAL_NS) {
             Log.i(
                 TAG,
-                "RX parser: total=$parserTotalBytes audio=$parserAudioBytes catBytes=$parserCatBytes catMsgs=$parserCatMessages pending=${serialFrameBuffer.size()} resyncs=$parserResyncCount"
+                "RX parser: total=${parser.totalBytes} audio=${parser.audioBytes} catBytes=${parser.catBytes} catMsgs=${parser.catMessages} pending=${parser.pendingBytes} resyncs=${parser.resyncs}"
             )
             parserLastLogNs = now
-        }
-    }
-
-    private fun handleCatSegment(frame: ByteArray) {
-        if (frame.isEmpty()) return
-        if (frame.size >= 2 && frame[0] == 'U'.code.toByte() && frame[1] == 'S'.code.toByte()) {
-            rxStreaming = true
-            parserCatMessages += 1
-            parserCatBytes += 2
-            if (frame.size > 2) {
-                appendRxAudio(frame.copyOfRange(2, frame.size), force = false)
-            }
-            return
-        }
-
-        parserCatMessages += 1
-        parserCatBytes += frame.size.toLong()
-        listener.onCatMessage(String(frame, StandardCharsets.US_ASCII) + ";")
-    }
-
-    private fun appendRxAudio(data: ByteArray, force: Boolean) {
-        if (data.isNotEmpty()) {
-            rxAudioBuffer.write(data, 0, data.size)
-            parserAudioBytes += data.size.toLong()
-        }
-        if (rxAudioBuffer.size() >= RX_AUDIO_FLUSH_BYTES || (force && rxAudioBuffer.size() > 0)) {
-            val batch = rxAudioBuffer.toByteArray()
-            rxAudioBuffer.reset()
-            listener.onAudioFrame(batch)
         }
     }
 
@@ -377,10 +300,7 @@ class TruSdxSerialSession(
         private const val TAG = "TruSdxSerialSession"
         private const val IO_TIMEOUT_MS = 500
         private const val TX_RATE_LOG_INTERVAL_NS = 2_000_000_000L
-        private const val READ_BUFFER_SIZE = 500
-        private const val MAX_SERIAL_FRAME_BYTES = 2048
         private const val PARSER_LOG_INTERVAL_NS = 2_000_000_000L
-        private const val RX_AUDIO_FLUSH_BYTES = 256
         private const val TRUSDX_TX_CHUNK_BYTES = 256
         private const val TRUSDX_STARTUP_CONFIG_DELAY_MS = 1500L
         private const val TRUSDX_STREAMING_ON_SPEAKER_ON = "UA1;"
