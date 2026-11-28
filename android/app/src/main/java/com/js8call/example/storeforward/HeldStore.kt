@@ -18,12 +18,7 @@ class HeldStore private constructor(private val ctx: Context) {
     private val file = File(ctx.filesDir, "store_forward.json")
     private val prefs get() = PreferenceManager.getDefaultSharedPreferences(ctx)
 
-    /** A message another station says it has for us (from YES MSG ID / HEARTBEAT … MSG ID / NEXT MSG ID). */
-    data class Waiting(val station: String, val id: Int, val seenMs: Long, val askedMs: Long? = null)
-
-    private var held: List<Held> = emptyList()
-    private var waiting: List<Waiting> = emptyList()
-    private var nextId = 1
+    private var book = HeldBook()
     private var loaded = false
 
     private val _changes = MutableLiveData(0)
@@ -35,17 +30,17 @@ class HeldStore private constructor(private val ctx: Context) {
         if (loaded) return
         loaded = true
         val o = runCatching { JSONObject(file.readText()) }.getOrNull() ?: return
-        nextId = o.optInt("nextId", 1)
-        held = o.optJSONArray("held")?.let { a -> (0 until a.length()).mapNotNull { i -> runCatching { decode(a.getJSONObject(i)) }.getOrNull() } }.orEmpty()
-        waiting = o.optJSONArray("waiting")?.let { a ->
+        val nextId = o.optInt("nextId", 1)
+        val held = o.optJSONArray("held")?.let { a -> (0 until a.length()).mapNotNull { i -> runCatching { decode(a.getJSONObject(i)) }.getOrNull() } }.orEmpty()
+        val waiting = o.optJSONArray("waiting")?.let { a ->
             (0 until a.length()).mapNotNull { i ->
                 runCatching {
                     val w = a.getJSONObject(i)
-                    Waiting(w.getString("station"), w.getInt("id"), w.getLong("seen"), if (w.has("asked")) w.getLong("asked") else null)
+                    HeldBook.Waiting(w.getString("station"), w.getInt("id"), w.getLong("seen"), if (w.has("asked")) w.getLong("asked") else null)
                 }.getOrNull()
             }
         }.orEmpty()
-        nextId = maxOf(nextId, (held.maxOfOrNull { it.id } ?: 0) + 1)
+        book = HeldBook(held, waiting, nextId)
     }
 
     /** Writes happen off the caller's thread (often the main thread), in order, one at a time. */
@@ -53,10 +48,10 @@ class HeldStore private constructor(private val ctx: Context) {
 
     @Synchronized private fun save() {
         val o = JSONObject()
-        o.put("nextId", nextId)
-        o.put("held", JSONArray().apply { held.forEach { put(encode(it)) } })
+        o.put("nextId", book.nextId)
+        o.put("held", JSONArray().apply { book.held.forEach { put(encode(it)) } })
         o.put("waiting", JSONArray().apply {
-            waiting.forEach { w -> put(JSONObject().put("station", w.station).put("id", w.id).put("seen", w.seenMs).apply { w.askedMs?.let { put("asked", it) } }) }
+            book.waiting.forEach { w -> put(JSONObject().put("station", w.station).put("id", w.id).put("seen", w.seenMs).apply { w.askedMs?.let { put("asked", it) } }) }
         })
         val text = o.toString()
         io.execute {
@@ -70,81 +65,34 @@ class HeldStore private constructor(private val ctx: Context) {
         bump()
     }
 
-    @Synchronized fun all(): List<Held> { load(); return held }
-    @Synchronized fun waiting(): List<Waiting> { load(); return waiting }
+    @Synchronized fun all(): List<Held> { load(); return book.held }
+    @Synchronized fun waiting(): List<HeldBook.Waiting> { load(); return book.waiting }
 
     /** Holds a new message and returns it with its id. */
-    @Synchronized fun add(h: Held): Held {
-        load()
-        val withId = h.copy(id = nextId++)
-        if (h.kind == Held.Kind.RELAY) {
-            val now = System.currentTimeMillis()
-            held = Held.makeRoomForRelay(held.filter { Held.kept(it, now) })
-        }
-        held = held + withId
-        save()
-        return withId
-    }
+    @Synchronized fun add(h: Held): Held { load(); return book.add(h, System.currentTimeMillis()).also { save() } }
 
-    @Synchronized fun update(h: Held) { load(); held = held.map { if (it.id == h.id) h else it }; save() }
-    @Synchronized fun delete(id: Int) { load(); held = held.filterNot { it.id == id }; save() }
+    @Synchronized fun update(h: Held) { load(); book.update(h); save() }
+    @Synchronized fun delete(id: Int) { load(); book.delete(id); save() }
 
-    /** Records that [h] went out to [who]. */
-    @Synchronized fun markSent(id: Int, who: String, now: Long) {
-        load()
-        held = held.map { if (it.id == id) it.copy(deliveredTo = it.deliveredTo + Held.base(who), sends = it.sends + 1, lastSentMs = now) else it }
-        save()
-    }
+    /** Records that [id] went out to [who]. */
+    @Synchronized fun markSent(id: Int, who: String, now: Long) { load(); book.markSent(id, who, now); save() }
 
     /** The posted copy of a report, if it is posted. */
-    @Synchronized fun postedFor(reportId: String): Held? { load(); return held.lastOrNull { it.kind == Held.Kind.POSTED && it.reportId == reportId } }
+    @Synchronized fun postedFor(reportId: String): Held? { load(); return book.postedFor(reportId) }
 
     /** Same text from the same sender to the same place already held (a repeated MSG TO:). */
-    @Synchronized fun duplicate(to: String, from: String, text: String): Boolean {
-        load()
-        return held.any { it.kind == Held.Kind.RELAY && it.to.equals(to, true) && it.from.equals(from, true) && it.text == text }
-    }
+    @Synchronized fun duplicate(to: String, from: String, text: String): Boolean { load(); return book.duplicate(to, from, text) }
 
-    /**
-     * Drops expired posts (a day past expiry, for the list), relayed group messages a day past
-     * their window, and relayed messages for one station after 30 days (7 once delivered).
-     */
-    @Synchronized fun prune(now: Long) {
-        load()
-        val keep = held.filter { Held.kept(it, now) }
-        val w = waiting.filter { now - it.seenMs < 3 * DAY_MS }
-        if (keep.size != held.size || w.size != waiting.size) { held = keep; waiting = w; save() }
-    }
+    /** Drops what has expired (see [HeldBook.prune]). */
+    @Synchronized fun prune(now: Long) { load(); if (book.prune(now)) save() }
 
-    @Synchronized fun addWaiting(station: String, id: Int, now: Long) {
-        load()
-        val s = Held.base(station)
-        if (waiting.any { Held.base(it.station) == s && it.id == id }) {
-            waiting = waiting.map { if (Held.base(it.station) == s && it.id == id) it.copy(seenMs = now) else it }
-        } else {
-            // Anyone can announce a message for us; keep the newest offers only (second audit, N12).
-            waiting = (waiting + Waiting(station, id, now)).sortedBy { it.seenMs }.takeLast(MAX_WAITING)
-        }
-        save()
-    }
-
-    @Synchronized fun markAsked(station: String, id: Int, now: Long) {
-        load()
-        waiting = waiting.map { if (it.station == station && it.id == id) it.copy(askedMs = now) else it }
-        save()
-    }
+    @Synchronized fun addWaiting(station: String, id: Int, now: Long) { load(); book.addWaiting(station, id, now); save() }
+    @Synchronized fun markAsked(station: String, id: Int, now: Long) { load(); book.markAsked(station, id, now); save() }
 
     /** A message arrived from [station]: whatever it offered is now in the Inbox. */
-    @Synchronized fun gotFrom(station: String, id: Int?) {
-        load()
-        val s = Held.base(station)
-        val w = waiting.filterNot { Held.base(it.station) == s && (id == null || it.id == id) && it.askedMs != null }
-        if (w.size != waiting.size) { waiting = w; save() }
-    }
+    @Synchronized fun gotFrom(station: String, id: Int?) { load(); if (book.gotFrom(station, id)) save() }
 
-    @Synchronized fun dismissWaiting(station: String, id: Int) {
-        load(); waiting = waiting.filterNot { it.station == station && it.id == id }; save()
-    }
+    @Synchronized fun dismissWaiting(station: String, id: Int) { load(); book.dismissWaiting(station, id); save() }
 
     /** Hold MSG TO: messages for other stations (desktop JS8Call: on unless relaying is turned off). */
     val holdEnabled: Boolean get() = prefs.getBoolean(KEY_HOLD, true)
@@ -183,9 +131,6 @@ class HeldStore private constructor(private val ctx: Context) {
         const val KEY_HOLD = "sf_hold_enabled"
         const val KEY_SERVE = "sf_serve_enabled"
         const val KEY_POST_NOTICE = "sf_post_notice_shown"
-        private const val DAY_MS = 24 * 3600_000L
-        /** Most offers ("I have a message for you") remembered at once. */
-        private const val MAX_WAITING = 100
 
         // Holds only the application context (see of()), which lives as long as the process.
         @SuppressLint("StaticFieldLeak")
