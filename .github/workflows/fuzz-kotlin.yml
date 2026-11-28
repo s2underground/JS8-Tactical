@@ -39,7 +39,9 @@ jobs:
   jazzer:
     name: Jazzer
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # The weekly run gives every target 300 s: 14 targets is 70 minutes plus the build. Raise this
+    # when adding targets (targets x seconds / 60 + 15).
+    timeout-minutes: 90
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
