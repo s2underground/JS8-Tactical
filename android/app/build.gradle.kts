@@ -1,5 +1,6 @@
 import java.io.FileInputStream
 import java.util.Properties
+import org.gradle.testing.jacoco.plugins.JacocoTaskExtension
 
 plugins {
     id("com.android.application")
@@ -133,6 +134,39 @@ android {
         viewBinding = true
         buildConfig = true
     }
+
+    testOptions {
+        unitTests {
+            // Screens are unit-tested with Robolectric, which needs the app's resources.
+            isIncludeAndroidResources = true
+        }
+    }
+}
+
+// Robolectric runs screen tests on a real Android framework jar. By default it downloads that jar
+// itself while the tests run, outside Gradle's checksum verification. Resolve it here instead, so
+// it is verified like every other dependency (gradle/verification-metadata.xml), and keep
+// Robolectric offline. The version is the one Robolectric 4.18.1 uses for SDK 34 (targetSdk).
+val robolectricAndroidAll: Configuration by configurations.creating { isTransitive = false }
+dependencies {
+    robolectricAndroidAll("org.robolectric:android-all-instrumented:14-robolectric-10818077-i7")
+}
+val robolectricJars = tasks.register<Sync>("robolectricJars") {
+    from(robolectricAndroidAll)
+    into(layout.buildDirectory.dir("robolectric-jars"))
+}
+tasks.withType<Test>().configureEach {
+    dependsOn(robolectricJars)
+    val dir = robolectricJars.map { it.destinationDir.absolutePath }
+    doFirst {
+        systemProperty("robolectric.offline", "true")
+        systemProperty("robolectric.dependency.dir", dir.get())
+    }
+    // Coverage of classes Robolectric loads through its own class loader (the screens).
+    extensions.findByType(JacocoTaskExtension::class.java)?.apply {
+        isIncludeNoLocationClasses = true
+        excludes = listOf("jdk.internal.*")
+    }
 }
 
 dependencies {
@@ -181,6 +215,8 @@ dependencies {
     // Testing
     testImplementation("junit:junit:4.13.2")
     testImplementation("androidx.arch.core:core-testing:2.2.0")
+    testImplementation("org.robolectric:robolectric:4.18.1")
+    testImplementation("androidx.test:core-ktx:1.7.0")
     androidTestImplementation("androidx.test.ext:junit:1.1.5")
     androidTestImplementation("androidx.test.espresso:espresso-core:3.5.1")
 }
