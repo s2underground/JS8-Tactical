@@ -82,19 +82,21 @@ applied, with the reason).
 
 `.github/workflows/mobsf.yml` scans each published release (and the rolling test build on demand)
 with MobSF in a container; the score and the high/warning findings go to the run summary, the full
-reports to an artifact. Test build 375, MobSF v4.6.9: **security score 66/100, 0 high, 9
-warnings, 1 hotspot, 0 trackers.** Triage:
+reports to an artifact. Release **v1.2.0-alpha.6**, MobSF v4.6.9: **security score 69/100, 0 high,
+8 warnings, 1 hotspot.** (Test build 375 before the fixes below: 66/100, 9 warnings, 0 of 432
+trackers.) Triage:
 
 | Finding | Verdict |
 |---|---|
 | Base config trusts system certificates | Intended: system CAs only, no user CAs, no cleartext. No developer-controlled endpoints to pin (NETWORK-2). |
 | Can be installed on Android 8.0 (minSdk 26) | Accepted by design (CODE-1). |
-| `DebugDecodeReceiver` protected by a permission, "check the protection level" | Test builds only; the permission is `android.permission.DUMP` (signature/privileged/development), which no installed app can hold. Accepted. |
+| `DebugDecodeReceiver` protected by a permission, "check the protection level" | Test builds only (absent from the alpha.6 release scan); the permission is `android.permission.DUMP` (signature/privileged/development), which no installed app can hold. Accepted. |
 | `ProfileInstallReceiver` protected by a permission | AndroidX baseline-profile installer, also `DUMP`. Accepted. |
 | IP address disclosure | The ATAK targets 127.0.0.1 / 239.2.3.1 and the IP pattern in the diagnostics scrub. Intended. |
 | Hard-coded sensitive information (11 files) | False positive: the matches are preference keys and labels; the app has no credentials. |
 | Possible hard-coded secrets (274 strings) | False positive: high-entropy strings in native libraries (C++ symbol names, hex alphabets, the RFC 6455 WebSocket GUID in MapLibre). |
 | Read/write external storage | `MessageLogWriter` (opt-in log to Downloads, the operator's own export), `AiModels` (hash-checked; private copy on Android 8/9), MapLibre's tile cache location. Accepted. |
+| Insecure random number generator (release build) | Not security-relevant: `kotlin.random` spreads heartbeat offsets and PSK Reporter timing and picks a PSK Reporter observation ID; nothing that must stay secret or unguessable depends on it. The one token that must be unguessable (the restart intent's) uses `UUID.randomUUID()`, which draws from `SecureRandom`. |
 | SHA-1 used | **Fixed in this assessment:** AI summary and claim-check cache keys (bulletin text off the air) used 80 bits of SHA-1; they now use 128 bits of SHA-256, so crafted bulletins can't share a key. |
 | 7 "critical" permissions (hotspot) | Reviewed under PRIVACY-1: each backs a feature. |
 
