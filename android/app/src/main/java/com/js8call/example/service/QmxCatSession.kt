@@ -20,7 +20,7 @@ class QmxCatSession(
 
     private val running = AtomicBoolean(false)
     private val writeLock = Any()
-    private val input = StringBuilder()
+    private val framer = CatFramer()
     @Volatile private var connected = false
     @Volatile private var identityReply: CountDownLatch? = null
 
@@ -67,7 +67,7 @@ class QmxCatSession(
         if (connected) command("RX;")
         running.set(false)
         connected = false
-        synchronized(input) { input.setLength(0) }
+        framer.reset()
         serial.close()
     }
 
@@ -76,32 +76,18 @@ class QmxCatSession(
     }
 
     private fun processInput(data: ByteArray) {
-        val text = data.toString(StandardCharsets.US_ASCII)
-        synchronized(input) {
-            input.append(text)
-            while (true) {
-                val end = input.indexOf(";")
-                if (end < 0) break
-                val message = input.substring(0, end)
-                input.delete(0, end + 1)
-                handleMessage(message)
-            }
-            if (input.length > MAX_PENDING_CHARS) input.setLength(0)
-        }
+        framer.feed(data).forEach(::handleMessage)
     }
 
     private fun handleMessage(message: String) {
         if (message.startsWith("ID") || message.startsWith("OM")) {
             identityReply?.countDown()
         }
-        if (message.startsWith("FA") && message.length > 2) {
-            message.substring(2).toLongOrNull()?.let(listener::onFrequency)
-        }
+        CatFramer.frequencyHz(message)?.let(listener::onFrequency)
         listener.onMessage(message)
     }
 
     private companion object {
-        const val MAX_PENDING_CHARS = 4_096
         const val IDENTITY_TIMEOUT_MS = 1_500L
     }
 }
