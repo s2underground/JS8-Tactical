@@ -24,7 +24,7 @@ jobs:
   scan:
     name: MobSF static scan
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 110
     env:
       # MobSF v4.6.9, pinned by digest (update deliberately, like any other tool).
       MOBSF_IMAGE: opensecurity/mobile-security-framework-mobsf@sha256:815bb96de3c78a22e0a0996c667c164a227239c9d8a4aba80f188d247b928954
@@ -41,7 +41,14 @@ jobs:
           TAG: ${{ github.event.release.tag_name || inputs.tag || 'test-build' }}
         run: |
           mkdir -p apk
-          gh release download "$TAG" --pattern '*.apk' --dir apk
+          # A release is published before its tag build attaches the APK (about 20 minutes later),
+          # so wait for it, up to 50 minutes.
+          for i in $(seq 1 50); do
+            gh release download "$TAG" --pattern '*.apk' --dir apk --clobber 2>/dev/null && ls apk/*.apk >/dev/null 2>&1 && break
+            echo "No APK on $TAG yet ($i/50); waiting a minute."
+            sleep 60
+          done
+          ls apk/*.apk >/dev/null 2>&1 || { echo "No APK appeared on $TAG."; exit 1; }
           ls -l apk
           echo "APK=$(ls apk/*.apk | head -1)" >> "$GITHUB_ENV"
           echo "TAG=$TAG" >> "$GITHUB_ENV"
