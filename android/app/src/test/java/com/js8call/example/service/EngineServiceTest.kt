@@ -312,4 +312,36 @@ class EngineServiceTest {
         assertTrue(settle(5_000) { !FakeJS8Engine.running })
         assertTrue(shadowOf(service.get()).isStoppedBySelf)
     }
+
+    // ------------------------------------------------------------------ relays
+
+    private fun signed(body: String) = "$body ${RelayProtocol.checksum16(body)}"
+
+    @Test fun withRelayingOffNothingIsForwarded() {
+        start()
+        FakeJS8Engine.decode("KN4XYZ: N0CALL> ${signed("K2XYZ> MEET AT 1800")}", type = 0x2)
+        settle(2_000)
+        assertTrue(queuedReplies().toString(), queuedReplies().isEmpty())
+    }
+
+    @Test fun aRelayForAnotherStationIsForwardedWithItsSender() {
+        prefs.edit().putBoolean("relay_enabled", true).commit()
+        start()
+        FakeJS8Engine.decode("KN4XYZ: N0CALL> ${signed("K2XYZ> MEET AT 1800")}", type = 0x2)
+        assertTrue("forwarded: ${queuedReplies()}", settle(5_000) { queuedReplies().any { it == "K2XYZ> MEET AT 1800 *DE* KN4XYZ" } })
+    }
+
+    @Test fun aRelayToUsIsAcknowledgedBackAlongItsPath() {
+        prefs.edit().putBoolean("relay_enabled", true).commit()
+        start()
+        FakeJS8Engine.decode("KN4XYZ: N0CALL> ${signed("HELLO THERE")}", type = 0x2)
+        assertTrue("ack: ${queuedReplies()}", settle(5_000) { queuedReplies().any { it == "KN4XYZ ACK" } })
+    }
+
+    @Test fun aRelayedQueryIsAnsweredBackAlongItsPath() {
+        prefs.edit().putBoolean("relay_enabled", true).putBoolean("autoreply_enabled", true).commit()
+        start()
+        FakeJS8Engine.decode("KN4XYZ: N0CALL> ${signed("SNR? *DE* K3AAA")}", snr = -9, type = 0x2)
+        assertTrue("reply: ${queuedReplies()}", settle(5_000) { queuedReplies().any { it != null && it.startsWith("KN4XYZ>K3AAA") && "SNR" in it } })
+    }
 }
