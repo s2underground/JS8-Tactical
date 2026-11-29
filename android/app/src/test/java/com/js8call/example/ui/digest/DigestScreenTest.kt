@@ -97,7 +97,15 @@ class DigestScreenTest {
         if (raw) find<RadioButton>(box).first { it.text.startsWith(v.context.getString(R.string.export_raw)) }.isChecked = true
         dialog.getButton(DialogInterface.BUTTON_NEUTRAL).performClick()
         var sent: Intent? = null
-        assertTrue("export finished", AppScreens.idleUntil { nextStarted()?.also { sent = it } != null })
+        val other = mutableListOf<String>()
+        val done = AppScreens.idleUntil {
+            while (true) {
+                val i = nextStarted() ?: break
+                if (i.action == Intent.ACTION_CHOOSER) sent = i else other += i.toString()
+            }
+            sent != null
+        }
+        assertTrue("export shared (other activities started: $other)", done)
         val send = IntentCompat.getParcelableExtra(sent!!, Intent.EXTRA_INTENT, Intent::class.java)!!
         val uri = IntentCompat.getParcelableExtra(send, Intent.EXTRA_STREAM, Uri::class.java)
         return if (uri != null) {
