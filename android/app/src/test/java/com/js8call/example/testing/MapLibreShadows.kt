@@ -6,6 +6,7 @@ import android.util.AttributeSet
 import org.maplibre.android.MapLibre
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.OnMapReadyCallback
+import org.maplibre.android.offline.OfflineManager
 import org.robolectric.annotation.Implementation
 import org.robolectric.annotation.Implements
 import org.robolectric.shadows.ShadowViewGroup
@@ -37,4 +38,11 @@ class ShadowMapView : ShadowViewGroup() {
     @Implementation fun onLowMemory() = Unit
     @Implementation fun onSaveInstanceState(@Suppress("UNUSED_PARAMETER") outState: Bundle) = Unit
     @Implementation fun getMapAsync(@Suppress("UNUSED_PARAMETER") callback: OnMapReadyCallback) = Unit
+}
+
+/** The offline tile cache: nothing to cache when no map is drawn. */
+@Implements(OfflineManager::class)
+class ShadowOfflineManager {
+    @Implementation fun __constructor__(@Suppress("UNUSED_PARAMETER") context: Context) = Unit
+    @Implementation fun setMaximumAmbientCacheSize(@Suppress("UNUSED_PARAMETER") size: Long, @Suppress("UNUSED_PARAMETER") callback: OfflineManager.FileSourceCallback?) = Unit
 }

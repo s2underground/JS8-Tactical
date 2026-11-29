@@ -8,6 +8,7 @@ import com.js8call.example.MainActivity
 import com.js8call.example.R
 import com.js8call.example.testing.ShadowMapLibre
 import com.js8call.example.testing.ShadowMapView
+import com.js8call.example.testing.ShadowOfflineManager
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Test
@@ -18,7 +19,7 @@ import org.robolectric.annotation.Config
 
 /** Every screen in the app opens, lays out and draws its first state without crashing. */
 @RunWith(ParameterizedRobolectricTestRunner::class)
-@Config(instrumentedPackages = ["org.maplibre.android"], shadows = [ShadowMapLibre::class, ShadowMapView::class])
+@Config(instrumentedPackages = ["org.maplibre.android"], shadows = [ShadowMapLibre::class, ShadowMapView::class, ShadowOfflineManager::class])
 class ScreensSmokeTest(@Suppress("unused") private val name: String, private val dest: Int, private val callsign: String?) {
     companion object {
         @JvmStatic
