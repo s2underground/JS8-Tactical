@@ -70,7 +70,7 @@ class EngineServiceTest {
         while (t < ms) {
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(50))
             if (done()) return true
-            Thread.sleep(5)
+            Thread.sleep(20) // background threads and sockets run in real time
             t += 50
         }
         return done()
@@ -132,9 +132,97 @@ class EngineServiceTest {
         assertTrue(heard.any { it.action == JS8EngineService.ACTION_TX_STATE && it.getStringExtra(JS8EngineService.EXTRA_TX_STATE) == JS8EngineService.TX_STATE_FAILED })
     }
 
-    @Test fun frequencyChangesReachTheEngine() {
+    /** A fake rigctld on localhost: records each command, answers RPRT 0 (and a frequency to "f"). */
+    private class FakeRigctld : AutoCloseable {
+        val server = java.net.ServerSocket(0, 4, java.net.InetAddress.getLoopbackAddress())
+        val received = CopyOnWriteArrayList<String>()
+        init {
+            kotlin.concurrent.thread(isDaemon = true) {
+                runCatching {
+                    while (!server.isClosed) {
+                        val sock = server.accept()
+                        kotlin.concurrent.thread(isDaemon = true) {
+                            runCatching {
+                                sock.use {
+                                    val r = it.getInputStream().bufferedReader()
+                                    val w = it.getOutputStream()
+                                    while (true) {
+                                        val line = r.readLine() ?: break
+                                        received += line
+                                        w.write((if (line.trim() == "f") "14078000\n" else "RPRT 0\n").toByteArray()); w.flush()
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        override fun close() = server.close()
+    }
+
+    private fun withRig(block: (FakeRigctld) -> Unit) = FakeRigctld().use { rig ->
+        prefs.edit().putBoolean("rig_control_enabled", true).putString("rig_type", "network")
+            .putString("rigctld_host", "127.0.0.1").putString("rigctld_port", rig.server.localPort.toString()).commit()
         start()
+        block(rig)
+    }
+
+    @Test fun aFrequencyPickTunesTheRigOverRigctld() = withRig { rig ->
         command(JS8EngineService.ACTION_SET_FREQUENCY) { putExtra(JS8EngineService.EXTRA_FREQUENCY_HZ, 14_078_000L) }
-        assertTrue("engine dial: ${FakeJS8Engine.frequencyHz}", settle { FakeJS8Engine.frequencyHz == 14_078_000L })
+        assertTrue("rigctld got: ${rig.received}", settle(10_000) { rig.received.any { it.trim() == "F 14078000" } })
+    }
+
+    @Test fun transmittingKeysAndReleasesPttOverRigctld() = withRig { rig ->
+        command(JS8EngineService.ACTION_TRANSMIT_MESSAGE) { putExtra(JS8EngineService.EXTRA_TX_TEXT, "KN4XYZ HELLO") }
+        assertTrue("PTT keyed: ${rig.received}", settle(20_000) { rig.received.any { it.trim() == "T 1" } })
+        assertTrue("PTT released: ${rig.received}", settle(20_000) { rig.received.any { it.trim() == "T 0" } && rig.received.indexOfLast { it.trim() == "T 0" } > rig.received.indexOfFirst { it.trim() == "T 1" } })
+        assertTrue(FakeJS8Engine.sent.any { "HELLO" in it.text })
+    }
+
+    // ------------------------------------------------------------------ store and forward
+
+    /** A whole stored-message command, as one last frame, with JS8's checksum on its text. */
+    private fun storedCommand(from: String, to: String, command: String, body: String, checksum: String = RelayProtocol.checksum16(body)) =
+        FakeJS8Engine.decode("$from: $to $command $body $checksum", type = 0x3)
+
+    private val held get() = com.js8call.example.storeforward.HeldStore.of(app)
+
+    @Test fun aStoredMessageToUsIsAcknowledged() {
+        prefs.edit().putBoolean("autoreply_enabled", true).commit()
+        start()
+        storedCommand("KN4XYZ", "N0CALL", "MSG", "MEET AT THE BRIDGE")
+        assertTrue("ACK queued: ${queuedReplies()}", settle(5_000) { queuedReplies().any { it == "N0CALL: KN4XYZ ACK" } })
+    }
+
+    @Test fun aDamagedStoredMessageIsNotAcknowledged() {
+        prefs.edit().putBoolean("autoreply_enabled", true).commit()
+        start()
+        storedCommand("KN4XYZ", "N0CALL", "MSG", "MEET AT THE BRIDGE", checksum = "ZZZ")
+        settle(2_000)
+        assertTrue(queuedReplies().none { it?.endsWith("ACK") == true })
+    }
+
+    @Test fun aMessageForAnotherStationIsHeldAndOfferedWhenTheyAsk() {
+        prefs.edit().putBoolean("autoreply_enabled", true).commit()
+        start()
+        storedCommand("KN4XYZ", "N0CALL", "MSG", "TO:W4QRP RADIO CHECK AT 1800")
+        assertTrue("held: ${held.all()}", settle(5_000) { held.all().any { it.to == "W4QRP" && it.from == "KN4XYZ" && "RADIO CHECK" in it.text } })
+
+        // The same again is not held twice.
+        storedCommand("KN4XYZ", "N0CALL", "MSG", "TO:W4QRP RADIO CHECK AT 1800")
+        settle(1_000)
+        assertEquals(1, held.all().count { it.to == "W4QRP" })
+
+        FakeJS8Engine.decode("W4QRP: N0CALL QUERY MSGS", type = 0x3)
+        assertTrue("offered: ${queuedReplies()}", settle(5_000) { queuedReplies().any { it != null && "W4QRP" in it && "MSG ID" in it } })
+    }
+
+    @Test fun withHoldingOffNothingIsHeld() {
+        prefs.edit().putBoolean(com.js8call.example.storeforward.HeldStore.KEY_HOLD, false).commit()
+        start()
+        storedCommand("KN4XYZ", "N0CALL", "MSG", "TO:W4QRP RADIO CHECK AT 1800")
+        settle(2_000)
+        assertTrue(held.all().isEmpty())
     }
 }
