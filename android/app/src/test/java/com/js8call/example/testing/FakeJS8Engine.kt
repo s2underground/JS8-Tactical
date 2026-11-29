@@ -32,12 +32,15 @@ class FakeJS8Engine {
         const val AUDIO_AFTER_MS = 300L
         private fun txElapsed() = if (txStartMs < 0) -1L else android.os.SystemClock.uptimeMillis() - txStartMs
 
-        fun reset() { handler = null; running = false; frequencyHz = 0L; sent.clear(); txStartMs = -1L }
+        fun reset() { handler = null; running = false; frequencyHz = 0L; sent.clear(); txStartMs = -1L; driftMs = 0L }
 
         /** Reports [text] as decoded, as the native engine would from its decoder thread. */
-        fun decode(text: String, snr: Int = -10, audioHz: Float = 1500f, mode: Int = 0, type: Int = 0) {
-            checkNotNull(handler) { "engine not created" }.onDecoded(0, snr, 0.1f, audioHz, text, type, 1f, mode, 0)
+        fun decode(text: String, snr: Int = -10, audioHz: Float = 1500f, mode: Int = 0, type: Int = 0, driftMs: Int = 0) {
+            checkNotNull(handler) { "engine not created" }.onDecoded(0, snr, 0.1f, audioHz, text, type, 1f, mode, driftMs)
         }
+
+        /** The time drift the service last set on the engine. */
+        @Volatile var driftMs = 0L
 
         @JvmStatic @Implementation
         fun nativeCreate(h: JS8Engine.CallbackHandler, sampleRateHz: Int, submodes: Int, tap: Boolean, qmx: Boolean): Long {
@@ -77,6 +80,8 @@ class FakeJS8Engine {
     @Implementation fun nativeTxMillisecondsUntilAudio(handle: Long): Int =
         txElapsed().let { if (it in 0 until AUDIO_AFTER_MS) (AUDIO_AFTER_MS - it).toInt() else -1 }
     @Implementation fun nativeStopTransmit(handle: Long) { txStartMs = -1L }
+    @Implementation fun nativeSetTimeDriftMs(handle: Long, ms: Long) { driftMs = ms }
+    @Implementation fun nativeGetTimeDriftMs(handle: Long): Long = driftMs
 }
 
 /** The one place the engine loads its native library: nothing to load on the JVM. */

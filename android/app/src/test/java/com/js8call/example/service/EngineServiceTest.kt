@@ -46,7 +46,7 @@ class EngineServiceTest {
     @Before fun setUp() {
         AppScreens.resetSingletons()
         FakeJS8Engine.reset()
-        shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO)
+        shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO, Manifest.permission.POST_NOTIFICATIONS)
         prefs.edit().putString("callsign", "N0CALL").putString("grid", "EM96").commit()
         AppBroadcasts.register(app, receiver, IntentFilter().apply {
             for (a in listOf(JS8EngineService.ACTION_ENGINE_STATE, JS8EngineService.ACTION_DECODE, JS8EngineService.ACTION_QUEUE_TX, JS8EngineService.ACTION_TX_STATE)) addAction(a)
@@ -224,5 +224,92 @@ class EngineServiceTest {
         storedCommand("KN4XYZ", "N0CALL", "MSG TO:", "W4QRP RADIO CHECK AT 1800")
         settle(2_000)
         assertTrue(held.all().isEmpty())
+    }
+
+    // ------------------------------------------------------------------ on-air privacy: 4-character grid
+
+    @Test fun aGridQueryIsAnsweredWithFourCharactersOnly() {
+        prefs.edit().putString("grid", "EM96ab12").putBoolean("autoreply_enabled", true).commit()
+        start()
+        FakeJS8Engine.decode("KN4XYZ: N0CALL GRID?", type = 0x3)
+        assertTrue("reply: ${queuedReplies()}", settle(5_000) { queuedReplies().any { it != null && "GRID EM96" in it } })
+        assertTrue(queuedReplies().none { it != null && "EM96AB" in it.uppercase() })
+    }
+
+    @Test fun whatGoesOnAirCarriesTheFourCharacterGrid() {
+        prefs.edit().putString("grid", "EM96ab12").commit()
+        start()
+        command(JS8EngineService.ACTION_TRANSMIT_MESSAGE) { putExtra(JS8EngineService.EXTRA_TX_TEXT, "KN4XYZ HELLO") }
+        assertTrue(settle(10_000) { FakeJS8Engine.sent.isNotEmpty() })
+        assertEquals("EM96", FakeJS8Engine.sent.first().myGrid)
+    }
+
+    // ------------------------------------------------------------------ heartbeats
+
+    /** Moves app time forward [minutes], letting due work run. */
+    private fun waitMinutes(minutes: Int, done: () -> Boolean = { false }): Boolean {
+        repeat(minutes * 12) {
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(5))
+            Thread.sleep(10)
+            if (done()) return true
+        }
+        return done()
+    }
+
+    @Test fun heartbeatsGoOutOnTheirInterval() {
+        prefs.edit().putString(JS8EngineService.PREF_HEARTBEAT_INTERVAL, "10").putString("grid", "EM96ab12").commit()
+        start()
+        assertTrue("heartbeat sent: ${FakeJS8Engine.sent}", waitMinutes(12) { FakeJS8Engine.sent.any { "HB" in it.text || "HEARTBEAT" in it.text } })
+        assertEquals("EM96", FakeJS8Engine.sent.first().myGrid)
+    }
+
+    @Test fun noHeartbeatsUnlessTurnedOn() {
+        start()
+        waitMinutes(15)
+        assertTrue(FakeJS8Engine.sent.toString(), FakeJS8Engine.sent.none { "HB" in it.text || "HEARTBEAT" in it.text })
+    }
+
+    @Test fun withAutoReplyOnAHeartbeatIsAcknowledged() {
+        prefs.edit().putBoolean("autoreply_enabled", true).commit()
+        start()
+        FakeJS8Engine.decode("KN4XYZ: @HB HEARTBEAT EM73", snr = -15, type = 0x3)
+        assertTrue("ack: ${queuedReplies()}", settle(5_000) { queuedReplies().any { it == "N0CALL: KN4XYZ HEARTBEAT SNR -15" } })
+    }
+
+    // ------------------------------------------------------------------ time, transmit control, lifecycle
+
+    @Test fun oneShotTimeSyncTakesTheNextDecodesDrift() {
+        start()
+        command(JS8EngineService.ACTION_TIME_SYNC_ONCE)
+        FakeJS8Engine.decode("KN4XYZ: @ALLCALL CQ CQ EM73", driftMs = 420)
+        assertTrue("engine drift: ${FakeJS8Engine.driftMs}", settle(5_000) { FakeJS8Engine.driftMs == 420L })
+    }
+
+    @Test fun aSetDriftReachesTheEngine() {
+        start()
+        command(JS8EngineService.ACTION_SET_TIME_DRIFT) { putExtra(JS8EngineService.EXTRA_TIME_DRIFT_MS, -1300L) }
+        assertTrue(settle { FakeJS8Engine.driftMs == -1300L })
+    }
+
+    @Test fun haltStopsATransmissionAndReleasesPtt() = withRig { rig ->
+        command(JS8EngineService.ACTION_TRANSMIT_MESSAGE) { putExtra(JS8EngineService.EXTRA_TX_TEXT, "KN4XYZ A LONG MESSAGE") }
+        assertTrue(settle(10_000) { rig.received.any { it.trim() == "T 1" } })
+        command(JS8EngineService.ACTION_HALT_TX)
+        assertTrue("stopped", settle(5_000) { FakeJS8Engine.txStartMs == -1L })
+        assertTrue("PTT released: ${rig.received}", settle(5_000) { rig.received.last().trim() == "T 0" })
+    }
+
+    @Test fun aStoredMessageToUsShowsANotification() {
+        start()
+        storedCommand("KN4XYZ", "N0CALL", "MSG", "MEET AT THE BRIDGE")
+        val nm = shadowOf(app.getSystemService(android.app.NotificationManager::class.java))
+        assertTrue("notified", settle(5_000) { nm.allNotifications.any { n -> n.extras.getCharSequence(android.app.Notification.EXTRA_TEXT)?.contains("MEET") == true || n.extras.getCharSequence(android.app.Notification.EXTRA_TITLE)?.contains("KN4XYZ") == true } })
+    }
+
+    @Test fun exitStopsTheEngineAndTheService() {
+        start()
+        command(JS8EngineService.ACTION_EXIT)
+        assertTrue(settle(5_000) { !FakeJS8Engine.running })
+        assertTrue(shadowOf(service.get()).isStoppedBySelf)
     }
 }
