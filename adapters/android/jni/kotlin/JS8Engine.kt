@@ -16,9 +16,6 @@ class JS8Engine private constructor(
     private val lifecycleLock = ReentrantReadWriteLock(true)
 
     companion object {
-        init {
-            System.loadLibrary("js8core-jni")
-        }
 
         /**
          * Create a new JS8 engine instance.
@@ -34,6 +31,7 @@ class JS8Engine private constructor(
             enableTxAudioTap: Boolean = false,
             useQmxUsbAudio: Boolean = false
         ): JS8Engine {
+            JS8Native.load()
             val handle = nativeCreate(callbackHandler, sampleRateHz, submodes, enableTxAudioTap, useQmxUsbAudio)
             if (handle == 0L) {
                 throw RuntimeException("Failed to create native JS8 engine")
@@ -45,8 +43,10 @@ class JS8Engine private constructor(
          * Number of frames [text] needs on air, using the real JS8 framing
          * (dictionary compression, compound headers). -1 if it can't be framed.
          */
-        fun countFrames(myCall: String, myGrid: String, selectedCall: String, text: String, submode: Int = 0): Int =
-            nativeCountFrames(myCall, myGrid, selectedCall, text, submode)
+        fun countFrames(myCall: String, myGrid: String, selectedCall: String, text: String, submode: Int = 0): Int {
+            JS8Native.load()
+            return nativeCountFrames(myCall, myGrid, selectedCall, text, submode)
+        }
 
         /**
          * The text each frame of [text] carries on air, in the order they go out,
@@ -62,8 +62,10 @@ class JS8Engine private constructor(
             submode: Int = 0,
             forceIdentify: Boolean = false,
             forceData: Boolean = false,
-        ): List<String>? =
-            nativeFrameTexts(myCall, myGrid, selectedCall, text, submode, forceIdentify, forceData)?.toList()
+        ): List<String>? {
+            JS8Native.load()
+            return nativeFrameTexts(myCall, myGrid, selectedCall, text, submode, forceIdentify, forceData)?.toList()
+        }
 
         @JvmStatic
         private external fun nativeFrameTexts(
@@ -460,5 +462,26 @@ fun rxMaskOf(submode: Int, vararg more: Int): Int = intArrayOf(submode, *more).f
         4 -> 1 shl 3
         8 -> 1 shl 4
         else -> throw IllegalArgumentException("unknown submode $value")
+    }
+}
+
+/**
+ * Loads the engine's native library, once, before [JS8Engine]'s first native call (rather than when
+ * the class is first touched). Instance methods only exist after [JS8Engine.create], so the three
+ * entry points that load it cover every native call. Being one plain static method, it is also the
+ * single seam JVM tests replace to run the app's engine service without the native library.
+ */
+internal object JS8Native {
+    @Volatile private var loaded = false
+
+    @JvmStatic
+    fun load() {
+        if (loaded) return
+        synchronized(this) {
+            if (!loaded) {
+                System.loadLibrary("js8core-jni")
+                loaded = true
+            }
+        }
     }
 }
