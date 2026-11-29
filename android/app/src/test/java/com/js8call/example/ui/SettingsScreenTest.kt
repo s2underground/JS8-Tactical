@@ -85,8 +85,15 @@ class SettingsScreenTest {
         assertEquals("navigation_library", name(AppScreens.currentDestination(s)))
     }
 
-    @Test fun openAi() = AppScreens.withApp { s ->
-        settings(s).findPreference<Preference>("open_ai")!!.performClick()
+    @Test fun openAiOnlyOnceAiIsOn() = AppScreens.withApp { s ->
+        val f = settings(s)
+        // "Open AI" depends on the AI switch: greyed out until it is on.
+        assertFalse(f.findPreference<Preference>("open_ai")!!.isEnabled)
+        f.findPreference<androidx.preference.SwitchPreferenceCompat>("ai_enabled")!!.isChecked = true
+        idle()
+        val open = f.findPreference<Preference>("open_ai")!!
+        assertTrue(open.isEnabled)
+        open.performClick()
         idle()
         assertEquals("navigation_ai", name(AppScreens.currentDestination(s)))
     }

@@ -66,6 +66,8 @@ class TrafficScreenTest {
     private fun stationRow(v: View, call: String): View {
         val list = v.findViewById<RecyclerView>(R.id.station_list)
         val adapter = list.adapter as StationAdapter
+        // The list works out its changes on a background thread: wait until it shows the latest rows.
+        AppScreens.idleUntil(3_000) { adapter.currentList == traffic.stations.value }
         val i = adapter.currentList.indexOfFirst { it.key == call }
         check(i >= 0) { "no row for $call in ${adapter.currentList.map { it.key }}" }
         val holder = adapter.createViewHolder(list, adapter.getItemViewType(i))
