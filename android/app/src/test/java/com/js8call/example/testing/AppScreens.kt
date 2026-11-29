@@ -26,7 +26,11 @@ object AppScreens {
      * every test a new one. Drop them so each test starts clean.
      */
     fun resetSingletons() {
-        for (cls in listOf(com.js8call.example.ui.traffic.TrafficViewModel::class.java, com.js8call.example.storeforward.HeldStore::class.java)) {
+        for (cls in listOf(
+            com.js8call.example.ui.traffic.TrafficViewModel::class.java,
+            com.js8call.example.ui.TransmitViewModel::class.java,
+            com.js8call.example.storeforward.HeldStore::class.java,
+        )) {
             runCatching { cls.getDeclaredField("instance").apply { isAccessible = true }.set(null, null) }
         }
     }
