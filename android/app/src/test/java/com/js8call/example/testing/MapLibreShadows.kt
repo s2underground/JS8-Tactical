@@ -8,6 +8,7 @@ import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.OnMapReadyCallback
 import org.robolectric.annotation.Implementation
 import org.robolectric.annotation.Implements
+import org.robolectric.shadows.ShadowViewGroup
 
 /**
  * MapLibre draws with a native library, which can't load on the JVM. These stand-ins let the Map
@@ -25,7 +26,7 @@ class ShadowMapLibre {
 }
 
 @Implements(MapView::class)
-class ShadowMapView {
+class ShadowMapView : ShadowViewGroup() {
     @Implementation fun __constructor__(@Suppress("UNUSED_PARAMETER") context: Context, @Suppress("UNUSED_PARAMETER") attrs: AttributeSet?) = Unit
     @Implementation fun onCreate(@Suppress("UNUSED_PARAMETER") savedInstanceState: Bundle?) = Unit
     @Implementation fun onStart() = Unit
