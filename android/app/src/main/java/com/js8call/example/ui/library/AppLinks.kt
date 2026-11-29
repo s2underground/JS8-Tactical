@@ -38,9 +38,13 @@ object AppLinks {
             .putString(com.js8call.example.ui.map.MapHostFragment.PREF_MODE, com.js8call.example.ui.map.MapHostFragment.PROP).apply()
         if (target == "map") androidx.preference.PreferenceManager.getDefaultSharedPreferences(f.requireContext()).edit()
             .putString(com.js8call.example.ui.map.MapHostFragment.PREF_MODE, com.js8call.example.ui.map.MapHostFragment.STATIONS).apply()
+        val nav = NavHostFragment.findNavController(f)
         val bar = f.requireActivity().findViewById<NavigationBarView>(R.id.bottom_navigation)
-        if (bar?.menu?.findItem(dest) != null) bar.selectedItemId = dest
-        else NavHostFragment.findNavController(f).navigate(dest)
+        if (bar?.menu?.findItem(dest) != null) {
+            bar.selectedItemId = dest
+            // A tab reopens where it was left (perhaps on another guide); a link to it means the tab itself.
+            if (nav.currentDestination?.id != dest) nav.popBackStack(dest, false)
+        } else nav.navigate(dest)
     }
 
     fun openGuide(f: Fragment, guideId: String) {
