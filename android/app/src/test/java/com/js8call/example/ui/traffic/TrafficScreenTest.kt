@@ -92,7 +92,9 @@ class TrafficScreenTest {
         idle()
         assertEquals("KN4XYZ", traffic.selected.value)
         assertTrue(hasText(v.findViewById(R.id.thread_title), "KN4XYZ"))
-        assertTrue("its messages show", hasText(v.findViewById(R.id.thread_list), "ROAD BLOCKED"))
+        val thread = traffic.thread.value.orEmpty().filterIsInstance<TrafficViewModel.ThreadItem.Incoming>()
+        assertTrue("its messages show: ${thread.map { it.message.bodyText }}", thread.any { "ROAD BLOCKED" in it.message.bodyText })
+        assertTrue("only its messages", thread.all { it.message.sender == "KN4XYZ" || it.message.recipient == "KN4XYZ" })
         assertTrue(v.findViewById<View>(R.id.thread_clear).isShown)
 
         stationRow(v, "KN4XYZ").performClick()

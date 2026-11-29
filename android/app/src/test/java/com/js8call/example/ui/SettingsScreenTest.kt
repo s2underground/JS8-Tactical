@@ -77,13 +77,18 @@ class SettingsScreenTest {
         }
     }
 
-    @Test fun openAiAndLibrary() = AppScreens.withApp { s ->
+    private fun name(id: Int?) = id?.let { app.resources.getResourceEntryName(it) }
+
+    @Test fun openLibrary() = AppScreens.withApp { s ->
         settings(s).findPreference<Preference>("open_library")!!.performClick()
         idle()
-        assertEquals(R.id.navigation_library, AppScreens.currentDestination(s))
+        assertEquals("navigation_library", name(AppScreens.currentDestination(s)))
+    }
+
+    @Test fun openAi() = AppScreens.withApp { s ->
         settings(s).findPreference<Preference>("open_ai")!!.performClick()
         idle()
-        assertEquals(R.id.navigation_ai, AppScreens.currentDestination(s))
+        assertEquals("navigation_ai", name(AppScreens.currentDestination(s)))
     }
 
     @Test fun clearingHistoryAsksFirst() = AppScreens.withApp { s ->
