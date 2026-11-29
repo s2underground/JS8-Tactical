@@ -176,8 +176,9 @@ jobs:
         export HAMLIB_VERSION=${HAMLIB_VERSION}
         ./android/hamlib/build-hamlib-android.sh
 
-    - name: Cache Gradle dependencies
-      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+    - name: Restore Gradle dependencies
+      id: gradle-cache
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: |
           ~/.gradle/caches
@@ -383,6 +384,19 @@ jobs:
     - name: Remove release keystore
       if: always()
       run: rm -f android/release.jks
+
+    # Saved even when the build fails, so the next run doesn't download every new dependency again
+    # from Maven Central, which rate-limits (HTTP 429). Safe to keep a failed run's cache: Gradle
+    # checks every cached file against gradle/verification-metadata.xml, and a pull request's cache
+    # is only visible to that pull request's branch.
+    - name: Save Gradle dependencies
+      if: always() && steps.gradle-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ~/.gradle/caches
+          ~/.gradle/wrapper
+        key: ${{ steps.gradle-cache.outputs.cache-primary-key }}
 
   # Puts the rolling test build on the "test-build" release. Write access, but no build code runs
   # here. Runs even when lint failed later in the build job, so a lint finding never holds up testing.
