@@ -35,8 +35,7 @@ import org.robolectric.shadows.ShadowPopupMenu
  * operator sends stays in the send queue, where the test reads exactly what would go on the air.
  */
 @RunWith(RobolectricTestRunner::class)
-// A tall phone, so the station list lays out every row (RecyclerView only builds the rows that fit).
-@Config(qualifiers = "w411dp-h2400dp", instrumentedPackages = ["org.maplibre.android"], shadows = [ShadowMapLibre::class, ShadowMapView::class, ShadowOfflineManager::class])
+@Config(instrumentedPackages = ["org.maplibre.android"], shadows = [ShadowMapLibre::class, ShadowMapView::class, ShadowOfflineManager::class])
 class TrafficScreenTest {
     private val app get() = ApplicationProvider.getApplicationContext<Application>()
     private val prefs get() = PreferenceManager.getDefaultSharedPreferences(app)
@@ -60,13 +59,18 @@ class TrafficScreenTest {
         }
     }
 
+    /**
+     * The row for [call], bound by the list's own adapter. RecyclerView only lays out the rows that
+     * fit on a test's screen, so the row is built here exactly as the list would build it.
+     */
     private fun stationRow(v: View, call: String): View {
         val list = v.findViewById<RecyclerView>(R.id.station_list)
-        for (i in 0 until list.childCount) {
-            val row = list.getChildAt(i)
-            if (hasText(row, call)) return row
-        }
-        error("no row for $call in ${AppScreens.texts(list)}")
+        val adapter = list.adapter as StationAdapter
+        val i = adapter.currentList.indexOfFirst { it.key == call }
+        check(i >= 0) { "no row for $call in ${adapter.currentList.map { it.key }}" }
+        val holder = adapter.createViewHolder(list, adapter.getItemViewType(i))
+        adapter.bindViewHolder(holder, i)
+        return holder.itemView
     }
 
     private fun type(v: View, text: String) {
@@ -76,7 +80,11 @@ class TrafficScreenTest {
     }
 
     @Test fun listsTheDemoStations() = screen { _, v ->
-        for (call in listOf("KN4XYZ", "W4QRP", "N0DEF")) stationRow(v, call)
+        for (call in listOf("KN4XYZ", "W4QRP", "N0DEF")) {
+            val row = stationRow(v, call)
+            assertTrue(call, hasText(row, call))
+            assertTrue("$call shows its SNR", AppScreens.texts(row).any { "dB" in it })
+        }
     }
 
     @Test fun tappingAStationOpensItsThreadAndTappingAgainShowsEveryone() = screen { _, v ->

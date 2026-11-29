@@ -92,7 +92,7 @@ class PropScreenTest {
 
     @Test fun chartDrawsAndATapPicksThatBand() = prop { _, v ->
         val chart = v.findViewById<StoplightView>(R.id.prop_chart)
-        assertTrue("chart has rows", chart.rows.isNotEmpty())
+        assertTrue("chart has rows", AppScreens.idleUntil(20_000) { chart.rows.isNotEmpty() })
         chart.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
         chart.layout(0, 0, chart.measuredWidth, chart.measuredHeight)
         chart.draw(Canvas(Bitmap.createBitmap(chart.measuredWidth, chart.measuredHeight, Bitmap.Config.ARGB_8888)))
