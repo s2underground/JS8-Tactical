@@ -92,7 +92,7 @@ class DigestScreenTest {
         find<MaterialButton>(v).first { it.text == v.context.getString(R.string.export_button) }.performClick()
         idle()
         val dialog = ShadowDialog.getLatestDialog() as AlertDialog
-        val box = dialog.findViewById<View>(android.R.id.content)!!
+        val box = dialog.window!!.decorView
         if (sanitized) find<MaterialCheckBox>(box).single().isChecked = true
         if (raw) find<RadioButton>(box).first { it.text.startsWith(v.context.getString(R.string.export_raw)) }.isChecked = true
         dialog.getButton(DialogInterface.BUTTON_NEUTRAL).performClick()

@@ -97,7 +97,7 @@ class LibraryScreensTest {
                 val v = AppScreens.open(s, R.id.navigation_guide, bundleOf(GuideFragment.ARG_ID to g.meta.id)).requireView()
                 find<MaterialButton>(v).first { it.text.toString().endsWith(" $label") }.performClick()
                 idle()
-                assertEquals("${g.meta.id}: \"$label\"", wantDest, AppScreens.currentDestination(s))
+                assertEquals("${g.meta.id}: \"$label\"", name(wantDest), name(AppScreens.currentDestination(s)))
                 if (wantGuide != null) {
                     var shown: String? = null
                     s.onActivity { a -> shown = AppScreens.host(a).childFragmentManager.primaryNavigationFragment?.arguments?.getString(GuideFragment.ARG_ID) }
@@ -179,6 +179,7 @@ class LibraryScreensTest {
         }
         offset.setText("9000")
         assertTrue(result(v).startsWith("Enter an offset"))
+        offset.setText("1500")
         find<Chip>(v).first { it.text == Band.B20.label }.performClick()
         assertTrue(result(v), "Dial 14.0" in result(v))
     }
@@ -201,6 +202,8 @@ class LibraryScreensTest {
         }
         calc("no-such-calc") { v -> assertTrue((v as TextView).text.contains("no-such-calc")) }
     }
+
+    private fun name(id: Int?) = id?.let { ApplicationProvider.getApplicationContext<android.content.Context>().resources.getResourceEntryName(it) }
 
     private fun draw(d: View) {
         val w = View.MeasureSpec.makeMeasureSpec(900, View.MeasureSpec.EXACTLY)
