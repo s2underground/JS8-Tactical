@@ -1,6 +1,5 @@
 package com.js8call.example.ui
 
-import android.os.Bundle
 import android.os.Looper
 import androidx.core.os.bundleOf
 import androidx.navigation.fragment.NavHostFragment
@@ -16,7 +15,7 @@ import org.robolectric.Shadows.shadowOf
 
 /** Every screen in the app opens, lays out and draws its first state without crashing. */
 @RunWith(ParameterizedRobolectricTestRunner::class)
-class ScreensSmokeTest(@Suppress("unused") private val name: String, private val dest: Int, private val args: Bundle?) {
+class ScreensSmokeTest(@Suppress("unused") private val name: String, private val dest: Int, private val callsign: String?) {
     companion object {
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
@@ -36,14 +35,14 @@ class ScreensSmokeTest(@Suppress("unused") private val name: String, private val
             arrayOf("monitor", R.id.navigation_monitor, null),
             arrayOf("messages", R.id.navigation_messages, null),
             arrayOf("everything", R.id.navigation_everything, null),
-            arrayOf("conversation", R.id.navigation_conversation, bundleOf("callsign" to "K1ABC")),
+            arrayOf("conversation", R.id.navigation_conversation, "K1ABC"),
             arrayOf("settings", R.id.navigation_settings, null),
         )
     }
 
     @Test fun opens() {
         ActivityScenario.launch(MainActivity::class.java).use { s ->
-            s.onActivity { a -> host(a).navController.navigate(dest, args) }
+            s.onActivity { a -> host(a).navController.navigate(dest, callsign?.let { bundleOf("callsign" to it) }) }
             shadowOf(Looper.getMainLooper()).idle()
             s.onActivity { a ->
                 val host = host(a)
