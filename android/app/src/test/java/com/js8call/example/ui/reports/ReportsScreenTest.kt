@@ -126,7 +126,7 @@ class ReportsScreenTest {
             idle()
             kind.fields.forEach { f -> assertTrue("${kind.tag}: ${f.label}", hasText(v, f.label.uppercase())) } // labels show in capitals
             find<EditText>(v).drop(2).forEach { it.setText("X") }
-            idle()
+            saveSettles() // the preview redraws once typing pauses
             assertTrue("${kind.tag} preview: ${preview(v)}", preview(v).contains(kind.tag))
         }
     }
