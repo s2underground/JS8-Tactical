@@ -77,4 +77,21 @@ object AppScreens {
     fun texts(root: View): List<String> = find<TextView>(root).map { it.text.toString() }
 
     fun hasText(root: View, part: String) = texts(root).any { part in it }
+
+    /** The dialog shown last. */
+    fun dialog(): androidx.appcompat.app.AlertDialog =
+        org.robolectric.shadows.ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
+
+    /** Taps choice [which] in a single- or multi-choice dialog. */
+    fun choose(d: androidx.appcompat.app.AlertDialog, which: Int) {
+        val list = d.listView
+        list.performItemClick(list.adapter.getView(which, null, list), which, list.adapter.getItemId(which))
+        idle()
+    }
+
+    /** Taps a dialog button: [android.content.DialogInterface.BUTTON_POSITIVE] and so on. */
+    fun press(d: androidx.appcompat.app.AlertDialog, button: Int) {
+        d.getButton(button).performClick()
+        idle()
+    }
 }

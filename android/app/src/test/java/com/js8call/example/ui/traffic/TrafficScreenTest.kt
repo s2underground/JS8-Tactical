@@ -35,7 +35,8 @@ import org.robolectric.shadows.ShadowPopupMenu
  * operator sends stays in the send queue, where the test reads exactly what would go on the air.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(instrumentedPackages = ["org.maplibre.android"], shadows = [ShadowMapLibre::class, ShadowMapView::class, ShadowOfflineManager::class])
+// A tall phone, so the station list lays out every row (RecyclerView only builds the rows that fit).
+@Config(qualifiers = "w411dp-h2400dp", instrumentedPackages = ["org.maplibre.android"], shadows = [ShadowMapLibre::class, ShadowMapView::class, ShadowOfflineManager::class])
 class TrafficScreenTest {
     private val app get() = ApplicationProvider.getApplicationContext<Application>()
     private val prefs get() = PreferenceManager.getDefaultSharedPreferences(app)
