@@ -22,7 +22,17 @@ class FakeJS8Engine {
         @Volatile var frequencyHz = 0L
         val sent = CopyOnWriteArrayList<Sent>()
 
-        fun reset() { handler = null; running = false; frequencyHz = 0L; sent.clear() }
+        /**
+         * When the last transmission started (app clock), or -1. Each one lasts [TX_MS]: audio
+         * starts [AUDIO_AFTER_MS] in and stops [AUDIO_AFTER_MS] before the end, as a real
+         * engine's would around its slot.
+         */
+        @Volatile var txStartMs = -1L
+        const val TX_MS = 2_000L
+        const val AUDIO_AFTER_MS = 300L
+        private fun txElapsed() = if (txStartMs < 0) -1L else android.os.SystemClock.uptimeMillis() - txStartMs
+
+        fun reset() { handler = null; running = false; frequencyHz = 0L; sent.clear(); txStartMs = -1L }
 
         /** Reports [text] as decoded, as the native engine would from its decoder thread. */
         fun decode(text: String, snr: Int = -10, audioHz: Float = 1500f, mode: Int = 0, type: Int = 0) {
@@ -58,8 +68,15 @@ class FakeJS8Engine {
         submode: Int, audioFrequencyHz: Double, txDelaySec: Double, forceIdentify: Boolean, forceData: Boolean,
     ): Boolean {
         sent += Sent(text, myCall, myGrid, selectedCall, submode, audioFrequencyHz)
+        txStartMs = android.os.SystemClock.uptimeMillis()
         return true
     }
+
+    @Implementation fun nativeIsTransmitting(handle: Long): Boolean = txElapsed() in 0 until TX_MS
+    @Implementation fun nativeIsTransmittingAudio(handle: Long): Boolean = txElapsed() in AUDIO_AFTER_MS until TX_MS - AUDIO_AFTER_MS
+    @Implementation fun nativeTxMillisecondsUntilAudio(handle: Long): Int =
+        txElapsed().let { if (it in 0 until AUDIO_AFTER_MS) (AUDIO_AFTER_MS - it).toInt() else -1 }
+    @Implementation fun nativeStopTransmit(handle: Long) { txStartMs = -1L }
 }
 
 /** The one place the engine loads its native library: nothing to load on the JVM. */

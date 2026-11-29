@@ -184,7 +184,7 @@ class EngineServiceTest {
 
     /** A whole stored-message command, as one last frame, with JS8's checksum on its text. */
     private fun storedCommand(from: String, to: String, command: String, body: String, checksum: String = RelayProtocol.checksum16(body)) =
-        FakeJS8Engine.decode("$from: $to $command $body $checksum", type = 0x3)
+        FakeJS8Engine.decode("$from: $to $command${if (command.endsWith(":")) "" else " "}$body $checksum", type = 0x3)
 
     private val held get() = com.js8call.example.storeforward.HeldStore.of(app)
 
@@ -206,11 +206,11 @@ class EngineServiceTest {
     @Test fun aMessageForAnotherStationIsHeldAndOfferedWhenTheyAsk() {
         prefs.edit().putBoolean("autoreply_enabled", true).commit()
         start()
-        storedCommand("KN4XYZ", "N0CALL", "MSG", "TO:W4QRP RADIO CHECK AT 1800")
+        storedCommand("KN4XYZ", "N0CALL", "MSG TO:", "W4QRP RADIO CHECK AT 1800")
         assertTrue("held: ${held.all()}", settle(5_000) { held.all().any { it.to == "W4QRP" && it.from == "KN4XYZ" && "RADIO CHECK" in it.text } })
 
         // The same again is not held twice.
-        storedCommand("KN4XYZ", "N0CALL", "MSG", "TO:W4QRP RADIO CHECK AT 1800")
+        storedCommand("KN4XYZ", "N0CALL", "MSG TO:", "W4QRP RADIO CHECK AT 1800")
         settle(1_000)
         assertEquals(1, held.all().count { it.to == "W4QRP" })
 
@@ -221,7 +221,7 @@ class EngineServiceTest {
     @Test fun withHoldingOffNothingIsHeld() {
         prefs.edit().putBoolean(com.js8call.example.storeforward.HeldStore.KEY_HOLD, false).commit()
         start()
-        storedCommand("KN4XYZ", "N0CALL", "MSG", "TO:W4QRP RADIO CHECK AT 1800")
+        storedCommand("KN4XYZ", "N0CALL", "MSG TO:", "W4QRP RADIO CHECK AT 1800")
         settle(2_000)
         assertTrue(held.all().isEmpty())
     }
