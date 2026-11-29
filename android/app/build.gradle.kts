@@ -156,6 +156,11 @@ val robolectricJars = tasks.register<Sync>("robolectricJars") {
     into(layout.buildDirectory.dir("robolectric-jars"))
 }
 tasks.withType<Test>().configureEach {
+    // Full stack traces for failing tests in the build log (CI shows nothing else).
+    testLogging {
+        events("failed")
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+    }
     dependsOn(robolectricJars)
     val dir = robolectricJars.map { it.destinationDir.absolutePath }
     doFirst {
