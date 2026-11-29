@@ -4,8 +4,8 @@
 Usage: scripts/coverage-summary.py android/app/build/reports/coverage/test/debug/report.xml
 
 Generated code (view binding, Room, BuildConfig) is left out. The screens (ui.*) are listed on
-their own line: they're tested on devices, not by unit tests, so the "app logic" figure is the
-one that should go up over time.
+their own line; they're unit-tested with Robolectric. "All" is the figure the OpenSSF Silver
+criterion (80% statement coverage) is measured against.
 """
 import sys
 import xml.etree.ElementTree as ET
@@ -56,7 +56,7 @@ def main(path):
     print("| Scope | Lines covered | Coverage |")
     print("|---|---:|---:|")
     print(f"| App logic (everything outside ui.*) | {lc} / {lc + lm} | **{pct(lc, lm):.1f}%** |")
-    print(f"| Screens (ui.*, tested on devices) | {uc} / {uc + um} | {pct(uc, um):.1f}% |")
+    print(f"| Screens (ui.*) | {uc} / {uc + um} | {pct(uc, um):.1f}% |")
     print(f"| All | {ac} / {ac + am} | {pct(ac, am):.1f}% |")
     print()
     print("<details><summary>By package</summary>")
