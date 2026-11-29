@@ -14,10 +14,33 @@ import org.robolectric.Shadows.shadowOf
 
 /** Opens screens inside the real app under Robolectric and finds things in them. */
 object AppScreens {
-    fun <T> withApp(block: (ActivityScenario<MainActivity>) -> T): T =
+    /** Runs [block] with the app open. Returns nothing, so it can be a JUnit test's whole body. */
+    fun withApp(block: (ActivityScenario<MainActivity>) -> Unit) {
         ActivityScenario.launch(MainActivity::class.java).use { block(it) }
+    }
 
     fun idle() = shadowOf(Looper.getMainLooper()).idle()
+
+    /**
+     * Process-wide singletons keep the Application of the test that made them; Robolectric gives
+     * every test a new one. Drop them so each test starts clean.
+     */
+    fun resetSingletons() {
+        for (cls in listOf(com.js8call.example.ui.traffic.TrafficViewModel::class.java, com.js8call.example.storeforward.HeldStore::class.java)) {
+            runCatching { cls.getDeclaredField("instance").apply { isAccessible = true }.set(null, null) }
+        }
+    }
+
+    /** Keeps the main looper turning until [done] (for work handed to a background thread), up to [ms]. */
+    fun idleUntil(ms: Long = 10_000, done: () -> Boolean): Boolean {
+        val end = System.currentTimeMillis() + ms
+        while (System.currentTimeMillis() < end) {
+            idle()
+            if (done()) return true
+            Thread.sleep(20)
+        }
+        return false
+    }
 
     fun host(a: MainActivity) = a.supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment
 
