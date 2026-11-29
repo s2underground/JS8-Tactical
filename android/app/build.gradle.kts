@@ -161,11 +161,12 @@ tasks.withType<Test>().configureEach {
     doFirst {
         systemProperty("robolectric.offline", "true")
         systemProperty("robolectric.dependency.dir", dir.get())
-    }
-    // Coverage of classes Robolectric loads through its own class loader (the screens).
-    extensions.findByType(JacocoTaskExtension::class.java)?.apply {
-        isIncludeNoLocationClasses = true
-        excludes = listOf("jdk.internal.*")
+        // Count classes Robolectric loads through its own class loader (the screens). Set here:
+        // the Android plugin attaches JaCoCo to this task after it is configured.
+        extensions.findByType(JacocoTaskExtension::class.java)?.apply {
+            isIncludeNoLocationClasses = true
+            excludes = listOf("jdk.internal.*")
+        }
     }
 }
 
