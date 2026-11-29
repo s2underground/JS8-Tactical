@@ -124,7 +124,7 @@ class ReportsScreenTest {
         for (kind in com.js8call.example.reports.Reports.ALL) {
             chip(v, kind.tag).performClick()
             idle()
-            kind.fields.forEach { f -> assertTrue("${kind.tag}: ${f.label}", hasText(v, f.label)) }
+            kind.fields.forEach { f -> assertTrue("${kind.tag}: ${f.label}", hasText(v, f.label.uppercase())) } // labels show in capitals
             find<EditText>(v).drop(2).forEach { it.setText("X") }
             idle()
             assertTrue("${kind.tag} preview: ${preview(v)}", preview(v).contains(kind.tag))

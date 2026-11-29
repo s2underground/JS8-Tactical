@@ -31,6 +31,7 @@ object AppScreens {
             com.js8call.example.ui.TransmitViewModel::class.java,
             com.js8call.example.storeforward.HeldStore::class.java,
             com.js8call.example.reports.ReportStore::class.java,
+            com.js8call.example.nets.NetStore::class.java,
         )) {
             runCatching { cls.getDeclaredField("instance").apply { isAccessible = true }.set(null, null) }
         }
