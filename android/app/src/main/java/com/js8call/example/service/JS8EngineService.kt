@@ -550,8 +550,9 @@ class JS8EngineService : Service() {
     private val rigSettingsStart: Runnable = object : Runnable {
         override fun run() {
             if (engine != null || engineStartInProgress) return
-            // The old rig link may still be closing on the TX thread.
-            if (engineStoppingSinceMs > 0) {
+            // The old engine may still be releasing audio, and the old rig link closing on the TX
+            // thread (about a second for a Xiegu over USB): starting before both are done is refused.
+            if (engineStoppingSinceMs > 0 || rigTeardownBlocks()) {
                 mainHandler.postDelayed(this, 1_000L)
                 return
             }
@@ -2050,7 +2051,7 @@ class JS8EngineService : Service() {
                 deviceId = firstPort.deviceId
                 portIndex = firstPort.portIndex
                 autoPorts = ports.filter { it.deviceId == firstPort.deviceId }.map { it.portIndex }
-                Log.i(TAG, "Auto-selected USB serial port: ${firstPort.label}")
+                Log.i(TAG, "Auto: found ${firstPort.label}; ${autoPorts.size} port(s) on it")
             }
         }
 
@@ -2088,19 +2089,27 @@ class JS8EngineService : Service() {
         }
 
         // Remembered from an earlier Auto connect: the port this radio answered on.
-        val rememberKey = if (autoPorts.size >
-            1
-        ) {
-            "rig_auto_port_%04x_%04x_%d".format(java.util.Locale.US, usbDevice.vendorId, usbDevice.productId, rigModel)
+        val portMemory = "rig_auto_port_%04x_%04x_%d".format(java.util.Locale.US, usbDevice.vendorId, usbDevice.productId, rigModel)
+        val answeredBefore = PreferenceManager.getDefaultSharedPreferences(this).getInt(portMemory, -1).takeIf { it >= 0 }
+        val rememberKey = portMemory.takeIf { autoPorts.size > 1 }
+        if (rememberKey != null) {
+            autoPorts = (listOfNotNull(answeredBefore).filter { it in autoPorts } + autoPorts).distinct()
+            portIndex = autoPorts.first()
+            if (answeredBefore == portIndex) Log.i(TAG, "Auto: port $portIndex first (the radio answered there last time)")
+        }
+        val alternates = autoPorts.drop(1)
+        // A port picked by hand is the only one tried. If the radio doesn't answer there, say which
+        // other port it has answered on (Xiegu X6100/X6200: CAT is port 1 of two).
+        val portHint = if (autoPorts.isEmpty()) {
+            val portsOnChip = try {
+                UsbSerialPortCatalog.listPorts(this).count { it.deviceId == usbDevice.deviceId }
+            } catch (_: Throwable) {
+                0
+            }
+            RigPortHint.noAnswer(portIndex, portsOnChip, answeredBefore)
         } else {
             null
         }
-        if (rememberKey != null) {
-            val remembered = PreferenceManager.getDefaultSharedPreferences(this).getInt(rememberKey, -1)
-            autoPorts = (listOf(remembered).filter { it in autoPorts } + autoPorts).distinct()
-            portIndex = autoPorts.first()
-        }
-        val alternates = autoPorts.drop(1)
 
         Log.i(TAG, "Hamlib USB device selected: ${usbDevice.deviceName} (id=${usbDevice.deviceId}) port=$portIndex")
 
@@ -2109,7 +2118,7 @@ class JS8EngineService : Service() {
             UsbPermissionHelper.requestPermission(this, usbDevice) { granted ->
                 if (granted) {
                     Log.i(TAG, "USB permission granted for Hamlib device")
-                    openHamlibSerialUsbInternal(rigModel, usbDevice.deviceId, portIndex, params, alternates, rememberKey)
+                    openHamlibSerialUsbInternal(rigModel, usbDevice.deviceId, portIndex, params, alternates, rememberKey, portHint)
                 } else {
                     Log.w(TAG, "USB permission denied for Hamlib device")
                     broadcastError("USB permission denied. Please grant USB access in Settings.")
@@ -2118,7 +2127,7 @@ class JS8EngineService : Service() {
             }
         } else {
             Log.i(TAG, "USB permission already granted for Hamlib device")
-            openHamlibSerialUsbInternal(rigModel, usbDevice.deviceId, portIndex, params, alternates, rememberKey)
+            openHamlibSerialUsbInternal(rigModel, usbDevice.deviceId, portIndex, params, alternates, rememberKey, portHint)
         }
     }
 
@@ -2130,7 +2139,9 @@ class JS8EngineService : Service() {
         /** Auto mode: other ports of the same device to try if the radio doesn't answer. */
         alternates: List<Int> = emptyList(),
         /** Auto mode: where to remember the port that answered. */
-        rememberKey: String? = null
+        rememberKey: String? = null,
+        /** A port picked by hand: what to say if the radio doesn't answer there. */
+        noAnswerHint: String? = null
     ) {
         // Captured: a stop swaps these fields while this connects
         val bridge = usbSerialBridge
@@ -2215,10 +2226,10 @@ class JS8EngineService : Service() {
                     val detail = hamlib?.getLastError().orEmpty()
                     if (detail.isNotBlank()) {
                         Log.w(TAG, "Hamlib rig open failed: $detail")
-                        broadcastError("Failed to open Hamlib rig: $detail")
+                        broadcastError(noAnswerHint ?: "Failed to open Hamlib rig: $detail")
                     } else {
                         Log.w(TAG, "Hamlib rig open failed")
-                        broadcastError("Failed to open Hamlib rig. Check serial connection and settings.")
+                        broadcastError(noAnswerHint ?: "Failed to open Hamlib rig. Check serial connection and settings.")
                     }
                     rigCtlErrorShown = true
                 }

@@ -139,6 +139,22 @@ class UsbRadioServiceTest {
         assertTrue(FakeJS8Engine.sent.any { "HELLO" in it.text })
     }
 
+    @Test fun aRadioSettingsChangeRestartsOnceTheOldRigLinkHasClosed() {
+        // 11-30: closing an X6200's link took a second; the restart came first, was refused
+        // ("Rig control is still stopping") and the receiver stayed off.
+        radio("hamlib_usb") { putString("rig_hamlib_model", "3091") }
+        startRunning()
+        assertTrue("opened: ${FakeHamlib.opens}", settle(5_000) { FakeHamlib.opens.isNotEmpty() })
+        FakeHamlib.closeDelayMs = 2_500
+        val opensBefore = FakeHamlib.opens.size
+        prefs.edit().putString("rig_serial_baud", "9600").commit()
+        assertTrue(
+            "reopened: ${FakeHamlib.opens} errors: ${errors()}",
+            settle(30_000) { FakeHamlib.opens.size > opensBefore }
+        )
+        assertTrue("errors: ${errors()}", errors().none { "still stopping" in it })
+    }
+
     @Test fun hamlibWithoutARigModelSaysSo() {
         radio("hamlib_usb") { putString("rig_hamlib_model", "0") }
         command(JS8EngineService.ACTION_START)

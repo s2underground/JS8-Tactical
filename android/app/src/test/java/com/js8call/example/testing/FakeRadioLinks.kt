@@ -148,7 +148,11 @@ class FakeHamlib {
         val ptt = CopyOnWriteArrayList<Boolean>()
         val modes = CopyOnWriteArrayList<String>()
 
+        /** How long closing the rig link takes (a Xiegu over USB: about a second). */
+        @Volatile var closeDelayMs = 0L
+
         fun reset() {
+            closeDelayMs = 0L
             opens.clear()
             frequencies.clear()
             ptt.clear()
@@ -173,7 +177,9 @@ class FakeHamlib {
         return 1L
     }
 
-    @Implementation fun nativeClose(handle: Long) = Unit
+    @Implementation fun nativeClose(handle: Long) {
+        if (closeDelayMs > 0) Thread.sleep(closeDelayMs)
+    }
 
     @Implementation fun nativeSetFrequency(handle: Long, frequencyHz: Long): Boolean {
         frequencies += frequencyHz
