@@ -135,8 +135,9 @@ class TrafficActionsTest {
         idle()
         AppScreens.find<EditText>(AppScreens.dialog().window!!.decorView).single().setText("#sitrep")
         AppScreens.press(AppScreens.dialog(), DialogInterface.BUTTON_POSITIVE)
-        idle()
-        assertTrue(traffic.stations.value!!.any { it.key == "#SITREP" })
+        // The list is rebuilt shortly after a change.
+        shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(500))
+        assertTrue(traffic.stations.value!!.map { it.key }.toString(), traffic.stations.value!!.any { it.key == "#SITREP" })
         watchRow().performClick()
         idle()
         AppScreens.find<EditText>(AppScreens.dialog().window!!.decorView).single().setText("nonsense")
