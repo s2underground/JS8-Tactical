@@ -61,8 +61,9 @@ class UsbRadioServiceTest {
         })
         service = Robolectric.buildService(JS8EngineService::class.java).create()
         // The rig teardown runs on its own thread and outlives the service of the test before.
-        val end = System.currentTimeMillis() + 15_000
-        while (teardownPending() && System.currentTimeMillis() < end) Thread.sleep(50)
+        // (A start goes ahead anyway once one has run for 20 s.)
+        val since = ReflectionHelpers.getStaticField<Long>(JS8EngineService::class.java, "rigTeardownSinceMs")
+        while (teardownPending() && System.currentTimeMillis() - since < 20_500) Thread.sleep(50)
     }
 
     private fun teardownPending() = ReflectionHelpers.getStaticField<Boolean>(JS8EngineService::class.java, "rigTeardownPending")
