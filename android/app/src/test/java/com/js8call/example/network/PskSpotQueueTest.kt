@@ -7,7 +7,7 @@ import org.junit.Test
 
 class PskSpotQueueTest {
     private fun PskSpotQueue.hear(call: String, f: Long, now: Long, snr: Int = 0) =
-        add(call, "em96", snr, f, "js8", now, now)
+        add(call, "fn31", snr, f, "js8", now, now)
 
     @Test fun heardAgainOnTheSameBandReplacesTheWaitingSpot() {
         val q = PskSpotQueue()
@@ -16,7 +16,7 @@ class PskSpotQueueTest {
         assertEquals(1, q.size)
         val s = q.pop()!!
         assertEquals("K1ABC", s.call)
-        assertEquals("EM96", s.grid)
+        assertEquals("FN31", s.grid)
         assertEquals("JS8", s.mode)
         assertEquals(3, s.snr)
         assertEquals(14_079_000, s.frequencyHz)

@@ -85,7 +85,7 @@
             android:fontFamily="monospace"
             android:textColor="@color/tac_text"
             android:textSize="14sp"
-            tools:text="#SALUTE S:4 A:MOVING N L:17S NU 1234 5678 T:181320Z" />
+            tools:text="#SALUTE S:4 A:MOVING N L:18S UJ 1234 5678 T:181320Z" />
 
         <TextView
             android:id="@+id/report_airtime"

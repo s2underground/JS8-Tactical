@@ -39,7 +39,7 @@ class MessagesTest {
 
     @Before fun setUp() {
         AppScreens.resetSingletons()
-        PreferenceManager.getDefaultSharedPreferences(app).edit().putString("callsign", "N0CALL").putString("grid", "EM96").commit()
+        PreferenceManager.getDefaultSharedPreferences(app).edit().putString("callsign", "N0CALL").putString("grid", "FN31").commit()
         runBlocking { repo.deleteAllMessages() }
     }
 
@@ -55,7 +55,7 @@ class MessagesTest {
 
     @Test fun theRepositoryKeepsThreadsUnreadCountsAndStatus() = runBlocking {
         val inId = repo.insertIncomingMessage(" kn4xyz ", "kn4xyz", "HELLO", -9, 1500f)
-        repo.insertIncomingMessage("@team", "w4qrp", "MEET AT 5", null, null, relayPath = "KQ4BR")
+        repo.insertIncomingMessage("@team", "w4qrp", "MEET AT 5", null, null, relayPath = "KX4ME")
         val outId = repo.insertOutgoingMessage("kn4xyz", "HI BACK")
         val convs = repo.getConversationsSync()
         assertTrue(convs.toString(), convs.any { it.callsign == "KN4XYZ" } && convs.any { it.callsign == "@TEAM" })

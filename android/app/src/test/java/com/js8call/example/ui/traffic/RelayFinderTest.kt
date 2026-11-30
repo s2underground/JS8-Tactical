@@ -20,16 +20,16 @@ class RelayFinderTest {
     fun ranksRelaysByTheirWeakerLeg() {
         val stations = mapOf(
             st("W4QRP", heardUs = -8, usMin = 5),
-            st("KD8SKZ", weHear = -3, weMin = 2),
+            st("KD8ABC", weHear = -3, weMin = 2),
             st("N0DEF", weHear = -20, weMin = 200),
         )
         val links = listOf(
-            link("W4QRP", "K9DGY", 10, snr = -11, reporter = "W4QRP"),
-            link("KD8SKZ", "K9DGY", 3, both = true),
-            link("N0DEF", "K9DGY", 30, snr = -2, reporter = "N0DEF"),
+            link("W4QRP", "W9NWS", 10, snr = -11, reporter = "W4QRP"),
+            link("KD8ABC", "W9NWS", 3, both = true),
+            link("N0DEF", "W9NWS", 30, snr = -2, reporter = "N0DEF"),
         )
-        val plan = RelayFinder.plan("K9DGY", stations, links, now)
-        assertEquals(listOf("W4QRP", "KD8SKZ", "N0DEF"), plan.options.map { it.relay })
+        val plan = RelayFinder.plan("W9NWS", stations, links, now)
+        assertEquals(listOf("W4QRP", "KD8ABC", "N0DEF"), plan.options.map { it.relay })
         assertEquals(RelayFinder.Leg.Kind.HEARD_US, plan.options[0].toRelay.kind)
         assertEquals(RelayFinder.Leg.Kind.REPORTED, plan.options[0].relayToTarget.kind)
         assertNull(plan.targetHeardUs)
@@ -39,21 +39,21 @@ class RelayFinderTest {
     fun skipsStationsWeHaveNoPathToAndOldEvidence() {
         val stations = mapOf(st("W4QRP", heardUs = -8, usMin = 5))
         val links = listOf(
-            link("W4QRP", "K9DGY", 7 * 60, snr = -5), // older than 6 h
-            link("AB1CD", "K9DGY", 5, snr = -5),       // AB1CD: no path from us
+            link("W4QRP", "W9NWS", 7 * 60, snr = -5), // older than 6 h
+            link("AB1CD", "W9NWS", 5, snr = -5),       // AB1CD: no path from us
         )
-        assertTrue(RelayFinder.plan("K9DGY", stations, links, now).options.isEmpty())
+        assertTrue(RelayFinder.plan("W9NWS", stations, links, now).options.isEmpty())
     }
 
     @Test
     fun reportsADirectPathWhenTheTargetHeardUs() {
-        val plan = RelayFinder.plan("K9DGY", mapOf(st("K9DGY", heardUs = -12, usMin = 4)), emptyList(), now)
+        val plan = RelayFinder.plan("W9NWS", mapOf(st("W9NWS", heardUs = -12, usMin = 4)), emptyList(), now)
         assertNotNull(plan.targetHeardUs)
         assertEquals(-12, plan.targetHeardUs!!.snr)
     }
 
     @Test
     fun relayTextIsStandardJs8() {
-        assertEquals("W4QRP>K9DGY>WATER AT 1800", RelayFinder.relayText("w4qrp", "k9dgy", " water at 1800 "))
+        assertEquals("W4QRP>W9NWS>WATER AT 1800", RelayFinder.relayText("w4qrp", "w9nws", " water at 1800 "))
     }
 }

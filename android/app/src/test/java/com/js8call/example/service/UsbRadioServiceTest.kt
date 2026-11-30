@@ -55,7 +55,7 @@ class UsbRadioServiceTest {
         FakeJS8Engine.reset()
         FakeUsbRadio.reset()
         shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO, Manifest.permission.POST_NOTIFICATIONS)
-        prefs.edit().putString("callsign", "N0CALL").putString("grid", "EM96").putBoolean("rig_control_enabled", true).commit()
+        prefs.edit().putString("callsign", "N0CALL").putString("grid", "FN31").putBoolean("rig_control_enabled", true).commit()
         AppBroadcasts.register(app, receiver, IntentFilter().apply {
             addAction(JS8EngineService.ACTION_ENGINE_STATE); addAction(JS8EngineService.ACTION_ERROR)
         })

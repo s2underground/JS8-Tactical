@@ -178,7 +178,7 @@ object SfParse {
 
     data class Delivered(val text: String, val author: String?, val next: Int?)
 
-    /** "hello FROM K9DGY NEXT MSG ID 6" → the text, who wrote it, and the next id. */
+    /** "hello FROM W9NWS NEXT MSG ID 6" → the text, who wrote it, and the next id. */
     fun delivered(text: String): Delivered {
         var t = text.trim()
         val next = Regex("""\s+NEXT MSG ID (\d{1,6})$""").find(t)
@@ -190,7 +190,7 @@ object SfParse {
         return Delivered(t, author, nextId)
     }
 
-    /** "K9DGY hello there" (the payload of MSG TO:) → the addressee and the text. */
+    /** "W9NWS hello there" (the payload of MSG TO:) → the addressee and the text. */
     fun msgTo(payload: String): Pair<String, String>? {
         val p = payload.trim().removePrefix(":").trim()
         val sp = p.indexOf(' ')

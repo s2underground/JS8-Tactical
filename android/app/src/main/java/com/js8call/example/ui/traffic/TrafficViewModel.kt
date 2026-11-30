@@ -761,7 +761,7 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
 
     /**
      * Grids that arrive in the body of a message, e.g. an answer to GRID?
-     * ("X: ME GRID EN90QK") or a heartbeat split over frames. The first-frame
+     * ("X: ME GRID FN42KJ") or a heartbeat split over frames. The first-frame
      * check in [addFrameAt] misses these.
      */
     private fun noteGrids(messages: List<RolledMessage>) {
@@ -946,7 +946,7 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
         road.forEachIndexed { i, (t, ty) -> if (i != 2) at(1 + i, 1450f, -12, t, ty) }
         listOf("N0DEF: @TEAM " to 1, "ARRIVED AT CP1, " to 4, "ALL GOOD" to 6).forEachIndexed { i, (t, ty) -> at(2 + i, 820f, -17, t, ty) }
         road.forEachIndexed { i, (t, ty) -> if (i != 3) at(8 + i, 1520f, -10, t, ty) }
-        listOf("W4QRP: KQ4BR " to 1, "CAN YOU RELAY TO " to 4, "KF4MNO?" to 6).forEachIndexed { i, (t, ty) -> at(14 + i, 2010f, -6, t, ty) }
+        listOf("W4QRP: KX4ME " to 1, "CAN YOU RELAY TO " to 4, "KF4MNO?" to 6).forEachIndexed { i, (t, ty) -> at(14 + i, 2010f, -6, t, ty) }
         at(17, 640f, -21, "KF4MNO: @HB HEARTBEAT EM63", 3)
         listOf("KN4XYZ: @TEAM " to 1, "WATER POINT AT S" to 4, "T MARKS OPEN UNT" to 4, "IL 1800, BRING C" to 4, "ONTAINERS" to 6)
             .forEachIndexed { i, (t, ty) -> if (i != 3) at(20 + i, 1450f, -13, t, ty) }
@@ -1376,7 +1376,7 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
 
         private val snrReport = Regex("""\bSNR\s+([+-]?\d{1,2})\b""")
         private val hearingList = Regex("""\bHEARING\s+([A-Z0-9/ ]+)""")
-        /** "GRID EN90QK" or "HEARTBEAT EN90" in a message body. */
+        /** "GRID FN42KJ" or "HEARTBEAT FN42" in a message body. */
         private val gridStatement = Regex("""\b(?:GRID|HEARTBEAT|HB)\s+([A-R]{2}[0-9]{2}(?:[A-X]{2})?)\b""")
         private val gridRegex = Regex("""\b([A-R]{2}[0-9]{2}(?:[A-X]{2})?)\b""")
         private fun gridIn(text: String): String? =

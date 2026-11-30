@@ -8,18 +8,18 @@ import org.junit.Test
 class OutboxTextTest {
     @Test
     fun heartbeatsAreLeftOut() {
-        assertTrue(OutboxText.isHeartbeat("HB EM96"))
-        assertTrue(OutboxText.isHeartbeat("@HB HEARTBEAT EM96"))
+        assertTrue(OutboxText.isHeartbeat("HB FN31"))
+        assertTrue(OutboxText.isHeartbeat("@HB HEARTBEAT FN31"))
         assertTrue(OutboxText.isHeartbeat("K1ABC HEARTBEAT SNR -10"))
-        assertTrue(OutboxText.isHeartbeat("W2XYZ: @HB HEARTBEAT EM96"))
-        assertTrue(OutboxText.isHeartbeat("  hb em96 "))
+        assertTrue(OutboxText.isHeartbeat("W2XYZ: @HB HEARTBEAT FN31"))
+        assertTrue(OutboxText.isHeartbeat("  hb fn31 "))
     }
 
     @Test
     fun realMessagesStay() {
         assertFalse(OutboxText.isHeartbeat("K1ABC MSG MEET AT THE HBO SIGN"))
         assertFalse(OutboxText.isHeartbeat("@GHOSTNET CHECKING IN"))
-        assertFalse(OutboxText.isHeartbeat("CQ CQ CQ EM96"))
+        assertFalse(OutboxText.isHeartbeat("CQ CQ CQ FN31"))
         assertFalse(OutboxText.isHeartbeat("K1ABC>N3QRS>HEARTBEATS ARE FINE"))
     }
 

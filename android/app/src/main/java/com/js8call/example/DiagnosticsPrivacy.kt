@@ -7,8 +7,8 @@ package com.js8call.example
  * is full of them: the operator's own in every transmission, everyone else's in everything heard.
  * Each callsign becomes a label that stays the same throughout the report (the operator's own is
  * MY-STATION, others STATION-1, STATION-2, …), so traffic still reads correctly for debugging.
- * Grid squares are cut to their first 4 characters, the precision JS8 sends over the air (EM96ab12
- * becomes EM96****), so propagation and map problems can still be followed. MGRS references,
+ * Grid squares are cut to their first 4 characters, the precision JS8 sends over the air (FN31pr12
+ * becomes FN31****), so propagation and map problems can still be followed. MGRS references,
  * latitude/longitude pairs, Bluetooth addresses, IP addresses and email addresses are masked.
  */
 object DiagnosticsPrivacy {
@@ -22,19 +22,19 @@ object DiagnosticsPrivacy {
     private val CALL = Regex("(?<![A-Za-z0-9])((?:[A-Z]{1,2}|[0-9][A-Z]|[A-Z][0-9])[0-9][A-Z]{1,4})(?:/[A-Z0-9]{1,4})?(?![A-Za-z0-9])")
     /** Upper-case words of that shape that aren't callsigns. */
     private val NOT_CALLS = setOf("JS8CALL", "JS8CORE", "JS8LIB", "UTF8", "MP3", "H264")
-    /** 6- or 8-character Maidenhead locators (EM96ab, EM96ab12; GPS fills in all 8). Group 1 is the 4 kept. */
+    /** 6- or 8-character Maidenhead locators (FN31pr, FN31pr12; GPS fills in all 8). Group 1 is the 4 kept. */
     private val FINE_GRID = Regex("(?<![A-Za-z0-9])([A-Ra-r]{2}[0-9]{2})([A-Xa-x]{2}(?:[0-9]{2})?)(?![A-Za-z0-9])")
     /**
      * MGRS references as the report forms write them: zone and band, 100 km square, then an
-     * easting and northing of 1 to 5 digits each, with or without spaces (17S MV 12345 67890,
-     * 17SMV1234567890, 4QFJ1234 5678). Bands C–X and square letters skip I and O.
+     * easting and northing of 1 to 5 digits each, with or without spaces (18S UJ 12345 67890,
+     * 18SUJ1234567890, 4QFJ1234 5678). Bands C–X and square letters skip I and O.
      */
     private val MGRS = Regex(
         "(?<![A-Za-z0-9])[0-9]{1,2}[C-HJ-NP-Xc-hj-np-x] ?[A-HJ-NP-Za-hj-np-z]{2} ?[0-9]{1,10}(?: [0-9]{1,5})?(?![A-Za-z0-9])"
     )
-    /** Decimal latitude/longitude pairs ("35.1234, -84.5678"; 3 or more decimals each). */
+    /** Decimal latitude/longitude pairs ("51.4771, -0.0015"; 3 or more decimals each). */
     private val LAT_LON = Regex("(?<![0-9.])-?[0-9]{1,2}\\.[0-9]{3,}\\s*(?:,|;|/| )\\s*-?[0-9]{1,3}\\.[0-9]{3,}(?![0-9.])")
-    /** A labelled coordinate ("lat=35.1234", "longitude: -84.56"). */
+    /** A labelled coordinate ("lat=51.4771", "longitude: -0.0015"). */
     private val COORD = Regex("(\\b(?:lat|lon|lng|latitude|longitude)\\b\\s*(?:=|:)?\\s*)-?[0-9]{1,3}\\.[0-9]+", RegexOption.IGNORE_CASE)
     // No "[:" anywhere in these patterns: Android's regex engine (ICU) reads "[:" as the start of a
     // POSIX class like [:alpha:], so "[:-]" made this object fail to load on phones (but not in JVM

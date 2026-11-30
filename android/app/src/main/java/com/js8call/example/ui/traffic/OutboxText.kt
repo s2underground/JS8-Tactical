@@ -13,7 +13,7 @@ object OutboxText {
     private val HEARTBEAT_WORD = Regex("""(^|\s)HEARTBEAT(\s|$)""")
     private val OWN_LEAD = Regex("""^[A-Z0-9/]+:\s*""")
 
-    /** A heartbeat or a heartbeat acknowledgement: "HB EM96", "@HB HEARTBEAT EM96", "K1ABC HEARTBEAT SNR -10". */
+    /** A heartbeat or a heartbeat acknowledgement: "HB FN31", "@HB HEARTBEAT FN31", "K1ABC HEARTBEAT SNR -10". */
     fun isHeartbeat(raw: String): Boolean {
         val t = raw.trim().uppercase(Locale.ROOT).replaceFirst(OWN_LEAD, "")
         val first = t.substringBefore(' ')

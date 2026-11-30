@@ -44,7 +44,7 @@ class NetScreenTest {
     @Before fun clean() = AppScreens.resetSingletons()
 
     private fun net(block: (ActivityScenario<MainActivity>, View) -> Unit) {
-        prefs.edit().putString("callsign", "N0CALL").putString("grid", "EM96").commit()
+        prefs.edit().putString("callsign", "N0CALL").putString("grid", "FN31").commit()
         AppScreens.withApp { s ->
             AppScreens.idleUntil(5_000) { traffic.historyLoaded.value == true }
             traffic.loadDemo()

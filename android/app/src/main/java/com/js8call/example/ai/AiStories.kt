@@ -89,7 +89,7 @@ object AiStories {
         return shared >= 3 && shared.toDouble() / a.union(b).size >= 0.2
     }
 
-    /** "1 source: K9DGY" / "2 independent sources: …" / "+ relayed by …". */
+    /** "1 source: W9NWS" / "2 independent sources: …" / "+ relayed by …". */
     fun sourceLine(s: Story): String = buildString {
         append(if (s.sources == 1) "1 source: " else "${s.sources} independent sources: ")
         append(s.independent.joinToString(", "))

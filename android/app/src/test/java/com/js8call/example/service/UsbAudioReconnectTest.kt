@@ -60,7 +60,7 @@ class UsbAudioReconnectTest {
         FakeJS8Engine.reset()
         File(app.filesDir, "usb-dropouts.txt").delete()
         shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO, Manifest.permission.POST_NOTIFICATIONS)
-        prefs.edit().putString("callsign", "N0CALL").putString("grid", "EM96").commit()
+        prefs.edit().putString("callsign", "N0CALL").putString("grid", "FN31").commit()
         AppBroadcasts.register(app, receiver, IntentFilter(JS8EngineService.ACTION_ENGINE_STATE).apply { addAction(JS8EngineService.ACTION_ERROR) })
         service = Robolectric.buildService(JS8EngineService::class.java).create()
         audio = shadowOf(service.get().getSystemService(Context.AUDIO_SERVICE) as AudioManager)

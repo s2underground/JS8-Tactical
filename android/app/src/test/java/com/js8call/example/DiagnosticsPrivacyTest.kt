@@ -6,16 +6,16 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DiagnosticsPrivacyTest {
-    private fun scrub(s: String) = DiagnosticsPrivacy.scrub(s, "KQ4BR")
+    private fun scrub(s: String) = DiagnosticsPrivacy.scrub(s, "KX4ME")
 
     @Test fun ownCallAnyCaseOrSuffix() {
-        val out = scrub("KQ4BR: @HB HEARTBEAT EM96\nkq4br/p sent; grid em96ab; VE3/KQ4BR")
-        assertFalse(out.contains("KQ4BR", ignoreCase = true))
-        assertEquals("MY-STATION: @HB HEARTBEAT EM96\nMY-STATION sent; grid em96**; MY-STATION", out)
+        val out = scrub("KX4ME: @HB HEARTBEAT FN31\nkx4me/p sent; grid fn31pr; VE3/KX4ME")
+        assertFalse(out.contains("KX4ME", ignoreCase = true))
+        assertEquals("MY-STATION: @HB HEARTBEAT FN31\nMY-STATION sent; grid fn31**; MY-STATION", out)
     }
 
     @Test fun otherCallsGetStableLabels() {
-        val out = scrub("K9DGY: W9ZOM SNR -10\nW9ZOM: K9DGY ACK\nK9DGY/M heard FN31")
+        val out = scrub("W9NWS: K2ABC SNR -10\nK2ABC: W9NWS ACK\nW9NWS/M heard FN31")
         assertEquals("STATION-1: STATION-2 SNR -10\nSTATION-2: STATION-1 ACK\nSTATION-1 heard FN31", out)
     }
 
@@ -37,16 +37,16 @@ class DiagnosticsPrivacyTest {
 
     // Found by the Kotlin fuzzer: a "/" right before a callsign used to protect it from the scrub.
     @Test fun callsAfterSlashMasked() {
-        val out = scrub("via VE3/K9DGY, path 8.21./kq4br[6")
-        assertFalse(out.contains("K9DGY"))
-        assertFalse(out.contains("KQ4BR", ignoreCase = true))
+        val out = scrub("via VE3/W9NWS, path 8.21./kx4me[6")
+        assertFalse(out.contains("W9NWS"))
+        assertFalse(out.contains("KX4ME", ignoreCase = true))
         assertEquals("via VE3/STATION-1, path 8.21./MY-STATION[6", out)
     }
 
     // Audit (Nov 25): GPS fills the grid to 8 characters, and reports carry MGRS and coordinates.
     // Grids keep the 4 characters JS8 transmits; the finer ones are starred.
     @Test fun gridsCutToFourCharacters() {
-        assertEquals("grid em96**** and FN31****, square EM73", scrub("grid em96ab12 and FN31pr45, square EM73"))
+        assertEquals("grid fn31**** and FN31****, square EM73", scrub("grid fn31ab12 and FN31pr45, square EM73"))
     }
 
     // Build 360: the Digirig's USB id 10c4:ea60 came out as 10c4:[GRID].
@@ -55,7 +55,7 @@ class DiagnosticsPrivacyTest {
     }
 
     @Test fun mgrsMaskedHoweverWritten() {
-        val out = scrub("#SPOT 17S MV 12345 67890 1500Z; #POS 17SMV1234567890; at 4QFJ 1234 5678; area 1C AA 0 0")
+        val out = scrub("#SPOT 18S UJ 12345 67890 1500Z; #POS 18SUJ1234567890; at 4QFJ 1234 5678; area 1C AA 0 0")
         assertFalse(out.contains("12345"))
         assertFalse(out.contains("1234567890"))
         assertFalse(out.contains("4QFJ"))
@@ -63,7 +63,7 @@ class DiagnosticsPrivacyTest {
     }
 
     @Test fun coordinatesMasked() {
-        val out = scrub("fix 35.12345, -84.56789 acc 5m; lat=35.1234 lon: -84.5678; Latitude 35.9")
+        val out = scrub("fix 51.47712, -0.00148 acc 5m; lat=51.4771 lon: -0.0015; Latitude 51.4")
         assertEquals("fix [LATLON] acc 5m; lat=[COORD] lon: [COORD]; Latitude [COORD]", out)
     }
 
@@ -87,18 +87,18 @@ class DiagnosticsPrivacyTest {
         assertFalse(scrub(log).contains("JOHN"))
     }
 
-    /** Lines as the native decoder logs them (from a real report): raw frames decode back to calls and text. */
+    /** Lines laid out as the native decoder logs them: raw frames decode back to calls and text. */
     @Test fun decoderDebugLinesLoseFramesAndUnpackedText() {
         val log = """
-            11-29 19:18:59.213 D/JS8FrameDebug( 1925): Trying data unpacker: frame='VkPp3nQw27aK', decoded.type=0x03
-            11-29 19:18:59.213 D/JS8FrameDebug( 1925): unpack_compound: frame='VkPp3nQw27aK', type=0, parts.size=0
-            11-29 19:39:19.193 D/JS8FrameDebug( 1925): unpack_fast_data returned: 'ALREADY GOT MODELS FOR '
-            11-29 19:40:19.195 D/JS8FrameDebug( 1925): unpack_fast_data returned: 'VARIANTS TOO 4MK'
-            11-29 20:28:39.160 D/JS8FrameDebug( 1925): Trying data unpacker: frame='KQ4BR+VQ0Oivm', decoded.type=0x03
-            11-29 19:18:59.213 I/JS8Engine_Native( 1925): DECODED: SNR=-12 dB, freq=1657.5 Hz, text='K9DGY: KQ4BR SNR?', raw='VkPp3nQw27aK', type=3, mode=1
+            01-01 00:00:15.000 D/JS8FrameDebug( 1000): Trying data unpacker: frame='Ab3dEf5hIj7L', decoded.type=0x03
+            01-01 00:00:15.000 D/JS8FrameDebug( 1000): unpack_compound: frame='Ab3dEf5hIj7L', type=0, parts.size=0
+            01-01 00:00:30.000 D/JS8FrameDebug( 1000): unpack_fast_data returned: 'THE QUICK BROWN FOX JMP'
+            01-01 00:00:45.000 D/JS8FrameDebug( 1000): unpack_fast_data returned: 'OVER THE LAZY 9DG'
+            01-01 00:01:00.000 D/JS8FrameDebug( 1000): Trying data unpacker: frame='KX4ME+Zz9Yy8x', decoded.type=0x03
+            01-01 00:00:15.000 I/JS8Engine_Native( 1000): DECODED: SNR=-12 dB, freq=1500.0 Hz, text='W9NWS: KX4ME SNR?', raw='Ab3dEf5hIj7L', type=3, mode=1
         """.trimIndent()
         val out = scrub(log)
-        for (leak in listOf("VkPp3nQw27aK", "ALREADY GOT", "MODELS", "VARIANTS", "4MK", "VQ0Oivm", "K9DGY", "KQ4BR")) {
+        for (leak in listOf("Ab3dEf5hIj7L", "QUICK BROWN", "FOX", "LAZY", "9DG", "Zz9Yy8x", "W9NWS", "KX4ME")) {
             assertFalse("$leak in:\n$out", out.contains(leak))
         }
         assertTrue(out, out.contains("frame='[12 chars]'"))

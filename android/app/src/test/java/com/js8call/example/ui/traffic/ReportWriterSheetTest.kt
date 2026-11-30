@@ -40,7 +40,7 @@ class ReportWriterSheetTest {
 
     @Before fun setUp() {
         AppScreens.resetSingletons()
-        prefs.edit().putString("callsign", "N0CALL").putString("grid", "EM96").commit()
+        prefs.edit().putString("callsign", "N0CALL").putString("grid", "FN31").commit()
     }
 
     private fun open(s: ActivityScenario<MainActivity>, type: String, target: String? = null, prefill: Map<String, String> = emptyMap()): ReportWriterSheet? {
@@ -124,7 +124,7 @@ class ReportWriterSheetTest {
         shadowOf(app).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION)
         val sheet = open(s, "SITREP")!!
         click(button(sheet, "My position"))
-        assertEquals("EM96", field(sheet, "Location").text.toString())
+        assertEquals("FN31", field(sheet, "Location").text.toString())
     }
 
     @Test fun withoutAFixOrAGridTheFieldStaysEmpty() = AppScreens.withApp { s ->

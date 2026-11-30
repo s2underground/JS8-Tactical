@@ -1,0 +1,20 @@
+# Callsigns the project's code, tests, docs and pull requests may use (scripts/privacy-check.py).
+# Every one here is made up, belongs to an institution (W1AW, the ARRL's station), or credits the
+# upstream authors. Never add a callsign copied from a real report, log or screenshot: use one of
+# these, or make one up that looks made up (K1ABC, N0XYZ, W2BBB).
+
+# Standard placeholders
+N0CALL K1ABC W1ABC W2XYZ K2XYZ N0XYZ N0ABC W1XYZ N0ME N0NE N0OLD AB1CD
+K1AAA K1BBB K3AAA W1AAA W2BBB W3CCC W4CCC W4DDD W5EEE W6FFF W7GGG W8HHH W9III
+N0AAA N0BBB N0CCC N0DDD KX9ZZZ
+
+# The app's demo stations and the stations in its examples and tests
+KN4XYZ AC4LT N0DEF W4QRP KF4MNO KX4ME KX4ABC N3QRS KF4ABC KF4XYZ KE5XYZ W5XYZ W4ABC K4ABC
+K2ABC KC2ABC KD2XYZ KD8ABC KD9ABC KD9XYZ W8ABC AB8CD N0QRS W9NWS NC1S W2AB K3CD W4EF
+HB9ABC HB3XYZ VE3XYZ VE3ABCD VK2XX VK2ZZ A61AB E51ABC V73XX
+
+# Institutions and upstream credits (WSJT-X, JS8Call, JS8Android and its tests)
+W1AW K1JT KN4CRD KN4CRDX K0OG N5EKS NT5DF 2W0OXE
+
+# Not callsigns: names, cable types, frame fragments and checksums in tests
+JS8CALL JS8CORE JS8LIB JS8G FT8CN RG8X V4L A1A B1B B2B C1C C3C D4D K1A K1B K2X K3J E9W Z5B

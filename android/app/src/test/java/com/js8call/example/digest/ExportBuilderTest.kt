@@ -84,7 +84,7 @@ class ExportPartialTest {
 
     @Test fun oneOrTwoMissingFramesAreKeptAndMarked() {
         val e = listOf(
-            Entry(t0 + 1000, false, "K9DGY", "@GHOSTNET", "$start [\u2026] $end", -12, complete = false, missingFrames = 1),
+            Entry(t0 + 1000, false, "W9NWS", "@GHOSTNET", "$start [\u2026] $end", -12, complete = false, missingFrames = 1),
             Entry(t0 + 2000, false, "N0AAA", "@GHOSTNET", "$start [\u2026] [\u2026] [\u2026] $end", -12, complete = false, missingFrames = 3),
         )
         val out = ExportBuilder.rollup(h, e)
@@ -96,8 +96,8 @@ class ExportPartialTest {
 
     @Test fun partialCopyFoldsIntoAWholeOne() {
         val e = listOf(
-            Entry(t0 + 1000, false, "K9DGY", "@GHOSTNET", "$start [\u2026] $end", -12, complete = false, missingFrames = 1),
-            Entry(t0 + 9000, false, "N0DDK", "@GHOSTNET", "$start WARNING THAT $end", -9),
+            Entry(t0 + 1000, false, "W9NWS", "@GHOSTNET", "$start [\u2026] $end", -12, complete = false, missingFrames = 1),
+            Entry(t0 + 9000, false, "N0XYZ", "@GHOSTNET", "$start WARNING THAT $end", -9),
         )
         val out = ExportBuilder.rollup(h, e)
         assertEquals(1, Regex("^\\[\\d+]", RegexOption.MULTILINE).findAll(out).count())
