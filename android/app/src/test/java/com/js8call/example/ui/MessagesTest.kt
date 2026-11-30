@@ -105,9 +105,15 @@ class MessagesTest {
         assertEquals(1, m.searchMessages("%HELLO%").await { it.isNotEmpty() }.size)
         m.deleteMessage(id)
         AppScreens.idleUntil(3_000) { runBlocking { repo.getMessagesForConversationSync("KN4XYZ") }.isEmpty() }
+        // Each write runs on its own coroutine: let one land before the next, or a delete can
+        // finish before the insert it is meant to undo (a CI flake, 11-30).
+        val landed = { call: String -> AppScreens.idleUntil(3_000) { runBlocking { repo.getMessagesForConversationSync(call) }.isNotEmpty() } }
         m.insertIncomingMessage("W1AW", "W1AW", "QST")
+        landed("W1AW")
         m.deleteConversation("W1AW")
+        AppScreens.idleUntil(3_000) { runBlocking { repo.getMessagesForConversationSync("W1AW") }.isEmpty() }
         m.insertIncomingMessage("K1ABC", "K1ABC", "CQ")
+        landed("K1ABC")
         m.deleteAllMessages()
         assertTrue(m.conversations.await { it.isEmpty() }.isEmpty())
     }
