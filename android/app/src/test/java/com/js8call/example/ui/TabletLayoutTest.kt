@@ -36,7 +36,7 @@ import org.robolectric.annotation.Config
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(
-    qualifiers = "w1280dp-h800dp-sw800dp-land-xhdpi",
+    qualifiers = "sw800dp-w1280dp-h800dp-land-xhdpi",
     instrumentedPackages = ["org.maplibre.android"],
     shadows = [ShadowMapLibre::class, ShadowMapView::class, ShadowOfflineManager::class],
 )
