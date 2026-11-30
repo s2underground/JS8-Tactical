@@ -356,11 +356,12 @@ class EngineServiceTest {
         )
         val store = com.js8call.example.nets.NetStore.of(app)
         store.save(listOf(net), com.js8call.example.nets.NetSchedule.Home(dialHz = 14_078_000L))
-        store.enabled = true
-        java.io.File(app.filesDir, "net_switch_log.txt").delete()
-        // On home (20 m), put there by the switcher: not a change made by hand.
-        prefs.edit().putString("last_frequency", "14078000").commit()
+        // On home (20 m), put there by the switcher: not a change made by hand. Set before the
+        // switcher is on: the service hears every change to the dial setting.
         store.lastSetDialHz = 14_078_000L
+        prefs.edit().putString("last_frequency", "14078000").commit()
+        java.io.File(app.filesDir, "net_switch_log.txt").delete()
+        store.enabled = true
     }
 
     private fun netLog() = com.js8call.example.nets.NetStore.of(app).readLog().map { it.text }
