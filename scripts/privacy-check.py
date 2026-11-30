@@ -35,7 +35,7 @@ SKIP_FILES = {"scripts/privacy-allowlist.txt", "docs/UPSTREAM-JS8ANDROID-README.
 # A callsign: 1-2 letters (or digit+letter, letter+digit), a digit, then 1-4 letters. Not a
 # colour (#E4DCFF) or part of a longer word or number.
 CALLSIGN = re.compile(r"(?<![A-Za-z0-9#_])(?:[A-Z]{1,2}|[0-9][A-Z]|[A-Z][0-9])[0-9][A-Z]{1,4}(?![A-Za-z0-9_])")
-# A logcat line: "11-29 19:18:59.213 D/Tag". Made-up ones in tests are dated 01-01.
+# A logcat line: "MM-DD hh:mm:ss.mmm D/Tag: ...". Made-up ones in tests are dated 01-01.
 LOGCAT = re.compile(r"\b(\d\d-\d\d) \d\d:\d\d:\d\d\.\d{3}\s+(?:\d+\s+\d+\s+)?[VDIWEF][/ ]")
 SESSION = re.compile(r"claude\.ai/(?:code|chat|share)/|\bsession_0[0-9A-Za-z]{10,}")
 
