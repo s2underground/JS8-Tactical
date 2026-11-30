@@ -140,9 +140,11 @@ class TrafficActionsTest {
         assertTrue(traffic.stations.value!!.map { it.key }.toString(), traffic.stations.value!!.any { it.key == "#SITREP" })
         watchRow().performClick()
         idle()
-        AppScreens.find<EditText>(AppScreens.dialog().window!!.decorView).single().setText("nonsense")
+        // A bare name is taken as a group; only an empty entry is refused.
+        AppScreens.find<EditText>(AppScreens.dialog().window!!.decorView).single().setText("#")
+        val before = PreferenceManager.getDefaultSharedPreferences(app).getString("my_groups", "")
         AppScreens.press(AppScreens.dialog(), DialogInterface.BUTTON_POSITIVE)
-        assertTrue(traffic.stations.value!!.none { it.key.contains("NONSENSE") })
+        assertEquals(before, PreferenceManager.getDefaultSharedPreferences(app).getString("my_groups", ""))
     }
 
     @Test fun aStoredMessageNeedsOneStationAndAQueryToEveryoneGoesToAllcall() = screen { _, v ->
