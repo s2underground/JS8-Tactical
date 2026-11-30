@@ -17,7 +17,7 @@ class AutoReplyTest {
         grid = "fn42",
         lastTx = "W2XYZ: K1ABC MSG HELLO  ",
     )
-    private val heard = AutoReply.Heard { exclude -> listOf("K1ABC", "N3QRS", "W2XYZ", "KD9KUA").filterNot { it in exclude } }
+    private val heard = AutoReply.Heard { exclude -> listOf("K1ABC", "N3QRS", "W2XYZ", "KD9ABC").filterNot { it in exclude } }
     private val nobody = AutoReply.Heard { emptyList() }
 
     private fun q(text: String) = RelayProtocol.parseDirectedCommand(text)!!
@@ -88,7 +88,7 @@ class AutoReplyTest {
         assertEquals("W2XYZ: K1ABC STATUS QRV", AutoReply.directedReply(q("K1ABC: W2XYZ STATUS?"), -8, me, heard))
         assertEquals("W2XYZ: K1ABC GRID FN42", AutoReply.directedReply(q("K1ABC: W2XYZ GRID?"), -8, me, heard))
         // HEARING leaves out the asker and ourselves.
-        assertEquals("W2XYZ: K1ABC HEARING N3QRS KD9KUA", AutoReply.directedReply(q("K1ABC: W2XYZ HEARING?"), -8, me, heard))
+        assertEquals("W2XYZ: K1ABC HEARING N3QRS KD9ABC", AutoReply.directedReply(q("K1ABC: W2XYZ HEARING?"), -8, me, heard))
         // AGN? repeats the last transmission as sent.
         assertEquals("W2XYZ: K1ABC MSG HELLO", AutoReply.directedReply(q("K1ABC: W2XYZ AGN?"), -8, me, heard))
     }
@@ -129,7 +129,7 @@ class AutoReplyTest {
         assertEquals("N3QRS>K1ABC SNR -15", AutoReply.relayedReply("SNR? *DE* K1ABC", "N3QRS>K1ABC", -15, me, heard))
         assertEquals("N3QRS>K1ABC GRID FN42", AutoReply.relayedReply("  grid? *DE* K1ABC", "N3QRS>K1ABC", -15, me, heard))
         // HEARING leaves out everyone on the path, and ourselves.
-        assertEquals("N3QRS>K1ABC HEARING KD9KUA", AutoReply.relayedReply("HEARING?", "N3QRS>K1ABC", -15, me, heard))
+        assertEquals("N3QRS>K1ABC HEARING KD9ABC", AutoReply.relayedReply("HEARING?", "N3QRS>K1ABC", -15, me, heard))
         assertEquals("W2XYZ: K1ABC MSG HELLO", AutoReply.relayedReply("AGN?", "N3QRS>K1ABC", -15, me, heard))
     }
 
@@ -175,7 +175,7 @@ class AutoReplyTest {
         assertEquals("W2XYZ: K1ABC INFO FT-891 20W EFHW", AutoReply.groupReply(q("K1ABC: @ARES INFO?"), 0, me, groups, heard))
         assertEquals("W2XYZ: K1ABC STATUS QRV", AutoReply.groupReply(q("K1ABC: @ARES STATUS?"), 0, me, groups, heard))
         assertEquals("W2XYZ: K1ABC GRID FN42", AutoReply.groupReply(q("K1ABC: @ARES GRID?"), 0, me, groups, heard))
-        assertEquals("W2XYZ: K1ABC HEARING N3QRS KD9KUA", AutoReply.groupReply(q("K1ABC: @ARES HEARING?"), 0, me, groups, heard))
+        assertEquals("W2XYZ: K1ABC HEARING N3QRS KD9ABC", AutoReply.groupReply(q("K1ABC: @ARES HEARING?"), 0, me, groups, heard))
     }
 
     @Test

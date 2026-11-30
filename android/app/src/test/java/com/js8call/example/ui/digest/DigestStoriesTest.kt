@@ -40,7 +40,7 @@ class DigestStoriesTest {
 
     private fun digest(block: (ActivityScenario<MainActivity>, View) -> Unit) {
         PreferenceManager.getDefaultSharedPreferences(app).edit()
-            .putBoolean(AiModels.PREF_ENABLED, true).putString("callsign", "N0CALL").putString("grid", "EM96").commit()
+            .putBoolean(AiModels.PREF_ENABLED, true).putString("callsign", "N0CALL").putString("grid", "FN31").commit()
         AppScreens.withApp { s ->
             // Frames that arrive while the saved history loads wait for it; let it finish first.
             AppScreens.idleUntil(5_000) { traffic.historyLoaded.value == true }

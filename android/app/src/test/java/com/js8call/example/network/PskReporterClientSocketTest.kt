@@ -40,7 +40,7 @@ class PskReporterClientSocketTest {
 
     @Test fun spotsGoOutWhenTheReceiverStops() {
         client.start()
-        client.setLocalStation(" n0call ", "em96", "Dipole")
+        client.setLocalStation(" n0call ", "fn42", "Dipole")
         client.addSpot("KN4XYZ", "EM73", -12, 7_079_500L, "JS8", System.currentTimeMillis() / 1000)
         client.addSpot("W1AW", "FN31", 3, 14_079_000L, "JS8", System.currentTimeMillis() / 1000)
         client.stop(flush = true)
@@ -48,13 +48,13 @@ class PskReporterClientSocketTest {
         assertEquals(PskReporterPacket.IPFIX_VERSION, u16(p, 0))
         assertEquals("length field", p.size, u16(p, 2))
         val text = ascii(p)
-        assertTrue("N0CALL" in text && "EM96" in text && "Dipole" in text && "JS8-Tactical test" in text)
+        assertTrue("N0CALL" in text && "FN42" in text && "Dipole" in text && "JS8-Tactical test" in text)
         assertTrue("KN4XYZ" in text && "W1AW" in text && "FN31" in text)
     }
 
     @Test fun aFlushWithNothingHeardStillAnnouncesTheReceiver() {
         client.start()
-        client.setLocalStation("N0CALL", "EM96", "")
+        client.setLocalStation("N0CALL", "FN31", "")
         client.stop(flush = true)
         val p = receive()!!
         assertTrue("N0CALL" in ascii(p))
@@ -62,7 +62,7 @@ class PskReporterClientSocketTest {
 
     @Test fun withoutACallsignOrGridNothingIsSent() {
         client.start()
-        client.setLocalStation("", "EM96", "")
+        client.setLocalStation("", "FN31", "")
         client.addSpot("KN4XYZ", "EM73", -12, 7_079_500L, "JS8", System.currentTimeMillis() / 1000)
         client.stop(flush = true)
         assertEquals(null, receive(1_000))
@@ -71,7 +71,7 @@ class PskReporterClientSocketTest {
     @Test fun spotsBeforeStartAndDiscardedSpotsAreDropped() {
         client.addSpot("EARLY", "EM73", -12, 7_079_500L, "JS8", 0)
         client.start()
-        client.setLocalStation("N0CALL", "EM96", "")
+        client.setLocalStation("N0CALL", "FN31", "")
         client.addSpot("KN4XYZ", "EM73", -12, 7_079_500L, "JS8", System.currentTimeMillis() / 1000)
         client.stop(flush = true, discardPending = true)
         val p = ascii(receive()!!)
@@ -80,7 +80,7 @@ class PskReporterClientSocketTest {
 
     @Test fun manySpotsAreSplitAcrossPackets() {
         client.start()
-        client.setLocalStation("N0CALL", "EM96", "")
+        client.setLocalStation("N0CALL", "FN31", "")
         val now = System.currentTimeMillis() / 1000
         repeat(400) { client.addSpot("K${it}ABC", "EM73", -10, 7_079_000L + it * 10, "JS8", now) }
         client.stop(flush = true)

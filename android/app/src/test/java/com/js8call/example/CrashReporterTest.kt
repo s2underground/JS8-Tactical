@@ -87,14 +87,14 @@ class CrashReporterTest {
 
     @Test fun theReportLeavesOutPrivateSettingsAndCutsTheGrid() {
         prefs.edit()
-            .putString("callsign", "N0CALL").putString("grid", "EM96ab")
+            .putString("callsign", "N0CALL").putString("grid", "FN31pr")
             .putString("team_roster", "secret people").putString("station_info", "home")
             .putBoolean("autoreply_enabled", true).putString("long_value", "x".repeat(300))
             .commit()
         val report = CrashReporter.diagnosticReport(app)
-        assertTrue(report, "grid (4 characters) = EM96" in report)
+        assertTrue(report, "grid (4 characters) = FN31" in report)
         assertTrue(report, "autoreply_enabled = true" in report)
-        assertFalse(report, "EM96ab" in report || "N0CALL" in report)
+        assertFalse(report, "FN31pr" in report || "N0CALL" in report)
         assertFalse(report, "secret people" in report || "station_info" in report)
         assertFalse("long values left out", "long_value" in report)
         for (section in listOf("== Past crash/ANR reports", "== Audio and USB devices", "== Radio USB dropouts", "== Recent app log")) {

@@ -58,12 +58,12 @@ class QueueSheetTest {
     }
 
     @Test fun eachSendSaysWhatItIsAndCanBeCancelled() = AppScreens.withApp { s ->
-        tx.queueMessage("CQ CQ EM96")
+        tx.queueMessage("CQ CQ FN31")
         tx.queueMessage("KN4XYZ HELLO", directed = "KN4XYZ")
         tx.queueMessage("W1AW SNR -10", directed = "W1AW", priority = 1)
         val root = open(s)
         var r = rows(root)
-        assertEquals(listOf("W1AW SNR -10", "CQ CQ EM96", "KN4XYZ HELLO"), r.map { it.first })
+        assertEquals(listOf("W1AW SNR -10", "CQ CQ FN31", "KN4XYZ HELLO"), r.map { it.first })
         assertEquals(app.getString(R.string.queue_auto_reply), r[0].second)
         assertEquals(app.getString(R.string.queue_broadcast), r[1].second)
         assertEquals(app.getString(R.string.queue_to, "KN4XYZ"), r[2].second)
@@ -75,7 +75,7 @@ class QueueSheetTest {
     }
 
     @Test fun theSendOnTheAirCannotBeCancelledButTheRestCan() = AppScreens.withApp { s ->
-        tx.queueMessage("CQ CQ EM96")
+        tx.queueMessage("CQ CQ FN31")
         tx.queueMessage("KN4XYZ HELLO", directed = "KN4XYZ")
         tx.beginTransmission(tx.getNextMessage()!!)
         val root = open(s)

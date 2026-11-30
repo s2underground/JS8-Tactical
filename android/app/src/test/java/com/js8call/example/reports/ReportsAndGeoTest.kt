@@ -63,9 +63,9 @@ class ReportsAndGeoTest {
     fun encodeCleansValuesAndSkipsEmptyFields() {
         val line = Reports.encode(
             Reports.SALUTE,
-            mapOf("S" to "about 20", "A" to "line at fuel: station", "L" to "17S NU 1234 5678", "U" to "", "T" to "181320Z"),
+            mapOf("S" to "about 20", "A" to "line at fuel: station", "L" to "18S UJ 1234 5678", "U" to "", "T" to "181320Z"),
         )
-        assertEquals("#SALUTE S:ABOUT 20 A:LINE AT FUEL STATION L:17S NU 1234 5678 T:181320Z", line)
+        assertEquals("#SALUTE S:ABOUT 20 A:LINE AT FUEL STATION L:18S UJ 1234 5678 T:181320Z", line)
     }
 
     @Test

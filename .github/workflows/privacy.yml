@@ -1,0 +1,43 @@
+name: Privacy check
+
+# Fails a pull request that would publish personal data: a real callsign (anything not on the
+# reviewed placeholder list), a device log line from a real report, or a link to an AI chat
+# session, in the project's own files, the pull request's title and description, or its commit
+# messages. See scripts/privacy-check.py. The output names only the file and line, never the data.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+  push:
+    branches: [ master ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  privacy:
+    name: Privacy check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Project files
+        run: python3 scripts/privacy-check.py
+
+      # The title and description come in through the environment, never pasted into the script.
+      - name: Pull request text and commit messages
+        if: github.event_name == 'pull_request'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          printf '%s\n\n%s\n' "$PR_TITLE" "$PR_BODY" > "$RUNNER_TEMP/pr.txt"
+          git log --format=%B "$BASE_SHA..$HEAD_SHA" > "$RUNNER_TEMP/commits.txt"
+          python3 scripts/privacy-check.py --text "$RUNNER_TEMP/pr.txt" "$RUNNER_TEMP/commits.txt"

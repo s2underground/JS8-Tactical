@@ -26,7 +26,7 @@ object DiagnosticsPrivacyFuzz {
     private fun fullGrid(d: FuzzedDataProvider, grid: String) =
         grid + "abcdefghijklmnopqrstuvwx"[d.consumeInt(0, 23)] + "abcdefghijklmnopqrstuvwx"[d.consumeInt(0, 23)] + d.consumeInt(0, 9) + d.consumeInt(0, 9)
 
-    /** An MGRS reference as the report forms write it (17S MV 12345 67890). */
+    /** An MGRS reference as the report forms write it (18S UJ 12345 67890). */
     private fun mgrs(d: FuzzedDataProvider): String {
         val band = "CDEFGHJKLMNPQRSTUVWX"[d.consumeInt(0, 19)]
         val sq = "ABCDEFGHJKLMNPQRSTUVWXYZ"

@@ -16,17 +16,17 @@ class AiStoriesTest {
     @Test
     fun sameTextIsOneSourceRelayed_differentWordingIsIndependent() {
         val stories = AiStories.build(listOf(
-            msg("K9DGY", cableA, 1000),
+            msg("W9NWS", cableA, 1000),
             msg("W4ABC", "W4ABC: $cableA", 2000),   // relayed copy
-            msg("N0XG", vara, 1500),
+            msg("N0QRS", vara, 1500),
             msg("KD2XYZ", cableB, 3000),            // independent wording
         ))
         assertEquals(2, stories.size)
         val cable = stories.first()
-        assertEquals(listOf("K9DGY", "KD2XYZ"), cable.independent)
+        assertEquals(listOf("W9NWS", "KD2XYZ"), cable.independent)
         assertEquals(listOf("W4ABC"), cable.relayedBy)
-        assertEquals("2 independent sources: K9DGY, KD2XYZ · relayed by W4ABC", AiStories.sourceLine(cable))
-        assertEquals("1 source: N0XG", AiStories.sourceLine(stories[1]))
+        assertEquals("2 independent sources: W9NWS, KD2XYZ · relayed by W4ABC", AiStories.sourceLine(cable))
+        assertEquals("1 source: N0QRS", AiStories.sourceLine(stories[1]))
     }
 
     @Test
@@ -37,10 +37,10 @@ class AiStoriesTest {
 
     @Test
     fun repliesToOneStationAreNotStories() {
-        val reply = DigestBuilder.Msg(id++, "W9ZOM", "K9DGY",
+        val reply = DigestBuilder.Msg(id++, "K2ABC", "W9NWS",
             "AWESOME UPDATE. DO U THINK THIS LONG TERM ORCHESTRATED ATTACK IS SUPPOSED TO RESULT IN BIG GRID DOWN EVENT?", 2000, true, 0, null)
-        val stories = AiStories.build(listOf(msg("K9DGY", cableA, 1000), reply))
-        assertEquals(listOf("K9DGY"), stories.map { it.independent.single() })
+        val stories = AiStories.build(listOf(msg("W9NWS", cableA, 1000), reply))
+        assertEquals(listOf("W9NWS"), stories.map { it.independent.single() })
         assertTrue(DigestBuilder.isBulletin(reply))   // still listed under Bulletins and long messages
     }
 
@@ -67,16 +67,16 @@ class PartialBulletinTest {
     private val text = "QST AVIATION // TERROR ALERT FBI/DHS/TSA ISSUED A NOV 19 ADVISORY TO U.S. AIRLINES, AIRPORTS AND CARGO OPERATORS […] AFFILIATES PRAISED SEPTEMBER S THWARTED FLYDUBAI COCKPIT HIJACKING"
 
     @org.junit.Test fun aFewMissingFramesStillMakeABulletin() {
-        org.junit.Assert.assertTrue(com.js8call.example.digest.DigestBuilder.isBulletin(msg(1, "K9DGY", text, false, 1)))
-        org.junit.Assert.assertFalse(com.js8call.example.digest.DigestBuilder.isBulletin(msg(1, "K9DGY", text, false, 4)))
-        org.junit.Assert.assertEquals("incomplete: 1 frame missing", com.js8call.example.digest.DigestBuilder.incompleteText(msg(1, "K9DGY", text, false, 1)))
+        org.junit.Assert.assertTrue(com.js8call.example.digest.DigestBuilder.isBulletin(msg(1, "W9NWS", text, false, 1)))
+        org.junit.Assert.assertFalse(com.js8call.example.digest.DigestBuilder.isBulletin(msg(1, "W9NWS", text, false, 4)))
+        org.junit.Assert.assertEquals("incomplete: 1 frame missing", com.js8call.example.digest.DigestBuilder.incompleteText(msg(1, "W9NWS", text, false, 1)))
     }
 
     @org.junit.Test fun storyUsesACompleteCopyWhenThereIsOne() {
-        val partialOnly = AiStories.build(listOf(msg(1, "K9DGY", text, false, 1)))
+        val partialOnly = AiStories.build(listOf(msg(1, "W9NWS", text, false, 1)))
         org.junit.Assert.assertTrue(partialOnly.single().partial)
         val full = text.replace(" […]", " WARNING THAT")
-        val both = AiStories.build(listOf(msg(1, "K9DGY", text, false, 1), msg(2, "N0DDK", full, true, 0)))
+        val both = AiStories.build(listOf(msg(1, "W9NWS", text, false, 1), msg(2, "N0XYZ", full, true, 0)))
         org.junit.Assert.assertFalse(both.first().partial)
     }
 }

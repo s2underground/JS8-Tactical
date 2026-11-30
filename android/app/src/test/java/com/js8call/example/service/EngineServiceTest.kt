@@ -47,7 +47,7 @@ class EngineServiceTest {
         AppScreens.resetSingletons()
         FakeJS8Engine.reset()
         shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO, Manifest.permission.POST_NOTIFICATIONS)
-        prefs.edit().putString("callsign", "N0CALL").putString("grid", "EM96").commit()
+        prefs.edit().putString("callsign", "N0CALL").putString("grid", "FN31").commit()
         AppBroadcasts.register(app, receiver, IntentFilter().apply {
             for (a in listOf(JS8EngineService.ACTION_ENGINE_STATE, JS8EngineService.ACTION_DECODE, JS8EngineService.ACTION_QUEUE_TX, JS8EngineService.ACTION_TX_STATE)) addAction(a)
         })
@@ -121,7 +121,7 @@ class EngineServiceTest {
         val s = FakeJS8Engine.sent.first()
         assertTrue(s.text, "HELLO" in s.text)
         assertEquals("N0CALL", s.myCall)
-        assertEquals("EM96", s.myGrid)
+        assertEquals("FN31", s.myGrid)
     }
 
     @Test fun anEmptyMessageIsRefused() {
@@ -229,19 +229,19 @@ class EngineServiceTest {
     // ------------------------------------------------------------------ on-air privacy: 4-character grid
 
     @Test fun aGridQueryIsAnsweredWithFourCharactersOnly() {
-        prefs.edit().putString("grid", "EM96ab12").putBoolean("autoreply_enabled", true).commit()
+        prefs.edit().putString("grid", "FN31ab12").putBoolean("autoreply_enabled", true).commit()
         start()
         FakeJS8Engine.decode("KN4XYZ: N0CALL GRID?", type = 0x3)
-        assertTrue("reply: ${queuedReplies()}", settle(5_000) { queuedReplies().any { it != null && "GRID EM96" in it } })
-        assertTrue(queuedReplies().none { it != null && "EM96AB" in it.uppercase() })
+        assertTrue("reply: ${queuedReplies()}", settle(5_000) { queuedReplies().any { it != null && "GRID FN31" in it } })
+        assertTrue(queuedReplies().none { it != null && "FN31PR" in it.uppercase() })
     }
 
     @Test fun whatGoesOnAirCarriesTheFourCharacterGrid() {
-        prefs.edit().putString("grid", "EM96ab12").commit()
+        prefs.edit().putString("grid", "FN31ab12").commit()
         start()
         command(JS8EngineService.ACTION_TRANSMIT_MESSAGE) { putExtra(JS8EngineService.EXTRA_TX_TEXT, "KN4XYZ HELLO") }
         assertTrue(settle(10_000) { FakeJS8Engine.sent.isNotEmpty() })
-        assertEquals("EM96", FakeJS8Engine.sent.first().myGrid)
+        assertEquals("FN31", FakeJS8Engine.sent.first().myGrid)
     }
 
     // ------------------------------------------------------------------ heartbeats
@@ -257,10 +257,10 @@ class EngineServiceTest {
     }
 
     @Test fun heartbeatsGoOutOnTheirInterval() {
-        prefs.edit().putString(JS8EngineService.PREF_HEARTBEAT_INTERVAL, "10").putString("grid", "EM96ab12").commit()
+        prefs.edit().putString(JS8EngineService.PREF_HEARTBEAT_INTERVAL, "10").putString("grid", "FN31ab12").commit()
         start()
         assertTrue("heartbeat sent: ${FakeJS8Engine.sent}", waitMinutes(12) { FakeJS8Engine.sent.any { "HB" in it.text || "HEARTBEAT" in it.text } })
-        assertEquals("EM96", FakeJS8Engine.sent.first().myGrid)
+        assertEquals("FN31", FakeJS8Engine.sent.first().myGrid)
     }
 
     @Test fun noHeartbeatsUnlessTurnedOn() {

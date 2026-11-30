@@ -20,7 +20,7 @@ class CotTest {
 
     @Test
     fun salutReportBecomesMagentaSpotMapWithFullRemarks() {
-        val r = Reports.parse("#SALUTE S:4 A:LINE AT FUEL STATION L:17SNU12345678 U:CIVILIANS T:181320Z E:CARS")!!
+        val r = Reports.parse("#SALUTE S:4 A:LINE AT FUEL STATION L:18SUJ12345678 U:CIVILIANS T:181320Z E:CARS")!!
         val p = Cot.reportPoint(r, "KX4ABC", r.location!!, now - 60_000, 42L, 24 * 3_600_000L, now)
         val e = parse(Cot.xml(p, now))
         assertEquals("event", e.tagName)
@@ -58,14 +58,14 @@ class CotTest {
 
     @Test
     fun precisionFollowsWhatWasSent() {
-        assertEquals(70_710.0, Cot.ceFor("17SNU"), 1.0)          // 100 km square
-        assertEquals(7.071, Cot.ceFor("17S NU 1234 5678"), 0.01)
-        assertEquals(0.7071, Cot.ceFor("17SNU1234567890"), 0.001)
+        assertEquals(70_710.0, Cot.ceFor("18SUJ"), 1.0)          // 100 km square
+        assertEquals(7.071, Cot.ceFor("18S UJ 1234 5678"), 0.01)
+        assertEquals(0.7071, Cot.ceFor("18SUJ1234567890"), 0.001)
         assertTrue(Cot.ceFor("EM12") in 100_000.0..120_000.0)     // 1° × 2° at 32 N: ~111 × 188 km
         assertTrue(Cot.ceFor("EM12KX") in 2_500.0..5_000.0)
         assertEquals(10.0, Cot.ceFor("32.7767,-96.7970"), 0.0)
         assertEquals(9_999_999.0, Cot.ceFor("SOMEWHERE"), 0.0)
-        assertEquals("±7 m", Cot.precisionText("17SNU12345678"))
+        assertEquals("±7 m", Cot.precisionText("18SUJ12345678"))
     }
 
     @Test

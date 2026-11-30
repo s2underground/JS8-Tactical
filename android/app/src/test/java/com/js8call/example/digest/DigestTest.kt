@@ -58,10 +58,10 @@ class DigestTest {
 
     @Test
     fun aNewsBulletinMentioningCasualtyInPassingIsNotDistress() {
-        // 11-30: K9DGY's news roll-up was flagged for "property and casualty insurer".
+        // 11-30: a news roll-up heard on air was flagged for "property and casualty insurer".
         val news = "NEWS: STATE FARM, THE LARGEST PERSONAL PROPERTY AND CASUALTY INSURER IN THE US, " +
             "SAYS IT WILL RAISE HOMEOWNER RATES AGAIN NEXT YEAR ACROSS MOST STATES"
-        val d = DigestBuilder.build(input(listOf(msg("K9DGY", "@ALLCALL", news, 0.5))))
+        val d = DigestBuilder.build(input(listOf(msg("W9NWS", "@ALLCALL", news, 0.5))))
         assertTrue(d.sections[0].lines.toString(), d.sections[0].lines.isEmpty())
     }
 
@@ -84,8 +84,8 @@ class DigestTest {
     @Test
     fun answersToMyQueriesNeedNoReply() {
         val d = DigestBuilder.build(input(listOf(
-            msg("KD8SKZ", "KX4ME", "GRID EN90QK", 1.0),
-            msg("KD8SKZ", "KX4ME", "HEARTBEAT SNR -19", 1.2),
+            msg("KD8ABC", "KX4ME", "GRID FN42KJ", 1.0),
+            msg("KD8ABC", "KX4ME", "HEARTBEAT SNR -19", 1.2),
             msg("W5EEE", "KX4ME", "GRID?", 0.5),                 // a question still waits for us
         )))
         val forYou = d.sections[1].lines
@@ -144,31 +144,31 @@ class DigestTest {
     fun smartSections() {
         val long = "QST BIO H5N1 CATTLE MOVEMENT USDA SEQUENCING LINKS WA DAIRY H5N1 TO LIKELY ID CATTLE MOVEMENT ROUTE UNCONFIRMED"
         val messages = listOf(
-            msg("K9DGY", "@GHOSTNET", long, 2.0),
-            msg("N0DDK", "@GHOSTNET", "#CHECKIN N0DDK EM83 GREEN", 1.5),
-            msg("WK8D", "@GHOSTNET", "HELLO NET", 1.4),
-            msg("N0DDK", "K9DGY", "ACK", 1.0),
-            msg("K9DGY", "N0DDK", "RR TNX", 0.9),
-            msg("K9DGY", "N0DDK", "73", 0.8),
-            msg("WK8D", "@HB", "HEARTBEAT EM78", 0.5),
+            msg("W9NWS", "@GHOSTNET", long, 2.0),
+            msg("N0XYZ", "@GHOSTNET", "#CHECKIN N0XYZ EM83 GREEN", 1.5),
+            msg("W8ABC", "@GHOSTNET", "HELLO NET", 1.4),
+            msg("N0XYZ", "W9NWS", "ACK", 1.0),
+            msg("W9NWS", "N0XYZ", "RR TNX", 0.9),
+            msg("W9NWS", "N0XYZ", "73", 0.8),
+            msg("W8ABC", "@HB", "HEARTBEAT EM78", 0.5),
         )
-        val activity = listOf(5.0, 4.5, 4.0, 3.5).map { DigestBuilder.Activity("AD8IM", now - (it * h).toLong()) } +
-            listOf(0.3, 0.2, 0.1).map { DigestBuilder.Activity("KD8SKZ", now - (it * h).toLong()) }
+        val activity = listOf(5.0, 4.5, 4.0, 3.5).map { DigestBuilder.Activity("AB8CD", now - (it * h).toLong()) } +
+            listOf(0.3, 0.2, 0.1).map { DigestBuilder.Activity("KD8ABC", now - (it * h).toLong()) }
         val heardMe = listOf(
-            DigestBuilder.HeardMe("KD8SKZ", -3, now - h, "EN90"),
-            DigestBuilder.HeardMe("N0DDK", -15, now - 2 * h, "EM83"),
+            DigestBuilder.HeardMe("KD8ABC", -3, now - h, "EN90"),
+            DigestBuilder.HeardMe("N0XYZ", -15, now - 2 * h, "EM83"),
             DigestBuilder.HeardMe("OLD1", -5, now - 30 * h, null),
         )
         val d = DigestBuilder.build(input(messages).copy(activity = activity, heardMe = heardMe))
 
-        assertTrue(section(d, "Bulletins and long messages").lines.single().text.startsWith("K9DGY → @GHOSTNET: QST BIO"))
+        assertTrue(section(d, "Bulletins and long messages").lines.single().text.startsWith("W9NWS → @GHOSTNET: QST BIO"))
         val net = section(d, "Nets and groups").lines.single()
         assertEquals("@GHOSTNET: 3 stations, 3 messages, 1 check-in", net.text)
-        assertEquals("K9DGY ↔ N0DDK", section(d, "Who's working whom").lines.single().text)
-        assertEquals(listOf("AD8IM"), section(d, "Gone quiet").lines.map { it.text })
+        assertEquals("N0XYZ ↔ W9NWS", section(d, "Who's working whom").lines.single().text)
+        assertEquals(listOf("AB8CD"), section(d, "Gone quiet").lines.map { it.text })
         val heard = section(d, "Who heard you").lines.map { it.text }
         assertEquals("2 stations reported hearing you", heard[0])
-        assertEquals("Strongest: KD8SKZ", heard[1])
+        assertEquals("Strongest: KD8ABC", heard[1])
         assertTrue(heard.any { it.startsWith("Farthest:") })
     }
 }

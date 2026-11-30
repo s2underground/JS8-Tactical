@@ -23,7 +23,7 @@ class RollupStressTest {
     }
 
     private val words = listOf("CHECKIN", "QRV", "WX CLEAR", "NET CONTROL", "POWER OUT", "ROAD OPEN", "73", "SNR -12",
-        "GRID EM96", "ALL GOOD", "RELAY", "STANDBY", "TRAFFIC", "SITREP GREEN", "ACK", "HEARING KN4XYZ")
+        "GRID FN31", "ALL GOOD", "RELAY", "STANDBY", "TRAFFIC", "SITREP GREEN", "ACK", "HEARING KN4XYZ")
 
     /** One message as JS8-like frames: header frame, then 0–5 data frames, the last one flagged. */
     private fun message(rnd: Random, sender: String): List<Pair<String, Int>> {

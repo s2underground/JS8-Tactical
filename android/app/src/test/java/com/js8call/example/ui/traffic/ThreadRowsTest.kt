@@ -38,7 +38,7 @@ class ThreadRowsTest {
     @Before fun clean() = AppScreens.resetSingletons()
 
     private fun screen(block: (ActivityScenario<MainActivity>, View) -> Unit) {
-        prefs.edit().putString("callsign", "N0CALL").putString("grid", "EM96").commit()
+        prefs.edit().putString("callsign", "N0CALL").putString("grid", "FN31").commit()
         AppScreens.withApp { s ->
             // Frames that arrive while the saved history loads wait for it; let it finish first.
             AppScreens.idleUntil(5_000) { traffic.historyLoaded.value == true }

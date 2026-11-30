@@ -37,7 +37,7 @@ class MonitorDecodesTest {
 
     @Before fun clean() {
         AppScreens.resetSingletons()
-        PreferenceManager.getDefaultSharedPreferences(app).edit().putString("callsign", "N0CALL").putString("grid", "EM96").commit()
+        PreferenceManager.getDefaultSharedPreferences(app).edit().putString("callsign", "N0CALL").putString("grid", "FN31").commit()
     }
 
     private fun monitor(block: (ActivityScenario<MainActivity>, View) -> Unit) = AppScreens.withApp { s ->

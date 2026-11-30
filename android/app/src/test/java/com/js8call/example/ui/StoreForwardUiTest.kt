@@ -34,7 +34,7 @@ class StoreForwardUiTest {
 
     @Before fun setUp() {
         AppScreens.resetSingletons()
-        prefs.edit().putString("callsign", "N0CALL").putString("grid", "EM96").commit()
+        prefs.edit().putString("callsign", "N0CALL").putString("grid", "FN31").commit()
     }
 
     private fun screen(s: ActivityScenario<MainActivity>): Fragment {

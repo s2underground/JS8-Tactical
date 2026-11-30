@@ -51,7 +51,7 @@ class TrafficScreenTest {
     }
 
     private fun screen(callsign: String? = "N0CALL", block: (ActivityScenario<MainActivity>, View) -> Unit) {
-        prefs.edit().putString("callsign", callsign.orEmpty()).putString("grid", "EM96").commit()
+        prefs.edit().putString("callsign", callsign.orEmpty()).putString("grid", "FN31").commit()
         AppScreens.withApp { s ->
             traffic.loadDemo()
             idle()

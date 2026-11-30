@@ -113,7 +113,7 @@ class SettingsScreenTest {
      * no callsign, no grid finer than 4 characters (the maintainer's rule: no PII in bug reports).
      */
     @Test fun sharedDiagnosticsHaveNoCallsignOrFineGrid() = AppScreens.withApp { s ->
-        prefs.edit().putString("callsign", "KN4XYZ").putString("grid", "EM96ab12").commit()
+        prefs.edit().putString("callsign", "KN4XYZ").putString("grid", "FN31ab12").commit()
         TrafficViewModel.of(app).loadDemo()
         idle()
         settings(s).findPreference<Preference>("diagnostics_share")!!.performClick()
@@ -131,7 +131,7 @@ class SettingsScreenTest {
         } else send.getStringExtra(Intent.EXTRA_TEXT)!!
         assertTrue(text, text.contains("Personal details removed"))
         assertFalse("callsign in the report", text.contains("KN4XYZ"))
-        assertFalse("fine grid in the report", text.contains("EM96ab", ignoreCase = true))
-        assertTrue("4-character grid kept", text.contains("EM96"))
+        assertFalse("fine grid in the report", text.contains("FN31pr", ignoreCase = true))
+        assertTrue("4-character grid kept", text.contains("FN31"))
     }
 }

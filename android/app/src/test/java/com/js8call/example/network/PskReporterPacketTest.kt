@@ -8,7 +8,7 @@ import java.nio.ByteBuffer
 
 /** Decodes the packets PskReporterPacket builds, field by field, against the IPFIX layout. */
 class PskReporterPacketTest {
-    private val station = PskReporterPacket.Station("N0CALL", "EM96", "JS8-Tactical test", "dipole")
+    private val station = PskReporterPacket.Station("N0CALL", "FN31", "JS8-Tactical test", "dipole")
     private val spot = PskReporterPacket.Spot("K1ABC", "FN42", -12, 14_079_250, "JS8", 1_764_000_000)
 
     private class Reader(bytes: ByteArray) {
@@ -60,7 +60,7 @@ class PskReporterPacketTest {
         assertEquals(7, sender.u16()) // fields in a spot record
 
         val rx = Reader(s[2].second)
-        assertEquals(listOf("N0CALL", "EM96", "JS8-Tactical test", "dipole"), List(4) { rx.str() })
+        assertEquals(listOf("N0CALL", "FN31", "JS8-Tactical test", "dipole"), List(4) { rx.str() })
 
         val tx = Reader(s[3].second)
         for ((call, snr, f) in listOf(Triple("K1ABC", -12, 14_079_250L), Triple("W1AW", 5, 7_078_000L))) {

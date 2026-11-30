@@ -3,7 +3,7 @@ package com.js8call.example.reports
 /**
  * Structured reports sent as one compact, human-readable JS8 line:
  *
- *     #SALUTE S:4 A:LINE AT FUEL STATION L:17S NU 1234 5678 U:CIVILIANS T:181320Z E:CARS
+ *     #SALUTE S:4 A:LINE AT FUEL STATION L:18S UJ 1234 5678 U:CIVILIANS T:181320Z E:CARS
  *
  * Stock JS8Call users read it as plain text; this app parses it back into
  * fields for the report card, the map and ATAK. Keys are one or two letters

@@ -41,7 +41,7 @@ class SettingsActionsTest {
 
     @Before fun setUp() {
         AppScreens.resetSingletons()
-        prefs.edit().putString("callsign", "N0CALL").putString("grid", "EM96").commit()
+        prefs.edit().putString("callsign", "N0CALL").putString("grid", "FN31").commit()
     }
 
     private fun settings(s: ActivityScenario<MainActivity>) = AppScreens.open(s, R.id.navigation_settings) as PreferenceFragmentCompat
@@ -64,7 +64,7 @@ class SettingsActionsTest {
         shadowOf(lm).setProviderEnabled(LocationManager.GPS_PROVIDER, true)
         shadowOf(lm).simulateLocation(fix(0.0, 0.0, ageMs = 60 * 60_000L)) // an hour old: not used
         useGps(settings(s))
-        assertEquals("EM96", prefs.getString("grid", null))
+        assertEquals("FN31", prefs.getString("grid", null))
         shadowOf(lm).simulateLocation(fix(40.7128, -74.0060))
         idle()
         assertTrue(prefs.getString("grid", null)!!, prefs.getString("grid", null)!!.startsWith("FN20"))
@@ -77,7 +77,7 @@ class SettingsActionsTest {
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(21))
         shadowOf(lm).simulateLocation(fix(40.7128, -74.0060))
         idle()
-        assertEquals("the late fix is ignored", "EM96", prefs.getString("grid", null))
+        assertEquals("the late fix is ignored", "FN31", prefs.getString("grid", null))
     }
 
     @Test fun noLocationProviderSaysSo() = AppScreens.withApp { s ->
@@ -85,7 +85,7 @@ class SettingsActionsTest {
         shadowOf(lm).setProviderEnabled(LocationManager.GPS_PROVIDER, false)
         shadowOf(lm).setProviderEnabled(LocationManager.NETWORK_PROVIDER, false)
         useGps(settings(s))
-        assertEquals("EM96", prefs.getString("grid", null))
+        assertEquals("FN31", prefs.getString("grid", null))
     }
 
     @Test fun pickingAnSdrOrUvProRigGivesAHint() = AppScreens.withApp { s ->

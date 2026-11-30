@@ -22,7 +22,7 @@ class AiPromptTest {
     fun sampleFitsComfortably() {
         val (digest, msgs) = AiPrompt.SAMPLE
         val p = AiPrompt.user(digest, msgs)
-        assertTrue(p.contains("KC2EFG") && p.contains("to @GHOSTNET"))
+        assertTrue(p.contains("KC2ABC") && p.contains("to @GHOSTNET"))
         assertFalse(p.contains("left out"))
     }
 }
@@ -37,17 +37,17 @@ class AiPromptCleanTest {
 
     @Test
     fun bulletinFramingRemovedAndKeysIgnorePunctuation() {
-        val body = "K9DGY: @GHOSTNET MSG ,V54,QST SUBSEA // PAKISTAN CABLE FAULT"
+        val body = "W9NWS: @GHOSTNET MSG ,V54,QST SUBSEA // PAKISTAN CABLE FAULT"
         org.junit.Assert.assertEquals("SUBSEA // PAKISTAN CABLE FAULT", AiPrompt.bulletinBody(body))
         org.junit.Assert.assertTrue(AiPrompt.bulletinUser(body).startsWith("Bulletin:\nSUBSEA // PAKISTAN CABLE FAULT\n\nIn one sentence"))
-        org.junit.Assert.assertEquals(AiPrompt.key(body), AiPrompt.key("k9dgy:  @ghostnet  msg, v54, qst subsea//pakistan cable fault"))
+        org.junit.Assert.assertEquals(AiPrompt.key(body), AiPrompt.key("w9nws:  @ghostnet  msg, v54, qst subsea//pakistan cable fault"))
         org.junit.Assert.assertNotEquals(AiPrompt.key(body), AiPrompt.key("OTHER TEXT"))
     }
 
     @Test
     fun echoDetection() {
-        val input = "K9DGY: @GHOSTNET MSG ,V54,QST SUBSEA // PAKISTAN CABLE FAULT [ML34] PAKISTAN S TELECOM REGULATOR CONFIRMED A FAULT IN THE SEA-ME-WE 5 UNDERSEA CABLE ~11KM OFFSHORE NEAR KARACHI."
-        org.junit.Assert.assertTrue(AiPrompt.isEcho("K9DGY: @GHOSTNET MSG ,V54,QST SUBSEA // PAKISTAN CABLE FAULT [ML34] PAKISTAN S TELECOM REGULATOR CONFIRMED A FAULT", input))
+        val input = "W9NWS: @GHOSTNET MSG ,V54,QST SUBSEA // PAKISTAN CABLE FAULT [ML34] PAKISTAN S TELECOM REGULATOR CONFIRMED A FAULT IN THE SEA-ME-WE 5 UNDERSEA CABLE ~11KM OFFSHORE NEAR KARACHI."
+        org.junit.Assert.assertTrue(AiPrompt.isEcho("W9NWS: @GHOSTNET MSG ,V54,QST SUBSEA // PAKISTAN CABLE FAULT [ML34] PAKISTAN S TELECOM REGULATOR CONFIRMED A FAULT", input))
         org.junit.Assert.assertFalse(AiPrompt.isEcho("Pakistan's regulator confirmed a fault on the SEA-ME-WE 5 cable off Karachi; about half the traffic was rerouted.", input))
         org.junit.Assert.assertFalse(AiPrompt.isEcho("Short.", input))
     }

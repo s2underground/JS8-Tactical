@@ -47,7 +47,7 @@ class ReportsScreenTest {
 
     @Before fun clean() {
         AppScreens.resetSingletons()
-        PreferenceManager.getDefaultSharedPreferences(app).edit().putString("callsign", "N0CALL").putString("grid", "EM96").commit()
+        PreferenceManager.getDefaultSharedPreferences(app).edit().putString("callsign", "N0CALL").putString("grid", "FN31").commit()
     }
 
     /** Lets the editor's save-as-you-type (debounced) happen. */

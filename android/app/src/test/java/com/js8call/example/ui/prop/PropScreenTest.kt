@@ -53,7 +53,7 @@ class PropScreenTest {
     private fun prop(block: (ActivityScenario<MainActivity>, View) -> Unit) {
         // Space weather as if just fetched, so the screen doesn't go to NOAA over the network (it
         // refreshes data over 3 hours old). The far-future time can't read as old on the app's clock.
-        prefs.edit().putString("callsign", "N0CALL").putString("grid", "EM96")
+        prefs.edit().putString("callsign", "N0CALL").putString("grid", "FN31")
             .putFloat("swx_sfi", 120f).putFloat("swx_k", 2f).putString("swx_source", "NOAA")
             .putLong("swx_updated", Long.MAX_VALUE / 4).commit()
         AppScreens.withApp { s ->
