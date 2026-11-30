@@ -344,4 +344,66 @@ class EngineServiceTest {
         FakeJS8Engine.decode("KN4XYZ: N0CALL> ${signed("SNR? *DE* K3AAA")}", snr = -9, type = 0x2)
         assertTrue("reply: ${queuedReplies()}", settle(5_000) { queuedReplies().any { it != null && it.startsWith("KN4XYZ>K3AAA") && "SNR" in it } })
     }
+
+    // ------------------------------------------------------------------ Net Switcher and scheduled reports
+
+    /** A net on 40 m that runs now (UTC), Fast speed, heartbeats every 10 min; home is 20 m. */
+    private fun netOnNow() {
+        val m = ((System.currentTimeMillis() / 60_000L) % 1440).toInt()
+        val net = com.js8call.example.nets.NetSchedule.Net(
+            id = "n1", name = "Test net", dialHz = 7_078_000L, startMin = (m - 30 + 1440) % 1440, endMin = (m + 30) % 1440,
+            speed = JS8EngineService.SUBMODE_FAST, heartbeatMin = 10,
+        )
+        val store = com.js8call.example.nets.NetStore.of(app)
+        store.save(listOf(net), com.js8call.example.nets.NetSchedule.Home(dialHz = 14_078_000L))
+        store.enabled = true
+        prefs.edit().putString("last_frequency", "14078000").commit()
+    }
+
+    private fun netLog() = com.js8call.example.nets.NetStore.of(app).readLog().map { it.text }
+
+    @Test fun theNetSwitcherTunesTheRigWhenANetIsOn() {
+        netOnNow()
+        withRig { rig ->
+            assertTrue("switched: ${netLog()}", settle(20_000) { netLog().any { it.startsWith("On Test net") } })
+            assertTrue("rigctld got: ${rig.received}", settle(5_000) { rig.received.any { it.trim() == "F 7078000" } })
+            assertEquals(JS8EngineService.SUBMODE_FAST, prefs.getInt(JS8EngineService.PREF_TX_SUBMODE, -1))
+            assertEquals("10", prefs.getString(JS8EngineService.PREF_HEARTBEAT_INTERVAL, null))
+            assertEquals("7078000", prefs.getString("last_frequency", null))
+
+            // Turned by hand to another dial: the switcher steps back until the next change.
+            command(JS8EngineService.ACTION_SET_FREQUENCY) { putExtra(JS8EngineService.EXTRA_FREQUENCY_HZ, 3_578_000L) }
+            assertTrue("paused: ${netLog()}", settle(5_000) { netLog().any { it.startsWith("Paused: frequency changed by hand") } })
+            assertTrue(com.js8call.example.nets.NetStore.of(app).overrideUntilMs > System.currentTimeMillis())
+        }
+    }
+
+    @Test fun withoutRigControlTheNetSwitcherAsksTheOperator() {
+        netOnNow()
+        start()
+        assertTrue("switched: ${netLog()}", settle(20_000) { netLog().any { it.startsWith("On Test net") } })
+        assertTrue(netLog().toString(), netLog().any { "asked you to change it" in it })
+        val nm = app.getSystemService(android.app.NotificationManager::class.java)
+        assertTrue(shadowOf(nm).allNotifications.any { shadowOf(it).contentTitle?.toString()?.contains("7.078") == true })
+    }
+
+    @Test fun withTheNetSwitcherOffNothingChanges() {
+        netOnNow()
+        com.js8call.example.nets.NetStore.of(app).enabled = false
+        start()
+        settle(17_000)
+        assertTrue(netLog().isEmpty())
+        assertEquals("14078000", prefs.getString("last_frequency", null))
+    }
+
+    @Test fun aScheduledReportGoesOutWhenDue() {
+        val now = System.currentTimeMillis()
+        com.js8call.example.reports.ReportStore.of(app).put(com.js8call.example.reports.ReportDrafts.Draft(
+            id = "r1", kind = "SITREP", values = mapOf("S" to "GREEN"),
+            schedule = com.js8call.example.reports.ReportDrafts.Schedule(now - 1_000L), createdMs = now, updatedMs = now,
+        ))
+        start()
+        val q = { com.js8call.example.ui.TransmitViewModel.of(app).queue.value.orEmpty().map { it.message.text } + FakeJS8Engine.sent.map { it.text } }
+        assertTrue("queued: ${q()}", settle(20_000) { q().any { "#SITREP S:GREEN" in it } })
+    }
 }
