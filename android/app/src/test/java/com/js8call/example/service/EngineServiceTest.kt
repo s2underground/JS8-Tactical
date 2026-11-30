@@ -376,7 +376,8 @@ class EngineServiceTest {
             assertEquals("7078000", prefs.getString("last_frequency", null))
 
             // Turned by hand to another dial: the switcher steps back until the next change.
-            command(JS8EngineService.ACTION_SET_FREQUENCY) { putExtra(JS8EngineService.EXTRA_FREQUENCY_HZ, 3_578_000L) }
+            // (as the band picker does: it saves the dial, and the service follows the setting)
+            prefs.edit().putString("last_frequency", "3578000").commit()
             assertTrue("paused: ${netLog()}", settle(5_000) { netLog().any { it.startsWith("Paused: frequency changed by hand") } })
             assertTrue(com.js8call.example.nets.NetStore.of(app).overrideUntilMs > System.currentTimeMillis())
         }
