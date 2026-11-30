@@ -40,6 +40,8 @@ class QueueSheetTest {
         val rv = root.findViewById<RecyclerView>(R.id.queue_list)
         @Suppress("UNCHECKED_CAST")
         val adapter = rv.adapter as RecyclerView.Adapter<RecyclerView.ViewHolder>
+        // The list works out changes on a background thread: wait until it shows the queue.
+        AppScreens.idleUntil(3_000) { adapter.itemCount == tx.queue.value.orEmpty().size }
         return (0 until adapter.itemCount).map { i ->
             val h = adapter.createViewHolder(FrameLayout(root.context), adapter.getItemViewType(i))
             adapter.bindViewHolder(h, i)
