@@ -79,10 +79,43 @@ def main(path):
     print()
     print("| File | Not covered | Coverage |")
     print("|---|---:|---:|")
-    for (n, src), (c, m) in sorted(files.items(), key=lambda kv: -kv[1][1])[:40]:
+    top = sorted(files.items(), key=lambda kv: -kv[1][1])[:40]
+    for (n, src), (c, m) in top:
         print(f"| {n}.{src} | {m} | {pct(c, m):.1f}% |")
     print()
     print("</details>")
+    print()
+    print("<details><summary>Lines not covered in the top 12 files</summary>")
+    print()
+    for (n, src), _ in top[:12]:
+        print(f"- {n}.{src}: {', '.join(missed_ranges(root, n, src))}")
+    print()
+    print("</details>")
+
+
+def missed_ranges(root, package, source):
+    """Line numbers with instructions none of which ran, as ranges ("120-135")."""
+    for pkg in root.findall("package"):
+        if pkg.get("name").replace("/", ".") != package:
+            continue
+        for sf in pkg.findall("sourcefile"):
+            if sf.get("name") != source:
+                continue
+            lines = sorted(int(l.get("nr")) for l in sf.findall("line")
+                           if int(l.get("mi", 0)) > 0 and int(l.get("ci", 0)) == 0)
+            out, start, prev = [], None, None
+            for nr in lines:
+                if start is None:
+                    start = prev = nr
+                elif nr == prev + 1:
+                    prev = nr
+                else:
+                    out.append(f"{start}" if start == prev else f"{start}-{prev}")
+                    start = prev = nr
+            if start is not None:
+                out.append(f"{start}" if start == prev else f"{start}-{prev}")
+            return out
+    return []
 
 
 if __name__ == "__main__":
