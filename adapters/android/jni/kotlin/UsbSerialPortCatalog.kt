@@ -35,7 +35,5 @@ object UsbSerialPortCatalog {
         return "$driverName $vid:$pid (id ${device.deviceId})"
     }
 
-    private fun toHex(value: Int): String {
-        return value.toString(16).uppercase().padStart(4, '0')
-    }
+    private fun toHex(value: Int): String = value.toString(16).uppercase().padStart(4, '0')
 }

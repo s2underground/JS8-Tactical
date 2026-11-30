@@ -41,7 +41,7 @@ class MonitorViewModel(application: Application) : AndroidViewModel(application)
         val running = com.js8call.example.service.JS8EngineService.engineRunning
         _status.value = MonitorStatus(
             state = if (running) EngineState.RUNNING else EngineState.STOPPED,
-            txOffsetHz = com.js8call.example.service.TxOffsets.txOffset(getApplication()),
+            txOffsetHz = com.js8call.example.service.TxOffsets.txOffset(getApplication())
         )
         _isRunning.value = running
     }
@@ -142,9 +142,7 @@ class MonitorViewModel(application: Application) : AndroidViewModel(application)
     /**
      * Get the current TX offset frequency in Hz.
      */
-    fun getTxOffset(): Float {
-        return _txOffsetHz.value ?: 1500f
-    }
+    fun getTxOffset(): Float = _txOffsetHz.value ?: 1500f
 
     fun getWaterfallRenderer(): WaterfallRenderer = waterfallRenderer
 

@@ -34,7 +34,10 @@ import org.robolectric.annotation.Config
 
 /** The net roster for a group: who checked in, who hasn't, and the optional net-control sends. */
 @RunWith(RobolectricTestRunner::class)
-@Config(instrumentedPackages = ["org.maplibre.android"], shadows = [ShadowMapLibre::class, ShadowMapView::class, ShadowOfflineManager::class])
+@Config(
+    instrumentedPackages = ["org.maplibre.android"],
+    shadows = [ShadowMapLibre::class, ShadowMapView::class, ShadowOfflineManager::class]
+)
 class NetScreenTest {
     private val app get() = ApplicationProvider.getApplicationContext<Application>()
     private val prefs get() = PreferenceManager.getDefaultSharedPreferences(app)
@@ -104,7 +107,8 @@ class NetScreenTest {
         val d = AppScreens.dialog()
         AppScreens.find<EditText>(d.window!!.decorView).single().setText("  ")
         AppScreens.press(d, DialogInterface.BUTTON_POSITIVE)
-        Thread.sleep(200); idle()
+        Thread.sleep(200)
+        idle()
         assertTrue(queued.isEmpty())
     }
 

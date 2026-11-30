@@ -33,7 +33,10 @@ import org.robolectric.shadows.ShadowPopupMenu
 
 /** A conversation's compose bar: Enter sends, commands from the menu, MSG, the queue chip, unsent bubbles. */
 @RunWith(RobolectricTestRunner::class)
-@Config(instrumentedPackages = ["org.maplibre.android"], shadows = [ShadowMapLibre::class, ShadowMapView::class, ShadowOfflineManager::class])
+@Config(
+    instrumentedPackages = ["org.maplibre.android"],
+    shadows = [ShadowMapLibre::class, ShadowMapView::class, ShadowOfflineManager::class]
+)
 class ConversationComposeTest {
     private val app get() = ApplicationProvider.getApplicationContext<Application>()
     private val tx get() = TransmitViewModel.of(app)
@@ -76,7 +79,8 @@ class ConversationComposeTest {
         val input = v.findViewById<EditText>(R.id.compose_input)
         input.setText("ünïcödé ✓")
         v.findViewById<View>(R.id.send_button).performClick()
-        Thread.sleep(200); idle()
+        Thread.sleep(200)
+        idle()
         assertTrue(queued.isEmpty())
         assertEquals("kept for editing", "ünïcödé ✓", input.text.toString())
     }
@@ -90,7 +94,8 @@ class ConversationComposeTest {
 
     @Test fun msgStoresTheTypedText() = thread { _, v ->
         pickCommand(v, R.id.cmd_msg) // nothing typed: a prompt, nothing sent
-        Thread.sleep(200); idle()
+        Thread.sleep(200)
+        idle()
         assertTrue(queued.isEmpty())
         v.findViewById<EditText>(R.id.compose_input).setText("call me at 1800")
         pickCommand(v, R.id.cmd_msg)

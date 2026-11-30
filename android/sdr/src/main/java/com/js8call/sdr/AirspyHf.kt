@@ -43,10 +43,15 @@ class AirspyHf private constructor(private var handle: Long) : SdrReceiver {
         }
 
         @JvmStatic private external fun nativeOpen(fd: Int): Long
+
         @JvmStatic private external fun nativeDescribe(h: Long): String
+
         @JvmStatic private external fun nativeTune(h: Long, dialHz: Long): Int
+
         @JvmStatic private external fun nativeRun(h: Long, listener: SdrReceiver.AudioListener): Int
+
         @JvmStatic private external fun nativeCancel(h: Long)
+
         @JvmStatic private external fun nativeClose(h: Long)
     }
 }

@@ -22,10 +22,14 @@ object OnAirTextFuzz {
     fun fuzzerTestOneInput(d: FuzzedDataProvider) {
         // The station's own locator, 8 characters as GPS fills it, in any case.
         val grid8 = buildString {
-            append(LETTERS[d.consumeInt(0, 17)]); append(LETTERS[d.consumeInt(0, 17)])
-            append(d.consumeInt(0, 9)); append(d.consumeInt(0, 9))
-            append(SUB[d.consumeInt(0, 23)]); append(SUB[d.consumeInt(0, 23)])
-            append(d.consumeInt(0, 9)); append(d.consumeInt(0, 9))
+            append(LETTERS[d.consumeInt(0, 17)])
+            append(LETTERS[d.consumeInt(0, 17)])
+            append(d.consumeInt(0, 9))
+            append(d.consumeInt(0, 9))
+            append(SUB[d.consumeInt(0, 23)])
+            append(SUB[d.consumeInt(0, 23)])
+            append(d.consumeInt(0, 9))
+            append(d.consumeInt(0, 9))
         }.let { if (d.consumeBoolean()) it.uppercase() else it }
         val gps = d.consumeBoolean()
         val myGrid = if (gps) grid8 else d.consumeString(10)

@@ -1,11 +1,11 @@
 package com.js8call.example.ui.traffic
 
 import com.js8call.example.rollup.RollupEngine
+import java.io.File
+import java.nio.file.Files
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
-import java.nio.file.Files
 
 class TrafficHistoryTest {
 
@@ -64,7 +64,9 @@ class TrafficHistoryTest {
 class TrafficHistoryDialTest {
     @org.junit.Test fun dialIsKeptAndOldLinesLoadWithoutIt() {
         val f = com.js8call.example.rollup.RollupEngine.Frame(150000, 1450f, 1, "KN4XYZ: @HB HEARTBEAT EM73", -10, 0, 1_000L)
-        val withDial = TrafficHistory.decode(TrafficHistory.encode(TrafficHistory.Entry.Frame(f, 14_078_000L))) as TrafficHistory.Entry.Frame
+        val withDial = TrafficHistory.decode(
+            TrafficHistory.encode(TrafficHistory.Entry.Frame(f, 14_078_000L))
+        ) as TrafficHistory.Entry.Frame
         org.junit.Assert.assertEquals(14_078_000L, withDial.dialHz)
         org.junit.Assert.assertEquals("KN4XYZ: @HB HEARTBEAT EM73", withDial.frame.text)
         val old = TrafficHistory.decode(TrafficHistory.encode(TrafficHistory.Entry.Frame(f))) as TrafficHistory.Entry.Frame

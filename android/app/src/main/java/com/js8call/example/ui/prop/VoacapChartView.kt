@@ -17,17 +17,26 @@ import com.js8call.voacap.Voacap
  * cell coloured by reliability like the band chart (green likely, amber possible, red marginal,
  * blank closed). The current hour is outlined; tap a cell to read it.
  */
-class VoacapChartView @JvmOverloads constructor(
-    context: Context, attrs: AttributeSet? = null,
-) : View(context, attrs) {
+class VoacapChartView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
 
     var prediction: Voacap.Prediction? = null
-        set(value) { field = value; invalidate() }
+        set(value) {
+            field = value
+            invalidate()
+        }
+
     /** Bands in the prediction, any order; drawn highest first. */
     var bands: List<Band> = emptyList()
-        set(value) { field = value.sortedByDescending { it.mhz }; requestLayout(); invalidate() }
+        set(value) {
+            field = value.sortedByDescending { it.mhz }
+            requestLayout()
+            invalidate()
+        }
     var nowHourUtc: Int = -1
-        set(value) { field = value; invalidate() }
+        set(value) {
+            field = value
+            invalidate()
+        }
     var onCellTapped: ((Band, Int) -> Unit)? = null
 
     private var picked: Pair<Band, Int>? = null
@@ -39,18 +48,26 @@ class VoacapChartView @JvmOverloads constructor(
     private val gap = 1 * d
 
     private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = context.getColor(R.color.tac_text); textSize = 12 * d; typeface = Typeface.MONOSPACE
+        color = context.getColor(R.color.tac_text)
+        textSize = 12 * d
+        typeface = Typeface.MONOSPACE
     }
     private val dim = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = context.getColor(R.color.tac_text_quiet); textSize = 10 * d; textAlign = Paint.Align.CENTER
+        color = context.getColor(R.color.tac_text_quiet)
+        textSize = 10 * d
+        textAlign = Paint.Align.CENTER
     }
     private val empty = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x14FFFFFF }
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE; strokeWidth = 1.5f * d; color = context.getColor(R.color.tac_accent)
+        style = Paint.Style.STROKE
+        strokeWidth = 1.5f * d
+        color = context.getColor(R.color.tac_accent)
     }
     private val pick = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE; strokeWidth = 2 * d; color = context.getColor(R.color.tac_text)
+        style = Paint.Style.STROKE
+        strokeWidth = 2 * d
+        color = context.getColor(R.color.tac_text)
     }
     private val rect = RectF()
 
@@ -72,7 +89,12 @@ class VoacapChartView @JvmOverloads constructor(
                 rect.set(labelW + h * cw + gap, top + gap, labelW + (h + 1) * cw - gap, top + rowH - gap)
                 val r = p?.cell(h, band.mhz)?.reliability?.toFloat()
                 val c = if (r == null) 0 else PropagationFragment.colorFor(r)
-                if (c == 0) canvas.drawRect(rect, empty) else { fill.color = c; canvas.drawRect(rect, fill) }
+                if (c == 0) {
+                    canvas.drawRect(rect, empty)
+                } else {
+                    fill.color = c
+                    canvas.drawRect(rect, fill)
+                }
                 if (h == nowHourUtc) canvas.drawRect(rect, ring)
                 if (picked?.first == band && picked?.second == h) canvas.drawRect(rect, pick)
             }

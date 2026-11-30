@@ -15,7 +15,7 @@ android {
     ndkVersion = (findProperty("js8.ndkVersion") as String?) ?: "28.2.13676358"
 
     defaultConfig {
-        minSdk = 26  // Android 8.0 (required for Oboe)
+        minSdk = 26 // Android 8.0 (required for Oboe)
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles("consumer-rules.pro")
@@ -101,7 +101,6 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-
 
     // Package native libraries
     packaging {

@@ -29,12 +29,40 @@ object HeldBookFuzz {
                     posts.removeAll { id -> book.held.firstOrNull { it.id == id }?.let { !Held.kept(it, now) } ?: true }
                     book.add(Held(0, call, d.pickValue(CALLS), d.consumeAsciiString(20), now, Held.Kind.RELAY), now)
                 }
-                2 -> posts += book.add(Held(0, call, "N0CALL", "POST", now, Held.Kind.POSTED, expiresMs = if (d.consumeBoolean()) null else now + d.consumeLong(0, 1_000_000)), now).id
+
+                2 ->
+                    posts +=
+                        book.add(
+                            Held(
+                                0,
+                                call,
+                                "N0CALL",
+                                "POST",
+                                now,
+                                Held.Kind.POSTED,
+                                expiresMs = if (d.consumeBoolean()) {
+                                    null
+                                } else {
+                                    now +
+                                        d.consumeLong(0, 1_000_000)
+                                }
+                            ),
+                            now
+                        ).id
+
                 3 -> book.held.randomOrNull(d)?.let { book.markSent(it.id, call, now) }
-                4 -> book.held.randomOrNull(d)?.let { book.delete(it.id); posts -= it.id }
+
+                4 -> book.held.randomOrNull(d)?.let {
+                    book.delete(it.id)
+                    posts -= it.id
+                }
+
                 5 -> book.addWaiting(call, d.consumeInt(0, 50), now)
+
                 6 -> book.waiting.randomOrNull(d)?.let { book.markAsked(it.station, it.id, now) }
+
                 7 -> book.gotFrom(call, if (d.consumeBoolean()) null else d.consumeInt(0, 50))
+
                 8 -> {
                     book.prune(now)
                     posts.retainAll(book.held.map { it.id }.toSet()) // expired posts may go here

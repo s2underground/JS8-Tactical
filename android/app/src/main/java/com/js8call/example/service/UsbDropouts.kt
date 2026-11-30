@@ -18,6 +18,7 @@ import java.util.TimeZone
 object UsbDropouts {
     private const val FILE = "usb-dropouts.txt"
     private const val MAX_BYTES = 32 * 1024
+
     /** A dropout this soon after a send counts as "right after transmitting". */
     const val NEAR_TX_MS = 10_000L
 
@@ -80,8 +81,7 @@ object UsbDropouts {
     }
 
     /** The log for the diagnostic report. */
-    fun text(ctx: Context): String =
-        File(ctx.filesDir, FILE).takeIf { it.exists() }?.readText().orEmpty()
+    fun text(ctx: Context): String = File(ctx.filesDir, FILE).takeIf { it.exists() }?.readText().orEmpty()
 
     private fun append(ctx: Context, line: String) {
         runCatching {

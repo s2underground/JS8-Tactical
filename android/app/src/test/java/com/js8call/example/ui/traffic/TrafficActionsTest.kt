@@ -31,7 +31,10 @@ import org.robolectric.annotation.Config
 
 /** Traffic actions: the receiver switch with the radio's sound card missing, relays, watching a tag, MSG rules. */
 @RunWith(RobolectricTestRunner::class)
-@Config(instrumentedPackages = ["org.maplibre.android"], shadows = [ShadowMapLibre::class, ShadowMapView::class, ShadowOfflineManager::class])
+@Config(
+    instrumentedPackages = ["org.maplibre.android"],
+    shadows = [ShadowMapLibre::class, ShadowMapView::class, ShadowOfflineManager::class]
+)
 class TrafficActionsTest {
     private val app get() = ApplicationProvider.getApplicationContext<Application>()
     private val prefs get() = PreferenceManager.getDefaultSharedPreferences(app)
@@ -78,7 +81,11 @@ class TrafficActionsTest {
         switch.isChecked = true
         idle()
         // The receiver shows as on (as it would once started), then the operator turns it off.
-        s.onActivity { a -> androidx.lifecycle.ViewModelProvider(a)[com.js8call.example.ui.MonitorViewModel::class.java].updateState(com.js8call.example.model.EngineState.RUNNING) }
+        s.onActivity { a ->
+            androidx.lifecycle.ViewModelProvider(
+                a
+            )[com.js8call.example.ui.MonitorViewModel::class.java].updateState(com.js8call.example.model.EngineState.RUNNING)
+        }
         idle()
         startedServices()
         switch.isChecked = false
@@ -90,7 +97,9 @@ class TrafficActionsTest {
         shadowOf(app).denyPermissions(Manifest.permission.RECORD_AUDIO)
         v.findViewById<MaterialSwitch>(R.id.receiver_switch).isChecked = true
         idle()
-        s.onActivity { a -> assertTrue(shadowOf(a).lastRequestedPermission?.requestedPermissions?.contains(Manifest.permission.RECORD_AUDIO) == true) }
+        s.onActivity { a ->
+            assertTrue(shadowOf(a).lastRequestedPermission?.requestedPermissions?.contains(Manifest.permission.RECORD_AUDIO) == true)
+        }
     }
 
     @Test fun theRelayFinderOffersWhoCouldCarryAMessage() = screen { _, v ->
@@ -100,7 +109,13 @@ class TrafficActionsTest {
         idle()
         val d = AppScreens.dialog()
         val rows = AppScreens.find<TextView>(d.window!!.decorView)
-        assertTrue(rows.map { it.text.toString() }.toString(), rows.any { it.text.startsWith("Reaching KF4MNO") || it.text.contains("KF4MNO") })
+        assertTrue(
+            rows.map { it.text.toString() }.toString(),
+            rows.any {
+                it.text.startsWith("Reaching KF4MNO") ||
+                    it.text.contains("KF4MNO")
+            }
+        )
         val option = rows.firstOrNull { it.text.startsWith("via ") }
         if (option != null) {
             val relay = option.text.toString().removePrefix("via ").substringBefore(' ')

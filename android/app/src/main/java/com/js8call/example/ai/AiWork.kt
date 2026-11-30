@@ -29,8 +29,11 @@ object AiWork {
     private const val CHECK_FILE = "ai_checks.txt"
     const val PREF_DOUBLE_CHECK = "ai_double_check"
 
-    private val worker = Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "ai-work").apply { priority = Thread.MIN_PRIORITY + 1 } }
+    private val worker = Executors.newSingleThreadScheduledExecutor { r ->
+        Thread(r, "ai-work").apply { priority = Thread.MIN_PRIORITY + 1 }
+    }
     private val main = Handler(Looper.getMainLooper())
+
     // A Session holds only the application context (to unbind the isolated engine): no leak.
     @android.annotation.SuppressLint("StaticFieldLeak")
     private var session: LlamaBridge.Session? = null
@@ -45,11 +48,11 @@ object AiWork {
     enum class Check { PENDING, OK, FAILED, UNCLEAR, OFF }
 
     private val _checks = MutableLiveData(0)
+
     /** Bumped whenever a check finishes, so screens can redraw. */
     val checks: LiveData<Int> = _checks
 
-    fun doubleCheck(ctx: Context): Boolean =
-        PreferenceManager.getDefaultSharedPreferences(ctx).getBoolean(PREF_DOUBLE_CHECK, true)
+    fun doubleCheck(ctx: Context): Boolean = PreferenceManager.getDefaultSharedPreferences(ctx).getBoolean(PREF_DOUBLE_CHECK, true)
 
     private fun checkKey(message: String, claim: String): String {
         // SHA-256, 128 bits: see AiPrompt.key.
@@ -61,7 +64,10 @@ object AiWork {
     fun checkOf(ctx: Context, message: String, claim: String): Check {
         if (!doubleCheck(ctx)) return Check.OFF
         return when (checks(ctx)[checkKey(message, claim)]) {
-            "Y" -> Check.OK; "N" -> Check.FAILED; "?" -> Check.UNCLEAR; else -> Check.PENDING
+            "Y" -> Check.OK
+            "N" -> Check.FAILED
+            "?" -> Check.UNCLEAR
+            else -> Check.PENDING
         }
     }
 
@@ -94,13 +100,32 @@ object AiWork {
 
     /** Worker thread: ask the model, remember the answer. */
     private fun runCheck(ctx: Context, s: LlamaBridge.Session, message: String, claim: String) {
-        val raw = s.generate(AiPrompt.CHECK_SYSTEM, AiPrompt.checkUser(message, claim), 3, 0f) { RadioGate.awaitQuiet(); true }
+        val raw = s.generate(AiPrompt.CHECK_SYSTEM, AiPrompt.checkUser(message, claim), 3, 0f) {
+            RadioGate.awaitQuiet()
+            true
+        }
         val v = AiPrompt.verdict(raw)
-        Log.i(TAG, "check: ${when (v) { true -> "supported"; false -> "NOT supported"; null -> "unclear (\"${raw.trim().take(20)}\")" }} in ${s.stats().let { it.promptMs + it.genMs }} ms")
-        storeCheck(ctx, checkKey(message, claim), when (v) { true -> "Y"; false -> "N"; null -> "?" })
+        Log.i(
+            TAG,
+            "check: ${when (v) {
+                true -> "supported"
+                false -> "NOT supported"
+                null -> "unclear (\"${raw.trim().take(20)}\")"
+            }} in ${s.stats().let { it.promptMs + it.genMs }} ms"
+        )
+        storeCheck(
+            ctx,
+            checkKey(message, claim),
+            when (v) {
+                true -> "Y"
+                false -> "N"
+                null -> "?"
+            }
+        )
     }
 
     private val _bulletins = MutableLiveData<Map<String, String>>(emptyMap())
+
     /** Bulletin key ([AiPrompt.key]) → one-line summary. */
     val bulletins: LiveData<Map<String, String>> = _bulletins
 
@@ -123,8 +148,14 @@ object AiWork {
     /** Plain-text AI status for the diagnostics report. */
     fun diagnostics(ctx: Context): String = buildString {
         append("enabled = ${AiModels.enabled(ctx)}\n")
-        append("engine = ${if (LlamaBridge.available) "isolated process" else "not available"}${LlamaBridge.loadError?.let { " (last error: $it)" }.orEmpty()}\n")
-        append("process ABI = ${if (android.os.Process.is64Bit()) "64-bit" else "32-bit"} · device ${android.os.Build.SUPPORTED_ABIS.joinToString()}\n")
+        append(
+            "engine = ${if (LlamaBridge.available) "isolated process" else "not available"}${LlamaBridge.loadError?.let {
+                " (last error: $it)"
+            }.orEmpty()}\n"
+        )
+        append(
+            "process ABI = ${if (android.os.Process.is64Bit()) "64-bit" else "32-bit"} · device ${android.os.Build.SUPPORTED_ABIS.joinToString()}\n"
+        )
         AiModels.ALL.forEach { m ->
             val f = AiModels.file(ctx, m)
             append("${m.id}: ${if (f.isFile) "${f.length()} bytes" else "no file"} · ready = ${AiModels.ready(ctx, m)}\n")
@@ -139,10 +170,9 @@ object AiWork {
     }
 
     /** The one-line summary, or null (none yet, or the model only copied the bulletin). */
-    fun summary(ctx: Context, body: String): String? =
-        cache(ctx)[keyOf(body)]?.takeIf { it != FAILED }
-            ?.let { AiPrompt.firstSentences(it) }
-            ?.takeIf { AiPrompt.unverifiedNumbers(it, body).isEmpty() }
+    fun summary(ctx: Context, body: String): String? = cache(ctx)[keyOf(body)]?.takeIf { it != FAILED }
+        ?.let { AiPrompt.firstSentences(it) }
+        ?.takeIf { AiPrompt.unverifiedNumbers(it, body).isEmpty() }
 
     /** Same text from different senders (relays) shares one summary. */
     private fun keyOf(body: String) = AiPrompt.key(AiPrompt.bulletinBody(body))
@@ -157,7 +187,10 @@ object AiWork {
         val todo = messages.filter { DigestBuilder.isBulletin(it) && it.complete }
             .sortedByDescending { it.timeMs }
             .map { it.body.trim() }
-            .filter { b -> val k = keyOf(b); k !in cache(app) && synchronized(queued) { queued.add(k) } }
+            .filter { b ->
+                val k = keyOf(b)
+                k !in cache(app) && synchronized(queued) { queued.add(k) }
+            }
         todo.forEach { body ->
             worker.execute {
                 val key = keyOf(body)
@@ -165,7 +198,10 @@ object AiWork {
                     RadioGate.awaitQuiet() // the radio comes first (see RadioGate)
                     val s = acquire(app) ?: return@execute
                     setBusy(true)
-                    val raw = s.generate(AiPrompt.BULLETIN_SYSTEM, AiPrompt.bulletinUser(body), 60, 0f) { RadioGate.awaitQuiet(); true }
+                    val raw = s.generate(AiPrompt.BULLETIN_SYSTEM, AiPrompt.bulletinUser(body), 60, 0f) {
+                        RadioGate.awaitQuiet()
+                        true
+                    }
                     val line = AiPrompt.completeSentences(AiPrompt.firstSentences(AiPrompt.clean(raw, oneLine = true)))
                     val bad = AiPrompt.unverifiedNumbers(line, body)
                     if (bad.isNotEmpty()) Log.w(TAG, "bulletin summary dropped: numbers not in the bulletin: $bad")
@@ -194,7 +230,10 @@ object AiWork {
         worker.execute {
             try {
                 RadioGate.awaitQuiet() // the radio comes first (see RadioGate)
-                val s = acquire(app) ?: run { main.post { onDone(null, "The model could not be loaded.") }; return@execute }
+                val s = acquire(app) ?: run {
+                    main.post { onDone(null, "The model could not be loaded.") }
+                    return@execute
+                }
                 setBusy(true)
                 val sb = StringBuilder()
                 val raw = s.generate(AiPrompt.LEAD_SYSTEM, userText, 120, 0f) { piece ->
@@ -211,9 +250,21 @@ object AiWork {
                 val text = AiPrompt.clean(raw).let { AiPrompt.completeSentences(it) }.ifBlank { null }
                 val wrongNumbers = text?.let { AiPrompt.unverifiedNumbers(it, userText) }.orEmpty()
                 when {
-                    text != null && AiPrompt.isLeadEcho(text, userText) -> main.post { onDone(null, "the model copied out its notes instead of writing a summary" +
-                        if (model(app)?.id == "qwen2.5-0.5b") " (the Small model often does; try Standard)" else ". Try Update.") }
-                    wrongNumbers.isNotEmpty() -> main.post { onDone(null, "the summary had figures not in the messages (${wrongNumbers.joinToString()}), so it isn't shown. Try Update.") }
+                    text != null && AiPrompt.isLeadEcho(text, userText) -> main.post {
+                        onDone(
+                            null,
+                            "the model copied out its notes instead of writing a summary" +
+                                if (model(app)?.id == "qwen2.5-0.5b") " (the Small model often does; try Standard)" else ". Try Update."
+                        )
+                    }
+
+                    wrongNumbers.isNotEmpty() -> main.post {
+                        onDone(
+                            null,
+                            "the summary had figures not in the messages (${wrongNumbers.joinToString()}), so it isn't shown. Try Update."
+                        )
+                    }
+
                     else -> main.post { onDone(text, err) }
                 }
             } catch (t: Throwable) {
@@ -229,14 +280,24 @@ object AiWork {
     fun exclusive(block: () -> Unit) {
         worker.execute {
             unloadTask?.cancel(false)
-            session?.close(); session = null; sessionModel = null
-            try { block() } catch (t: Throwable) { Log.e(TAG, "exclusive job failed", t) }
+            session?.close()
+            session = null
+            sessionModel = null
+            try {
+                block()
+            } catch (t: Throwable) {
+                Log.e(TAG, "exclusive job failed", t)
+            }
         }
     }
 
     /** Drop the loaded model now (e.g. it was deleted or AI was turned off). */
     fun release() {
-        worker.execute { session?.close(); session = null; sessionModel = null }
+        worker.execute {
+            session?.close()
+            session = null
+            sessionModel = null
+        }
     }
 
     // ---------------------------------------------------------------- internals (worker thread)
@@ -258,7 +319,9 @@ object AiWork {
         setBusy(false)
         unloadTask?.cancel(false)
         unloadTask = worker.schedule({
-            session?.close(); session = null; sessionModel = null
+            session?.close()
+            session = null
+            sessionModel = null
             Log.i(TAG, "model unloaded after idle")
         }, IDLE_UNLOAD_S, TimeUnit.SECONDS)
     }

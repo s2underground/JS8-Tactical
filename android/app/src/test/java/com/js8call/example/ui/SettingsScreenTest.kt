@@ -33,15 +33,17 @@ import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
 
 @RunWith(RobolectricTestRunner::class)
-@Config(instrumentedPackages = ["org.maplibre.android"], shadows = [ShadowMapLibre::class, ShadowMapView::class, ShadowOfflineManager::class])
+@Config(
+    instrumentedPackages = ["org.maplibre.android"],
+    shadows = [ShadowMapLibre::class, ShadowMapView::class, ShadowOfflineManager::class]
+)
 class SettingsScreenTest {
     private val app get() = ApplicationProvider.getApplicationContext<Application>()
     private val prefs get() = PreferenceManager.getDefaultSharedPreferences(app)
 
     @Before fun clean() = AppScreens.resetSingletons()
 
-    private fun settings(s: ActivityScenario<MainActivity>) =
-        AppScreens.open(s, R.id.navigation_settings) as PreferenceFragmentCompat
+    private fun settings(s: ActivityScenario<MainActivity>) = AppScreens.open(s, R.id.navigation_settings) as PreferenceFragmentCompat
 
     private fun all(g: PreferenceGroup): List<Preference> = (0 until g.preferenceCount).flatMap { i ->
         val p = g.getPreference(i)
@@ -69,7 +71,10 @@ class SettingsScreenTest {
             idle()
             // Close whatever opened: preference dialogs are DialogFragments, the rest are plain dialogs.
             s.onActivity { a ->
-                a.supportFragmentManager.fragments.flatMap { listOf(it) + it.childFragmentManager.fragments + it.childFragmentManager.fragments.flatMap { c -> c.childFragmentManager.fragments } }
+                a.supportFragmentManager.fragments.flatMap {
+                    listOf(it) + it.childFragmentManager.fragments +
+                        it.childFragmentManager.fragments.flatMap { c -> c.childFragmentManager.fragments }
+                }
                     .filterIsInstance<DialogFragment>().forEach { it.dismissAllowingStateLoss() }
             }
             ShadowDialog.getLatestDialog()?.takeIf { it.isShowing }?.dismiss()
@@ -118,17 +123,22 @@ class SettingsScreenTest {
         idle()
         settings(s).findPreference<Preference>("diagnostics_share")!!.performClick()
         var chooser: Intent? = null
-        assertTrue("report shared", AppScreens.idleUntil(20_000) {
-            while (true) {
-                val i = shadowOf(app).nextStartedActivity ?: break
-                if (i.action == Intent.ACTION_CHOOSER) chooser = i
+        assertTrue(
+            "report shared",
+            AppScreens.idleUntil(20_000) {
+                while (true) {
+                    val i = shadowOf(app).nextStartedActivity ?: break
+                    if (i.action == Intent.ACTION_CHOOSER) chooser = i
+                }
+                chooser != null
             }
-            chooser != null
-        })
+        )
         val send = IntentCompat.getParcelableExtra(chooser!!, Intent.EXTRA_INTENT, Intent::class.java)!!
         val text = if (IntentCompat.getParcelableExtra(send, Intent.EXTRA_STREAM, Uri::class.java) != null) {
             java.io.File(app.cacheDir, "diagnostics/js8-tactical-diagnostics.txt").readText()
-        } else send.getStringExtra(Intent.EXTRA_TEXT)!!
+        } else {
+            send.getStringExtra(Intent.EXTRA_TEXT)!!
+        }
         assertTrue(text, text.contains("Personal details removed"))
         assertFalse("callsign in the report", text.contains("KN4XYZ"))
         assertFalse("fine grid in the report", text.contains("FN31pr", ignoreCase = true))

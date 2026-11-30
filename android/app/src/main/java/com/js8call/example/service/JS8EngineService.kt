@@ -87,36 +87,64 @@ class JS8EngineService : Service() {
     private var qmxDirectSerial: QmxDirectSerial? = null
     private var qmxCatSession: QmxCatSession? = null
     private var uvProSession: UvProSession? = null
+
     /** SDR receiver (rig types rtl_sdr and airspy_hf, issue #54): receive only. */
     private var sdrSession: SdrSession? = null
+
     @Volatile private var sdrConnected = false
     private val sdrWorkersActive = java.util.concurrent.atomic.AtomicInteger(0)
+
     @Volatile private var trusdxInitInProgress: Boolean = false
+
     @Volatile private var engineStartGeneration: Int = 0
+
     @Volatile private var engineStartInProgress: Boolean = false
+
     @Volatile private var trusdxStartupWorkerActive: Boolean = false
+
     @Volatile private var qmxStartupWorkerActive: Boolean = false
+
     @Volatile private var uvproSessionGeneration: Int = 0
+
     @Volatile private var trusdxParserResyncs: Long = 0
+
     @Volatile private var trusdxRxFrames: Long = 0
+
     @Volatile private var trusdxRxSamples: Long = 0
+
     @Volatile private var trusdxTxFrames: Long = 0
+
     @Volatile private var trusdxTxSamples: Long = 0
+
     @Volatile private var trusdxTxDrops: Long = 0
+
     @Volatile private var trusdxTxSilentFrames: Long = 0
+
     @Volatile private var trusdxRxUnderruns: Long = 0
+
     @Volatile private var trusdxRxSubmitDrops: Long = 0
+
     @Volatile private var trusdxLastRxAudioNs: Long = 0L
+
     @Volatile private var trusdxLastRxRearmNs: Long = 0L
+
     @Volatile private var trusdxWatchdogToken: Int = 0
+
     @Volatile private var spectrumEventCount: Long = 0
+
     @Volatile private var trusdxRxRateWindowStartNs: Long = 0L
+
     @Volatile private var trusdxRxRateWindowSamples: Long = 0L
+
     @Volatile private var trusdxRxFrameDrops: Long = 0L
+
     @Volatile private var trusdxRxKeepaliveToken: Int = 0
+
     @Volatile private var trusdxRxKeepaliveCount: Long = 0L
     private val trusdxRxFrameQueue = LinkedBlockingDeque<ByteArray>(TRUSDX_RX_FRAME_QUEUE_MAX)
+
     @Volatile private var trusdxRxWorkerRunning = false
+
     @Volatile private var trusdxRxWorkerThread: Thread? = null
     private val mainHandler = Handler(Looper.getMainLooper())
 
@@ -156,15 +184,20 @@ class JS8EngineService : Service() {
             if (back == null) {
                 // Logged so a radio that comes back under another name shows up in the report.
                 added.filter { it.isSource && it.type in USB_AUDIO_TYPES }.forEach {
-                    UsbDropouts.note(this@JS8EngineService, now, "USB audio input appeared: ${AudioDevices.nameFor(it) ?: "type ${it.type}"} · not taken as $wanted")
+                    UsbDropouts.note(
+                        this@JS8EngineService,
+                        now,
+                        "USB audio input appeared: ${AudioDevices.nameFor(it) ?: "type ${it.type}"} · not taken as $wanted"
+                    )
                 }
                 return
             }
             val backName = AudioDevices.nameFor(back) ?: wanted
             Log.i(TAG, "Audio device back: $backName (new ID: ${back.id}); restarting the receiver shortly")
             UsbDropouts.note(
-                this@JS8EngineService, now,
-                "$backName back after ${(now - reconnectLostAtMs) / 1000} s" + if (backName != wanted) " (was $wanted)" else "",
+                this@JS8EngineService,
+                now,
+                "$backName back after ${(now - reconnectLostAtMs) / 1000} s" + if (backName != wanted) " (was $wanted)" else ""
             )
             // It's back: from here a slow shutdown of the old receiver delays the restart, never cancels it.
             mainHandler.removeCallbacks(reconnectGiveUp)
@@ -176,6 +209,7 @@ class JS8EngineService : Service() {
     }
 
     private var reconnectName: String? = null
+
     /** The lost device's own product name and type, to know it again if it returns under another type. */
     private var reconnectProduct: String? = null
     private var reconnectType = -1
@@ -194,42 +228,45 @@ class JS8EngineService : Service() {
         return reconnectType in USB_AUDIO_TYPES && d.type in USB_AUDIO_TYPES && d.productName?.toString() == product
     }
     private var reconnectDeviceId = -1
+
     /** Sends wait until this time (radio link just came back and may still be settling). */
     @Volatile private var holdTxUntilMs = 0L
+
     /** Last time a send started, ended or failed; for the USB dropout log. */
     @Volatile private var lastTxActivityMs = 0L
 
     private val reconnectRestart: Runnable = object : Runnable {
         override fun run() {
-        val id = reconnectDeviceId
-        if (engine != null || engineStartInProgress || id < 0) return
-        // The previous engine may still be releasing its audio, or its rig control still shutting
-        // down; try again shortly. Field report (build 360): the restart came 3 s after the radio
-        // returned, rig teardown was still retrying the PTT release, and the start was refused, so
-        // the receiver stayed off until the operator restarted it.
-        if (restartBlocked() && System.currentTimeMillis() < reconnectDeadlineMs) {
-            mainHandler.postDelayed(this, 1_000L)
-            return
-        }
-        reconnectName = null
-        mainHandler.removeCallbacks(reconnectGiveUp)
-        engineStoppingSinceMs.takeIf { it > 0 }?.let { since ->
-            UsbDropouts.note(
-                this@JS8EngineService, System.currentTimeMillis(),
-                "the old receiver's audio was still stopping after ${(System.currentTimeMillis() - since) / 1000} s · restarting anyway",
+            val id = reconnectDeviceId
+            if (engine != null || engineStartInProgress || id < 0) return
+            // The previous engine may still be releasing its audio, or its rig control still shutting
+            // down; try again shortly. Field report (build 360): the restart came 3 s after the radio
+            // returned, rig teardown was still retrying the PTT release, and the start was refused, so
+            // the receiver stayed off until the operator restarted it.
+            if (restartBlocked() && System.currentTimeMillis() < reconnectDeadlineMs) {
+                mainHandler.postDelayed(this, 1_000L)
+                return
+            }
+            reconnectName = null
+            mainHandler.removeCallbacks(reconnectGiveUp)
+            engineStoppingSinceMs.takeIf { it > 0 }?.let { since ->
+                UsbDropouts.note(
+                    this@JS8EngineService,
+                    System.currentTimeMillis(),
+                    "the old receiver's audio was still stopping after ${(System.currentTimeMillis() - since) / 1000} s · restarting anyway"
+                )
+            }
+            selectedAudioDeviceId = id
+            PreferenceManager.getDefaultSharedPreferences(this@JS8EngineService).edit().putInt("last_audio_device_id", id).apply()
+            holdTxUntilMs = System.currentTimeMillis() + RECONNECT_TX_HOLD_MS
+            mainHandler.postDelayed({ broadcastProcessTxQueue() }, RECONNECT_TX_HOLD_MS + 500L)
+            reconnectStartPending = true
+            broadcastWarning(
+                "The radio's USB audio dropped out and came back. The receiver has restarted. " +
+                    "Anything waiting to be sent goes out after ${RECONNECT_TX_HOLD_MS / 1000} s of stable connection.",
+                quiet = true
             )
-        }
-        selectedAudioDeviceId = id
-        PreferenceManager.getDefaultSharedPreferences(this@JS8EngineService).edit().putInt("last_audio_device_id", id).apply()
-        holdTxUntilMs = System.currentTimeMillis() + RECONNECT_TX_HOLD_MS
-        mainHandler.postDelayed({ broadcastProcessTxQueue() }, RECONNECT_TX_HOLD_MS + 500L)
-        reconnectStartPending = true
-        broadcastWarning(
-            "The radio's USB audio dropped out and came back. The receiver has restarted. " +
-                "Anything waiting to be sent goes out after ${RECONNECT_TX_HOLD_MS / 1000} s of stable connection.",
-            quiet = true,
-        )
-        startEngine()
+            startEngine()
         }
     }
 
@@ -251,7 +288,11 @@ class JS8EngineService : Service() {
     private val reconnectGiveUp = Runnable {
         if (reconnectName == null || engine != null || engineStartInProgress) return@Runnable
         Log.w(TAG, "Audio device did not come back within ${RECONNECT_WINDOW_MS / 60_000} min; stopping")
-        UsbDropouts.note(this, System.currentTimeMillis(), "$reconnectName not back within ${RECONNECT_WINDOW_MS / 60_000} min · receiver stopped")
+        UsbDropouts.note(
+            this,
+            System.currentTimeMillis(),
+            "$reconnectName not back within ${RECONNECT_WINDOW_MS / 60_000} min · receiver stopped"
+        )
         reconnectName = null
         holdTxUntilMs = 0L
         stopSelf()
@@ -265,33 +306,43 @@ class JS8EngineService : Service() {
     }
     private val txHandlerThread = HandlerThread("Js8Tx")
     private lateinit var txHandler: Handler
+
     // Stop cancels only this, never a queued rig teardown
     private val txWorkToken = Any()
     private val txSubmitLock = Any()
     private lateinit var txMonitorHandler: Handler
-    private var selectedAudioDeviceId: Int = -1  // -1 means use default
-    private var selectedOutputDeviceId: Int = -1  // -1 means use default
+    private var selectedAudioDeviceId: Int = -1 // -1 means use default
+    private var selectedOutputDeviceId: Int = -1 // -1 means use default
+
     /** The TX offset: saved, so it survives restarts and is the one the waterfall shows. */
     private val currentTxOffsetHz: Float get() = TxOffsets.txOffset(this)
     private var txMonitorActive = false
     private var txMonitorWasAudioActive = false
+
     /** The text each frame of the send in progress carries (display form), for the "Sending" bar. */
     @Volatile private var txFrameTexts: List<String> = emptyList()
+
     /** Frames of the send in progress whose audio has started. */
     @Volatile private var txFramesStarted = 0
+
     // Drifted clock at the send's first audio; 0 until it goes on air
     @Volatile private var txSentStartMs = 0L
     private val pttStateLock = Any()
+
     @Volatile private var txPttGeneration = 0
+
     @Volatile private var rigPttAsserted = false
+
     /**
      * A key command went to the radio and no release has been confirmed since. A "key" whose
      * reply was lost may still have keyed the radio, so Stop and failures unkey whenever this is
      * set, not only when [rigPttAsserted] says the key took.
      */
     private var rigPttMaybeKeyed = false
+
     /** Release attempts that have failed in a row (they are retried until one works). */
     private var rigPttReleaseFailures = 0
+
     /** Key commands and confirmed releases as the radio saw them (see [PttLedger]). */
     private val pttLedger = PttLedger()
     private var rigPttDesired = false
@@ -300,11 +351,18 @@ class JS8EngineService : Service() {
     private var rigPttFailureCount = 0
     private var rigPttCompletion: ((Boolean) -> Unit)? = null
     private var pttShuttingDown = false
+
     @Volatile private var txPttFailed = false
+
     @Volatile private var txSessionActive = false
         // On-device AI waits while this is set (see RadioGate): the radio gets the CPU first.
-        set(value) { field = value; com.js8call.example.ai.RadioGate.sending = value }
+        set(value) {
+            field = value
+            com.js8call.example.ai.RadioGate.sending = value
+        }
+
     @Volatile private var txAudioActive = false
+
     @Volatile private var trusdxTxIntentActive = false
     private var scoRoutingActive = false
     private var previousAudioMode = AudioManager.MODE_NORMAL
@@ -319,10 +377,13 @@ class JS8EngineService : Service() {
     )
     private var callsignWarningShown = false
     private var lastTxMessage: String = ""
+
     /** The last message the operator sent (automatic replies don't count): what AGN? replays. */
     private var lastOperatorTxMessage: String = ""
+
     /** One automatic AGN? replay per station per 10 minutes (see [ReplayGuard]). */
     private val agnReplayGuard = ReplayGuard()
+
     /** One answer per asker, group and query per 15 minutes while the auto-reply safeguard is on. */
     private val groupReplyGuard = ReplayGuard(windowMs = 15 * 60_000L)
     private var lastTxDirected: String = ""
@@ -330,10 +391,12 @@ class JS8EngineService : Service() {
     private var lastTxFrequencyHz: Double = DEFAULT_AUDIO_FREQUENCY_HZ
     private var messageLogger: MessageLogWriter? = null
     private val heldStore by lazy { com.js8call.example.storeforward.HeldStore.of(this) }
+
     /** Where a directed YES / HEARTBEAT SNR to us started, so a following "MSG ID n" data frame can be tied to it. */
     private val offerStarts = mutableMapOf<Int, Pair<String, Long>>()
     private val heardCallsigns = mutableMapOf<String, Long>()
     private val heardLock = Any()
+
     /** Relays addressed to us, collected frame by frame (see [RelayAssembler]). */
     private val relayAssembler = RelayAssembler()
     private val txMonitorRunnable = object : Runnable {
@@ -456,7 +519,8 @@ class JS8EngineService : Service() {
             updateMessageLogging()
         }
         if ((key == PREF_RTLSDR_DIRECT_SAMPLING || key == PREF_RTLSDR_PPM || key == PREF_RTLSDR_GAIN) &&
-            isSdrMode() && currentDialHz > 0) {
+            isSdrMode() && currentDialHz > 0
+        ) {
             // Retune in place with the new sampling mode, correction or gain.
             setFrequency(currentDialHz)
         }
@@ -472,7 +536,10 @@ class JS8EngineService : Service() {
     private val rigSettingsRestart: Runnable = object : Runnable {
         override fun run() {
             if (engine == null && !engineStartInProgress) return // not running: the next start reads them
-            if (engineStartInProgress || isTransmitActive()) { mainHandler.postDelayed(this, 5_000L); return }
+            if (engineStartInProgress || isTransmitActive()) {
+                mainHandler.postDelayed(this, 5_000L)
+                return
+            }
             Log.i(TAG, "Radio settings changed; restarting the receiver to use them")
             broadcastWarning("Radio settings changed: restarting the receiver to use them.", quiet = true)
             stopEngine()
@@ -484,7 +551,10 @@ class JS8EngineService : Service() {
         override fun run() {
             if (engine != null || engineStartInProgress) return
             // The old rig link may still be closing on the TX thread.
-            if (engineStoppingSinceMs > 0) { mainHandler.postDelayed(this, 1_000L); return }
+            if (engineStoppingSinceMs > 0) {
+                mainHandler.postDelayed(this, 1_000L)
+                return
+            }
             startEngine()
         }
     }
@@ -492,9 +562,21 @@ class JS8EngineService : Service() {
     /** Scheduled reports (Reports tab): queued when their time comes while the receiver runs. */
     private val reportTicker = object : Runnable {
         override fun run() {
-            try { sendDueReports() } catch (e: Exception) { Log.e(TAG, "Scheduled report failed", e) }
-            try { if (engineRunning) scanForAi() } catch (e: Exception) { Log.e(TAG, "AI scan failed", e) }
-            try { runNetSwitcher() } catch (e: Exception) { Log.e(TAG, "Net Switcher failed", e) }
+            try {
+                sendDueReports()
+            } catch (e: Exception) {
+                Log.e(TAG, "Scheduled report failed", e)
+            }
+            try {
+                if (engineRunning) scanForAi()
+            } catch (e: Exception) {
+                Log.e(TAG, "AI scan failed", e)
+            }
+            try {
+                runNetSwitcher()
+            } catch (e: Exception) {
+                Log.e(TAG, "Net Switcher failed", e)
+            }
             mainHandler.postDelayed(this, REPORT_TICK_MS)
         }
     }
@@ -525,16 +607,33 @@ class JS8EngineService : Service() {
     /** Every tick: change net when one is due, unless transmitting (never cut off) or a message is coming in. */
     private fun runNetSwitcher() {
         val store = com.js8call.example.nets.NetStore.of(this)
-        if (!store.enabled) { store.waiting = null; return }
+        if (!store.enabled) {
+            store.waiting = null
+            return
+        }
         val now = System.currentTimeMillis()
-        val receiving = runCatching { com.js8call.example.ui.traffic.TrafficViewModel.of(applicationContext).messageInProgress(now) }.getOrDefault(false)
-        when (val d = com.js8call.example.nets.NetSwitcher.decide(store.nets(), store.home(), true, store.appliedKey,
-            store.overrideUntilMs, now, isTransmitActive(), receiving)) {
+        val receiving = runCatching {
+            com.js8call.example.ui.traffic.TrafficViewModel.of(applicationContext).messageInProgress(now)
+        }.getOrDefault(false)
+        when (
+            val d = com.js8call.example.nets.NetSwitcher.decide(
+                store.nets(),
+                store.home(),
+                true,
+                store.appliedKey,
+                store.overrideUntilMs,
+                now,
+                isTransmitActive(),
+                receiving
+            )
+        ) {
             is com.js8call.example.nets.NetSwitcher.Decision.Idle -> store.waiting = null
+
             is com.js8call.example.nets.NetSwitcher.Decision.Wait -> {
                 if (store.waiting != d.reason) Log.i(TAG, "Net Switcher: change due, waiting for ${d.reason}")
                 store.waiting = d.reason
             }
+
             is com.js8call.example.nets.NetSwitcher.Decision.Switch -> {
                 // Rig control configured but dropped out (USB hiccup): wait for it rather than
                 // asking the operator to retune, up to 3 minutes.
@@ -543,7 +642,9 @@ class JS8EngineService : Service() {
                 if (needsDial && catConfigured() && !isRigControlConnected() && now - d.target.sinceMs < 3 * 60_000L) {
                     if (store.waiting == null) Log.i(TAG, "Net Switcher: change due, waiting for rig control to reconnect")
                     store.waiting = "rig control to reconnect"
-                } else applyNetTarget(store, d.target, now)
+                } else {
+                    applyNetTarget(store, d.target, now)
+                }
             }
         }
     }
@@ -591,7 +692,9 @@ class JS8EngineService : Service() {
             }
         }
         store.appliedKey = t.key
-        val line = (if (t.net != null) "On ${t.net.name}" else "Between nets") + if (done.isEmpty()) " (nothing to change)" else ": " + done.joinToString(", ")
+        val line =
+            (if (t.net != null) "On ${t.net.name}" else "Between nets") +
+                if (done.isEmpty()) " (nothing to change)" else ": " + done.joinToString(", ")
         store.log(now, line)
         Log.i(TAG, "Net Switcher: $line")
         // Messages queued for this net can go out now.
@@ -614,22 +717,37 @@ class JS8EngineService : Service() {
         if (store.overrideUntilMs >= until) return
         store.overrideUntilMs = until
         store.lastSetDialHz = hz
-        val at = java.text.SimpleDateFormat("HHmm'Z'", java.util.Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }.format(java.util.Date(until))
+        val at = java.text.SimpleDateFormat("HHmm'Z'", java.util.Locale.US).apply {
+            timeZone = java.util.TimeZone.getTimeZone("UTC")
+        }.format(java.util.Date(until))
         store.log(now, "Paused: frequency changed by hand to ${com.js8call.example.nets.NetSchedule.mhz(hz)} MHz; back on schedule at $at")
         Log.i(TAG, "Net Switcher paused by a hand-made frequency change until $at")
     }
 
-    private fun speedName(sm: Int) = when (sm) { SUBMODE_SLOW -> "Slow"; SUBMODE_FAST -> "Fast"; SUBMODE_TURBO -> "Turbo"; else -> "Normal" }
+    private fun speedName(sm: Int) = when (sm) {
+        SUBMODE_SLOW -> "Slow"
+        SUBMODE_FAST -> "Fast"
+        SUBMODE_TURBO -> "Turbo"
+        else -> "Normal"
+    }
 
     private fun netNotify(title: String, text: String) {
         val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-        val open = PendingIntent.getActivity(this, 77, Intent(this, MainActivity::class.java)
-            .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        nm.notify(NOTIFICATION_ID_NET, NotificationCompat.Builder(this, CHANNEL_ID_MESSAGES)
-            .setSmallIcon(R.drawable.ic_stat_js8t)
-            .setContentTitle(title).setContentText(text)
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setContentIntent(open).setAutoCancel(true).build())
+        val open = PendingIntent.getActivity(
+            this,
+            77,
+            Intent(this, MainActivity::class.java)
+                .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        nm.notify(
+            NOTIFICATION_ID_NET,
+            NotificationCompat.Builder(this, CHANNEL_ID_MESSAGES)
+                .setSmallIcon(R.drawable.ic_stat_js8t)
+                .setContentTitle(title).setContentText(text)
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setContentIntent(open).setAutoCancel(true).build()
+        )
     }
 
     private fun sendDueReports() {
@@ -664,7 +782,7 @@ class JS8EngineService : Service() {
         txMonitorHandler = Handler(Looper.getMainLooper())
         (getSystemService(AUDIO_SERVICE) as AudioManager)
             .registerAudioDeviceCallback(audioDeviceCallback, mainHandler)
-        
+
         val prefs = PreferenceManager.getDefaultSharedPreferences(this)
         prefs.registerOnSharedPreferenceChangeListener(preferenceChangeListener)
         messageLogger = MessageLogWriter(applicationContext)
@@ -708,6 +826,7 @@ class JS8EngineService : Service() {
                 startForegroundService()
                 startEngine()
             }
+
             ACTION_STOP -> {
                 PreferenceManager.getDefaultSharedPreferences(this).edit().putBoolean(PREF_RECEIVER_WANTED, false).apply()
                 reconnectName?.let { UsbDropouts.note(this, System.currentTimeMillis(), "receiver stopped by hand while waiting for $it") }
@@ -719,6 +838,7 @@ class JS8EngineService : Service() {
                 stopEngine()
                 stopSelf()
             }
+
             ACTION_EXIT -> {
                 // Notification "Exit": off the air, out of recent apps, service gone.
                 PreferenceManager.getDefaultSharedPreferences(this).edit().putBoolean(PREF_RECEIVER_WANTED, false).apply()
@@ -727,18 +847,24 @@ class JS8EngineService : Service() {
                 mainHandler.removeCallbacks(reconnectRestart)
                 mainHandler.removeCallbacks(reconnectGiveUp)
                 Log.i(TAG, "Exit: stopping engine and closing the app")
-                PreferenceManager.getDefaultSharedPreferences(this).edit().putLong(com.js8call.example.MainActivity.PREF_EXITED_AT, System.currentTimeMillis()).apply()
+                PreferenceManager.getDefaultSharedPreferences(
+                    this
+                ).edit().putLong(com.js8call.example.MainActivity.PREF_EXITED_AT, System.currentTimeMillis()).apply()
                 runCatching { com.js8call.example.ui.TransmitViewModel.of(applicationContext).cancelAll() }
                 stopEngine()
-                runCatching { (getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager).appTasks.forEach { it.finishAndRemoveTask() } }
+                runCatching {
+                    (getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager).appTasks.forEach { it.finishAndRemoveTask() }
+                }
                 stopForeground(STOP_FOREGROUND_REMOVE)
                 stopSelf()
             }
+
             ACTION_SWITCH_AUDIO_DEVICE -> {
                 val deviceId = intent.getIntExtra(EXTRA_AUDIO_DEVICE_ID, -1)
                 Log.i(TAG, "Switching audio device to ID: $deviceId")
                 switchAudioDevice(deviceId)
             }
+
             ACTION_SET_FREQUENCY -> {
                 val frequencyHz = intent.getLongExtra(EXTRA_FREQUENCY_HZ, 0L)
                 Log.i(TAG, "Setting frequency to $frequencyHz Hz")
@@ -747,28 +873,35 @@ class JS8EngineService : Service() {
                 }
                 setFrequency(frequencyHz)
             }
+
             ACTION_HALT_TX -> haltTransmit()
+
             ACTION_SET_TX_OFFSET -> {
                 val offsetHz = intent.getFloatExtra(EXTRA_TX_OFFSET_HZ, TxOffsets.txOffset(this))
                 Log.i(TAG, "Setting TX offset to $offsetHz Hz")
                 TxOffsets.setTxOffset(this, offsetHz)
             }
+
             ACTION_TRANSMIT_MESSAGE -> when {
                 engine != null -> {
                     val txIntent = Intent(intent)
                     postTxWork { handleTransmitMessage(txIntent) }
                 }
+
                 engineStartInProgress -> handBack("until the engine is running")
+
                 else -> {
                     // The UI missed a stop
                     broadcastEngineState(STATE_STOPPED)
                     stopSelfResult(startId)
                 }
             }
+
             ACTION_TIME_SYNC_ONCE -> {
                 Log.i(TAG, "One-shot time sync armed; waiting for next decode")
                 timeSyncOncePending = true
             }
+
             ACTION_SET_TIME_DRIFT -> {
                 val driftMs = intent.getLongExtra(EXTRA_TIME_DRIFT_MS, 0L)
                 Log.i(TAG, "Setting time drift to $driftMs ms")
@@ -778,6 +911,7 @@ class JS8EngineService : Service() {
                 lastAppliedDriftMs = driftMs
                 applyTimeDrift(driftMs)
             }
+
             ACTION_DEBUG_INJECT_DECODE -> {
                 if (BuildConfig.DEBUG) injectDecode(intent)
             }
@@ -785,9 +919,7 @@ class JS8EngineService : Service() {
         return START_STICKY
     }
 
-    override fun onBind(intent: Intent?): IBinder? {
-        return null
-    }
+    override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onDestroy() {
         super.onDestroy()
@@ -796,7 +928,7 @@ class JS8EngineService : Service() {
         Log.i(TAG, "Service destroyed")
         (getSystemService(AUDIO_SERVICE) as AudioManager)
             .unregisterAudioDeviceCallback(audioDeviceCallback)
-        
+
         val prefs = PreferenceManager.getDefaultSharedPreferences(this)
         prefs.unregisterOnSharedPreferenceChangeListener(preferenceChangeListener)
         heartbeatHandler.removeCallbacksAndMessages(null)
@@ -860,7 +992,12 @@ class JS8EngineService : Service() {
             .addAction(
                 android.R.drawable.ic_menu_close_clear_cancel,
                 getString(R.string.notification_action_exit),
-                PendingIntent.getService(this, 1, Intent(this, JS8EngineService::class.java).setAction(ACTION_EXIT), PendingIntent.FLAG_IMMUTABLE)
+                PendingIntent.getService(
+                    this,
+                    1,
+                    Intent(this, JS8EngineService::class.java).setAction(ACTION_EXIT),
+                    PendingIntent.FLAG_IMMUTABLE
+                )
             )
             .setOngoing(true)
             .build()
@@ -915,27 +1052,32 @@ class JS8EngineService : Service() {
                         trusdxConnected = false
                         broadcastError("TruSDX serial link lost")
                     }
-
                 }
             )
         }
         qmxCatSession = qmxDirectSerial?.let { direct ->
-            QmxCatSession(direct, object : QmxCatSession.Listener {
-                override fun onFrequency(frequencyHz: Long) {
-                    currentDialHz = frequencyHz
-                    mainHandler.post { broadcastRadioFrequency(frequencyHz); noteDialChange(frequencyHz, fromRig = true) }
-                }
+            QmxCatSession(
+                direct,
+                object : QmxCatSession.Listener {
+                    override fun onFrequency(frequencyHz: Long) {
+                        currentDialHz = frequencyHz
+                        mainHandler.post {
+                            broadcastRadioFrequency(frequencyHz)
+                            noteDialChange(frequencyHz, fromRig = true)
+                        }
+                    }
 
-                override fun onMessage(message: String) {
-                    Log.d(TAG, "QMX CAT <= $message")
-                }
+                    override fun onMessage(message: String) {
+                        Log.d(TAG, "QMX CAT <= $message")
+                    }
 
-                override fun onIoError(message: String) {
-                    Log.w(TAG, "QMX CAT I/O error: $message")
-                    qmxConnected = false
-                    mainHandler.post { broadcastError("QMX CAT link lost") }
+                    override fun onIoError(message: String) {
+                        Log.w(TAG, "QMX CAT I/O error: $message")
+                        qmxConnected = false
+                        mainHandler.post { broadcastError("QMX CAT link lost") }
+                    }
                 }
-            })
+            )
         }
         uvProSession = createUvProSession()
     }
@@ -943,26 +1085,29 @@ class JS8EngineService : Service() {
     private fun createUvProSession(): UvProSession {
         // Callbacks from a replaced session must not touch the current one.
         val generation = ++uvproSessionGeneration
-        return UvProSession(applicationContext, object : UvProSession.Listener {
-            override fun onRxAudio(samples: ShortArray, sampleRateHz: Int) {
-                if (generation != uvproSessionGeneration) return
-                engine?.submitAudioRaw(samples, samples.size, sampleRateHz, System.nanoTime())
-            }
+        return UvProSession(
+            applicationContext,
+            object : UvProSession.Listener {
+                override fun onRxAudio(samples: ShortArray, sampleRateHz: Int) {
+                    if (generation != uvproSessionGeneration) return
+                    engine?.submitAudioRaw(samples, samples.size, sampleRateHz, System.nanoTime())
+                }
 
-            override fun onTxTimeout() {
-                mainHandler.post {
-                    if (generation != uvproSessionGeneration) return@post
-                    failTransmitForPtt(txPttGeneration, "UV-Pro transmit timed out; PTT released")
+                override fun onTxTimeout() {
+                    mainHandler.post {
+                        if (generation != uvproSessionGeneration) return@post
+                        failTransmitForPtt(txPttGeneration, "UV-Pro transmit timed out; PTT released")
+                    }
+                }
+
+                override fun onIoError(message: String) {
+                    if (generation != uvproSessionGeneration) return
+                    Log.w(TAG, "UV-Pro I/O error: $message")
+                    uvproConnected = false
+                    mainHandler.post { broadcastError("UV-Pro Bluetooth link lost") }
                 }
             }
-
-            override fun onIoError(message: String) {
-                if (generation != uvproSessionGeneration) return
-                Log.w(TAG, "UV-Pro I/O error: $message")
-                uvproConnected = false
-                mainHandler.post { broadcastError("UV-Pro Bluetooth link lost") }
-            }
-        })
+        )
     }
 
     private fun startEngine(resumeGeneration: Int? = null) {
@@ -1042,8 +1187,15 @@ class JS8EngineService : Service() {
             // Create callback handler that marshals to main thread
             val callbackHandler = object : JS8Engine.CallbackHandler {
                 override fun onDecoded(
-                    utc: Int, snr: Int, dt: Float, freq: Float,
-                    text: String, type: Int, quality: Float, mode: Int, driftMs: Int
+                    utc: Int,
+                    snr: Int,
+                    dt: Float,
+                    freq: Float,
+                    text: String,
+                    type: Int,
+                    quality: Float,
+                    mode: Int,
+                    driftMs: Int
                 ) {
                     Log.d(TAG, "Decoded: $text (SNR: $snr dB)")
                     logRxDecode(text, snr, freq, mode)
@@ -1052,23 +1204,35 @@ class JS8EngineService : Service() {
                     mainHandler.post {
                         maybeApplyTimeSync(driftMs, freq)
                         if (interferenceWatch()) {
-                            com.js8call.example.interference.Interference.onDecode(this@JS8EngineService, System.currentTimeMillis(), interferenceDialHz(), snr)
+                            com.js8call.example.interference.Interference.onDecode(
+                                this@JS8EngineService,
+                                System.currentTimeMillis(),
+                                interferenceDialHz(),
+                                snr
+                            )
                         }
                         handleDecode(utc, snr, dt, freq, text, type, quality, mode, driftMs)
                         maybeReportToPskReporter(utc, snr, freq, text)
                     }
                 }
 
-                override fun onSpectrum(
-                    bins: FloatArray, binHz: Float,
-                    powerDb: Float, peakDb: Float
-                ) {
+                override fun onSpectrum(bins: FloatArray, binHz: Float, powerDb: Float, peakDb: Float) {
                     spectrumEventCount += 1
                     // Interference watch (receive only): the same spectrum the waterfall draws.
                     if (interferenceWatch()) {
                         val now = System.currentTimeMillis()
-                        if (engine?.isTransmitting() == true) com.js8call.example.interference.Interference.onTransmit(this@JS8EngineService, now)
-                        com.js8call.example.interference.Interference.onSpectrum(this@JS8EngineService, now, interferenceDialHz(), bins, binHz)
+                        if (engine?.isTransmitting() ==
+                            true
+                        ) {
+                            com.js8call.example.interference.Interference.onTransmit(this@JS8EngineService, now)
+                        }
+                        com.js8call.example.interference.Interference.onSpectrum(
+                            this@JS8EngineService,
+                            now,
+                            interferenceDialHz(),
+                            bins,
+                            binHz
+                        )
                     }
                     if (rigControlMode == "trusdx_serial" && spectrumEventCount % 20L == 0L) {
                         Log.i(TAG, "Spectrum events: count=$spectrumEventCount bins=${bins.size} binHz=$binHz power=$powerDb peak=$peakDb")
@@ -1132,7 +1296,9 @@ class JS8EngineService : Service() {
                 engine?.setOutputDevice(selectedOutputDeviceId)
                 Log.i(
                     TAG,
-                    "QMX USB audio route: input=$selectedAudioDeviceId output=$selectedOutputDeviceId (${getOutputDeviceName(selectedOutputDeviceId)})"
+                    "QMX USB audio route: input=$selectedAudioDeviceId output=$selectedOutputDeviceId (${getOutputDeviceName(
+                        selectedOutputDeviceId
+                    )})"
                 )
             }
 
@@ -1185,7 +1351,6 @@ class JS8EngineService : Service() {
                 engine = null
                 failEngineStart(generation, "Failed to start engine")
             }
-
         } catch (e: Exception) {
             Log.e(TAG, "Error starting engine", e)
             engine?.close()
@@ -1194,9 +1359,7 @@ class JS8EngineService : Service() {
         }
     }
 
-    private fun isCurrentEngineStart(generation: Int): Boolean {
-        return engineStartInProgress && engineStartGeneration == generation
-    }
+    private fun isCurrentEngineStart(generation: Int): Boolean = engineStartInProgress && engineStartGeneration == generation
 
     private fun failEngineStart(generation: Int, message: String) {
         if (!isCurrentEngineStart(generation)) return
@@ -1226,7 +1389,13 @@ class JS8EngineService : Service() {
             sdrConnected = false
             if (failed != null) {
                 sdrWorkersActive.incrementAndGet()
-                Thread { try { failed.stop() } finally { sdrWorkersActive.decrementAndGet() } }.start()
+                Thread {
+                    try {
+                        failed.stop()
+                    } finally {
+                        sdrWorkersActive.decrementAndGet()
+                    }
+                }.start()
             }
         }
         if (rigControlMode == "btech_uvpro") {
@@ -1303,19 +1472,23 @@ class JS8EngineService : Service() {
         val kind = if (rigType == "airspy_hf") SdrSession.Kind.AIRSPY_HF else SdrSession.Kind.RTL_SDR
         Log.i(TAG, "Initializing ${kind.label} receiver")
         sdrConnected = false
-        val session = SdrSession(applicationContext, kind, object : SdrSession.Listener {
-            override fun onRxAudio(samples: ShortArray, count: Int, sampleRateHz: Int) {
-                engine?.submitAudioRaw(samples, count, sampleRateHz, System.nanoTime())
-            }
+        val session = SdrSession(
+            applicationContext,
+            kind,
+            object : SdrSession.Listener {
+                override fun onRxAudio(samples: ShortArray, count: Int, sampleRateHz: Int) {
+                    engine?.submitAudioRaw(samples, count, sampleRateHz, System.nanoTime())
+                }
 
-            override fun onLost(message: String) {
-                mainHandler.post {
-                    if (!isSdrMode()) return@post
-                    sdrConnected = false
-                    broadcastError(message)
+                override fun onLost(message: String) {
+                    mainHandler.post {
+                        if (!isSdrMode()) return@post
+                        sdrConnected = false
+                        broadcastError(message)
+                    }
                 }
             }
-        })
+        )
         sdrSession = session
         val dial = sdrDialHz()
         val settings = sdrSettings()
@@ -1537,7 +1710,11 @@ class JS8EngineService : Service() {
         // A hand-picked port goes stale when the radio is unplugged (Android renumbers devices).
         if (deviceId != null && UsbPermissionHelper.findUsbDeviceById(this, deviceId) == null) deviceId = null
         if (deviceId == null) {
-            val firstPort = try { UsbSerialPortCatalog.listPorts(this).firstOrNull() } catch (_: Throwable) { null }
+            val firstPort = try {
+                UsbSerialPortCatalog.listPorts(this).firstOrNull()
+            } catch (_: Throwable) {
+                null
+            }
             deviceId = firstPort?.deviceId
             portIndex = firstPort?.portIndex ?: 0
         }
@@ -1593,7 +1770,10 @@ class JS8EngineService : Service() {
         // QMX receives the engine's full-scale USB waveform without it.
         val txBoostEnabled = rigControlMode != "qmx_serial" && prefs.getBoolean("tx_boost_enabled", false)
         engine?.setTxBoostEnabled(txBoostEnabled)
-        Log.i(TAG, "TX boost: ${if (txBoostEnabled) "enabled (+10 dB)" else "disabled"}${if (rigControlMode == "qmx_serial") " for QMX clean USB audio" else ""}")
+        Log.i(
+            TAG,
+            "TX boost: ${if (txBoostEnabled) "enabled (+10 dB)" else "disabled"}${if (rigControlMode == "qmx_serial") " for QMX clean USB audio" else ""}"
+        )
     }
 
     private fun initializeNetworkRigControl() {
@@ -1908,7 +2088,13 @@ class JS8EngineService : Service() {
         }
 
         // Remembered from an earlier Auto connect: the port this radio answered on.
-        val rememberKey = if (autoPorts.size > 1) "rig_auto_port_%04x_%04x_%d".format(java.util.Locale.US, usbDevice.vendorId, usbDevice.productId, rigModel) else null
+        val rememberKey = if (autoPorts.size >
+            1
+        ) {
+            "rig_auto_port_%04x_%04x_%d".format(java.util.Locale.US, usbDevice.vendorId, usbDevice.productId, rigModel)
+        } else {
+            null
+        }
         if (rememberKey != null) {
             val remembered = PreferenceManager.getDefaultSharedPreferences(this).getInt(rememberKey, -1)
             autoPorts = (listOf(remembered).filter { it in autoPorts } + autoPorts).distinct()
@@ -1944,7 +2130,7 @@ class JS8EngineService : Service() {
         /** Auto mode: other ports of the same device to try if the radio doesn't answer. */
         alternates: List<Int> = emptyList(),
         /** Auto mode: where to remember the port that answered. */
-        rememberKey: String? = null,
+        rememberKey: String? = null
     ) {
         // Captured: a stop swaps these fields while this connects
         val bridge = usbSerialBridge
@@ -1991,7 +2177,10 @@ class JS8EngineService : Service() {
                     params.stopBits,
                     params.parity
                 ) == true
-                if (ok) { answeredOn = port; break }
+                if (ok) {
+                    answeredOn = port
+                    break
+                }
             }
 
             val answered = answeredOn
@@ -2003,8 +2192,11 @@ class JS8EngineService : Service() {
                     rigCtlErrorShown = true
                     Log.w(TAG, "Hamlib USB pre-open failed for device=$deviceId port=$portIndex")
                     broadcastError(
-                        if (earlierOpenRunning) "The radio didn't answer an earlier connection attempt; try again in a moment."
-                        else "Failed to open USB serial port for Hamlib control."
+                        if (earlierOpenRunning) {
+                            "The radio didn't answer an earlier connection attempt; try again in a moment."
+                        } else {
+                            "Failed to open USB serial port for Hamlib control."
+                        }
                     )
                 }
                 return@Thread
@@ -2128,13 +2320,7 @@ class JS8EngineService : Service() {
         }.start()
     }
 
-    private data class SerialParams(
-        val baudRate: Int,
-        val dataBits: Int,
-        val stopBits: Int,
-        val parity: String,
-        val parityValue: Int
-    )
+    private data class SerialParams(val baudRate: Int, val dataBits: Int, val stopBits: Int, val parity: String, val parityValue: Int)
 
     private fun readSerialParams(): SerialParams {
         val prefs = PreferenceManager.getDefaultSharedPreferences(this)
@@ -2152,10 +2338,7 @@ class JS8EngineService : Service() {
         return SerialParams(baudRate, dataBits, stopBits, parity, parityValue)
     }
 
-    private fun resolveSerialSelection(
-        selection: String,
-        prefs: android.content.SharedPreferences
-    ): SerialSelection? {
+    private fun resolveSerialSelection(selection: String, prefs: android.content.SharedPreferences): SerialSelection? {
         val trimmed = selection.trim()
         if (trimmed.startsWith("android-bt:")) {
             val remainder = trimmed.removePrefix("android-bt:")
@@ -2233,14 +2416,12 @@ class JS8EngineService : Service() {
         val portIndex: Int
     )
 
-    private fun interferenceWatch(): Boolean =
-        com.js8call.example.interference.Interference.enabled(this)
+    private fun interferenceWatch(): Boolean = com.js8call.example.interference.Interference.enabled(this)
 
     /** The dial for the interference watch: the radio's when rig control reports it, else the one picked in the app. */
-    private fun interferenceDialHz(): Long =
-        currentDialHz.takeIf { it > 0 }
-            ?: PreferenceManager.getDefaultSharedPreferences(this).getString("last_frequency", "")?.trim()?.toLongOrNull()
-            ?: 0L
+    private fun interferenceDialHz(): Long = currentDialHz.takeIf { it > 0 }
+        ?: PreferenceManager.getDefaultSharedPreferences(this).getString("last_frequency", "")?.trim()?.toLongOrNull()
+        ?: 0L
 
     private fun stopEngine() {
         com.js8call.example.interference.Interference.stop()
@@ -2306,8 +2487,11 @@ class JS8EngineService : Service() {
             }
             val couldBeKeyed = flagsSayKeyed && ledgerSaysKeyed
             if (shouldReleasePtt) {
-                Log.i(TAG, "Shutdown PTT state: flags ${if (flagsSayKeyed) "keyed" else "clear"}, " +
-                    "commands ${if (ledgerSaysKeyed) "keyed" else "clear"} ($pttLedger)")
+                Log.i(
+                    TAG,
+                    "Shutdown PTT state: flags ${if (flagsSayKeyed) "keyed" else "clear"}, " +
+                        "commands ${if (ledgerSaysKeyed) "keyed" else "clear"} ($pttLedger)"
+                )
             }
             if (shutdownMode == "btech_uvpro") uvproWorkersActive.incrementAndGet()
 
@@ -2329,7 +2513,10 @@ class JS8EngineService : Service() {
             rtsPttTransport = null
             rigControlMode = "none"
             if (isTruSdxDiagnosticsEnabled() &&
-                (trusdxRxFrames > 0 || trusdxTxFrames > 0 || trusdxParserResyncs > 0 || trusdxTxDrops > 0 || trusdxRxUnderruns > 0 || trusdxRxFrameDrops > 0)
+                (
+                    trusdxRxFrames > 0 || trusdxTxFrames > 0 || trusdxParserResyncs > 0 || trusdxTxDrops > 0 || trusdxRxUnderruns > 0 ||
+                        trusdxRxFrameDrops > 0
+                    )
             ) {
                 Log.i(
                     TAG,
@@ -2337,7 +2524,10 @@ class JS8EngineService : Service() {
                 )
             }
 
-            if (shutdownMode != "none") { rigTeardownPending = true; rigTeardownSinceMs = System.currentTimeMillis() }
+            if (shutdownMode != "none") {
+                rigTeardownPending = true
+                rigTeardownSinceMs = System.currentTimeMillis()
+            }
             val teardown = Runnable {
                 rigTeardownStepName = "PTT release"
                 try {
@@ -2349,16 +2539,24 @@ class JS8EngineService : Service() {
                         fun releaseOnce(): Boolean = try {
                             when (shutdownMode) {
                                 "network" -> shutdownNetwork?.setPtt(false) == true
+
                                 "hamlib_usb" -> shutdownHamlib?.setPtt(false) == true
+
                                 "rts_ptt" -> when (shutdownTransport) {
                                     SerialTransport.USB -> shutdownUsb?.setRts(false) == true
                                     SerialTransport.BLUETOOTH -> shutdownBluetooth?.setRts(false) == true
                                     else -> false
                                 }
+
                                 "trusdx_serial" -> shutdownTruSdx?.setPtt(false) == true
+
                                 "qmx_serial" -> shutdownQmx?.setPtt(false) == true
+
                                 "btech_uvpro" -> shutdownUvPro?.setPtt(false) == true
-                                "rtl_sdr", "airspy_hf" -> true // no transmitter
+
+                                "rtl_sdr", "airspy_hf" -> true
+
+                                // no transmitter
                                 else -> false
                             }
                         } catch (t: Throwable) {
@@ -2442,7 +2640,6 @@ class JS8EngineService : Service() {
 
             broadcastEngineState(STATE_STOPPED)
             Log.i(TAG, "Engine stopped")
-
         } catch (e: Exception) {
             Log.e(TAG, "Error stopping engine", e)
         }
@@ -2525,6 +2722,7 @@ class JS8EngineService : Service() {
             rigStatusHandler.postDelayed(this, RIG_STATUS_POLL_INTERVAL_MS)
         }
     }
+
     @Volatile private var txHeldForRig = false
 
     private fun startRigStatusPolling() {
@@ -2545,10 +2743,7 @@ class JS8EngineService : Service() {
     }
 
     // Shared with injected decodes
-    private fun handleDecode(
-        utc: Int, snr: Int, dt: Float, freq: Float,
-        text: String, type: Int, quality: Float, mode: Int, driftMs: Int
-    ) {
+    private fun handleDecode(utc: Int, snr: Int, dt: Float, freq: Float, text: String, type: Int, quality: Float, mode: Int, driftMs: Int) {
         updateHeardCallsign(text)
         broadcastDecode(utc, snr, dt, freq, text, type, quality, mode, driftMs)
         handleRelayFrame(text, snr, mode, freq, type)
@@ -2578,8 +2773,15 @@ class JS8EngineService : Service() {
     }
 
     private fun broadcastDecode(
-        utc: Int, snr: Int, dt: Float, freq: Float,
-        text: String, type: Int, quality: Float, mode: Int, driftMs: Int
+        utc: Int,
+        snr: Int,
+        dt: Float,
+        freq: Float,
+        text: String,
+        type: Int,
+        quality: Float,
+        mode: Int,
+        driftMs: Int
     ) {
         val intent = Intent(ACTION_DECODE).apply {
             putExtra(EXTRA_UTC, utc)
@@ -2596,6 +2798,7 @@ class JS8EngineService : Service() {
     }
 
     private var timeSyncOncePending = false
+
     /** Automatic time sync: each transmitter heard counts once (see [DriftEstimator]). */
     private val driftEstimator = DriftEstimator()
     private var lastAppliedDriftMs: Long? = null
@@ -2654,10 +2857,7 @@ class JS8EngineService : Service() {
         AppBroadcasts.send(this, intent)
     }
 
-    private fun broadcastSpectrum(
-        bins: FloatArray, binHz: Float,
-        powerDb: Float, peakDb: Float
-    ) {
+    private fun broadcastSpectrum(bins: FloatArray, binHz: Float, powerDb: Float, peakDb: Float) {
         val intent = Intent(ACTION_SPECTRUM).apply {
             putExtra(EXTRA_BINS, bins)
             putExtra(EXTRA_BIN_HZ, binHz)
@@ -2787,19 +2987,23 @@ class JS8EngineService : Service() {
         return output?.id ?: -1
     }
 
-    private fun deviceFamily(type: Int): String {
-        return when (type) {
-            AudioDeviceInfo.TYPE_USB_DEVICE,
-            AudioDeviceInfo.TYPE_USB_ACCESSORY,
-            AudioDeviceInfo.TYPE_USB_HEADSET -> "usb"
-            AudioDeviceInfo.TYPE_BLUETOOTH_SCO -> "bt_sco"
-            AudioDeviceInfo.TYPE_BLUETOOTH_A2DP -> "bt_a2dp"
-            AudioDeviceInfo.TYPE_WIRED_HEADSET -> "wired"
-            AudioDeviceInfo.TYPE_BUILTIN_MIC -> "builtin"
-            AudioDeviceInfo.TYPE_LINE_ANALOG,
-            AudioDeviceInfo.TYPE_LINE_DIGITAL -> "line"
-            else -> ""
-        }
+    private fun deviceFamily(type: Int): String = when (type) {
+        AudioDeviceInfo.TYPE_USB_DEVICE,
+        AudioDeviceInfo.TYPE_USB_ACCESSORY,
+        AudioDeviceInfo.TYPE_USB_HEADSET -> "usb"
+
+        AudioDeviceInfo.TYPE_BLUETOOTH_SCO -> "bt_sco"
+
+        AudioDeviceInfo.TYPE_BLUETOOTH_A2DP -> "bt_a2dp"
+
+        AudioDeviceInfo.TYPE_WIRED_HEADSET -> "wired"
+
+        AudioDeviceInfo.TYPE_BUILTIN_MIC -> "builtin"
+
+        AudioDeviceInfo.TYPE_LINE_ANALOG,
+        AudioDeviceInfo.TYPE_LINE_DIGITAL -> "line"
+
+        else -> ""
     }
 
     private fun getOutputDeviceName(deviceId: Int): String {
@@ -2809,9 +3013,7 @@ class JS8EngineService : Service() {
         return getDeviceName(device)
     }
 
-    private fun getDeviceName(device: AudioDeviceInfo): String {
-        return AudioDevices.nameFor(device) ?: "Unknown Device"
-    }
+    private fun getDeviceName(device: AudioDeviceInfo): String = AudioDevices.nameFor(device) ?: "Unknown Device"
 
     private fun switchAudioDevice(deviceId: Int) {
         try {
@@ -2856,7 +3058,6 @@ class JS8EngineService : Service() {
                     startAudioCapture(engine!!, deviceId)
                 }
             }
-
         } catch (e: Exception) {
             Log.e(TAG, "Error switching audio device", e)
             broadcastError("Error switching audio device: ${e.message}")
@@ -2906,12 +3107,7 @@ class JS8EngineService : Service() {
         waitForScoActive(activeEngine, deviceId, token, 0)
     }
 
-    private fun waitForScoActive(
-        activeEngine: JS8Engine,
-        deviceId: Int,
-        token: Int,
-        attempt: Int
-    ) {
+    private fun waitForScoActive(activeEngine: JS8Engine, deviceId: Int, token: Int, attempt: Int) {
         if (token != scoStartToken) return
         val scoActive = isScoActive(deviceId)
         if (scoActive || attempt >= SCO_START_MAX_ATTEMPTS) {
@@ -2944,11 +3140,11 @@ class JS8EngineService : Service() {
             Log.w(TAG, "Receiver started on the tablet's built-in microphone while a radio is configured")
             // A warning, not an error: the receiver is running (an error would show it as stopped).
             AppBroadcasts.send(
-            this,
+                this,
                 Intent(ACTION_WARNING).putExtra(
                     EXTRA_ERROR_MESSAGE,
                     "Listening through the tablet's own microphone, not the radio. Plug in the radio's USB audio, " +
-                        "then turn the Receiver off and on. Anything sent now would key the radio with no audio.",
+                        "then turn the Receiver off and on. Anything sent now would key the radio with no audio."
                 )
             )
         }
@@ -2993,7 +3189,10 @@ class JS8EngineService : Service() {
             if (windowNs >= 1_000_000_000L) {
                 val observedRate = ((trusdxRxRateWindowSamples * 1_000_000_000L) / windowNs).toInt()
                 if (isTruSdxDiagnosticsEnabled()) {
-                    Log.i(TAG, "TruSDX RX stream: frames=$trusdxRxFrames samples=$trusdxRxSamples chunk=${samplesU8.size} rate=${observedRate}B/s")
+                    Log.i(
+                        TAG,
+                        "TruSDX RX stream: frames=$trusdxRxFrames samples=$trusdxRxSamples chunk=${samplesU8.size} rate=${observedRate}B/s"
+                    )
                 }
                 trusdxRxRateWindowStartNs = now
                 trusdxRxRateWindowSamples = 0L
@@ -3003,26 +3202,29 @@ class JS8EngineService : Service() {
 
     private fun scheduleTruSdxRxKeepAlive() {
         val token = ++trusdxRxKeepaliveToken
-        mainHandler.postDelayed(object : Runnable {
-            override fun run() {
-                if (token != trusdxRxKeepaliveToken) return
-                if (rigControlMode != "trusdx_serial") return
-                if (!trusdxConnected) {
-                    mainHandler.postDelayed(this, TRUSDX_RX_KEEPALIVE_INTERVAL_MS)
-                    return
-                }
-                if (!trusdxTxIntentActive && !isTransmitActive()) {
-                    val ok = trusdxSerialSession?.sendRxKeepAlive() == true
-                    trusdxRxKeepaliveCount += 1
-                    if (!ok) {
-                        Log.w(TAG, "TruSDX frequency poll failed")
-                    } else if (isTruSdxDiagnosticsEnabled() && trusdxRxKeepaliveCount % 10L == 0L) {
-                        Log.i(TAG, "TruSDX frequency poll count=$trusdxRxKeepaliveCount")
+        mainHandler.postDelayed(
+            object : Runnable {
+                override fun run() {
+                    if (token != trusdxRxKeepaliveToken) return
+                    if (rigControlMode != "trusdx_serial") return
+                    if (!trusdxConnected) {
+                        mainHandler.postDelayed(this, TRUSDX_RX_KEEPALIVE_INTERVAL_MS)
+                        return
                     }
+                    if (!trusdxTxIntentActive && !isTransmitActive()) {
+                        val ok = trusdxSerialSession?.sendRxKeepAlive() == true
+                        trusdxRxKeepaliveCount += 1
+                        if (!ok) {
+                            Log.w(TAG, "TruSDX frequency poll failed")
+                        } else if (isTruSdxDiagnosticsEnabled() && trusdxRxKeepaliveCount % 10L == 0L) {
+                            Log.i(TAG, "TruSDX frequency poll count=$trusdxRxKeepaliveCount")
+                        }
+                    }
+                    mainHandler.postDelayed(this, TRUSDX_RX_KEEPALIVE_INTERVAL_MS)
                 }
-                mainHandler.postDelayed(this, TRUSDX_RX_KEEPALIVE_INTERVAL_MS)
-            }
-        }, TRUSDX_RX_KEEPALIVE_INTERVAL_MS)
+            },
+            TRUSDX_RX_KEEPALIVE_INTERVAL_MS
+        )
     }
 
     private fun enqueueTruSdxRxFrame(frame: ByteArray) {
@@ -3094,25 +3296,28 @@ class JS8EngineService : Service() {
 
     private fun scheduleTruSdxRxWatchdog() {
         val token = ++trusdxWatchdogToken
-        mainHandler.postDelayed(object : Runnable {
-            override fun run() {
-                if (token != trusdxWatchdogToken) return
-                if (rigControlMode != "trusdx_serial") return
-                if (engine == null) return
+        mainHandler.postDelayed(
+            object : Runnable {
+                override fun run() {
+                    if (token != trusdxWatchdogToken) return
+                    if (rigControlMode != "trusdx_serial") return
+                    if (engine == null) return
 
-                val now = System.nanoTime()
-                val last = trusdxLastRxAudioNs
-                val stalled = last == 0L || (now - last) > TRUSDX_RX_STALL_REARM_NS
-                val rearmDue = trusdxLastRxRearmNs == 0L || (now - trusdxLastRxRearmNs) > TRUSDX_RX_REARM_COOLDOWN_NS
-                if (stalled && trusdxConnected && rearmDue) {
-                    val ok = trusdxSerialSession?.ensureRxStreaming() == true
-                    trusdxLastRxRearmNs = now
-                    Log.i(TAG, "TruSDX RX watchdog rearm: ok=$ok lastRxNs=$last")
+                    val now = System.nanoTime()
+                    val last = trusdxLastRxAudioNs
+                    val stalled = last == 0L || (now - last) > TRUSDX_RX_STALL_REARM_NS
+                    val rearmDue = trusdxLastRxRearmNs == 0L || (now - trusdxLastRxRearmNs) > TRUSDX_RX_REARM_COOLDOWN_NS
+                    if (stalled && trusdxConnected && rearmDue) {
+                        val ok = trusdxSerialSession?.ensureRxStreaming() == true
+                        trusdxLastRxRearmNs = now
+                        Log.i(TAG, "TruSDX RX watchdog rearm: ok=$ok lastRxNs=$last")
+                    }
+
+                    mainHandler.postDelayed(this, TRUSDX_RX_WATCHDOG_INTERVAL_MS)
                 }
-
-                mainHandler.postDelayed(this, TRUSDX_RX_WATCHDOG_INTERVAL_MS)
-            }
-        }, TRUSDX_RX_WATCHDOG_INTERVAL_MS)
+            },
+            TRUSDX_RX_WATCHDOG_INTERVAL_MS
+        )
     }
 
     private fun handleTruSdxTxAudio(samplesPcm16: ShortArray, sampleRateHz: Int) {
@@ -3148,7 +3353,13 @@ class JS8EngineService : Service() {
             trusdxTxSilentFrames += 1
         }
         if (isTruSdxDiagnosticsEnabled() && (trusdxTxFrames % 200L == 0L)) {
-            Log.i(TAG, "TruSDX TX frame #$trusdxTxFrames inRate=$sampleRateHz outSamples=${txSamples.size} inRms=${"%.1f".format(Locale.US, inRms)} silentFrames=$trusdxTxSilentFrames drops=$trusdxTxDrops")
+            Log.i(
+                TAG,
+                "TruSDX TX frame #$trusdxTxFrames inRate=$sampleRateHz outSamples=${txSamples.size} inRms=${"%.1f".format(
+                    Locale.US,
+                    inRms
+                )} silentFrames=$trusdxTxSilentFrames drops=$trusdxTxDrops"
+            )
         }
     }
 
@@ -3208,9 +3419,7 @@ class JS8EngineService : Service() {
         return audioManager.isBluetoothScoOn
     }
 
-    private fun isScoInputDevice(deviceId: Int): Boolean {
-        return findInputDevice(deviceId)?.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO
-    }
+    private fun isScoInputDevice(deviceId: Int): Boolean = findInputDevice(deviceId)?.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO
 
     private fun buildAudioHelper(engine: JS8Engine, deviceId: Int): JS8AudioHelper {
         val overrideSource = if (isScoInputDevice(deviceId)) {
@@ -3301,18 +3510,16 @@ class JS8EngineService : Service() {
     // The startBluetoothSco/isBluetoothScoOn calls are deprecated from Android 12, where setCommunicationDevice
     // is tried first; they remain the only way on Android 8–11 and the fallback when that fails.
     @Suppress("DEPRECATION")
-    private fun startBluetoothScoLegacy(audioManager: AudioManager, priorMode: Int): Boolean {
-        return try {
-            audioManager.startBluetoothSco()
-            audioManager.isBluetoothScoOn = true
-            scoRoutingActive = true
-            Log.i(TAG, "SCO routing enabled via legacy startBluetoothSco")
-            true
-        } catch (e: SecurityException) {
-            audioManager.mode = priorMode
-            Log.w(TAG, "Failed to start Bluetooth SCO (legacy)", e)
-            false
-        }
+    private fun startBluetoothScoLegacy(audioManager: AudioManager, priorMode: Int): Boolean = try {
+        audioManager.startBluetoothSco()
+        audioManager.isBluetoothScoOn = true
+        scoRoutingActive = true
+        Log.i(TAG, "SCO routing enabled via legacy startBluetoothSco")
+        true
+    } catch (e: SecurityException) {
+        audioManager.mode = priorMode
+        Log.w(TAG, "Failed to start Bluetooth SCO (legacy)", e)
+        false
     }
 
     private fun findCommunicationDevice(inputDevice: AudioDeviceInfo): AudioDeviceInfo? {
@@ -3386,53 +3593,54 @@ class JS8EngineService : Service() {
         var delay = if (first) {
             // If first run, schedule for the next available slot (plus a small random wait to avoid instant blast?)
             // actually, let's just wait one interval to be polite, or at least a few frames.
-            // Desktop does "first ? 0 : interval". 
-            // If we use 0, we transmit immediately on app start if enabled. 
+            // Desktop does "first ? 0 : interval".
+            // If we use 0, we transmit immediately on app start if enabled.
             // Let's use 10 seconds min for first run to allow system to settle.
-            10000L 
+            10000L
         } else {
             intervalMinutes * 60 * 1000L
         }
-        
+
         // Jitter: 25% chance to skip a frame (Desktop style)
         if (Math.random() < 0.25) {
             delay += frameDuration
         }
-        
+
         var targetTime = now + delay
-        
+
         // Align to next frame boundary (UTC epoch)
         // We want the trigger to happen slightly BEFORE the boundary (e.g. 2000ms)
         // so the engine has time to pick it up for the immediate slot.
         val remainder = targetTime % frameDuration
         val timeToBoundary = frameDuration - remainder
         targetTime += timeToBoundary
-        
+
         // Schedule 2 seconds before the slot starts
         targetTime -= 2000L
-        
+
         // Ensure strictly future
         if (targetTime <= now) {
             targetTime += frameDuration
         }
-        
+
         nextHeartbeatTime = targetTime
-        
-        Log.i(TAG, "Heartbeat scheduled for ${java.util.Date(nextHeartbeatTime)} (interval=$intervalMinutes min, frame=${frameDuration/1000}s)")
-        
+
+        Log.i(
+            TAG,
+            "Heartbeat scheduled for ${java.util.Date(nextHeartbeatTime)} (interval=$intervalMinutes min, frame=${frameDuration / 1000}s)"
+        )
+
         heartbeatHandler.removeCallbacks(heartbeatRunnable)
         val waitMs = nextHeartbeatTime - now
         heartbeatHandler.postDelayed(heartbeatRunnable, waitMs)
     }
 
-    private fun framePeriodMs(submode: Int): Long {
-        return when (submode) {
-            SUBMODE_SLOW -> 30000L
-            SUBMODE_NORMAL -> 15000L
-            SUBMODE_FAST -> 10000L
-            SUBMODE_TURBO -> 6000L
-            else -> 15000L
-        }
+    private fun framePeriodMs(submode: Int): Long = when (submode) {
+        SUBMODE_SLOW -> 30000L
+        SUBMODE_NORMAL -> 15000L
+        SUBMODE_FAST -> 10000L
+        SUBMODE_TURBO -> 6000L
+        else -> 15000L
     }
 
     /**
@@ -3457,7 +3665,10 @@ class JS8EngineService : Service() {
             return
         }
         // Don't key up over a long message that's still coming in (we'd lose its frames).
-        if (runCatching { com.js8call.example.ui.traffic.TrafficViewModel.of(applicationContext).messageInProgress(System.currentTimeMillis()) }.getOrDefault(false)) {
+        if (runCatching {
+                com.js8call.example.ui.traffic.TrafficViewModel.of(applicationContext).messageInProgress(System.currentTimeMillis())
+            }.getOrDefault(false)
+        ) {
             Log.i(TAG, "Skipping heartbeat: a message is coming in")
             scheduleHeartbeat(false)
             return
@@ -3484,7 +3695,7 @@ class JS8EngineService : Service() {
         val grid = OnAirText.grid4(prefs.getString("grid", ""))
 
         val freq = heartbeatOffsetHz(getPreferredTxSubmode())
-        
+
         // Message format: CALL: @HB HEARTBEAT GRID
         // Note: JS8Call desktop constructs it as: CALL: @HB HEARTBEAT GRID
         // My OnAirText.withDirected handles adding the "CALL: " part if we pass "@HB HEARTBEAT GRID" as text and directedCall as ""?
@@ -3492,9 +3703,9 @@ class JS8EngineService : Service() {
         // text = payloadText
         // myCall = callsign
         // selectedCall = directed
-        
+
         // Let's use transmitMessage directly
-        
+
         val message = "@HB HEARTBEAT $grid"
         // If I pass selectedCall as empty, OnAirText.withDirected logic:
         // if directedCall is empty, return text.
@@ -3504,16 +3715,16 @@ class JS8EngineService : Service() {
         // Let's look at desktop:
         // lines.append(QString("%1: HEARTBEAT %2").arg(mycall).arg(mygrid));
         // So "CALL: HEARTBEAT GRID"
-        
+
         // But wait, the standard heartbeat format is often directed to @HB?
         // Desktop varicode.cpp:
         // QRegularExpression heartbeat_re(R"(^\s*(?<callsign>[@](?:ALLCALL|HB)\s+)?(?<type>CQ CQ CQ|CQ DX|CQ QRP|CQ CONTEST|CQ FIELD|CQ FD|CQ CQ|CQ|HB|HEARTBEAT(?!\s+SNR))(?:\s(?<grid>[A-R]{2}[0-9]{2}))?\b)");
-        
+
         // Let's stick to what the JS8Call guide says or what works.
         // Usually: "CALL: @HB HEARTBEAT GRID4"
-        
+
         val payload = if (grid.isEmpty()) "@HB HEARTBEAT" else "@HB HEARTBEAT $grid"
-        
+
         Log.i(TAG, "Sending Heartbeat: $payload at ${freq}Hz")
 
         val activeEngine = engine
@@ -3540,7 +3751,9 @@ class JS8EngineService : Service() {
                     broadcastTxState(TX_STATE_QUEUED)
                     startTxMonitor(frameTextsFor(payload, callsign, grid, "", submode, forceIdentify = true, forceData = false))
                 }
+
                 false -> Log.e(TAG, "Failed to send heartbeat")
+
                 null -> Log.i(TAG, "Skipping heartbeat due to active transmission, rescheduling")
             }
         }
@@ -3637,7 +3850,7 @@ class JS8EngineService : Service() {
 
         Log.i(
             TAG,
-            "TX request: text='$payloadText', directed='${directed}', submode=$submode, freq=$audioFrequencyHz, delay=$txDelaySec, identify=$effectiveForceIdentify"
+            "TX request: text='$payloadText', directed='$directed', submode=$submode, freq=$audioFrequencyHz, delay=$txDelaySec, identify=$effectiveForceIdentify"
         )
 
         val ok = try {
@@ -3664,8 +3877,11 @@ class JS8EngineService : Service() {
             // Upstream turned the heartbeat setting off on any other send, auto-replies included,
             // without telling anyone. Instead restart the heartbeat timer: the next scheduled
             // heartbeat comes a full interval after this send.
-            if (!isHeartbeatTraffic(text)) heartbeatHandler.post { scheduleHeartbeat(false) }
-            else TxOffsets.heartbeatSent(this, submode)
+            if (!isHeartbeatTraffic(text)) {
+                heartbeatHandler.post { scheduleHeartbeat(false) }
+            } else {
+                TxOffsets.heartbeatSent(this, submode)
+            }
             updateLastTxMessage(payloadText, directed, submode, audioFrequencyHz)
             // AGN? replays what the operator sent, never a relay forward or another auto-reply.
             if (!automatic && !isHeartbeatTraffic(text)) lastOperatorTxMessage = lastTxMessage
@@ -3699,26 +3915,32 @@ class JS8EngineService : Service() {
             return true
         }
         val txMode = prefs.getString(PREF_TRANSMIT_MODE, "none") ?: "none"
-        
+
         Log.d(TAG, "Setting transmit mode: $txMode")
-        
+
         return when (txMode) {
             "none" -> true
-            "usb" -> sendRigModeCommand(RIG_MODE_USB, 0)  // 0 = rig default passband
+
+            "usb" -> sendRigModeCommand(RIG_MODE_USB, 0)
+
+            // 0 = rig default passband
             "usb_data" -> sendRigModeCommand(RIG_MODE_PKTUSB, 0)
+
             else -> true
         }
     }
-    
-    private fun sendRigModeCommand(mode: String, passband: Int = 0): Boolean {
-        return when (rigControlMode) {
-            "hamlib_usb" -> hamlibRigControl?.setMode(mode, passband) == true
-            "trusdx_serial" -> trusdxSerialSession?.setUsbMode() == true
-            "qmx_serial" -> qmxCatSession?.setDigiMode() == true
-            "rts_ptt" -> false
-            // Network rig control mode setting not requested yet
-            else -> false
-        }
+
+    private fun sendRigModeCommand(mode: String, passband: Int = 0): Boolean = when (rigControlMode) {
+        "hamlib_usb" -> hamlibRigControl?.setMode(mode, passband) == true
+
+        "trusdx_serial" -> trusdxSerialSession?.setUsbMode() == true
+
+        "qmx_serial" -> qmxCatSession?.setDigiMode() == true
+
+        "rts_ptt" -> false
+
+        // Network rig control mode setting not requested yet
+        else -> false
     }
 
     /** A [refused] send counts as failed even though it never reached the air. */
@@ -3783,7 +4005,7 @@ class JS8EngineService : Service() {
             }
         }
     }
-    
+
     /**
      * Broadcast a request to queue a TX message.
      * The UI layer (TransmitViewModel) will handle adding it to the TX queue.
@@ -3802,17 +4024,22 @@ class JS8EngineService : Service() {
     private fun showReceiverRestartNotification() {
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
-            NotificationChannel(CHANNEL_ID_MESSAGES, getString(R.string.notification_message_channel_name), NotificationManager.IMPORTANCE_HIGH)
-                .apply { description = getString(R.string.notification_message_channel_desc) },
+            NotificationChannel(
+                CHANNEL_ID_MESSAGES,
+                getString(R.string.notification_message_channel_name),
+                NotificationManager.IMPORTANCE_HIGH
+            )
+                .apply { description = getString(R.string.notification_message_channel_desc) }
         )
         val open = PendingIntent.getActivity(
-            this, NOTIFICATION_ID_RECEIVER_RESTART,
+            this,
+            NOTIFICATION_ID_RECEIVER_RESTART,
             Intent(this, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
                 putExtra(MainActivity.EXTRA_RESTART_RECEIVER, true)
                 putExtra(MainActivity.EXTRA_RESTART_TOKEN, MainActivity.newRestartToken(this@JS8EngineService))
             },
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         nm.notify(
             NOTIFICATION_ID_RECEIVER_RESTART,
@@ -3824,13 +4051,13 @@ class JS8EngineService : Service() {
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setContentIntent(open)
                 .setAutoCancel(true)
-                .build(),
+                .build()
         )
     }
 
     private fun showMessageNotification(from: String, text: String) {
         val notificationManager = getSystemService(NotificationManager::class.java)
-        
+
         // Create message notification channel if it doesn't exist
         val channel = NotificationChannel(
             CHANNEL_ID_MESSAGES,
@@ -3840,7 +4067,7 @@ class JS8EngineService : Service() {
             description = getString(R.string.notification_message_channel_desc)
         }
         notificationManager.createNotificationChannel(channel)
-        
+
         // Create intent to open the app
         val intent = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -3848,10 +4075,12 @@ class JS8EngineService : Service() {
             putExtra("callsign", from)
         }
         val pendingIntent = PendingIntent.getActivity(
-            this, from.hashCode(), intent,
+            this,
+            from.hashCode(),
+            intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        
+
         val notification = NotificationCompat.Builder(this, CHANNEL_ID_MESSAGES)
             .setSmallIcon(R.drawable.ic_stat_js8t)
             .setContentTitle(getString(R.string.notification_new_message_title, from))
@@ -3861,7 +4090,7 @@ class JS8EngineService : Service() {
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)
             .build()
-        
+
         notificationManager.notify(NOTIFICATION_ID_MESSAGE_BASE + from.hashCode(), notification)
     }
 
@@ -3871,8 +4100,13 @@ class JS8EngineService : Service() {
      * send itself doesn't depend on it.
      */
     private fun frameTextsFor(
-        text: String, myCall: String, myGrid: String, selected: String,
-        submode: Int, forceIdentify: Boolean, forceData: Boolean,
+        text: String,
+        myCall: String,
+        myGrid: String,
+        selected: String,
+        submode: Int,
+        forceIdentify: Boolean,
+        forceData: Boolean
     ): List<String>? = runCatching {
         JS8Engine.frameTexts(myCall, myGrid, selected, text, submode, forceIdentify, forceData)
     }.onFailure { Log.w(TAG, "frame texts unavailable", it) }.getOrNull()
@@ -3934,24 +4168,16 @@ class JS8EngineService : Service() {
         txMonitorHandler.removeCallbacks(txMonitorRunnable)
     }
 
-    private fun isRigPttReady(generation: Int): Boolean {
-        return synchronized(pttStateLock) {
-            generation == txPttGeneration &&
-                rigPttAsserted &&
-                rigPttDesired &&
-                !rigPttCommandPending
-        }
+    private fun isRigPttReady(generation: Int): Boolean = synchronized(pttStateLock) {
+        generation == txPttGeneration &&
+            rigPttAsserted &&
+            rigPttDesired &&
+            !rigPttCommandPending
     }
 
-    private fun isCurrentTxGeneration(generation: Int): Boolean {
-        return synchronized(pttStateLock) { generation == txPttGeneration }
-    }
+    private fun isCurrentTxGeneration(generation: Int): Boolean = synchronized(pttStateLock) { generation == txPttGeneration }
 
-    private fun requestRigPtt(
-        enabled: Boolean,
-        generation: Int,
-        onComplete: ((Boolean) -> Unit)? = null
-    ) {
+    private fun requestRigPtt(enabled: Boolean, generation: Int, onComplete: ((Boolean) -> Unit)? = null) {
         if (!enabled) engine?.setTransmitReady(false)
 
         var completion: ((Boolean) -> Unit)? = null
@@ -4086,8 +4312,7 @@ class JS8EngineService : Service() {
     }
 
     /** 0.25 s, 0.5 s, 1 s, 2 s, 4 s, then every 5 s. */
-    private fun pttReleaseRetryDelayMs(failures: Int): Long =
-        (250L shl (failures - 1).coerceIn(0, 5)).coerceAtMost(5_000L)
+    private fun pttReleaseRetryDelayMs(failures: Int): Long = (250L shl (failures - 1).coerceIn(0, 5)).coerceAtMost(5_000L)
 
     /** Sticky warning: the app couldn't confirm the radio unkeyed (it keeps trying). */
     private fun showPttStuckWarning(failures: Int, stillTrying: Boolean = true) {
@@ -4097,13 +4322,18 @@ class JS8EngineService : Service() {
         broadcastError(text)
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
-            NotificationChannel(CHANNEL_ID_MESSAGES, getString(R.string.notification_message_channel_name), NotificationManager.IMPORTANCE_HIGH)
-                .apply { description = getString(R.string.notification_message_channel_desc) },
+            NotificationChannel(
+                CHANNEL_ID_MESSAGES,
+                getString(R.string.notification_message_channel_name),
+                NotificationManager.IMPORTANCE_HIGH
+            )
+                .apply { description = getString(R.string.notification_message_channel_desc) }
         )
         val open = PendingIntent.getActivity(
-            this, NOTIFICATION_ID_PTT_STUCK,
+            this,
+            NOTIFICATION_ID_PTT_STUCK,
             Intent(this, MainActivity::class.java).apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP },
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         nm.notify(
             NOTIFICATION_ID_PTT_STUCK,
@@ -4116,7 +4346,7 @@ class JS8EngineService : Service() {
                 .setCategory(NotificationCompat.CATEGORY_ALARM)
                 .setOngoing(true)
                 .setContentIntent(open)
-                .build(),
+                .build()
         )
     }
 
@@ -4153,7 +4383,9 @@ class JS8EngineService : Service() {
         engine?.setTransmitReady(false)
         // Stopping the audio can wait on the audio thread; never on the main thread (an ANR here
         // would leave the app frozen). PTT has already been dropped above on the TX thread.
-        engine?.let { e -> Thread({ runCatching { e.stopTransmit() }.onFailure { Log.e(TAG, "stopTransmit failed", it) } }, "tx-halt").start() }
+        engine?.let { e ->
+            Thread({ runCatching { e.stopTransmit() }.onFailure { Log.e(TAG, "stopTransmit failed", it) } }, "tx-halt").start()
+        }
         txSessionActive = false
         txAudioActive = false
         txMonitorWasAudioActive = false
@@ -4192,7 +4424,7 @@ class JS8EngineService : Service() {
     /**
      * Handle incoming MSG commands - always runs regardless of autoreply setting.
      * This ensures messages are saved to inbox even if auto-ACK is disabled.
-     * 
+     *
      * JS8Call MSG format can be:
      *   FROM: TO MSG payload    (with space, single frame)
      *   FROM: TO MSGpayload     (without space, bandwidth optimization)
@@ -4202,7 +4434,13 @@ class JS8EngineService : Service() {
     private fun maybeHandleIncomingMessage(text: String, snr: Int, freq: Float, type: Int, submode: Int) {
         val callsign = getConfiguredCallsign() ?: return
         val msg = msgAssembler.onFrame(
-            text, snr, freq, type, System.currentTimeMillis(), submode, framePeriodMs(submode)
+            text,
+            snr,
+            freq,
+            type,
+            System.currentTimeMillis(),
+            submode,
+            framePeriodMs(submode)
         ) { command, to ->
             val forMe = isSelfCallsign(callsign, to)
             // A QUERY only ever asks us; MSG and MSG TO: can come to a group we follow.
@@ -4217,7 +4455,11 @@ class JS8EngineService : Service() {
     private fun persistStoredAwareMessage(from: String, text: String, snr: Int, freq: Float, conversationId: String) {
         val sf = com.js8call.example.storeforward.SfParse.delivered(text)
         val station = from.trim().uppercase()
-        val asked = heldStore.waiting().any { com.js8call.example.storeforward.Held.base(it.station) == com.js8call.example.storeforward.Held.base(station) && it.askedMs != null }
+        val asked = heldStore.waiting().any {
+            com.js8call.example.storeforward.Held.base(it.station) ==
+                com.js8call.example.storeforward.Held.base(station) &&
+                it.askedMs != null
+        }
         val shown = when {
             asked && sf.author != null -> "${sf.author}: ${sf.text}"
             sf.next != null -> sf.text + (sf.author?.let { " FROM $it" } ?: "")
@@ -4239,23 +4481,39 @@ class JS8EngineService : Service() {
                     // Addressed to us after all: straight to the Inbox.
                     persistStoredAwareMessage(from, text, snr, freq, from)
                 } else {
-                    if (!heldStore.holdEnabled) { Log.i(TAG, "MSG TO:$target from $from not held (holding is off)"); return }
+                    if (!heldStore.holdEnabled) {
+                        Log.i(TAG, "MSG TO:$target from $from not held (holding is off)")
+                        return
+                    }
                     val base = com.js8call.example.storeforward.Held.base(target)
                     if (!heldStore.duplicate(base, from, text)) {
-                        val h = heldStore.add(com.js8call.example.storeforward.Held(
-                            id = 0, to = base, from = from, text = text, receivedMs = now,
-                            kind = com.js8call.example.storeforward.Held.Kind.RELAY,
-                        ))
+                        val h = heldStore.add(
+                            com.js8call.example.storeforward.Held(
+                                id = 0,
+                                to = base,
+                                from = from,
+                                text = text,
+                                receivedMs = now,
+                                kind = com.js8call.example.storeforward.Held.Kind.RELAY
+                            )
+                        )
                         Log.i(TAG, "Holding message ${h.id} for $base from $from")
                     }
                 }
                 if (isAutoreplyEnabled()) broadcastQueueTx("$me: $from ACK", null, priority = 2)
             }
+
             Js8Commands.CMD_QUERY -> {
                 val id = com.js8call.example.storeforward.SfParse.queryMsgId(payload) ?: return
-                if (!isAutoreplyEnabled() || !heldStore.serveEnabled) { Log.i(TAG, "QUERY MSG $id from $from not answered (auto-reply or serving off)"); return }
+                if (!isAutoreplyEnabled() ||
+                    !heldStore.serveEnabled
+                ) {
+                    Log.i(TAG, "QUERY MSG $id from $from not answered (auto-reply or serving off)")
+                    return
+                }
                 val (reply, h) = com.js8call.example.storeforward.HeldLogic.answerQueryMsg(heldStore.all(), id, from, now) ?: run {
-                    Log.i(TAG, "QUERY MSG $id from $from: nothing it may fetch"); return
+                    Log.i(TAG, "QUERY MSG $id from $from: nothing it may fetch")
+                    return
                 }
                 Log.i(TAG, "Sending held message ${h.id} to $from")
                 broadcastQueueTx("$me: $reply", null, priority = 2, submode = h.submode)
@@ -4292,7 +4550,9 @@ class JS8EngineService : Service() {
         val d = RelayProtocol.parseDirectedCommand(text)
         if (d != null) {
             val c = d.command.uppercase()
-            if (isSelfCallsign(me, d.to) && !isSelfCallsign(me, d.from) && (c == Js8Commands.CMD_YES || c.startsWith("HEARTBEAT SNR")) && !isLastFrame(type)) {
+            if (isSelfCallsign(me, d.to) && !isSelfCallsign(me, d.from) && (c == Js8Commands.CMD_YES || c.startsWith("HEARTBEAT SNR")) &&
+                !isLastFrame(type)
+            ) {
                 synchronized(offerStarts) { offerStarts[key] = d.from.trim().uppercase() to now }
             }
             return
@@ -4360,8 +4620,11 @@ class JS8EngineService : Service() {
         val me = autoReplyStation(callsign, prefs)
         val ack = AutoReply.heartbeatAck(text, snr, me) { target ->
             // Desktop JS8Call adds " MSG ID n" when it holds a message for the station heartbeating.
-            if (heldStore.serveEnabled)
-                com.js8call.example.storeforward.HeldLogic.heartbeatExtra(heldStore.all(), target, "@HB", System.currentTimeMillis()) else ""
+            if (heldStore.serveEnabled) {
+                com.js8call.example.storeforward.HeldLogic.heartbeatExtra(heldStore.all(), target, "@HB", System.currentTimeMillis())
+            } else {
+                ""
+            }
         }
         if (ack != null) {
             Log.i(TAG, "Auto HB ACK: '$ack'")
@@ -4383,7 +4646,10 @@ class JS8EngineService : Service() {
             // asker's same query to the same group once per 15 min (desktop's @ALLCALL spacing).
             val safeguard = prefs.getBoolean(com.js8call.example.ui.TransmitViewModel.PREF_AUTO_REPLY_SAFEGUARD, true)
             if (safeguard && !groupReplyGuard.allow(AutoReply.groupReplyKey(directed), System.currentTimeMillis())) {
-                Log.i(TAG, "Group ${directed.command.uppercase()} from ${directed.from} to ${directed.to} again within 15 min: not answered")
+                Log.i(
+                    TAG,
+                    "Group ${directed.command.uppercase()} from ${directed.from} to ${directed.to} again within 15 min: not answered"
+                )
                 return
             }
             Log.i(TAG, "Auto ${directed.command.uppercase()} reply to ${directed.from} (asked ${directed.to})")
@@ -4405,14 +4671,20 @@ class JS8EngineService : Service() {
         info = prefs.getString(PREF_MY_INFO, "").orEmpty(),
         status = prefs.getString(PREF_MY_STATUS, "").orEmpty(),
         grid = prefs.getString("grid", "").orEmpty(),
-        lastTx = lastOperatorTxMessage,
+        lastTx = lastOperatorTxMessage
     )
 
     private fun handleRelayFrame(text: String, snr: Int, mode: Int, freq: Float, type: Int) {
         if (!isRelayEnabled()) return
         val callsign = getConfiguredCallsign() ?: return
         val relay = relayAssembler.onFrame(
-            text, snr, freq, type, System.currentTimeMillis(), callsign, getPreferredTxSubmode()
+            text,
+            snr,
+            freq,
+            type,
+            System.currentTimeMillis(),
+            callsign,
+            getPreferredTxSubmode()
         ) ?: return
         Log.i(TAG, "Relay heard in full from=${relay.from} freq=$freq")
         processRelay(relay)
@@ -4443,6 +4715,7 @@ class JS8EngineService : Service() {
             SUBMODE_FAST,
             SUBMODE_TURBO,
             SUBMODE_SLOW -> submode
+
             else -> SUBMODE_NORMAL
         }
     }
@@ -4499,14 +4772,9 @@ class JS8EngineService : Service() {
         pskReporterClient?.addSpot(spot.call, spot.grid, snr, spot.rfHz, "JS8", spot.timestampS)
     }
 
-    private fun isTransmitActive(): Boolean {
-        return txSessionActive || txAudioActive
-    }
+    private fun isTransmitActive(): Boolean = txSessionActive || txAudioActive
 
-    private fun isSelfCallsign(myCall: String, from: String): Boolean {
-        return CallsignValidator.matches(myCall, from)
-    }
-
+    private fun isSelfCallsign(myCall: String, from: String): Boolean = CallsignValidator.matches(myCall, from)
 
     private fun isLastFrame(type: Int): Boolean = RelayAssembler.isLastFrame(type)
 
@@ -4534,7 +4802,9 @@ class JS8EngineService : Service() {
         val myCall = getConfiguredCallsign() ?: return
         when (val action = RelayAssembler.decide(relay, myCall)) {
             null -> Log.i(TAG, "Relay from ${relay.from} needs nothing from us (blank, group, ACK, failed checksum or a loop)")
+
             is RelayAction.Forward -> sendRelayMessage(action.text, relay.submode)
+
             is RelayAction.Deliver -> {
                 val handled = maybeHandleRelayedAutoreply(action.payload, action.path, relay.snr, relay.submode)
                 if (!handled) sendRelayMessage("${action.path} ACK", relay.submode)
@@ -4542,12 +4812,7 @@ class JS8EngineService : Service() {
         }
     }
 
-    private fun maybeHandleRelayedAutoreply(
-        payload: String,
-        relayPath: String,
-        snr: Int,
-        submode: Int
-    ): Boolean {
+    private fun maybeHandleRelayedAutoreply(payload: String, relayPath: String, snr: Int, submode: Int): Boolean {
         if (!isAutoreplyEnabled()) return false
         // No check for a transmission in progress: the queue waits for a free slot.
         val callsign = getConfiguredCallsign() ?: return false
@@ -4608,12 +4873,7 @@ class JS8EngineService : Service() {
         }
     }
 
-    private fun updateLastTxMessage(
-        text: String,
-        directedCall: String,
-        submode: Int,
-        frequencyHz: Double
-    ) {
+    private fun updateLastTxMessage(text: String, directedCall: String, submode: Int, frequencyHz: Double) {
         val built = OnAirText.withDirected(text, directedCall)
         if (built.isNotBlank()) {
             lastTxMessage = built
@@ -4623,31 +4883,28 @@ class JS8EngineService : Service() {
         }
     }
 
-    private fun isRigControlConnected(): Boolean {
-        return when (rigControlMode) {
-            "network" -> rigCtlConnected
-            "hamlib_usb" -> hamlibRigConnected
-            "rts_ptt" -> rtsPttConnected
-            "trusdx_serial" -> trusdxConnected
-            "qmx_serial" -> qmxConnected
-            "btech_uvpro" -> uvproConnected
-            "rtl_sdr", "airspy_hf" -> sdrConnected
-            else -> false
-        }
+    private fun isRigControlConnected(): Boolean = when (rigControlMode) {
+        "network" -> rigCtlConnected
+        "hamlib_usb" -> hamlibRigConnected
+        "rts_ptt" -> rtsPttConnected
+        "trusdx_serial" -> trusdxConnected
+        "qmx_serial" -> qmxConnected
+        "btech_uvpro" -> uvproConnected
+        "rtl_sdr", "airspy_hf" -> sdrConnected
+        else -> false
     }
 
     private fun isRigPttRequired(): Boolean = rigControlMode != "none"
 
     // transmitMessage() replaces a send the engine already queued
-    private fun transmitIfIdle(activeEngine: JS8Engine, submit: () -> Boolean): Boolean? =
-        synchronized(txSubmitLock) {
-            if (activeEngine.isTransmitting()) {
-                null
-            } else {
-                prepareEngineForTransmit(activeEngine)
-                submit()
-            }
+    private fun transmitIfIdle(activeEngine: JS8Engine, submit: () -> Boolean): Boolean? = synchronized(txSubmitLock) {
+        if (activeEngine.isTransmitting()) {
+            null
+        } else {
+            prepareEngineForTransmit(activeEngine)
+            submit()
         }
+    }
 
     private fun prepareEngineForTransmit(activeEngine: JS8Engine) {
         val prefs = PreferenceManager.getDefaultSharedPreferences(this)
@@ -4748,6 +5005,7 @@ class JS8EngineService : Service() {
 
     companion object {
         private const val REPORT_TICK_MS = 15_000L
+
         /** True while the engine is running (process-wide; read by the send queue). */
         @Volatile var engineRunning: Boolean = false
             private set
@@ -4771,10 +5029,14 @@ class JS8EngineService : Service() {
         private val uvproWorkersActive = AtomicInteger(0)
 
         private const val TAG = "JS8EngineService"
+
         // The teardown outlives the service instance that posted it
         @Volatile private var rigTeardownPending = false
+
         @Volatile private var rigTeardownSinceMs = 0L
+
         @Volatile private var rigTeardownStepName = ""
+
         /** How long a start waits for the last rig teardown before going ahead anyway. */
         private const val RIG_TEARDOWN_WAIT_MS = 20_000L
 
@@ -4814,20 +5076,23 @@ class JS8EngineService : Service() {
             Regex("^\\s*[A-Z0-9/]+:\\s+\\S+\\s+HEARTBEAT\\s+SNR\\b", RegexOption.IGNORE_CASE)
 
         // Actions
+
         /** Settings that decide how the radio is reached; changing one restarts the receiver. */
         private val RIG_SETTING_KEYS = setOf(
             "rig_control_enabled", "rig_type", "rig_hamlib_model", "rig_hamlib_usb_port",
             "rig_serial_baud", "rig_serial_data_bits", "rig_serial_stop_bits", "rig_serial_parity",
-            "rigctld_host", "rigctld_port", "qmx_cat_baud",
+            "rigctld_host", "rigctld_port", "qmx_cat_baud"
         )
         private const val RIG_SETTINGS_SETTLE_MS = 3_000L
         const val ACTION_START = "com.js8call.example.ACTION_START"
         const val ACTION_STOP = "com.js8call.example.ACTION_STOP"
+
         /** Stop everything and close the app (notification Exit). */
         const val ACTION_EXIT = "com.js8call.example.ACTION_EXIT"
         const val ACTION_SWITCH_AUDIO_DEVICE = "com.js8call.example.ACTION_SWITCH_AUDIO_DEVICE"
         const val ACTION_SET_FREQUENCY = "com.js8call.example.ACTION_SET_FREQUENCY"
         const val ACTION_SET_TX_OFFSET = "com.js8call.example.ACTION_SET_TX_OFFSET"
+
         /** Stop the current send immediately and release PTT. */
         const val ACTION_HALT_TX = "com.js8call.example.ACTION_HALT_TX"
         const val ACTION_ENGINE_STATE = "com.js8call.example.ACTION_ENGINE_STATE"
@@ -4838,16 +5103,20 @@ class JS8EngineService : Service() {
         const val ACTION_AUDIO_DEVICE = "com.js8call.example.ACTION_AUDIO_DEVICE"
         const val ACTION_AUDIO_DEVICE_LOST = "com.js8call.example.ACTION_AUDIO_DEVICE_LOST"
         const val ACTION_ERROR = "com.js8call.example.ACTION_ERROR"
+
         /** With ACTION_WARNING: a brief notice (toast) instead of a dialog. */
         const val EXTRA_WARNING_QUIET = "warning_quiet"
+
         /** Something the operator must know while the engine keeps running. */
         const val ACTION_WARNING = "com.js8call.example.ACTION_WARNING"
         const val ACTION_TRANSMIT_MESSAGE = "com.js8call.example.ACTION_TRANSMIT_MESSAGE"
         const val ACTION_TX_STATE = "com.js8call.example.ACTION_TX_STATE"
         const val ACTION_TX_SENT = "com.js8call.example.ACTION_TX_SENT"
-        /** Where the send in progress has got, frame by frame (see [TxProgress]). */
+
         /** Added to a MSG whose checksum didn't match (no frames known missing). */
         private const val MSG_CHECKSUM_FAILED_NOTE = "[… checksum didn't match: some text may be wrong …]"
+
+        /** Where the send in progress has got, frame by frame (see [TxProgress]). */
         const val ACTION_TX_PROGRESS = "com.js8call.example.ACTION_TX_PROGRESS"
         const val EXTRA_TX_FRAME_TEXTS = "tx_frame_texts"
         const val EXTRA_TX_FRAMES_STARTED = "tx_frames_started"
@@ -4899,6 +5168,7 @@ class JS8EngineService : Service() {
         const val EXTRA_TX_DELAY_S = "tx_delay_s"
         const val EXTRA_TX_FORCE_IDENTIFY = "tx_force_identify"
         const val EXTRA_TX_FORCE_DATA = "tx_force_data"
+
         /** The send is an automatic reply (queued by the engine, not the operator). */
         const val EXTRA_TX_AUTOMATIC = "tx_automatic"
         const val EXTRA_TX_STATE = "tx_state"
@@ -4952,23 +5222,32 @@ class JS8EngineService : Service() {
         private const val TRUSDX_RX_KEEPALIVE_INTERVAL_MS = 2000L
         private const val PTT_LEAD_TIME_MS = 500
         private const val PTT_COMMAND_RETRIES = 1
+
         /** Longest wait for a timed-out rig open to finish before reopening the serial port. */
         private const val PENDING_RIG_OPEN_WAIT_MS = 30_000L
+
         /** Failed releases in a row before the "radio may still be transmitting" warning. */
         private const val PTT_RELEASE_WARN_AFTER = 3
         private const val NOTIFICATION_ID_PTT_STUCK = 992
         private const val TX_PREKEY_MONITOR_INTERVAL_MS = 25L
+
         /** Longest the radio may sit keyed with audio held back before the send is abandoned. */
         private const val PTT_HOLD_LIMIT_MS = 4_000L
+
         /** How long to wait for a dropped radio sound card to come back before giving up. */
         private const val RECONNECT_WINDOW_MS = 10 * 60_000L
+
         /** Pause after it reappears, so the USB device (and its serial port) finish enumerating. */
         private const val RECONNECT_SETTLE_MS = 3_000L
+
         /** How long a start waits for the previous engine's audio to finish stopping. */
         private const val ENGINE_STOP_WAIT_MS = 15_000L
         private val USB_AUDIO_TYPES = setOf(
-            AudioDeviceInfo.TYPE_USB_DEVICE, AudioDeviceInfo.TYPE_USB_HEADSET, AudioDeviceInfo.TYPE_USB_ACCESSORY,
+            AudioDeviceInfo.TYPE_USB_DEVICE,
+            AudioDeviceInfo.TYPE_USB_HEADSET,
+            AudioDeviceInfo.TYPE_USB_ACCESSORY
         )
+
         /** Sends wait this long after an automatic restart. */
         private const val RECONNECT_TX_HOLD_MS = 30_000L
         private const val TX_MONITOR_INTERVAL_MS = 250L
@@ -4984,8 +5263,10 @@ class JS8EngineService : Service() {
         private const val NOTIFICATION_ID_MESSAGE_BASE = 1000
         private const val NOTIFICATION_ID_NET = 990
         private const val NOTIFICATION_ID_RECEIVER_RESTART = 990
+
         /** The user had the receiver on (set by Start, cleared by Stop). */
         const val PREF_RECEIVER_WANTED = "receiver_wanted"
+
         /** Keep the receiver running when the app is swiped away from recent apps (default on). */
         const val PREF_KEEP_RECEIVING = "keep_receiving_when_closed"
     }

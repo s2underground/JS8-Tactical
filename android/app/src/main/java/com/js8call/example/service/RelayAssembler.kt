@@ -11,7 +11,7 @@ data class ReceivedRelay(
     val submode: Int,
     /** The text came in the relay frame itself, not in data frames after it. */
     val inlinePayload: Boolean,
-    val text: String,
+    val text: String
 )
 
 /** What a relay heard in full asks of us. */
@@ -38,7 +38,7 @@ sealed interface RelayAction {
 class RelayAssembler(
     private val timeoutMs: Long = DEFAULT_TIMEOUT_MS,
     private val toleranceHz: Float = DEFAULT_TOLERANCE_HZ,
-    private val maxChars: Int = DEFAULT_MAX_CHARS,
+    private val maxChars: Int = DEFAULT_MAX_CHARS
 ) {
     private class Pending(
         val from: String,
@@ -46,7 +46,7 @@ class RelayAssembler(
         val submode: Int,
         val inlinePayload: Boolean,
         var lastUpdated: Long,
-        val text: StringBuilder = StringBuilder(),
+        val text: StringBuilder = StringBuilder()
     )
 
     private val pending = LinkedHashMap<Int, Pending>()
@@ -76,7 +76,7 @@ class RelayAssembler(
                 snr = snr,
                 submode = submode,
                 inlinePayload = directed.payload.isNotBlank(),
-                lastUpdated = now,
+                lastUpdated = now
             )
             pending[key] = relay
             if (directed.payload.isBlank()) return null
@@ -122,6 +122,7 @@ class RelayAssembler(
     companion object {
         const val DEFAULT_TIMEOUT_MS = 90_000L
         const val DEFAULT_TOLERANCE_HZ = 10.0f
+
         /** About 400 JS8 frames: no real relay comes near it. */
         const val DEFAULT_MAX_CHARS = 4_000
 

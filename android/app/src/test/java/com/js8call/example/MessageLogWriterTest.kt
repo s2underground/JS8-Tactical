@@ -9,6 +9,8 @@ import android.net.Uri
 import android.provider.MediaStore
 import androidx.preference.PreferenceManager
 import androidx.test.core.app.ApplicationProvider
+import java.io.File
+import java.io.FileOutputStream
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -18,8 +20,6 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
-import java.io.File
-import java.io.FileOutputStream
 
 /** The optional message log in Downloads/JS8CallLogs, over an in-memory MediaStore. */
 @RunWith(RobolectricTestRunner::class)
@@ -34,14 +34,21 @@ class MessageLogWriterTest {
         writer = MessageLogWriter(app)
     }
 
-    @After fun tearDown() { writer.shutdown() }
+    @After fun tearDown() {
+        writer.shutdown()
+    }
 
     private fun waitFor(done: () -> Boolean): Boolean {
-        repeat(200) { if (done()) return true; Thread.sleep(10) }
+        repeat(200) {
+            if (done()) return true
+            Thread.sleep(10)
+        }
         return done()
     }
 
-    private fun logText(name: String = "js8call-log.txt") = media.rows.firstOrNull { it.name == name }?.file?.takeIf { it.exists() }?.readText().orEmpty()
+    private fun logText(name: String = "js8call-log.txt") = media.rows.firstOrNull {
+        it.name == name
+    }?.file?.takeIf { it.exists() }?.readText().orEmpty()
 
     @Test fun offWritesNothing() {
         writer.logRx("KN4XYZ: CQ", -10, 1500f, 0, "KN4XYZ")
@@ -141,7 +148,10 @@ class MessageLogWriterTest {
 
         override fun update(uri: Uri, values: ContentValues?, selection: String?, args: Array<out String>?): Int {
             val row = rowFor(uri) ?: return 0
-            values?.getAsString(MediaStore.MediaColumns.DISPLAY_NAME)?.let { row.name = it; row.reportedSize = null }
+            values?.getAsString(MediaStore.MediaColumns.DISPLAY_NAME)?.let {
+                row.name = it
+                row.reportedSize = null
+            }
             return 1
         }
 

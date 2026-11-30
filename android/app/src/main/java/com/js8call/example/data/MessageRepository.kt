@@ -15,38 +15,27 @@ class MessageRepository(context: Context) {
 
     // ========== Conversation List ==========
 
-    fun getConversations(): LiveData<List<ConversationSummary>> {
-        return messageDao.getConversations()
-    }
+    fun getConversations(): LiveData<List<ConversationSummary>> = messageDao.getConversations()
 
-    suspend fun getConversationsSync(): List<ConversationSummary> {
-        return withContext(Dispatchers.IO) {
-            messageDao.getConversationsSync()
-        }
+    suspend fun getConversationsSync(): List<ConversationSummary> = withContext(Dispatchers.IO) {
+        messageDao.getConversationsSync()
     }
 
     // ========== Messages ==========
 
-    fun getMessagesForConversation(callsign: String): LiveData<List<MessageEntity>> {
-        return messageDao.getMessagesForConversation(normalizeCallsign(callsign))
+    fun getMessagesForConversation(callsign: String): LiveData<List<MessageEntity>> =
+        messageDao.getMessagesForConversation(normalizeCallsign(callsign))
+
+    suspend fun getMessagesForConversationSync(callsign: String): List<MessageEntity> = withContext(Dispatchers.IO) {
+        messageDao.getMessagesForConversationSync(normalizeCallsign(callsign))
     }
 
-    suspend fun getMessagesForConversationSync(callsign: String): List<MessageEntity> {
-        return withContext(Dispatchers.IO) {
-            messageDao.getMessagesForConversationSync(normalizeCallsign(callsign))
-        }
-    }
-
-    fun getAllMessages(): LiveData<List<MessageEntity>> {
-        return messageDao.getAllMessages()
-    }
+    fun getAllMessages(): LiveData<List<MessageEntity>> = messageDao.getAllMessages()
 
     // ========== Insert/Update ==========
 
-    suspend fun insertMessage(message: MessageEntity): Long {
-        return withContext(Dispatchers.IO) {
-            messageDao.insertMessage(message)
-        }
+    suspend fun insertMessage(message: MessageEntity): Long = withContext(Dispatchers.IO) {
+        messageDao.insertMessage(message)
     }
 
     /**
@@ -84,11 +73,7 @@ class MessageRepository(context: Context) {
     /**
      * Insert an outgoing message being sent to another station.
      */
-    suspend fun insertOutgoingMessage(
-        to: String,
-        text: String,
-        status: Int = MessageEntity.STATUS_PENDING
-    ): Long {
+    suspend fun insertOutgoingMessage(to: String, text: String, status: Int = MessageEntity.STATUS_PENDING): Long {
         val message = MessageEntity(
             conversationId = normalizeCallsign(to),
             direction = MessageEntity.DIRECTION_OUTGOING,
@@ -134,14 +119,10 @@ class MessageRepository(context: Context) {
 
     // ========== Unread Counts ==========
 
-    fun getTotalUnreadCount(): LiveData<Int> {
-        return messageDao.getTotalUnreadCount()
-    }
+    fun getTotalUnreadCount(): LiveData<Int> = messageDao.getTotalUnreadCount()
 
-    suspend fun getTotalUnreadCountSync(): Int {
-        return withContext(Dispatchers.IO) {
-            messageDao.getTotalUnreadCountSync()
-        }
+    suspend fun getTotalUnreadCountSync(): Int = withContext(Dispatchers.IO) {
+        messageDao.getTotalUnreadCountSync()
     }
 
     // ========== Delete ==========
@@ -166,24 +147,18 @@ class MessageRepository(context: Context) {
 
     // ========== Search ==========
 
-    fun searchMessages(query: String): LiveData<List<MessageEntity>> {
-        return messageDao.searchMessages(query)
-    }
+    fun searchMessages(query: String): LiveData<List<MessageEntity>> = messageDao.searchMessages(query)
 
     // ========== Utility ==========
 
-    private fun normalizeCallsign(callsign: String): String {
-        return callsign.trim().uppercase()
-    }
+    private fun normalizeCallsign(callsign: String): String = callsign.trim().uppercase()
 
     companion object {
         @Volatile
-        private var INSTANCE: MessageRepository? = null
+        private var instance: MessageRepository? = null
 
-        fun getInstance(context: Context): MessageRepository {
-            return INSTANCE ?: synchronized(this) {
-                INSTANCE ?: MessageRepository(context.applicationContext).also { INSTANCE = it }
-            }
+        fun getInstance(context: Context): MessageRepository = instance ?: synchronized(this) {
+            instance ?: MessageRepository(context.applicationContext).also { instance = it }
         }
     }
 }

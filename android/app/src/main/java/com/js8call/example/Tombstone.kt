@@ -11,7 +11,8 @@ object Tombstone {
     private class Reader(val b: ByteArray, var pos: Int = 0, val end: Int = b.size) {
         fun more() = pos < end
         fun varint(): Long {
-            var shift = 0; var result = 0L
+            var shift = 0
+            var result = 0L
             while (pos < end) {
                 val c = b[pos++].toInt() and 0xFF
                 result = result or ((c and 0x7F).toLong() shl shift)
@@ -21,10 +22,23 @@ object Tombstone {
             }
             return result
         }
+
         /** Returns (field, wireType). */
-        fun tag(): Pair<Int, Int> { val t = varint(); return (t ushr 3).toInt() to (t and 7).toInt() }
-        fun bytes(): Reader { val len = varint().toInt(); val r = Reader(b, pos, (pos + len).coerceAtMost(end)); pos = (pos + len).coerceAtMost(end); return r }
-        fun string(): String { val r = bytes(); return String(b, r.pos, r.end - r.pos, Charsets.UTF_8) }
+        fun tag(): Pair<Int, Int> {
+            val t = varint()
+            return (t ushr 3).toInt() to (t and 7).toInt()
+        }
+        fun bytes(): Reader {
+            val len = varint().toInt()
+            val r = Reader(b, pos, (pos + len).coerceAtMost(end))
+            pos =
+                (pos + len).coerceAtMost(end)
+            return r
+        }
+        fun string(): String {
+            val r = bytes()
+            return String(b, r.pos, r.end - r.pos, Charsets.UTF_8)
+        }
         fun skip(wire: Int) {
             when (wire) {
                 0 -> varint()
@@ -37,7 +51,12 @@ object Tombstone {
     }
 
     private class Frame(var relPc: Long = 0, var pc: Long = 0, var fn: String = "", var off: Long = 0, var file: String = "")
-    private class Thread(var id: Int = 0, var name: String = "", val frames: MutableList<Frame> = mutableListOf(), val notes: MutableList<String> = mutableListOf())
+    private class Thread(
+        var id: Int = 0,
+        var name: String = "",
+        val frames: MutableList<Frame> = mutableListOf(),
+        val notes: MutableList<String> = mutableListOf()
+    )
 
     fun summarize(bytes: ByteArray): String = runCatching { parse(bytes) }.getOrElse { "(could not read native trace: ${it.message})\n" }
 
@@ -52,15 +71,23 @@ object Tombstone {
             val (field, wire) = r.tag()
             when {
                 field == 6 && wire == 0 -> tid = r.varint().toInt()
+
                 field == 10 && wire == 2 -> signal = readSignal(r.bytes())
+
                 field == 14 && wire == 2 -> abort = r.string()
+
                 field == 15 && wire == 2 -> {
                     val c = r.bytes()
-                    while (c.more()) { val (f, w) = c.tag(); if (f == 1 && w == 2) causes += c.string() else c.skip(w) }
+                    while (c.more()) {
+                        val (f, w) = c.tag()
+                        if (f == 1 && w == 2) causes += c.string() else c.skip(w)
+                    }
                 }
+
                 field == 16 && wire == 2 -> {
                     val e = r.bytes()
-                    var key = 0; var t: Thread? = null
+                    var key = 0
+                    var t: Thread? = null
                     while (e.more()) {
                         val (f, w) = e.tag()
                         when {
@@ -71,6 +98,7 @@ object Tombstone {
                     }
                     t?.let { threads[if (key != 0) key else it.id] = it }
                 }
+
                 else -> r.skip(wire)
             }
         }
@@ -94,7 +122,9 @@ object Tombstone {
     }
 
     private fun readSignal(r: Reader): String {
-        var name = ""; var code = ""; var addr = -1L
+        var name = ""
+        var code = ""
+        var addr = -1L
         while (r.more()) {
             val (f, w) = r.tag()
             when {

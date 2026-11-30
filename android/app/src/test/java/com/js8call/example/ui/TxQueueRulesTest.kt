@@ -42,7 +42,15 @@ class TxQueueRulesTest {
     fun aStreamOfQueriesCannotStarveTheOperator() {
         // A new automatic reply arrives every slot: the operator's messages still go out.
         var n = 0
-        val sent = drain(mutableListOf(mine("MINE1"), mine("MINE2"), auto("Q0"))) { slot -> if (slot < 8) listOf(auto("Q${++n}")) else emptyList() }
+        val sent = drain(mutableListOf(mine("MINE1"), mine("MINE2"), auto("Q0"))) { slot ->
+            if (slot <
+                8
+            ) {
+                listOf(auto("Q${++n}"))
+            } else {
+                emptyList()
+            }
+        }
         assertEquals(listOf("Q0", "MINE1", "Q1", "MINE2"), sent.take(4))
     }
 
@@ -58,7 +66,10 @@ class TxQueueRulesTest {
     @Test
     fun theSafeguardAllowsFiveAutomaticRepliesInAnyFiveMinutes() {
         val b = AutoReplyBudget()
-        repeat(5) { assertTrue(b.allows(it * 1_000L)); b.record(it * 1_000L) }
+        repeat(5) {
+            assertTrue(b.allows(it * 1_000L))
+            b.record(it * 1_000L)
+        }
         assertFalse(b.allows(10_000))
         assertFalse(b.allows(299_999))
         // The first one leaves the window five minutes after it went.

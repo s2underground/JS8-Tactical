@@ -43,6 +43,7 @@ class MapHostFragment : Fragment() {
 
     companion object {
         const val PREF_MODE = "map_mode"
+
         /** Map control panel folded down to just the Stations / Propagation toggle. */
         const val PREF_COLLAPSED = "map_panel_collapsed"
         const val STATIONS = "stations"
@@ -61,15 +62,17 @@ class MapHostFragment : Fragment() {
                 isSelectionRequired = true
                 setPadding(0, 0, 0, (4 * dp).toInt())
             }
-            fun button(label: Int, mode: String) = MaterialButton(ctx, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
-                id = View.generateViewId()
-                setText(label)
-                minHeight = (36 * dp).toInt()
-                insetTop = 0; insetBottom = 0
-                group.addView(this)
-                if (mode == current) group.check(id)
-                setOnClickListener { if (mode != current) host.show(mode) }
-            }
+            fun button(label: Int, mode: String) =
+                MaterialButton(ctx, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+                    id = View.generateViewId()
+                    setText(label)
+                    minHeight = (36 * dp).toInt()
+                    insetTop = 0
+                    insetBottom = 0
+                    group.addView(this)
+                    if (mode == current) group.check(id)
+                    setOnClickListener { if (mode != current) host.show(mode) }
+                }
             button(R.string.map_mode_stations, STATIONS)
             button(R.string.map_mode_prop, PROP)
 
@@ -86,13 +89,15 @@ class MapHostFragment : Fragment() {
             val fold = MaterialButton(ctx, null, com.google.android.material.R.attr.materialIconButtonStyle).apply {
                 setIconResource(R.drawable.ic_arrow_drop_down)
                 iconSize = (28 * dp).toInt()
-                minWidth = (40 * dp).toInt(); minHeight = (36 * dp).toInt()
-                insetTop = 0; insetBottom = 0
+                minWidth = (40 * dp).toInt()
+                minHeight = (36 * dp).toInt()
+                insetTop = 0
+                insetBottom = 0
                 iconTint = android.content.res.ColorStateList.valueOf(androidx.core.content.ContextCompat.getColor(ctx, R.color.tac_text))
             }
             fun apply(collapsed: Boolean) {
                 body.visibility = if (collapsed) View.GONE else View.VISIBLE
-                fold.rotation = if (collapsed) 0f else 180f   // down = open me, up = fold away
+                fold.rotation = if (collapsed) 0f else 180f // down = open me, up = fold away
                 fold.contentDescription = ctx.getString(if (collapsed) R.string.map_panel_expand else R.string.map_panel_collapse)
                 group.setPadding(0, 0, 0, if (collapsed) 0 else (4 * dp).toInt())
             }
@@ -105,7 +110,13 @@ class MapHostFragment : Fragment() {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = android.view.Gravity.CENTER_VERTICAL
                 addView(group)
-                addView(fold, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = (4 * dp).toInt() })
+                addView(
+                    fold,
+                    LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                        marginStart =
+                            (4 * dp).toInt()
+                    }
+                )
             }
             panel.addView(row)
             panel.addView(body)

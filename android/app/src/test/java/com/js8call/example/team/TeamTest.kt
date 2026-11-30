@@ -10,13 +10,15 @@ class TeamTest {
 
     @Test
     fun rosterRoundTripAndEdits() {
-        val text = TeamRoster.encode(listOf(
-            TeamMember("kx4abc", "Bob | medic", "Alpha", "em83"),
-            TeamMember("W1AW"),
-        ))
+        val text = TeamRoster.encode(
+            listOf(
+                TeamMember("kx4abc", "Bob | medic", "Alpha", "em83"),
+                TeamMember("W1AW")
+            )
+        )
         val back = TeamRoster.decode(text)
         assertEquals("KX4ABC", back[0].call)
-        assertEquals("Bob / medic", back[0].name)       // separator can't break the record
+        assertEquals("Bob / medic", back[0].name) // separator can't break the record
         assertEquals("EM83", back[0].grid)
         assertEquals(TeamMember("W1AW"), back[1])
 
@@ -30,12 +32,14 @@ class TeamTest {
 
     @Test
     fun latestStatusWins() {
-        val st = TeamBoard.latestStatuses(listOf(
-            TeamBoard.Msg("W4QRP", "#CHECKIN S:NEED L:EM83 N:WATER", 1_000L),
-            TeamBoard.Msg("W4QRP/P", "#CHECKIN S:GOOD L:EM83", 2_000L),
-            TeamBoard.Msg("N0DEF", "#SITREP S:RED R:MEDICAL", 3_000L),
-            TeamBoard.Msg("N0DEF", "HELLO", 4_000L),
-        ))
+        val st = TeamBoard.latestStatuses(
+            listOf(
+                TeamBoard.Msg("W4QRP", "#CHECKIN S:NEED L:EM83 N:WATER", 1_000L),
+                TeamBoard.Msg("W4QRP/P", "#CHECKIN S:GOOD L:EM83", 2_000L),
+                TeamBoard.Msg("N0DEF", "#SITREP S:RED R:MEDICAL", 3_000L),
+                TeamBoard.Msg("N0DEF", "HELLO", 4_000L)
+            )
+        )
         assertEquals(TeamBoard.Tone.GREEN, st["W4QRP"]!!.tone)
         assertEquals("SITREP RED", st["N0DEF"]!!.label)
         assertEquals("MEDICAL", st["N0DEF"]!!.detail)

@@ -2,12 +2,12 @@ package com.js8call.example.testing
 
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothSocket
+import java.util.UUID
+import java.util.concurrent.CopyOnWriteArrayList
 import org.robolectric.annotation.Implementation
 import org.robolectric.annotation.Implements
 import org.robolectric.shadow.api.Shadow
 import org.robolectric.shadows.ShadowBluetoothDevice
-import java.util.UUID
-import java.util.concurrent.CopyOnWriteArrayList
 
 /**
  * A Bluetooth device whose every RFCOMM socket is its own (Robolectric's default hands out one

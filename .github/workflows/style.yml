@@ -1,0 +1,26 @@
+name: Kotlin style
+
+# ktlint on every Kotlin file the project writes itself (CONTRIBUTING.md, "Coding standards").
+# Fix locally with scripts/ktlint.sh --format.
+on:
+  pull_request:
+  push:
+    branches: [ master ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ktlint:
+    name: Kotlin style (ktlint)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: ktlint
+        run: scripts/ktlint.sh

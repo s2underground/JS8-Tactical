@@ -14,9 +14,11 @@ class ReportDraftsTest {
     @Test
     fun storageRoundTripsAwkwardText() {
         val drafts = listOf(
-            Draft("a", "Morning\tSITREP", "SITREP", "@TEAM", "", linkedMapOf("S" to "GREEN", "N" to "back\\slash\nnew line"),
-                t0, t0 + 1, Schedule(t0 + 60 * min, 240), t0 - 5, "auto"),
-            Draft("b", "", ReportDrafts.FREE_TEXT, "", "Line one\n\nLine \\n two\twith tab", emptyMap(), t0, t0),
+            Draft(
+                "a", "Morning\tSITREP", "SITREP", "@TEAM", "", linkedMapOf("S" to "GREEN", "N" to "back\\slash\nnew line"),
+                t0, t0 + 1, Schedule(t0 + 60 * min, 240), t0 - 5, "auto"
+            ),
+            Draft("b", "", ReportDrafts.FREE_TEXT, "", "Line one\n\nLine \\n two\twith tab", emptyMap(), t0, t0)
         )
         val back = ReportDrafts.decode(ReportDrafts.encode(drafts))
         assertEquals(drafts, back)

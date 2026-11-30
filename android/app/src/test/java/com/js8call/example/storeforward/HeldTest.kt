@@ -8,8 +8,14 @@ import org.junit.Test
 
 class HeldTest {
     private val now = 1_000_000_000L
-    private fun relay(id: Int, to: String, from: String = "W1AW", text: String = "HELLO", at: Long = now - 1000, delivered: Set<String> = emptySet()) =
-        Held(id, to, from, text, at, Held.Kind.RELAY, deliveredTo = delivered)
+    private fun relay(
+        id: Int,
+        to: String,
+        from: String = "W1AW",
+        text: String = "HELLO",
+        at: Long = now - 1000,
+        delivered: Set<String> = emptySet()
+    ) = Held(id, to, from, text, at, Held.Kind.RELAY, deliveredTo = delivered)
     private fun posted(id: Int, to: String, expires: Long? = null, delivered: Set<String> = emptySet()) =
         Held(id, to, "KX4ME", "SITREP ALL QUIET", now - 1000, Held.Kind.POSTED, expiresMs = expires, deliveredTo = delivered)
 
@@ -46,7 +52,12 @@ class HeldTest {
     }
 
     @Test fun expiryAndTheDesktopGroupWindow() {
-        val all = listOf(posted(1, "@GHOSTNET", expires = now - 1), relay(2, "@GHOSTNET", at = now - Held.GROUP_FLOOR_MS - 1), relay(3, "@GHOSTNET"))
+        val all =
+            listOf(
+                posted(1, "@GHOSTNET", expires = now - 1),
+                relay(2, "@GHOSTNET", at = now - Held.GROUP_FLOOR_MS - 1),
+                relay(3, "@GHOSTNET")
+            )
         assertEquals("W9NWS YES MSG ID 3", HeldLogic.answerQueryMsgs(all, "W9NWS", "@GHOSTNET", toMe = false, now = now))
         assertNull(HeldLogic.answerQueryMsg(all, 1, "W9NWS", now))
     }
@@ -73,7 +84,9 @@ class HeldTest {
         assertNull(SfParse.msgTo("W9NWS"))
         assertEquals(42, SfParse.queryMsgId("MSG 42"))
         val d = SfParse.delivered("MEET AT 1800 FROM W1AW NEXT MSG ID 9")
-        assertEquals("MEET AT 1800", d.text); assertEquals("W1AW", d.author); assertEquals(9, d.next)
+        assertEquals("MEET AT 1800", d.text)
+        assertEquals("W1AW", d.author)
+        assertEquals(9, d.next)
         assertNull(SfParse.delivered("GREETINGS FROM HOME").author)
     }
 
@@ -84,9 +97,16 @@ class HeldTest {
 
     // --- Keeping the held list bounded (audit L9)
 
-    private fun relay(id: Int, to: String, receivedMs: Long, delivered: Boolean = false, lastSentMs: Long? = null) =
-        Held(id = id, to = to, from = "W1ABC", text = "T$id", receivedMs = receivedMs, kind = Held.Kind.RELAY,
-            deliveredTo = if (delivered) setOf(to) else emptySet(), lastSentMs = lastSentMs)
+    private fun relay(id: Int, to: String, receivedMs: Long, delivered: Boolean = false, lastSentMs: Long? = null) = Held(
+        id = id,
+        to = to,
+        from = "W1ABC",
+        text = "T$id",
+        receivedMs = receivedMs,
+        kind = Held.Kind.RELAY,
+        deliveredTo = if (delivered) setOf(to) else emptySet(),
+        lastSentMs = lastSentMs
+    )
 
     @Test
     fun relayedMessagesForOneStationAreNotKeptForever() {

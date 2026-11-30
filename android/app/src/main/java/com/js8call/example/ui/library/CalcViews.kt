@@ -29,42 +29,53 @@ object CalcViews {
                 "Flat dipole, total: ${Calculators.ftAndM(total)}",
                 "Each leg: ${Calculators.ftAndM(total / 2)}",
                 "Inverted V, each leg: ${Calculators.ftAndM(iv / 2)}",
-                "Cut each leg about 5% longer (${Calculators.ftAndM(total / 2 * 1.05)}), fold the extra back, then trim for lowest SWR.",
+                "Cut each leg about 5% longer (${Calculators.ftAndM(total / 2 * 1.05)}), fold the extra back, then trim for lowest SWR."
             )
         }
+
         "efhw" -> bandCalc(ctx, "End-fed half-wave (49:1 transformer)", defaultBand ?: Band.B40) { f ->
             listOf(
                 "Radiator: ${Calculators.ftAndM(Calculators.efhwRadiatorFt(f))}",
                 "Counterpoise, about: ${Calculators.ftAndM(Calculators.efhwCounterpoiseFt(f))}",
-                "Cut for the lowest band you want. A 40 m EFHW usually also works on 20, 15 and 10 m.",
+                "Cut for the lowest band you want. A 40 m EFHW usually also works on 20, 15 and 10 m."
             )
         }
+
         "vertical" -> bandCalc(ctx, "Quarter-wave vertical", defaultBand ?: Band.B20) { f ->
             listOf(
                 "Vertical element: ${Calculators.ftAndM(Calculators.quarterWaveFt(f))}",
                 "Raised radials (each, at least 2): ${Calculators.ftAndM(Calculators.quarterWaveFt(f))}",
-                "Radials lying on the ground can be any length; use as many as you can (8–16 is good).",
+                "Radials lying on the ground can be any length; use as many as you can (8–16 is good)."
             )
         }
+
         "nvis" -> bandCalc(ctx, "NVIS antenna height", defaultBand ?: Band.B40) { f ->
             listOf(
                 "Height above ground: ${Calculators.rangeFtAndM(Calculators.nvisHeightFt(f))}",
                 "Lower end of the range is fine; just keep the ends out of reach.",
-                "One wavelength here: ${Calculators.ftAndM(Calculators.wavelengthM(f) * Calculators.FT_PER_M)}",
+                "One wavelength here: ${Calculators.ftAndM(Calculators.wavelengthM(f) * Calculators.FT_PER_M)}"
             )
         }
+
         "wavelength" -> bandCalc(ctx, "Wavelength", defaultBand) { f ->
             val m = Calculators.wavelengthM(f)
             listOf(
                 "One wavelength (λ): ${Calculators.ftAndM(m * Calculators.FT_PER_M)}",
-                "Half wave: ${Calculators.ftAndM(m * Calculators.FT_PER_M / 2)} · quarter wave: ${Calculators.ftAndM(m * Calculators.FT_PER_M / 4)}",
-                "These are free-space lengths; wire antennas are cut about 5% shorter (the 468/f rule).",
+                "Half wave: ${Calculators.ftAndM(
+                    m * Calculators.FT_PER_M / 2
+                )} · quarter wave: ${Calculators.ftAndM(m * Calculators.FT_PER_M / 4)}",
+                "These are free-space lengths; wire antennas are cut about 5% shorter (the 468/f rule)."
             )
         }
+
         "feedline" -> feedline(ctx, defaultBand)
+
         "airtime" -> airtime(ctx)
+
         "rf" -> rf(ctx, defaultBand)
+
         "swr" -> swr(ctx)
+
         else -> TextView(ctx).apply { text = "Calculator \"$id\"" }
     }
 
@@ -79,12 +90,14 @@ object CalcViews {
             setColor(0xFF161B22.toInt())
             setStroke((1 * d).toInt(), 0xFF5A4520.toInt())
         }
-        addView(TextView(ctx).apply {
-            text = "▸ $title"
-            setTextColor(0xFFF2A33A.toInt())
-            textSize = 15f
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
-        })
+        addView(
+            TextView(ctx).apply {
+                text = "▸ $title"
+                setTextColor(0xFFF2A33A.toInt())
+                textSize = 15f
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+            }
+        )
     }
 
     private fun resultView(ctx: Context) = TextView(ctx).apply {
@@ -107,27 +120,44 @@ object CalcViews {
             minEms = 5
         }
         fun show(mhz: Double?) {
-            result.text = if (mhz == null || mhz <= 0.1 || mhz > 60) "Pick a band or type a frequency (MHz)."
-            else "At ${String.format(Locale.US, "%.3f", mhz)} MHz:\n" + compute(mhz).joinToString("\n") { "• $it" }
+            result.text = if (mhz == null || mhz <= 0.1 || mhz > 60) {
+                "Pick a band or type a frequency (MHz)."
+            } else {
+                "At ${String.format(Locale.US, "%.3f", mhz)} MHz:\n" + compute(mhz).joinToString("\n") { "• $it" }
+            }
         }
-        val chips = ChipGroup(ctx).apply { isSingleSelection = true; isSingleLine = true }
+        val chips = ChipGroup(ctx).apply {
+            isSingleSelection = true
+            isSingleLine = true
+        }
         BANDS.forEach { b ->
-            chips.addView(Chip(ctx).apply {
-                text = b.label
-                isCheckable = true
-                isChecked = b == (defaultBand ?: Band.B40)
-                setOnClickListener { freq.setText(""); show(b.mhz) }
-            })
+            chips.addView(
+                Chip(ctx).apply {
+                    text = b.label
+                    isCheckable = true
+                    isChecked = b == (defaultBand ?: Band.B40)
+                    setOnClickListener {
+                        freq.setText("")
+                        show(b.mhz)
+                    }
+                }
+            )
         }
         freq.addTextChangedListener(object : TextWatcher {
             override fun afterTextChanged(s: Editable?) {
                 val v = s?.toString()?.toDoubleOrNull() ?: return
-                chips.clearCheck(); show(v)
+                chips.clearCheck()
+                show(v)
             }
             override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
             override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
         })
-        card.addView(HorizontalScrollView(ctx).apply { isHorizontalScrollBarEnabled = false; addView(chips) })
+        card.addView(
+            HorizontalScrollView(ctx).apply {
+                isHorizontalScrollBarEnabled = false
+                addView(chips)
+            }
+        )
         card.addView(freq)
         card.addView(result)
         show((defaultBand ?: Band.B40).mhz)
@@ -144,35 +174,77 @@ object CalcViews {
         fun show() {
             val ft = length.text.toString().toDoubleOrNull()
             val w = power.text.toString().toDoubleOrNull()
-            if (ft == null || w == null || ft <= 0 || w <= 0) { result.text = "Enter length and power."; return }
+            if (ft == null || w == null || ft <= 0 || w <= 0) {
+                result.text = "Enter length and power."
+                return
+            }
             val r = Calculators.feedline(coax, ft, band.mhz, w)
             result.text = String.format(
                 Locale.US,
                 "• %s, %.0f ft on %s: %.2f dB loss\n• %.1f W of %.0f W reaches the antenna (%.0f%% lost as heat)\n• Matched line; a high SWR adds more loss.",
-                coax.label, ft, band.label, r.lossDb, r.powerOutW, w, r.percentLost,
+                coax.label, ft, band.label, r.lossDb, r.powerOutW, w, r.percentLost
             )
         }
-        val coaxChips = ChipGroup(ctx).apply { isSingleSelection = true; isSingleLine = true }
-        Calculators.Coax.entries.forEach { cx ->
-            coaxChips.addView(Chip(ctx).apply { text = cx.label; isCheckable = true; isChecked = cx == coax; setOnClickListener { coax = cx; show() } })
+        val coaxChips = ChipGroup(ctx).apply {
+            isSingleSelection = true
+            isSingleLine = true
         }
-        val bandChips = ChipGroup(ctx).apply { isSingleSelection = true; isSingleLine = true }
+        Calculators.Coax.entries.forEach { cx ->
+            coaxChips.addView(
+                Chip(ctx).apply {
+                    text = cx.label
+                    isCheckable = true
+                    isChecked = cx == coax
+                    setOnClickListener {
+                        coax = cx
+                        show()
+                    }
+                }
+            )
+        }
+        val bandChips = ChipGroup(ctx).apply {
+            isSingleSelection = true
+            isSingleLine = true
+        }
         BANDS.forEach { b ->
-            bandChips.addView(Chip(ctx).apply { text = b.label; isCheckable = true; isChecked = b == band; setOnClickListener { band = b; show() } })
+            bandChips.addView(
+                Chip(ctx).apply {
+                    text = b.label
+                    isCheckable = true
+                    isChecked = b == band
+                    setOnClickListener {
+                        band = b
+                        show()
+                    }
+                }
+            )
         }
         val watcher = object : TextWatcher {
             override fun afterTextChanged(s: Editable?) = show()
             override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
             override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
         }
-        length.addTextChangedListener(watcher); power.addTextChangedListener(watcher)
-        card.addView(HorizontalScrollView(ctx).apply { isHorizontalScrollBarEnabled = false; addView(coaxChips) })
-        card.addView(HorizontalScrollView(ctx).apply { isHorizontalScrollBarEnabled = false; addView(bandChips) })
-        card.addView(LinearLayout(ctx).apply {
-            orientation = LinearLayout.HORIZONTAL
-            addView(labeled(ctx, "Length, feet", length))
-            addView(labeled(ctx, "Radio power, watts", power))
-        })
+        length.addTextChangedListener(watcher)
+        power.addTextChangedListener(watcher)
+        card.addView(
+            HorizontalScrollView(ctx).apply {
+                isHorizontalScrollBarEnabled = false
+                addView(coaxChips)
+            }
+        )
+        card.addView(
+            HorizontalScrollView(ctx).apply {
+                isHorizontalScrollBarEnabled = false
+                addView(bandChips)
+            }
+        )
+        card.addView(
+            LinearLayout(ctx).apply {
+                orientation = LinearLayout.HORIZONTAL
+                addView(labeled(ctx, "Length, feet", length))
+                addView(labeled(ctx, "Radio power, watts", power))
+            }
+        )
         card.addView(result)
         show()
         return card
@@ -195,7 +267,10 @@ object CalcViews {
         var generation = 0
         fun show() {
             val text = msg.text.toString().trim().uppercase()
-            if (text.isEmpty()) { result.text = "Type a message."; return }
+            if (text.isEmpty()) {
+                result.text = "Type a message."
+                return
+            }
             val gen = ++generation
             if (text.length > 200) result.text = "Counting…"
             Thread {
@@ -203,13 +278,24 @@ object CalcViews {
                     if (gen != generation) return@Thread
                     val frames = try {
                         com.js8call.core.JS8Engine.countFrames(myCall, myGrid, "", text, sp.submode)
-                    } catch (_: Throwable) { -1 }
-                    if (frames > 0) "• ${sp.label}: $frames frame${if (frames == 1) "" else "s"}, about ${Calculators.duration(Calculators.airtimeSeconds(frames, sp))}"
-                    else "• ${sp.label}: can't count here"
+                    } catch (_: Throwable) {
+                        -1
+                    }
+                    if (frames >
+                        0
+                    ) {
+                        "• ${sp.label}: $frames frame${if (frames == 1) "" else "s"}, about ${Calculators.duration(
+                            Calculators.airtimeSeconds(frames, sp)
+                        )}"
+                    } else {
+                        "• ${sp.label}: can't count here"
+                    }
                 }
                 result.post {
-                    if (gen == generation) result.text = "Sent from $myCall:\n" + lines.joinToString("\n") +
-                        "\nShorter words and fewer characters mean fewer frames. Your callsign and the recipient's take space in the first frame."
+                    if (gen == generation) {
+                        result.text = "Sent from $myCall:\n" + lines.joinToString("\n") +
+                            "\nShorter words and fewer characters mean fewer frames. Your callsign and the recipient's take space in the first frame."
+                    }
                 }
             }.apply { priority = Thread.MIN_PRIORITY + 1 }.start()
         }
@@ -232,7 +318,10 @@ object CalcViews {
         val offset = number(ctx, "Offset (Hz)", "1500")
         fun show() {
             val off = offset.text.toString().toDoubleOrNull()
-            if (off == null || off < 0 || off > 3500) { result.text = "Enter an offset between 0 and 3,000 Hz."; return }
+            if (off == null || off < 0 || off > 3500) {
+                result.text = "Enter an offset between 0 and 3,000 Hz."
+                return
+            }
             val rf = Calculators.rfMHz(band.mhz, off)
             val area = when {
                 off < 500 -> "below the usual JS8 area"
@@ -240,16 +329,45 @@ object CalcViews {
                 off <= 2500 -> "the traffic area (1,000–2,500 Hz)"
                 else -> "above the usual traffic area"
             }
-            result.text = String.format(Locale.US, "• Dial %.3f MHz + %.0f Hz = %.6f MHz on the air\n• That offset is in %s.", band.mhz, off, rf, area)
+            result.text =
+                String.format(
+                    Locale.US,
+                    "• Dial %.3f MHz + %.0f Hz = %.6f MHz on the air\n• That offset is in %s.",
+                    band.mhz,
+                    off,
+                    rf,
+                    area
+                )
         }
-        val chips = ChipGroup(ctx).apply { isSingleSelection = true; isSingleLine = true }
-        BANDS.forEach { b -> chips.addView(Chip(ctx).apply { text = b.label; isCheckable = true; isChecked = b == band; setOnClickListener { band = b; show() } }) }
+        val chips = ChipGroup(ctx).apply {
+            isSingleSelection = true
+            isSingleLine = true
+        }
+        BANDS.forEach { b ->
+            chips.addView(
+                Chip(ctx).apply {
+                    text = b.label
+                    isCheckable = true
+                    isChecked = b == band
+                    setOnClickListener {
+                        band =
+                            b
+                        show()
+                    }
+                }
+            )
+        }
         offset.addTextChangedListener(object : TextWatcher {
             override fun afterTextChanged(s: Editable?) = show()
             override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
             override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
         })
-        card.addView(HorizontalScrollView(ctx).apply { isHorizontalScrollBarEnabled = false; addView(chips) })
+        card.addView(
+            HorizontalScrollView(ctx).apply {
+                isHorizontalScrollBarEnabled = false
+                addView(chips)
+            }
+        )
         card.addView(labeled(ctx, "Audio offset on the waterfall, Hz", offset))
         card.addView(result)
         show()
@@ -262,7 +380,10 @@ object CalcViews {
         val swr = number(ctx, "SWR (e.g. 1.5)", "1.5")
         fun show() {
             val s = swr.text.toString().toDoubleOrNull()
-            if (s == null || s < 1.0) { result.text = "Enter an SWR of 1.0 or more."; return }
+            if (s == null || s < 1.0) {
+                result.text = "Enter an SWR of 1.0 or more."
+                return
+            }
             val refl = Calculators.reflectedFraction(s) * 100
             val verdict = when {
                 s <= 1.5 -> "Excellent. Leave it."
@@ -270,7 +391,8 @@ object CalcViews {
                 s <= 3.0 -> "Usable with a tuner; many radios reduce power above 2:1."
                 else -> "Too high: check the antenna, connections and length before transmitting at full power."
             }
-            result.text = String.format(Locale.US, "• %.1f%% of the power is reflected (%.2f dB)\n• %s", refl, Calculators.mismatchLossDb(s), verdict)
+            result.text =
+                String.format(Locale.US, "• %.1f%% of the power is reflected (%.2f dB)\n• %s", refl, Calculators.mismatchLossDb(s), verdict)
         }
         swr.addTextChangedListener(object : TextWatcher {
             override fun afterTextChanged(s: Editable?) = show()
@@ -286,7 +408,13 @@ object CalcViews {
     private fun labeled(ctx: Context, label: String, field: View) = LinearLayout(ctx).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(0, (6 * resources.displayMetrics.density).toInt(), (16 * resources.displayMetrics.density).toInt(), 0)
-        addView(TextView(ctx).apply { text = label; textSize = 12f; setTextColor(0xFF9AA4B2.toInt()) })
+        addView(
+            TextView(ctx).apply {
+                text = label
+                textSize = 12f
+                setTextColor(0xFF9AA4B2.toInt())
+            }
+        )
         addView(field)
     }
 

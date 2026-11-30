@@ -17,21 +17,16 @@ class TruSdxDirectSerial(context: Context) {
     private val lock = Any()
 
     @Volatile private var port: UsbSerialPort? = null
+
     @Volatile private var ioManager: SerialInputOutputManager? = null
+
     @Volatile private var listener: Listener? = null
 
     fun setListener(listener: Listener?) {
         this.listener = listener
     }
 
-    fun open(
-        deviceId: Int,
-        portIndex: Int,
-        baudRate: Int,
-        dataBits: Int,
-        stopBits: Int,
-        parity: Int
-    ): Boolean {
+    fun open(deviceId: Int, portIndex: Int, baudRate: Int, dataBits: Int, stopBits: Int, parity: Int): Boolean {
         synchronized(lock) {
             closeLocked()
             val drivers = UsbSerialProber.getDefaultProber().findAllDrivers(usbManager)
@@ -62,15 +57,18 @@ class TruSdxDirectSerial(context: Context) {
             return try {
                 selectedPort.open(connection)
                 selectedPort.setParameters(baudRate, dataBits, stopBits, parity)
-                val manager = SerialInputOutputManager(selectedPort, object : SerialInputOutputManager.Listener {
-                    override fun onNewData(data: ByteArray) {
-                        listener?.onData(data)
-                    }
+                val manager = SerialInputOutputManager(
+                    selectedPort,
+                    object : SerialInputOutputManager.Listener {
+                        override fun onNewData(data: ByteArray) {
+                            listener?.onData(data)
+                        }
 
-                    override fun onRunError(e: Exception) {
-                        listener?.onRunError(e.message ?: "TruSDX serial I/O error")
+                        override fun onRunError(e: Exception) {
+                            listener?.onRunError(e.message ?: "TruSDX serial I/O error")
+                        }
                     }
-                })
+                )
                 manager.start()
                 ioManager = manager
                 port = selectedPort

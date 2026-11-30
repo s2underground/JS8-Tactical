@@ -15,13 +15,11 @@ import com.js8call.example.service.TxOffsets
  * Custom view that displays a scrolling waterfall visualization of spectrum data.
  * Emulates the JS8Call waterfall display algorithm.
  */
-class WaterfallView @JvmOverloads constructor(
-    context: Context,
-    attrs: AttributeSet? = null,
-    defStyleAttr: Int = 0
-) : View(context, attrs, defStyleAttr) {
+class WaterfallView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0) :
+    View(context, attrs, defStyleAttr) {
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+
     // Light tint plus solid edges, so your own signal stays visible inside the marker.
     private val markerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.argb(55, 255, 60, 60)
@@ -38,7 +36,8 @@ class WaterfallView @JvmOverloads constructor(
         color = Color.argb(220, 255, 122, 162)
         style = Paint.Style.STROKE
         strokeWidth = 1.5f * resources.displayMetrics.density
-        pathEffect = android.graphics.DashPathEffect(floatArrayOf(6f * resources.displayMetrics.density, 4f * resources.displayMetrics.density), 0f)
+        pathEffect =
+            android.graphics.DashPathEffect(floatArrayOf(6f * resources.displayMetrics.density, 4f * resources.displayMetrics.density), 0f)
     }
     private val hbLabelBg = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(230, 255, 122, 162) }
     private val zonePaint = Paint().apply { color = Color.argb(150, 255, 122, 162) }
@@ -59,13 +58,17 @@ class WaterfallView @JvmOverloads constructor(
         textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 11f, resources.displayMetrics)
         setShadowLayer(3f, 0f, 0f, Color.BLACK)
     }
-    private val tickPaint = Paint().apply { color = Color.argb(160, 230, 234, 240); strokeWidth = 1f * resources.displayMetrics.density }
+    private val tickPaint = Paint().apply {
+        color = Color.argb(160, 230, 234, 240)
+        strokeWidth = 1f * resources.displayMetrics.density
+    }
     private val labelBg = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(230, 242, 163, 58) }
     private val labelText = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.rgb(11, 14, 18)
         textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 11f, resources.displayMetrics)
         isFakeBoldText = true
     }
+
     /** Finger position while dragging, so the marker and its label follow it before it is set. */
     private var dragHz: Float? = null
     private val srcRect = Rect()
@@ -79,12 +82,16 @@ class WaterfallView @JvmOverloads constructor(
             field = value
             postInvalidate()
         }
+
     /**
      * Where our own signal was last heard back by our receiver, when that differs from where
      * it was sent (null otherwise): the receiver's view of our transmission, shown as-is.
      */
     var heardBackHz: Float? = null
-        set(value) { field = value; postInvalidate() }
+        set(value) {
+            field = value
+            postInvalidate()
+        }
     private val echoFill = Paint().apply { color = Color.argb(70, 64, 224, 255) }
     private val echoEdge = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.rgb(64, 224, 255)
@@ -95,26 +102,41 @@ class WaterfallView @JvmOverloads constructor(
 
     /** Spots that light up whenever we transmit, at any offset: marked as not our signal. */
     var txArtifactsHz: List<Float> = emptyList()
-        set(value) { field = value; postInvalidate() }
+        set(value) {
+            field = value
+            postInvalidate()
+        }
     private val artifactEdge = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.argb(200, 180, 188, 200)
         style = Paint.Style.STROKE
         strokeWidth = 1.5f * resources.displayMetrics.density
-        pathEffect = android.graphics.DashPathEffect(floatArrayOf(3f * resources.displayMetrics.density, 3f * resources.displayMetrics.density), 0f)
+        pathEffect =
+            android.graphics.DashPathEffect(floatArrayOf(3f * resources.displayMetrics.density, 3f * resources.displayMetrics.density), 0f)
     }
     private val artifactFill = Paint().apply { color = Color.argb(30, 180, 188, 200) }
     private val artifactLabelBg = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(225, 180, 188, 200) }
 
     /** Set while a transmission is on the air: the offset and width the engine is sending at. */
     var onAirHz: Float? = null
-        set(value) { field = value; postInvalidate() }
+        set(value) {
+            field = value
+            postInvalidate()
+        }
     var onAirBandwidthHz: Float? = null
-        set(value) { field = value; postInvalidate() }
+        set(value) {
+            field = value
+            postInvalidate()
+        }
+
     /** Heartbeat setting or send speed changed: redraw the markers. */
     private val prefListener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         if (key == TxOffsets.KEY_HB_MODE || key == TxOffsets.KEY_HB_FIXED || key == TxOffsets.KEY_HB_NEXT ||
-            key == TxOffsets.KEY_TX || key == JS8EngineService.PREF_TX_SUBMODE) postInvalidate()
+            key == TxOffsets.KEY_TX || key == JS8EngineService.PREF_TX_SUBMODE
+        ) {
+            postInvalidate()
+        }
     }
+
     // Callback for offset changes
     var onOffsetChanged: ((Float) -> Unit)? = null
 
@@ -188,34 +210,81 @@ class WaterfallView @JvmOverloads constructor(
             // Where the next heartbeat goes, unless that is the TX offset.
             if (hb != null) {
                 if (airOnHb) {
-                    drawMarker(canvas, hzToPx(hb), hzToPx(hb + airW), onAirFill, onAirEdge, "SENDING HB ${hb.toInt()} Hz", hbLane, onAirLabelBg, onAirText)
+                    drawMarker(
+                        canvas,
+                        hzToPx(
+                            hb
+                        ),
+                        hzToPx(hb + airW), onAirFill, onAirEdge, "SENDING HB ${hb.toInt()} Hz", hbLane, onAirLabelBg, onAirText
+                    )
                 } else {
                     drawMarker(canvas, hzToPx(hb), hzToPx(hb + bw), hbFill, hbEdge, "HB ${hb.toInt()} Hz", hbLane, hbLabelBg)
                 }
             }
             val txLabel = if (hbMode == TxOffsets.HB_TX) "TX + HB ${txHz.toInt()} Hz" else "TX ${txHz.toInt()} Hz"
             if (airOnTx) {
-                drawMarker(canvas, hzToPx(txHz), hzToPx(txHz + airW), onAirFill, onAirEdge, "SENDING ${txHz.toInt()} Hz", laneA, onAirLabelBg, onAirText)
+                drawMarker(
+                    canvas,
+                    hzToPx(
+                        txHz
+                    ),
+                    hzToPx(txHz + airW), onAirFill, onAirEdge, "SENDING ${txHz.toInt()} Hz", laneA, onAirLabelBg, onAirText
+                )
             } else {
                 drawMarker(canvas, hzToPx(txHz), hzToPx(txHz + bw), markerPaint, markerEdgePaint, txLabel, laneA, labelBg)
             }
             txArtifactsHz.forEach { hz ->
-                drawMarker(canvas, hzToPx(hz), hzToPx(hz + 100f), artifactFill, artifactEdge, "NOT YOU · shows when you send", laneB, artifactLabelBg)
+                drawMarker(
+                    canvas,
+                    hzToPx(hz),
+                    hzToPx(hz + 100f),
+                    artifactFill,
+                    artifactEdge,
+                    "NOT YOU · shows when you send",
+                    laneB,
+                    artifactLabelBg
+                )
             }
             heardBackHz?.let { hz ->
-                drawMarker(canvas, hzToPx(hz), hzToPx(hz + bw), echoFill, echoEdge, "YOUR SIGNAL HEARD AT ${hz.toInt()} Hz", laneB, echoLabelBg)
+                drawMarker(
+                    canvas,
+                    hzToPx(hz),
+                    hzToPx(hz + bw),
+                    echoFill,
+                    echoEdge,
+                    "YOUR SIGNAL HEARD AT ${hz.toInt()} Hz",
+                    laneB,
+                    echoLabelBg
+                )
             }
             // Sending somewhere the TX and HB markers don't show (e.g. a setting changed mid-send):
             // its own marker, so the waterfall always shows exactly what is going out.
             if (air != null && !airOnTx && !airOnHb) {
-                drawMarker(canvas, hzToPx(air), hzToPx(air + airW), onAirFill, onAirEdge, "SENDING ${air.toInt()} Hz", if (hbLane == laneA) laneB else laneA, onAirLabelBg, onAirText)
+                drawMarker(
+                    canvas, hzToPx(air), hzToPx(air + airW), onAirFill, onAirEdge, "SENDING ${air.toInt()} Hz",
+                    if (hbLane ==
+                        laneA
+                    ) {
+                        laneB
+                    } else {
+                        laneA
+                    },
+                    onAirLabelBg, onAirText
+                )
             }
         }
     }
 
     private fun drawMarker(
-        canvas: Canvas, left: Float, right: Float, fill: Paint, edge: Paint,
-        label: String, labelTopPx: Float, labelBackground: Paint, text: Paint = labelText,
+        canvas: Canvas,
+        left: Float,
+        right: Float,
+        fill: Paint,
+        edge: Paint,
+        label: String,
+        labelTopPx: Float,
+        labelBackground: Paint,
+        text: Paint = labelText
     ) {
         if (right < 0f || left > width) return
         canvas.drawRect(left, 0f, right, height.toFloat(), fill)
@@ -231,8 +300,7 @@ class WaterfallView @JvmOverloads constructor(
         canvas.drawText(label, l + pad, top + h - pad, text)
     }
 
-    private fun hzToX(hz: Float, binHz: Float, start: Int, end: Int): Float =
-        (hz / binHz - start) * width.toFloat() / (end - start)
+    private fun hzToX(hz: Float, binHz: Float, start: Int, end: Int): Float = (hz / binHz - start) * width.toFloat() / (end - start)
 
     /** Ticks every 500 Hz along the bottom, labelled every 1 kHz. */
     private fun drawScale(canvas: Canvas, binHz: Float, start: Int, end: Int) {
@@ -272,6 +340,7 @@ class WaterfallView @JvmOverloads constructor(
                 postInvalidate()
                 return true
             }
+
             android.view.MotionEvent.ACTION_UP -> {
                 dragHz = null
                 val newOffsetHz = hzAt(event.x)
@@ -283,6 +352,7 @@ class WaterfallView @JvmOverloads constructor(
                 postInvalidate()
                 return true
             }
+
             android.view.MotionEvent.ACTION_CANCEL -> {
                 dragHz = null
                 postInvalidate()
@@ -298,8 +368,14 @@ class WaterfallView @JvmOverloads constructor(
     private fun warnIfOutsidePassband(hz: Float) {
         val text = when {
             hz < PASSBAND_BOTTOM_HZ -> "TX ${hz.toInt()} Hz is below what most radios pass (about 300 Hz). Your signal may not go out."
+
             hz > PASSBAND_TOP_HZ -> "TX ${hz.toInt()} Hz is above what most radios pass (about 2,700 Hz). Your signal may not go out."
-            else -> { passbandToast?.cancel(); passbandToast = null; return }
+
+            else -> {
+                passbandToast?.cancel()
+                passbandToast = null
+                return
+            }
         }
         passbandToast?.cancel()
         passbandToast = android.widget.Toast.makeText(context, text, android.widget.Toast.LENGTH_SHORT).also { it.show() }

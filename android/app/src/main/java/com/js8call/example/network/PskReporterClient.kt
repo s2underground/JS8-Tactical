@@ -1,8 +1,8 @@
 package com.js8call.example.network
 
-import android.util.Log
 import android.os.Handler
 import android.os.HandlerThread
+import android.util.Log
 import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.InetSocketAddress
@@ -17,7 +17,7 @@ class PskReporterClient(
     private val programId: String,
     // Tests point this at a local socket, never at the real service.
     private val host: String = HOST,
-    private val port: Int = PORT,
+    private val port: Int = PORT
 ) {
     private val queue = PskSpotQueue(CACHE_TIMEOUT_SECONDS)
 
@@ -125,12 +125,11 @@ class PskReporterClient(
         socket = null
     }
 
-    private fun createBaseMessage(): PskReporterPacket.Message =
-        PskReporterPacket.newMessage(
-            observationId,
-            sendDescriptors > 0,
-            PskReporterPacket.Station(rxCall, rxGrid, programId, rxAntenna),
-        )
+    private fun createBaseMessage(): PskReporterPacket.Message = PskReporterPacket.newMessage(
+        observationId,
+        sendDescriptors > 0,
+        PskReporterPacket.Station(rxCall, rxGrid, programId, rxAntenna)
+    )
 
     private fun sendReport(flush: Boolean) {
         ensureSocket()

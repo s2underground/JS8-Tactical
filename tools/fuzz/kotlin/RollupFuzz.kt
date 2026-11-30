@@ -21,12 +21,18 @@ object RollupFuzz {
             t += d.consumeLong(-5_000, 120_000)
             val frame = RollupEngine.Frame(
                 utc = d.consumeInt(-1, 240000),
-                frequencyHz = if (d.consumeBoolean()) d.pickValue(floatArrayOf(1000f, 1005f, 1500f, 2500f).toTypedArray()) else d.consumeRegularFloat(-10f, 5000f),
+                frequencyHz = if (d.consumeBoolean()) {
+                    d.pickValue(
+                        floatArrayOf(1000f, 1005f, 1500f, 2500f).toTypedArray()
+                    )
+                } else {
+                    d.consumeRegularFloat(-10f, 5000f)
+                },
                 type = d.consumeInt(0, 7),
                 text = d.consumeString(24),
                 snr = d.consumeInt(-30, 30),
                 mode = d.consumeInt(-1, 5),
-                receivedAtMs = t,
+                receivedAtMs = t
             )
             engine.addFrame(frame)
             if (d.consumeBoolean()) engine.tick(t + d.consumeLong(0, 600_000))
@@ -35,7 +41,13 @@ object RollupFuzz {
 
         for (m in engine.messages()) {
             check(m.frames.size <= MAX_FRAMES) { "message with ${m.frames.size} frames" }
-            m.sender; m.recipient; m.bodyText; m.segments; m.isComplete; m.missingFrames; m.bestSnr
+            m.sender
+            m.recipient
+            m.bodyText
+            m.segments
+            m.isComplete
+            m.missingFrames
+            m.bestSnr
         }
         engine.live().forEach { it.textSoFar }
         engine.threads()

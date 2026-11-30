@@ -132,7 +132,10 @@ class MsgAssemblerTest {
         val a = MsgAssembler(maxChars = 30)
         a.onFrame("W1ABC: KN4CRD MSG", -10, 1500f, first, 0L, 0, period, toMe)
         var t = 0L
-        repeat(5) { t += period; a.onFrame("ABCDEFGHIJKL", -10, 1500f, data, t, 0, period, toMe) }
+        repeat(5) {
+            t += period
+            a.onFrame("ABCDEFGHIJKL", -10, 1500f, data, t, 0, period, toMe)
+        }
         assertEquals(0, a.pendingCount())
     }
 

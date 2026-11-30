@@ -11,6 +11,8 @@ indent_size = 4
 
 [*.{kt,kts}]
 max_line_length = 140
+# ktlint (scripts/ktlint.sh, CI "Kotlin style"): Android Studio's style, the Android Kotlin guide.
+ktlint_code_style = android_studio
 
 [*.{yml,yaml,json}]
 indent_size = 2

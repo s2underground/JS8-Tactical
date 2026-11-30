@@ -26,6 +26,7 @@ import com.js8call.example.testing.ShadowMapLibre
 import com.js8call.example.testing.ShadowMapView
 import com.js8call.example.testing.ShadowOfflineManager
 import com.js8call.example.ui.TransmitViewModel
+import java.time.Duration
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -35,11 +36,13 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import java.time.Duration
 
 /** The report editor and list. The editor promises it shows exactly what goes on air: held to that here. */
 @RunWith(RobolectricTestRunner::class)
-@Config(instrumentedPackages = ["org.maplibre.android"], shadows = [ShadowMapLibre::class, ShadowMapView::class, ShadowOfflineManager::class])
+@Config(
+    instrumentedPackages = ["org.maplibre.android"],
+    shadows = [ShadowMapLibre::class, ShadowMapView::class, ShadowOfflineManager::class]
+)
 class ReportsScreenTest {
     private val app get() = ApplicationProvider.getApplicationContext<Application>()
     private val store get() = ReportStore.of(app)
@@ -57,7 +60,8 @@ class ReportsScreenTest {
         AppScreens.open(s, R.id.navigation_report_edit, id?.let { bundleOf("id" to it) }).requireView()
 
     private fun chip(v: View, text: String) = find<Chip>(v).first { it.text.toString() == text }
-    private fun preview(v: View) = find<TextView>(v).first { it.typeface == android.graphics.Typeface.MONOSPACE && it !is EditText }.text.toString()
+    private fun preview(v: View) =
+        find<TextView>(v).first { it.typeface == android.graphics.Typeface.MONOSPACE && it !is EditText }.text.toString()
 
     @Test fun aReportIsBuiltSavedAndSentExactlyAsPreviewed() = AppScreens.withApp { s ->
         val v = editor(s)

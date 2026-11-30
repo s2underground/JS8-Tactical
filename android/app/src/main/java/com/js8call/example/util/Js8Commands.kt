@@ -65,7 +65,14 @@ object Js8Commands {
 
     /** Commands that carry a trailing checksum, and its width in bits. */
     val CHECKSUMMED: Map<Int, Int> = mapOf(
-        5 to 16, 9 to 16, 10 to 16, 11 to 16, 12 to 16, 13 to 16, 15 to 0, 24 to 16
+        5 to 16,
+        9 to 16,
+        10 to 16,
+        11 to 16,
+        12 to 16,
+        13 to 16,
+        15 to 0,
+        24 to 16
     )
 
     /** Longest name first, so QUERY MSGS wins over QUERY and MSG TO: over MSG. */
@@ -100,9 +107,7 @@ object Js8Commands {
         return null
     }
 
-    fun isBuffered(command: String): Boolean =
-        COMMANDS[command.uppercase()]?.let { BUFFERED.contains(it) } == true
+    fun isBuffered(command: String): Boolean = COMMANDS[command.uppercase()]?.let { BUFFERED.contains(it) } == true
 
-    fun isChecksummed(command: String): Boolean =
-        COMMANDS[command.uppercase()]?.let { CHECKSUMMED.containsKey(it) } == true
+    fun isChecksummed(command: String): Boolean = COMMANDS[command.uppercase()]?.let { CHECKSUMMED.containsKey(it) } == true
 }

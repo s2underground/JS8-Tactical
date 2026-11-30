@@ -69,9 +69,4 @@ data class MessageEntity(
 /**
  * Summary data for displaying in the conversation list.
  */
-data class ConversationSummary(
-    val callsign: String,
-    val lastMessage: String,
-    val lastTimestamp: Long,
-    val unreadCount: Int
-)
+data class ConversationSummary(val callsign: String, val lastMessage: String, val lastTimestamp: Long, val unreadCount: Int)

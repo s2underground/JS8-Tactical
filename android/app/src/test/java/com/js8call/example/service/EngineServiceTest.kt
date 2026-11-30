@@ -13,6 +13,8 @@ import com.js8call.example.AppBroadcasts
 import com.js8call.example.testing.AppScreens
 import com.js8call.example.testing.FakeJS8Engine
 import com.js8call.example.testing.ShadowJS8Native
+import java.time.Duration
+import java.util.concurrent.CopyOnWriteArrayList
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -25,8 +27,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ServiceController
 import org.robolectric.annotation.Config
-import java.time.Duration
-import java.util.concurrent.CopyOnWriteArrayList
 
 /**
  * The real engine service on the JVM, over [FakeJS8Engine]: the test reports decodes as the engine
@@ -39,7 +39,9 @@ class EngineServiceTest {
     private val prefs get() = PreferenceManager.getDefaultSharedPreferences(app)
     private val heard = CopyOnWriteArrayList<Intent>()
     private val receiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) { heard += intent }
+        override fun onReceive(context: Context, intent: Intent) {
+            heard += intent
+        }
     }
     private lateinit var service: ServiceController<JS8EngineService>
 
@@ -48,9 +50,20 @@ class EngineServiceTest {
         FakeJS8Engine.reset()
         shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO, Manifest.permission.POST_NOTIFICATIONS)
         prefs.edit().putString("callsign", "N0CALL").putString("grid", "FN31").commit()
-        AppBroadcasts.register(app, receiver, IntentFilter().apply {
-            for (a in listOf(JS8EngineService.ACTION_ENGINE_STATE, JS8EngineService.ACTION_DECODE, JS8EngineService.ACTION_QUEUE_TX, JS8EngineService.ACTION_TX_STATE)) addAction(a)
-        })
+        AppBroadcasts.register(
+            app,
+            receiver,
+            IntentFilter().apply {
+                for (a in listOf(
+                    JS8EngineService.ACTION_ENGINE_STATE,
+                    JS8EngineService.ACTION_DECODE,
+                    JS8EngineService.ACTION_QUEUE_TX,
+                    JS8EngineService.ACTION_TX_STATE
+                )) {
+                    addAction(a)
+                }
+            }
+        )
         service = Robolectric.buildService(JS8EngineService::class.java).create()
     }
 
@@ -76,8 +89,12 @@ class EngineServiceTest {
         return done()
     }
 
-    private fun states() = heard.filter { it.action == JS8EngineService.ACTION_ENGINE_STATE }.map { it.getStringExtra(JS8EngineService.EXTRA_STATE) }
-    private fun queuedReplies() = heard.filter { it.action == JS8EngineService.ACTION_QUEUE_TX }.map { it.getStringExtra(JS8EngineService.EXTRA_QUEUE_TX_TEXT) }
+    private fun states() = heard.filter {
+        it.action == JS8EngineService.ACTION_ENGINE_STATE
+    }.map { it.getStringExtra(JS8EngineService.EXTRA_STATE) }
+    private fun queuedReplies() = heard.filter {
+        it.action == JS8EngineService.ACTION_QUEUE_TX
+    }.map { it.getStringExtra(JS8EngineService.EXTRA_QUEUE_TX_TEXT) }
 
     private fun start() {
         command(JS8EngineService.ACTION_START)
@@ -129,7 +146,12 @@ class EngineServiceTest {
         command(JS8EngineService.ACTION_TRANSMIT_MESSAGE) { putExtra(JS8EngineService.EXTRA_TX_TEXT, "   ") }
         settle(1_000)
         assertTrue(FakeJS8Engine.sent.isEmpty())
-        assertTrue(heard.any { it.action == JS8EngineService.ACTION_TX_STATE && it.getStringExtra(JS8EngineService.EXTRA_TX_STATE) == JS8EngineService.TX_STATE_FAILED })
+        assertTrue(
+            heard.any {
+                it.action == JS8EngineService.ACTION_TX_STATE &&
+                    it.getStringExtra(JS8EngineService.EXTRA_TX_STATE) == JS8EngineService.TX_STATE_FAILED
+            }
+        )
     }
 
     /** A fake rigctld on localhost: records each command, answers RPRT 0 (and a frequency to "f"). */
@@ -149,7 +171,8 @@ class EngineServiceTest {
                                     while (true) {
                                         val line = r.readLine() ?: break
                                         received += line
-                                        w.write((if (line.trim() == "f") "14078000\n" else "RPRT 0\n").toByteArray()); w.flush()
+                                        w.write((if (line.trim() == "f") "14078000\n" else "RPRT 0\n").toByteArray())
+                                        w.flush()
                                     }
                                 }
                             }
@@ -176,7 +199,13 @@ class EngineServiceTest {
     @Test fun transmittingKeysAndReleasesPttOverRigctld() = withRig { rig ->
         command(JS8EngineService.ACTION_TRANSMIT_MESSAGE) { putExtra(JS8EngineService.EXTRA_TX_TEXT, "KN4XYZ HELLO") }
         assertTrue("PTT keyed: ${rig.received}", settle(20_000) { rig.received.any { it.trim() == "T 1" } })
-        assertTrue("PTT released: ${rig.received}", settle(20_000) { rig.received.any { it.trim() == "T 0" } && rig.received.indexOfLast { it.trim() == "T 0" } > rig.received.indexOfFirst { it.trim() == "T 1" } })
+        assertTrue(
+            "PTT released: ${rig.received}",
+            settle(20_000) {
+                rig.received.any { it.trim() == "T 0" } &&
+                    rig.received.indexOfLast { it.trim() == "T 0" } > rig.received.indexOfFirst { it.trim() == "T 1" }
+            }
+        )
         assertTrue(FakeJS8Engine.sent.any { "HELLO" in it.text })
     }
 
@@ -207,7 +236,15 @@ class EngineServiceTest {
         prefs.edit().putBoolean("autoreply_enabled", true).commit()
         start()
         storedCommand("KN4XYZ", "N0CALL", "MSG TO:", "W4QRP RADIO CHECK AT 1800")
-        assertTrue("held: ${held.all()}", settle(5_000) { held.all().any { it.to == "W4QRP" && it.from == "KN4XYZ" && "RADIO CHECK" in it.text } })
+        assertTrue(
+            "held: ${held.all()}",
+            settle(5_000) {
+                held.all().any {
+                    it.to == "W4QRP" && it.from == "KN4XYZ" &&
+                        "RADIO CHECK" in it.text
+                }
+            }
+        )
 
         // The same again is not held twice.
         storedCommand("KN4XYZ", "N0CALL", "MSG TO:", "W4QRP RADIO CHECK AT 1800")
@@ -259,7 +296,15 @@ class EngineServiceTest {
     @Test fun heartbeatsGoOutOnTheirInterval() {
         prefs.edit().putString(JS8EngineService.PREF_HEARTBEAT_INTERVAL, "10").putString("grid", "FN31ab12").commit()
         start()
-        assertTrue("heartbeat sent: ${FakeJS8Engine.sent}", waitMinutes(12) { FakeJS8Engine.sent.any { "HB" in it.text || "HEARTBEAT" in it.text } })
+        assertTrue(
+            "heartbeat sent: ${FakeJS8Engine.sent}",
+            waitMinutes(12) {
+                FakeJS8Engine.sent.any {
+                    "HB" in it.text ||
+                        "HEARTBEAT" in it.text
+                }
+            }
+        )
         assertEquals("FN31", FakeJS8Engine.sent.first().myGrid)
     }
 
@@ -303,7 +348,16 @@ class EngineServiceTest {
         start()
         storedCommand("KN4XYZ", "N0CALL", "MSG", "MEET AT THE BRIDGE")
         val nm = shadowOf(app.getSystemService(android.app.NotificationManager::class.java))
-        assertTrue("notified", settle(5_000) { nm.allNotifications.any { n -> n.extras.getCharSequence(android.app.Notification.EXTRA_TEXT)?.contains("MEET") == true || n.extras.getCharSequence(android.app.Notification.EXTRA_TITLE)?.contains("KN4XYZ") == true } })
+        assertTrue(
+            "notified",
+            settle(5_000) {
+                nm.allNotifications.any { n ->
+                    n.extras.getCharSequence(android.app.Notification.EXTRA_TEXT)?.contains("MEET") ==
+                        true ||
+                        n.extras.getCharSequence(android.app.Notification.EXTRA_TITLE)?.contains("KN4XYZ") == true
+                }
+            }
+        )
     }
 
     @Test fun exitStopsTheEngineAndTheService() {
@@ -342,7 +396,15 @@ class EngineServiceTest {
         prefs.edit().putBoolean("relay_enabled", true).putBoolean("autoreply_enabled", true).commit()
         start()
         FakeJS8Engine.decode("KN4XYZ: N0CALL> ${signed("SNR? *DE* K3AAA")}", snr = -9, type = 0x2)
-        assertTrue("reply: ${queuedReplies()}", settle(5_000) { queuedReplies().any { it != null && it.startsWith("KN4XYZ>K3AAA") && "SNR" in it } })
+        assertTrue(
+            "reply: ${queuedReplies()}",
+            settle(5_000) {
+                queuedReplies().any {
+                    it != null && it.startsWith("KN4XYZ>K3AAA") &&
+                        "SNR" in it
+                }
+            }
+        )
     }
 
     // ------------------------------------------------------------------ Net Switcher and scheduled reports
@@ -351,8 +413,13 @@ class EngineServiceTest {
     private fun netOnNow() {
         val m = ((System.currentTimeMillis() / 60_000L) % 1440).toInt()
         val net = com.js8call.example.nets.NetSchedule.Net(
-            id = "n1", name = "Test net", dialHz = 7_078_000L, startMin = (m - 30 + 1440) % 1440, endMin = (m + 30) % 1440,
-            speed = JS8EngineService.SUBMODE_FAST, heartbeatMin = 10,
+            id = "n1",
+            name = "Test net",
+            dialHz = 7_078_000L,
+            startMin = (m - 30 + 1440) % 1440,
+            endMin = (m + 30) % 1440,
+            speed = JS8EngineService.SUBMODE_FAST,
+            heartbeatMin = 10
         )
         val store = com.js8call.example.nets.NetStore.of(app)
         store.save(listOf(net), com.js8call.example.nets.NetSchedule.Home(dialHz = 14_078_000L))
@@ -403,12 +470,21 @@ class EngineServiceTest {
 
     @Test fun aScheduledReportGoesOutWhenDue() {
         val now = System.currentTimeMillis()
-        com.js8call.example.reports.ReportStore.of(app).put(com.js8call.example.reports.ReportDrafts.Draft(
-            id = "r1", kind = "SITREP", values = mapOf("S" to "GREEN"),
-            schedule = com.js8call.example.reports.ReportDrafts.Schedule(now - 1_000L), createdMs = now, updatedMs = now,
-        ))
+        com.js8call.example.reports.ReportStore.of(app).put(
+            com.js8call.example.reports.ReportDrafts.Draft(
+                id = "r1",
+                kind = "SITREP",
+                values = mapOf("S" to "GREEN"),
+                schedule = com.js8call.example.reports.ReportDrafts.Schedule(now - 1_000L),
+                createdMs = now,
+                updatedMs = now
+            )
+        )
         start()
-        val q = { com.js8call.example.ui.TransmitViewModel.of(app).queue.value.orEmpty().map { it.message.text } + FakeJS8Engine.sent.map { it.text } }
+        val q = {
+            com.js8call.example.ui.TransmitViewModel.of(app).queue.value.orEmpty().map { it.message.text } +
+                FakeJS8Engine.sent.map { it.text }
+        }
         assertTrue("queued: ${q()}", settle(20_000) { q().any { "#SITREP S:GREEN" in it } })
     }
 }

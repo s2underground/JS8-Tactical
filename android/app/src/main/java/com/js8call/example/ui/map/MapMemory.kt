@@ -31,7 +31,7 @@ class MapMemory {
         /** 1: a called b. 2: b called a. 4: one listed the other in a HEARING report. */
         val seen: Int,
         /** Band labels this pair was heard working on. */
-        val bands: Set<String> = emptySet(),
+        val bands: Set<String> = emptySet()
     ) {
         /** True when there is evidence a signal got through (not just one station calling another). */
         val confirmed: Boolean get() = snr != null || seen and 3 == 3 || seen and 4 != 0
@@ -59,11 +59,17 @@ class MapMemory {
             // An older message can still sharpen the grid (EM73 -> EM73TU), never move it.
             val sharper = if (g.length > old.grid.length && g.startsWith(old.grid)) g else old.grid
             val next = old.copy(grid = sharper, bands = bands)
-            if (next != old) { stations[call] = next; dirty = true }
+            if (next != old) {
+                stations[call] = next
+                dirty = true
+            }
             return
         }
         val next = Station(call, keptGrid, ms, snr, bands)
-        if (next != old) { stations[call] = next; dirty = true }
+        if (next != old) {
+            stations[call] = next
+            dirty = true
+        }
     }
 
     /**
@@ -76,16 +82,30 @@ class MapMemory {
         val b = maxOf(from, to)
         val key = "$a $b"
         val old = links[key]
-        val seen = (old?.seen ?: 0) or (if (hearing) 4 else if (from == a) 1 else 2)
+        val seen = (old?.seen ?: 0) or (
+            if (hearing) {
+                4
+            } else if (from == a) {
+                1
+            } else {
+                2
+            }
+            )
         var next = Link(
-            a, b,
+            a,
+            b,
             lastHeardMs = maxOf(old?.lastHeardMs ?: 0L, ms),
-            snr = old?.snr, reporter = old?.reporter, snrMs = old?.snrMs ?: 0L,
+            snr = old?.snr,
+            reporter = old?.reporter,
+            snrMs = old?.snrMs ?: 0L,
             seen = seen,
-            bands = (old?.bands ?: emptySet()) + listOfNotNull(band),
+            bands = (old?.bands ?: emptySet()) + listOfNotNull(band)
         )
         if (snr != null && ms >= next.snrMs) next = next.copy(snr = snr, reporter = from, snrMs = ms)
-        if (next != old) { links[key] = next; dirty = true }
+        if (next != old) {
+            links[key] = next
+            dirty = true
+        }
     }
 
     /** Forget which bands everything was heard on (they fill in again as stations are heard). */
@@ -110,19 +130,27 @@ class MapMemory {
     fun merge(other: MapMemory) {
         other.stations.values.forEach { st ->
             noteStation(st.call, st.grid, st.lastHeardMs, st.snr)
-            stations[st.call]?.let { mine -> if (!mine.bands.containsAll(st.bands)) stations[st.call] = mine.copy(bands = mine.bands + st.bands) }
+            stations[st.call]?.let { mine ->
+                if (!mine.bands.containsAll(st.bands)) {
+                    stations[st.call] =
+                        mine.copy(bands = mine.bands + st.bands)
+                }
+            }
         }
         other.links.values.forEach { l ->
             val old = links["${l.a} ${l.b}"]
             links["${l.a} ${l.b}"] = when {
                 old == null -> l
+
                 else -> {
                     val newerSnr = if (l.snr != null && l.snrMs > old.snrMs) l else old
                     old.copy(
                         lastHeardMs = maxOf(old.lastHeardMs, l.lastHeardMs),
                         seen = old.seen or l.seen,
                         bands = old.bands + l.bands,
-                        snr = newerSnr.snr, reporter = newerSnr.reporter, snrMs = newerSnr.snrMs,
+                        snr = newerSnr.snr,
+                        reporter = newerSnr.reporter,
+                        snrMs = newerSnr.snrMs
                     )
                 }
             }
@@ -176,14 +204,17 @@ class MapMemory {
                         "S" -> if (p.size >= 5 && gridOk.matches(p[2])) {
                             m.stations[p[1]] = Station(p[1], p[2], p[3].toLong(), p[4].toInt(), bandsOf(p.getOrNull(5)))
                         }
+
                         "L" -> if (p.size >= 8 && p[1] < p[2]) {
                             m.links["${p[1]} ${p[2]}"] = Link(
-                                p[1], p[2], p[3].toLong(),
+                                p[1],
+                                p[2],
+                                p[3].toLong(),
                                 snr = p[4].takeIf { it != "-" }?.toInt(),
                                 reporter = p[5].takeIf { it != "-" },
                                 snrMs = p[6].toLong(),
                                 seen = p[7].toInt(),
-                                bands = bandsOf(p.getOrNull(8)),
+                                bands = bandsOf(p.getOrNull(8))
                             )
                         }
                     }
@@ -192,15 +223,17 @@ class MapMemory {
             return m
         }
 
-        fun load(file: File): MapMemory? =
-            runCatching { if (file.exists()) parse(file.readText()) else null }.getOrNull()
+        fun load(file: File): MapMemory? = runCatching { if (file.exists()) parse(file.readText()) else null }.getOrNull()
 
         /** Write [text] to [file] all at once (a crash mid-write leaves the old file). */
         fun save(file: File, text: String) {
             runCatching {
                 val tmp = File(file.parentFile, file.name + ".tmp")
                 tmp.writeText(text)
-                if (!tmp.renameTo(file)) { file.delete(); tmp.renameTo(file) }
+                if (!tmp.renameTo(file)) {
+                    file.delete()
+                    tmp.renameTo(file)
+                }
             }
         }
     }

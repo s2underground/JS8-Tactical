@@ -1,18 +1,20 @@
 package com.js8call.example.rollup
 
+import java.util.Calendar
+import java.util.TimeZone
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.util.Calendar
-import java.util.TimeZone
 
 class RollupEngineTest {
 
     // 2026-11-18 13:00:00Z as the base; Normal speed (15 s slots).
     private val base: Long = Calendar.getInstance(TimeZone.getTimeZone("UTC")).run {
-        clear(); set(2026, Calendar.NOVEMBER, 18, 13, 0, 0); timeInMillis
+        clear()
+        set(2026, Calendar.NOVEMBER, 18, 13, 0, 0)
+        timeInMillis
     }
 
     /** The frames JS8 sends for "KN4XYZ: @TEAM ROAD BLOCKED AT BRIDGE, REROUTING VIA COUNTY 12, ETA 1630". */
@@ -21,7 +23,7 @@ class RollupEngineTest {
         "ROAD BLOCKED AT BRIDGE" to 4, // data frames carry flag 4 (set by the JNI layer)
         ", REROUTING VIA " to 4,
         "COUNTY 12, ETA 1" to 4,
-        "630" to 6,
+        "630" to 6
     )
 
     private fun frame(slot: Int, text: String, type: Int, hz: Float = 1450f, snr: Int = -11): RollupEngine.Frame {

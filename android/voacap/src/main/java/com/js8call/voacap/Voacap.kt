@@ -1,9 +1,9 @@
 package com.js8call.voacap
 
-import org.json.JSONArray
-import org.json.JSONObject
 import java.util.Locale
 import kotlin.math.log10
+import org.json.JSONArray
+import org.json.JSONObject
 
 /**
  * VOACAP point-to-point predictions (issue #57), from the hfcast Rust port of VOACAP compiled into
@@ -30,7 +30,10 @@ object Voacap {
 
     /** Man-made noise at 3 MHz, dBW below 1 W in 1 Hz (VOACAP's standard environments). */
     enum class Noise(val dbw: Double) {
-        INDUSTRIAL(140.0), RESIDENTIAL(145.0), RURAL(150.0), REMOTE(163.6)
+        INDUSTRIAL(140.0),
+        RESIDENTIAL(145.0),
+        RURAL(150.0),
+        REMOTE(163.6)
     }
 
     data class Request(
@@ -47,7 +50,7 @@ object Voacap {
         val bandsMhz: List<Double>,
         /** The weakest JS8 SNR (2500 Hz) the mode decodes, e.g. -24 for Normal. */
         val js8ThresholdDb: Double,
-        val noise: Noise = Noise.RESIDENTIAL,
+        val noise: Noise = Noise.RESIDENTIAL
     ) {
         init {
             require(txLat in -90.0..90.0 && rxLat in -90.0..90.0) { "latitude out of range" }
@@ -78,7 +81,7 @@ object Voacap {
         /** Median SNR in JS8 terms (2500 Hz bandwidth). */
         val js8Snr: Double,
         /** Take-off angle of the predicted mode, degrees (null if not given). */
-        val takeoffDeg: Double?,
+        val takeoffDeg: Double?
     )
 
     data class Prediction(
@@ -88,7 +91,7 @@ object Voacap {
         val fotMhz: DoubleArray,
         val lufMhz: DoubleArray,
         /** Which model stands behind the numbers ("voacap"). */
-        val engine: String,
+        val engine: String
     ) {
         fun cell(hourUtc: Int, freqMhz: Double): Cell? =
             cells.firstOrNull { it.hourUtc == hourUtc && kotlin.math.abs(it.freqMhz - freqMhz) < 0.005 }
@@ -114,7 +117,7 @@ object Voacap {
         val stepDeg: Double,
         val box: DoubleArray? = null,
         /** Worker threads; 0 lets the engine use every core. */
-        val threads: Int = 0,
+        val threads: Int = 0
     ) {
         init {
             require(txLat in -90.0..90.0 && txLon in -180.0..180.0) { "position out of range" }
@@ -140,12 +143,16 @@ object Voacap {
 
     /** Reliability (0..1) per cell centre and band, rows south to north, columns west to east. */
     class AreaGrid(
-        val lat0: Double, val dLat: Double, val rows: Int,
-        val lon0: Double, val dLon: Double, val cols: Int,
-        val bands: Int, private val rel: ByteArray,
+        val lat0: Double,
+        val dLat: Double,
+        val rows: Int,
+        val lon0: Double,
+        val dLon: Double,
+        val cols: Int,
+        val bands: Int,
+        private val rel: ByteArray
     ) {
-        fun at(row: Int, col: Int, band: Int): Float =
-            (rel[(row * cols + col) * bands + band].toInt() and 0xFF) / 255f
+        fun at(row: Int, col: Int, band: Int): Float = (rel[(row * cols + col) * bands + band].toInt() and 0xFF) / 255f
 
         /** Bilinear between cell centres; edges held, longitude wraps when the grid spans the world. */
         fun sample(lat: Double, lon: Double, band: Int): Float {
@@ -153,10 +160,12 @@ object Voacap {
             val worldWide = cols * dLon >= 359.0
             var x = (lon - lon0) / dLon
             if (worldWide) x = ((x % cols) + cols) % cols else x = x.coerceIn(0.0, (cols - 1).toDouble())
-            val r0 = y.toInt().coerceAtMost(rows - 1); val r1 = (r0 + 1).coerceAtMost(rows - 1)
+            val r0 = y.toInt().coerceAtMost(rows - 1)
+            val r1 = (r0 + 1).coerceAtMost(rows - 1)
             val c0 = x.toInt().coerceAtMost(cols - 1)
             val c1 = if (worldWide) (c0 + 1) % cols else (c0 + 1).coerceAtMost(cols - 1)
-            val fy = (y - r0).toFloat(); val fx = (x - c0).toFloat()
+            val fy = (y - r0).toFloat()
+            val fx = (x - c0).toFloat()
             val top = at(r0, c0, band) * (1 - fx) + at(r0, c1, band) * fx
             val bottom = at(r1, c0, band) * (1 - fx) + at(r1, c1, band) * fx
             return top * (1 - fy) + bottom * fy
@@ -167,9 +176,20 @@ object Voacap {
                 require(buf.size >= 28) { "area grid too short" }
                 val b = java.nio.ByteBuffer.wrap(buf).order(java.nio.ByteOrder.LITTLE_ENDIAN)
                 val h = FloatArray(7) { b.getFloat(it * 4) }
-                val rows = h[2].toInt(); val cols = h[5].toInt(); val bands = h[6].toInt()
+                val rows = h[2].toInt()
+                val cols = h[5].toInt()
+                val bands = h[6].toInt()
                 require(rows >= 1 && cols >= 1 && bands >= 1 && buf.size == 28 + rows * cols * bands) { "area grid size mismatch" }
-                return AreaGrid(h[0].toDouble(), h[1].toDouble(), rows, h[3].toDouble(), h[4].toDouble(), cols, bands, buf.copyOfRange(28, buf.size))
+                return AreaGrid(
+                    h[0].toDouble(),
+                    h[1].toDouble(),
+                    rows,
+                    h[3].toDouble(),
+                    h[4].toDouble(),
+                    cols,
+                    bands,
+                    buf.copyOfRange(28, buf.size)
+                )
             }
         }
     }
@@ -183,9 +203,11 @@ object Voacap {
     @Volatile private var loadError: Throwable? = null
     private val loaded: Boolean by lazy {
         try {
-            System.loadLibrary("js8voacap"); true
+            System.loadLibrary("js8voacap")
+            true
         } catch (t: Throwable) {
-            loadError = t; false
+            loadError = t
+            false
         }
     }
 
@@ -208,7 +230,7 @@ object Voacap {
                     freqMhz = c.getDouble("freqMhz"),
                     reliability = c.getDouble("reliability").coerceIn(0.0, 1.0),
                     js8Snr = c.getDouble("snr") - JS8_BANDWIDTH_DB,
-                    takeoffDeg = c.optDouble("takeoffAngleDeg").takeUnless { it.isNaN() },
+                    takeoffDeg = c.optDouble("takeoffAngleDeg").takeUnless { it.isNaN() }
                 )
             }
         }
@@ -220,5 +242,6 @@ object Voacap {
     }
 
     @JvmStatic private external fun nativeRun(request: String): String
+
     @JvmStatic private external fun nativeArea(request: String): ByteArray
 }

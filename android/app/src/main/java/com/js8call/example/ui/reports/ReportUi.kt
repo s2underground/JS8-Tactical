@@ -22,9 +22,8 @@ import java.util.TimeZone
 object ReportUi {
 
     /** The dial picked in the app, in kHz as reports write it ("7078"); null if none yet. */
-    fun dialKhz(ctx: Context): String? =
-        PreferenceManager.getDefaultSharedPreferences(ctx).getString("last_frequency", "")?.trim()
-            ?.toLongOrNull()?.takeIf { it > 0 }?.let { com.js8call.example.reports.Reports.khz(it) }
+    fun dialKhz(ctx: Context): String? = PreferenceManager.getDefaultSharedPreferences(ctx).getString("last_frequency", "")?.trim()
+        ?.toLongOrNull()?.takeIf { it > 0 }?.let { com.js8call.example.reports.Reports.khz(it) }
 
     data class Airtime(val frames: Int, val seconds: Int, val speed: String) {
         fun label(): String = "$frames frame${if (frames == 1) "" else "s"} · ${seconds / 60}:${"%02d".format(seconds % 60)} at $speed"
@@ -36,7 +35,12 @@ object ReportUi {
      * latest request per screen wins, so typing never waits for it.
      */
     private val cache = android.util.LruCache<String, Int>(64)
-    private val worker = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "frame-count").apply { priority = Thread.MIN_PRIORITY + 1 } }
+    private val worker = java.util.concurrent.Executors.newSingleThreadExecutor { r ->
+        Thread(r, "frame-count").apply {
+            priority =
+                Thread.MIN_PRIORITY + 1
+        }
+    }
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
     private val waiting = HashMap<String, MutableList<(Airtime?) -> Unit>>()
 
@@ -79,7 +83,7 @@ object ReportUi {
         Speed(JS8EngineService.SUBMODE_SLOW, R.string.tx_speed_slow, 30, -28),
         Speed(JS8EngineService.SUBMODE_NORMAL, R.string.tx_speed_normal, 15, -24),
         Speed(JS8EngineService.SUBMODE_FAST, R.string.tx_speed_fast, 10, -20),
-        Speed(JS8EngineService.SUBMODE_TURBO, R.string.tx_speed_turbo, 6, -18),
+        Speed(JS8EngineService.SUBMODE_TURBO, R.string.tx_speed_turbo, 6, -18)
     )
 
     /** The speed [d] goes out at: its own, else the one set on Traffic. */
@@ -92,8 +96,16 @@ object ReportUi {
      * Speed picker chips. [selected] null = "use the Traffic speed" (offered when [allowTraffic]).
      * Faster means less time keyed up but needs a stronger signal at the other end; nothing is blocked.
      */
-    fun speedChips(ctx: Context, selected: Int?, allowTraffic: Boolean, onPick: (Int?) -> Unit): com.google.android.material.chip.ChipGroup {
-        val group = com.google.android.material.chip.ChipGroup(ctx).apply { isSingleSelection = true; isSelectionRequired = true }
+    fun speedChips(
+        ctx: Context,
+        selected: Int?,
+        allowTraffic: Boolean,
+        onPick: (Int?) -> Unit
+    ): com.google.android.material.chip.ChipGroup {
+        val group = com.google.android.material.chip.ChipGroup(ctx).apply {
+            isSingleSelection = true
+            isSelectionRequired = true
+        }
         fun chip(label: String, value: Int?) = com.google.android.material.chip.Chip(ctx).apply {
             text = label
             isCheckable = true
@@ -124,7 +136,10 @@ object ReportUi {
         val j = job(ctx, d) ?: return onReady(null)
         cache.get(j.key)?.let { return onReady(toAirtime(it, j.submode)) }
         synchronized(waiting) {
-            waiting[j.key]?.let { it += onReady; return }
+            waiting[j.key]?.let {
+                it += onReady
+                return
+            }
             waiting[j.key] = mutableListOf(onReady)
         }
         worker.execute {
@@ -135,7 +150,9 @@ object ReportUi {
         }
     }
 
-    fun zulu(ms: Long): String = SimpleDateFormat("EEE dd MMM HHmm'Z'", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }.format(Date(ms))
+    fun zulu(ms: Long): String = SimpleDateFormat("EEE dd MMM HHmm'Z'", Locale.US).apply {
+        timeZone = TimeZone.getTimeZone("UTC")
+    }.format(Date(ms))
     fun local(ms: Long): String = SimpleDateFormat("h:mm a", Locale.getDefault()).format(Date(ms))
     fun whenLabel(ms: Long): String = "${zulu(ms)} (${local(ms)} local)"
 
@@ -147,12 +164,11 @@ object ReportUi {
     }
 
     /** The @groups saved on Traffic ("Watch a group"), for quick recipient buttons. */
-    fun savedGroups(ctx: Context): List<String> =
-        PreferenceManager.getDefaultSharedPreferences(ctx).getString("my_groups", "").orEmpty()
-            .split(',', ' ', ';').map { it.trim().uppercase() }
-            .filter { it.length > 1 && !it.startsWith("#") }
-            .map { if (it.startsWith("@")) it else "@$it" }
-            .distinct()
+    fun savedGroups(ctx: Context): List<String> = PreferenceManager.getDefaultSharedPreferences(ctx).getString("my_groups", "").orEmpty()
+        .split(',', ' ', ';').map { it.trim().uppercase() }
+        .filter { it.length > 1 && !it.startsWith("#") }
+        .map { if (it.startsWith("@")) it else "@$it" }
+        .distinct()
 
     /** "in 2 h 14 min" style countdown. */
     fun untilLabel(ms: Long): String {
@@ -171,15 +187,24 @@ object ReportUi {
      * isn't running so it can't go).
      */
     fun armedLine(ctx: Context, s: ReportDrafts.Schedule, now: Long): Pair<String, Boolean> {
-        val then = if (s.repeatMin > 0) ctx.getString(R.string.reports_armed_then, repeatLabel(s.repeatMin)) else ctx.getString(R.string.reports_armed_once)
+        val then = if (s.repeatMin >
+            0
+        ) {
+            ctx.getString(R.string.reports_armed_then, repeatLabel(s.repeatMin))
+        } else {
+            ctx.getString(R.string.reports_armed_once)
+        }
         return when {
             s.atMs <= now && !JS8EngineService.engineRunning ->
                 ctx.getString(R.string.reports_armed_due, whenLabel(s.atMs)) to true
+
             s.atMs <= now ->
                 ctx.getString(R.string.reports_armed_sending) to false
+
             !JS8EngineService.engineRunning ->
                 ctx.getString(R.string.reports_armed, whenLabel(s.atMs), untilLabel(s.atMs - now), then) + "\n" +
                     ctx.getString(R.string.reports_armed_receiver_off) to true
+
             else -> ctx.getString(R.string.reports_armed, whenLabel(s.atMs), untilLabel(s.atMs - now), then) to false
         }
     }
@@ -205,7 +230,11 @@ object ReportUi {
         var pick = speedOf(ctx, draft)
         val dp = ctx.resources.displayMetrics.density
         val info = android.widget.TextView(ctx).apply { textSize = 15f }
-        val note = android.widget.TextView(ctx).apply { textSize = 12.5f; alpha = 0.75f; setPadding(0, (4 * dp).toInt(), 0, 0) }
+        val note = android.widget.TextView(ctx).apply {
+            textSize = 12.5f
+            alpha = 0.75f
+            setPadding(0, (4 * dp).toInt(), 0, 0)
+        }
         fun render() {
             val d = draft.copy(speed = pick)
             info.text = buildString {
@@ -224,11 +253,21 @@ object ReportUi {
             val pad = (24 * dp).toInt()
             setPadding(pad, (8 * dp).toInt(), pad, 0)
             addView(info)
-            addView(android.widget.TextView(ctx).apply {
-                text = ctx.getString(R.string.reports_speed_label); textSize = 12f; letterSpacing = 0.06f
-                setTypeface(typeface, android.graphics.Typeface.BOLD); setPadding(0, (14 * dp).toInt(), 0, (2 * dp).toInt())
-            })
-            addView(speedChips(ctx, pick, allowTraffic = false) { v -> pick = v ?: pick; render() })
+            addView(
+                android.widget.TextView(ctx).apply {
+                    text = ctx.getString(R.string.reports_speed_label)
+                    textSize = 12f
+                    letterSpacing = 0.06f
+                    setTypeface(typeface, android.graphics.Typeface.BOLD)
+                    setPadding(0, (14 * dp).toInt(), 0, (2 * dp).toInt())
+                }
+            )
+            addView(
+                speedChips(ctx, pick, allowTraffic = false) { v ->
+                    pick = v ?: pick
+                    render()
+                }
+            )
             addView(note)
         }
         render()
@@ -237,11 +276,22 @@ object ReportUi {
             .setView(android.widget.ScrollView(ctx).apply { addView(box) })
             .setPositiveButton(R.string.reports_send) { _, _ ->
                 val tx = TransmitViewModel.of(ctx)
-                if (draft.to.isBlank()) tx.queueManualMessage(draft.sendText, pick) else tx.queueThreadMessage(draft.to.uppercase(), draft.sendText, pick)
+                if (draft.to.isBlank()) {
+                    tx.queueManualMessage(
+                        draft.sendText,
+                        pick
+                    )
+                } else {
+                    tx.queueThreadMessage(draft.to.uppercase(), draft.sendText, pick)
+                }
                 // The speed picked here is remembered for this report (and its automatic sends).
-                ReportStore.of(ctx).put((ReportStore.of(ctx).get(draft.id) ?: draft)
-                    .copy(speed = pick, lastSentMs = System.currentTimeMillis(), lastResult = "queued"))
-                f.view?.let { Snackbar.make(it, ctx.getString(R.string.reports_queued_at, to, speedName(ctx, pick)), Snackbar.LENGTH_SHORT).show() }
+                ReportStore.of(ctx).put(
+                    (ReportStore.of(ctx).get(draft.id) ?: draft)
+                        .copy(speed = pick, lastSentMs = System.currentTimeMillis(), lastResult = "queued")
+                )
+                f.view?.let {
+                    Snackbar.make(it, ctx.getString(R.string.reports_queued_at, to, speedName(ctx, pick)), Snackbar.LENGTH_SHORT).show()
+                }
                 onQueued()
             }
             .setNegativeButton(android.R.string.cancel, null)

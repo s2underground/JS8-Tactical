@@ -31,7 +31,10 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(instrumentedPackages = ["org.maplibre.android"], shadows = [ShadowMapLibre::class, ShadowMapView::class, ShadowOfflineManager::class])
+@Config(
+    instrumentedPackages = ["org.maplibre.android"],
+    shadows = [ShadowMapLibre::class, ShadowMapView::class, ShadowOfflineManager::class]
+)
 class LibraryScreensTest {
     private val guides get() = Library.all(ApplicationProvider.getApplicationContext())
 
@@ -82,7 +85,7 @@ class LibraryScreensTest {
     private val appTargets = mapOf(
         "traffic" to R.id.navigation_traffic, "team" to R.id.navigation_team, "map" to R.id.navigation_map,
         "prop" to R.id.navigation_map, "radio" to R.id.navigation_monitor, "digest" to R.id.navigation_digest,
-        "settings" to R.id.navigation_settings, "library" to R.id.navigation_library, "reports" to R.id.navigation_reports,
+        "settings" to R.id.navigation_settings, "library" to R.id.navigation_library, "reports" to R.id.navigation_reports
     )
 
     @Test fun guideLinksAndAppLinksGoWhereTheySay() = AppScreens.withApp { s ->
@@ -91,7 +94,15 @@ class LibraryScreensTest {
             g.blocks.forEach { b ->
                 val (label, wantDest, wantGuide) = when (b) {
                     is GuideText.Block.GuideLink -> Triple(b.label, R.id.navigation_guide, b.guideId)
-                    is GuideText.Block.AppLink -> if (b.target == "gps-time") return@forEach else Triple(b.label, appTargets.getValue(b.target), null)
+
+                    is GuideText.Block.AppLink -> if (b.target ==
+                        "gps-time"
+                    ) {
+                        return@forEach
+                    } else {
+                        Triple(b.label, appTargets.getValue(b.target), null)
+                    }
+
                     else -> return@forEach
                 }
                 val v = AppScreens.open(s, R.id.navigation_guide, bundleOf(GuideFragment.ARG_ID to g.meta.id)).requireView()
@@ -100,7 +111,10 @@ class LibraryScreensTest {
                 assertEquals("${g.meta.id}: \"$label\"", name(wantDest), name(AppScreens.currentDestination(s)))
                 if (wantGuide != null) {
                     var shown: String? = null
-                    s.onActivity { a -> shown = AppScreens.host(a).childFragmentManager.primaryNavigationFragment?.arguments?.getString(GuideFragment.ARG_ID) }
+                    s.onActivity { a ->
+                        shown =
+                            AppScreens.host(a).childFragmentManager.primaryNavigationFragment?.arguments?.getString(GuideFragment.ARG_ID)
+                    }
                     assertEquals("${g.meta.id}: \"$label\"", wantGuide, shown)
                 }
                 checked++
@@ -140,15 +154,17 @@ class LibraryScreensTest {
     private fun result(v: View) = find<TextView>(v).last { it !is EditText }.text.toString()
 
     @Test fun bandCalculators() {
-        for (id in listOf("dipole", "efhw", "vertical", "nvis", "wavelength")) calc(id) { v ->
-            assertTrue(id, result(v).startsWith("At "))
-            val freq = find<EditText>(v).single()
-            freq.setText("14.078")
-            assertTrue("$id typed", result(v).startsWith("At 14.078 MHz"))
-            freq.setText("99")
-            assertTrue("$id out of range", result(v).startsWith("Pick a band"))
-            find<Chip>(v).first { it.text == Band.B20.label }.performClick()
-            assertTrue("$id chip", result(v).startsWith("At ${String.format(java.util.Locale.US, "%.3f", Band.B20.mhz)}"))
+        for (id in listOf("dipole", "efhw", "vertical", "nvis", "wavelength")) {
+            calc(id) { v ->
+                assertTrue(id, result(v).startsWith("At "))
+                val freq = find<EditText>(v).single()
+                freq.setText("14.078")
+                assertTrue("$id typed", result(v).startsWith("At 14.078 MHz"))
+                freq.setText("99")
+                assertTrue("$id out of range", result(v).startsWith("Pick a band"))
+                find<Chip>(v).first { it.text == Band.B20.label }.performClick()
+                assertTrue("$id chip", result(v).startsWith("At ${String.format(java.util.Locale.US, "%.3f", Band.B20.mhz)}"))
+            }
         }
     }
 
@@ -163,7 +179,8 @@ class LibraryScreensTest {
         val (length, power) = find<EditText>(v)
         length.setText("0")
         assertEquals("Enter length and power.", result(v))
-        length.setText("100"); power.setText("100")
+        length.setText("100")
+        power.setText("100")
         val rg8x = result(v)
         find<Chip>(v).first { it.text == "RG-58" || it.text.toString().contains("58") }.performClick()
         assertNotEquals("coax changes the loss", rg8x, result(v))
@@ -203,7 +220,9 @@ class LibraryScreensTest {
         calc("no-such-calc") { v -> assertTrue((v as TextView).text.contains("no-such-calc")) }
     }
 
-    private fun name(id: Int?) = id?.let { ApplicationProvider.getApplicationContext<android.content.Context>().resources.getResourceEntryName(it) }
+    private fun name(id: Int?) = id?.let {
+        ApplicationProvider.getApplicationContext<android.content.Context>().resources.getResourceEntryName(it)
+    }
 
     private fun draw(d: View) {
         val w = View.MeasureSpec.makeMeasureSpec(900, View.MeasureSpec.EXACTLY)

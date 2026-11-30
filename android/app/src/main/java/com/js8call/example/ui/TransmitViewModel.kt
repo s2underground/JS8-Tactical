@@ -42,12 +42,22 @@ class TransmitViewModel internal constructor(application: Application) : Android
                     val text = intent.getStringExtra(JS8EngineService.EXTRA_QUEUE_TX_TEXT) ?: return
                     val directed = intent.getStringExtra(JS8EngineService.EXTRA_QUEUE_TX_DIRECTED)
                     val priority = intent.getIntExtra(JS8EngineService.EXTRA_QUEUE_TX_PRIORITY, 0)
-                    val submode = if (intent.hasExtra(JS8EngineService.EXTRA_QUEUE_TX_SUBMODE)) intent.getIntExtra(JS8EngineService.EXTRA_QUEUE_TX_SUBMODE, 0) else null
+                    val submode = if (intent.hasExtra(
+                            JS8EngineService.EXTRA_QUEUE_TX_SUBMODE
+                        )
+                    ) {
+                        intent.getIntExtra(JS8EngineService.EXTRA_QUEUE_TX_SUBMODE, 0)
+                    } else {
+                        null
+                    }
                     queueMessage(text, directed, priority, submode = submode)
                     processNext()
                 }
+
                 JS8EngineService.ACTION_TX_STATE -> onTxState(intent)
+
                 MainActivity.ACTION_PROCESS_TX_QUEUE -> processNext()
+
                 JS8EngineService.ACTION_ENGINE_STATE -> when (intent.getStringExtra(JS8EngineService.EXTRA_STATE)) {
                     JS8EngineService.STATE_RUNNING -> processNext()
                     JS8EngineService.STATE_STOPPED, JS8EngineService.STATE_ERROR -> engineStopped()
@@ -70,7 +80,7 @@ class TransmitViewModel internal constructor(application: Application) : Android
                 addAction(JS8EngineService.ACTION_TX_STATE)
                 addAction(JS8EngineService.ACTION_ENGINE_STATE)
                 addAction(MainActivity.ACTION_PROCESS_TX_QUEUE)
-            },
+            }
         )
     }
 
@@ -79,7 +89,7 @@ class TransmitViewModel internal constructor(application: Application) : Android
         if (state == JS8EngineService.TX_STATE_STARTED) {
             setOnAir(
                 intent.getFloatExtra(JS8EngineService.EXTRA_TX_ON_AIR_HZ, -1f).takeIf { it >= 0f },
-                intent.getFloatExtra(JS8EngineService.EXTRA_TX_ON_AIR_BW_HZ, 50f),
+                intent.getFloatExtra(JS8EngineService.EXTRA_TX_ON_AIR_BW_HZ, 50f)
             )
         } else if (state != JS8EngineService.TX_STATE_QUEUED) {
             setOnAir(null)
@@ -89,12 +99,16 @@ class TransmitViewModel internal constructor(application: Application) : Android
                 transmissionComplete()
                 processNext()
             }
+
             JS8EngineService.TX_STATE_FAILED -> {
                 val refused = intent.getBooleanExtra(JS8EngineService.EXTRA_TX_REFUSED, false)
                 if (transmissionFailed(refused)) processNext()
             }
+
             JS8EngineService.TX_STATE_HANDED_BACK -> handedBack()
+
             JS8EngineService.TX_STATE_QUEUED -> setQueued()
+
             JS8EngineService.TX_STATE_STARTED -> startTransmitting()
         }
     }
@@ -121,7 +135,8 @@ class TransmitViewModel internal constructor(application: Application) : Android
             com.js8call.example.ui.traffic.TrafficViewModel.of(getApplication()).messageInProgress(now)
         }.getOrDefault(false)
         val pick = TxQueueRules.pickNext(txQueue, autoAheadOfOperator) {
-            (it.dialHz == null || dial == null || com.js8call.example.nets.NetSwitcher.sameDial(it.dialHz, dial)) && !(receiving && it.priority > 0)
+            (it.dialHz == null || dial == null || com.js8call.example.nets.NetSwitcher.sameDial(it.dialHz, dial)) &&
+                !(receiving && it.priority > 0)
         }
         if (receiving) retrySoon()
         pick ?: return
@@ -134,10 +149,13 @@ class TransmitViewModel internal constructor(application: Application) : Android
             Log.i(TAG, "Auto-reply safeguard: dropped '${next.text}'")
             if (now - lastSafeguardNoticeMs >= AutoReplyBudget.DEFAULT_WINDOW_MS) {
                 lastSafeguardNoticeMs = now
-                AppBroadcasts.send(getApplication(), Intent(JS8EngineService.ACTION_ERROR).putExtra(
-                    JS8EngineService.EXTRA_ERROR_MESSAGE,
-                    getApplication<Application>().getString(com.js8call.example.R.string.auto_reply_safeguard_paused),
-                ))
+                AppBroadcasts.send(
+                    getApplication(),
+                    Intent(JS8EngineService.ACTION_ERROR).putExtra(
+                        JS8EngineService.EXTRA_ERROR_MESSAGE,
+                        getApplication<Application>().getString(com.js8call.example.R.string.auto_reply_safeguard_paused)
+                    )
+                )
             }
             processNext()
             return
@@ -169,7 +187,10 @@ class TransmitViewModel internal constructor(application: Application) : Android
 
     /** Look at the queue again shortly (an automatic reply is waiting for a message to finish). */
     private fun retrySoon() {
-        retryHandler?.let { h -> h.removeCallbacks(retry); h.postDelayed(retry, 5_000L) }
+        retryHandler?.let { h ->
+            h.removeCallbacks(retry)
+            h.postDelayed(retry, 5_000L)
+        }
     }
 
     private fun currentDialHz(): Long? = runCatching {
@@ -197,9 +218,11 @@ class TransmitViewModel internal constructor(application: Application) : Android
     private val txQueue = mutableListOf<TransmitMessage>()
     private var activeMessage: TransmitMessage? = null
     private var activeOnAir = false
+
     // Failed thread sends by message id, kept for Retry
     private val failedMessages = mutableMapOf<Long, TransmitMessage>()
     private val sendOrder = Mutex()
+
     /** Automatic replies sent in a row while an operator message waited (see [TxQueueRules]). */
     private var autoAheadOfOperator = 0
     private val autoReplyBudget = AutoReplyBudget()
@@ -222,13 +245,22 @@ class TransmitViewModel internal constructor(application: Application) : Android
                 priority = priority,
                 messageId = messageId,
                 submode = submode,
-                dialHz = if (runCatching { com.js8call.example.nets.NetStore.of(getApplication()).enabled }.getOrDefault(false)) currentDialHz() else null,
+                dialHz = if (runCatching {
+                        com.js8call.example.nets.NetStore.of(getApplication()).enabled
+                    }.getOrDefault(false)
+                ) {
+                    currentDialHz()
+                } else {
+                    null
+                }
             )
         )
     }
 
     private fun enqueue(message: TransmitMessage) {
-        if (message.priority > 0 && autoReplySafeguard() && TxQueueRules.isDuplicateAuto(txQueue.filter { it !== activeMessage }, message)) {
+        if (message.priority > 0 && autoReplySafeguard() &&
+            TxQueueRules.isDuplicateAuto(txQueue.filter { it !== activeMessage }, message)
+        ) {
             Log.i(TAG, "Dropped a duplicate automatic reply: '${message.text}'")
             return
         }
@@ -247,7 +279,11 @@ class TransmitViewModel internal constructor(application: Application) : Android
     /** Queue a JS8 relay: sent to [relay], who passes it on to [target]. Saved in [target]'s thread. */
     fun queueRelayMessage(relay: String, target: String, text: String) {
         val wire = com.js8call.example.ui.traffic.RelayFinder.relayText(relay, target, text)
-        saveAndQueue(wire, null, target.uppercase(Locale.ROOT) to "via ${relay.uppercase(Locale.ROOT)}: ${text.trim().uppercase(Locale.ROOT)}")
+        saveAndQueue(
+            wire,
+            null,
+            target.uppercase(Locale.ROOT) to "via ${relay.uppercase(Locale.ROOT)}: ${text.trim().uppercase(Locale.ROOT)}"
+        )
     }
 
     /** Queue a send typed in [callsign]'s thread, saving it there first. */
@@ -399,24 +435,23 @@ class TransmitViewModel internal constructor(application: Application) : Android
     /**
      * Get next message to transmit.
      */
-    fun getNextMessage(): TransmitMessage? {
-        return txQueue.firstOrNull()
-    }
+    fun getNextMessage(): TransmitMessage? = txQueue.firstOrNull()
 
     companion object {
         private const val TAG = "TransmitViewModel"
+
         /** Settings: the auto-reply safeguard (see [AutoReplyBudget]); on unless turned off. */
         const val PREF_AUTO_REPLY_SAFEGUARD = "auto_reply_safeguard"
+
         /** An automatic reply still waiting after this long is no use; drop it. */
         private const val AUTO_STALE_MS = 10 * 60_000L
 
         @Volatile private var instance: TransmitViewModel? = null
 
         /** The one send queue for the whole app. Call on the main thread. */
-        fun of(context: android.content.Context): TransmitViewModel =
-            instance ?: synchronized(this) {
-                instance ?: TransmitViewModel(context.applicationContext as Application).also { instance = it }
-            }
+        fun of(context: android.content.Context): TransmitViewModel = instance ?: synchronized(this) {
+            instance ?: TransmitViewModel(context.applicationContext as Application).also { instance = it }
+        }
     }
 }
 
@@ -456,7 +491,9 @@ internal fun outgoingSavedMessage(text: String, directed: String?): Pair<String,
     val address = parts[0]
     if (!CallsignValidator.isGroup(address) &&
         !callsignAddress.matches(address)
-    ) return null
+    ) {
+        return null
+    }
     val command = Js8Commands.matchAt(parts[1]) ?: return null
     if (command.command != Js8Commands.CMD_MSG || command.payload.isBlank()) return null
     return address to command.payload

@@ -27,22 +27,41 @@ object InterferenceUi {
         if (Kind.CARRIER in a.kinds) add(ctx.getString(R.string.interference_short_carrier, a.carriersHz.joinToString("/")))
         if (Kind.SWEEP in a.kinds) add(ctx.getString(R.string.interference_short_sweep))
         if (Kind.PULSE in a.kinds) add(ctx.getString(R.string.interference_short_pulse))
-        if (a.decodesQuiet) add(ctx.getString(R.string.interference_short_quiet))
-        else a.snrDropDb?.let { add(ctx.getString(R.string.interference_short_weaker, String.format(Locale.US, "%.0f", it))) }
+        if (a.decodesQuiet) {
+            add(ctx.getString(R.string.interference_short_quiet))
+        } else {
+            a.snrDropDb?.let { add(ctx.getString(R.string.interference_short_weaker, String.format(Locale.US, "%.0f", it))) }
+        }
     }.joinToString(", ")
 
     /** The full explanation for the details sheet. */
     fun details(ctx: Context, a: Assessment): String = buildString {
         append(ctx.getString(R.string.interference_on_dial, Reports.khz(a.dialHz)))
         append("\n\n")
-        a.noiseAboveDb?.takeIf { Kind.NOISE in a.kinds }?.let { append("• ").append(ctx.getString(R.string.interference_detail_noise, db(it))).append('\n') }
-        if (Kind.CARRIER in a.kinds) append("• ").append(ctx.getString(R.string.interference_detail_carrier, a.carriersHz.joinToString(", "))).append('\n')
+        a.noiseAboveDb?.takeIf {
+            Kind.NOISE in a.kinds
+        }?.let { append("• ").append(ctx.getString(R.string.interference_detail_noise, db(it))).append('\n') }
+        if (Kind.CARRIER in
+            a.kinds
+        ) {
+            append("• ").append(ctx.getString(R.string.interference_detail_carrier, a.carriersHz.joinToString(", "))).append('\n')
+        }
         if (Kind.SWEEP in a.kinds) append("• ").append(ctx.getString(R.string.interference_detail_sweep)).append('\n')
         if (Kind.PULSE in a.kinds) append("• ").append(ctx.getString(R.string.interference_detail_pulse)).append('\n')
         if (a.decodesQuiet) append("• ").append(ctx.getString(R.string.interference_detail_quiet)).append('\n')
-        a.snrDropDb?.let { append("• ").append(ctx.getString(R.string.interference_detail_weaker, String.format(Locale.US, "%.0f", it))).append('\n') }
-        if (a.humHz.isNotEmpty()) append("• ").append(ctx.getString(R.string.interference_detail_hum, a.humHz.joinToString(", "))).append('\n')
-        if (a.residentCarriersHz.isNotEmpty()) append("• ").append(ctx.getString(R.string.interference_detail_resident, a.residentCarriersHz.joinToString(", "))).append('\n')
+        a.snrDropDb?.let {
+            append("• ").append(ctx.getString(R.string.interference_detail_weaker, String.format(Locale.US, "%.0f", it))).append('\n')
+        }
+        if (a.humHz.isNotEmpty()) {
+            append(
+                "• "
+            ).append(ctx.getString(R.string.interference_detail_hum, a.humHz.joinToString(", "))).append('\n')
+        }
+        if (a.residentCarriersHz.isNotEmpty()) {
+            append(
+                "• "
+            ).append(ctx.getString(R.string.interference_detail_resident, a.residentCarriersHz.joinToString(", "))).append('\n')
+        }
         a.sinceMs?.let { append('\n').append(ctx.getString(R.string.interference_since, Reports.dtg(it))).append('\n') }
         if (a.level == Level.POSSIBLE) {
             val note = if (Kind.NOISE in a.kinds) R.string.interference_possible_note else R.string.interference_possible_note_carrier

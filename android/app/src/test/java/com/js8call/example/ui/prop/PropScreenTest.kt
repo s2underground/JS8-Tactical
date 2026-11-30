@@ -43,7 +43,10 @@ import org.robolectric.annotation.Config
 
 /** The Propagation screen around its map (the map itself is a stand-in: see MapLibreShadows). */
 @RunWith(RobolectricTestRunner::class)
-@Config(instrumentedPackages = ["org.maplibre.android"], shadows = [ShadowMapLibre::class, ShadowMapView::class, ShadowOfflineManager::class])
+@Config(
+    instrumentedPackages = ["org.maplibre.android"],
+    shadows = [ShadowMapLibre::class, ShadowMapView::class, ShadowOfflineManager::class]
+)
 class PropScreenTest {
     private val app get() = ApplicationProvider.getApplicationContext<Application>()
     private val prefs get() = PreferenceManager.getDefaultSharedPreferences(app)
@@ -85,8 +88,14 @@ class PropScreenTest {
     }
 
     @Test fun layerChipsAndChartToggle() = prop { _, v ->
-        v.findViewById<Chip>(R.id.prop_show_predicted).apply { isChecked = false; isChecked = true }
-        v.findViewById<Chip>(R.id.prop_show_heard).apply { isChecked = false; isChecked = true }
+        v.findViewById<Chip>(R.id.prop_show_predicted).apply {
+            isChecked = false
+            isChecked = true
+        }
+        v.findViewById<Chip>(R.id.prop_show_heard).apply {
+            isChecked = false
+            isChecked = true
+        }
         val card = v.findViewById<View>(R.id.prop_chart_card)
         val open = card.visibility == View.VISIBLE
         v.findViewById<MaterialButton>(R.id.prop_chart_toggle).performClick()
@@ -142,7 +151,8 @@ class PropScreenTest {
         press(dialog(), BUTTON_NEGATIVE) // "Enter manually"
         val box = dialog().window!!.decorView
         val (sfi, k) = find<TextInputEditText>(box)
-        sfi.setText("155"); k.setText("4")
+        sfi.setText("155")
+        k.setText("4")
         press(dialog(), BUTTON_POSITIVE)
         val chip = v.findViewById<Chip>(R.id.prop_solar).text.toString()
         assertTrue(chip, "155" in chip && "4" in chip)
@@ -177,8 +187,10 @@ class PropScreenTest {
         idle()
         press(dialog(), BUTTON_NEUTRAL)
         choose(dialog(), 2)
-        assertEquals(com.js8call.voacap.Voacap.Noise.entries[2], VoacapPath.noise(
-            AppScreens.host(MainActivityHolder.of(v)).childFragmentManager.primaryNavigationFragment!!))
+        assertEquals(
+            com.js8call.voacap.Voacap.Noise.entries[2],
+            VoacapPath.noise(AppScreens.host(MainActivityHolder.of(v)).childFragmentManager.primaryNavigationFragment!!)
+        )
     }
 
     private object MainActivityHolder {

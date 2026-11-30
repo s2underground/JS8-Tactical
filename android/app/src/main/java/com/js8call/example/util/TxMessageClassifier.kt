@@ -1,13 +1,9 @@
 package com.js8call.example.util
 
 object TxMessageClassifier {
-    fun isBaseMessage(text: String): Boolean {
-        return isAllCall(text) || isCqMessage(text) || isHeartbeatMessage(text)
-    }
+    fun isBaseMessage(text: String): Boolean = isAllCall(text) || isCqMessage(text) || isHeartbeatMessage(text)
 
-    fun shouldAppendGrid(text: String): Boolean {
-        return isCqMessage(text) || isHeartbeatMessage(text)
-    }
+    fun shouldAppendGrid(text: String): Boolean = isCqMessage(text) || isHeartbeatMessage(text)
 
     /** True when the engine can encode every character, which takes printable ASCII. */
     fun isEncodable(text: String): Boolean = text.all { it in ' '..'~' }

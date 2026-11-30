@@ -46,11 +46,14 @@ object SdrOffer {
     /** The SDR named by a USB-attached intent, if it is one. */
     fun fromIntent(intent: Intent?): Found? {
         if (intent?.action != UsbManager.ACTION_USB_DEVICE_ATTACHED) return null
-        val device: UsbDevice = (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            intent.getParcelableExtra(UsbManager.EXTRA_DEVICE, UsbDevice::class.java)
-        } else {
-            @Suppress("DEPRECATION") intent.getParcelableExtra(UsbManager.EXTRA_DEVICE)
-        }) ?: return null
+        val device: UsbDevice = (
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                intent.getParcelableExtra(UsbManager.EXTRA_DEVICE, UsbDevice::class.java)
+            } else {
+                @Suppress("DEPRECATION")
+                intent.getParcelableExtra(UsbManager.EXTRA_DEVICE)
+            }
+            ) ?: return null
         return classify(device.vendorId, device.productId)
     }
 

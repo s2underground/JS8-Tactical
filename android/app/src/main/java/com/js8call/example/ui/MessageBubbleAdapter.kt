@@ -17,9 +17,10 @@ import java.util.*
 /**
  * RecyclerView adapter for message bubbles in a conversation.
  */
-class MessageBubbleAdapter : ListAdapter<MessageEntity, RecyclerView.ViewHolder>(
-    MessageDiffCallback()
-) {
+class MessageBubbleAdapter :
+    ListAdapter<MessageEntity, RecyclerView.ViewHolder>(
+        MessageDiffCallback()
+    ) {
 
     companion object {
         private const val VIEW_TYPE_INCOMING = 0
@@ -31,22 +32,19 @@ class MessageBubbleAdapter : ListAdapter<MessageEntity, RecyclerView.ViewHolder>
     /** Tap on a pending or failed send. */
     var onUnsentClick: ((MessageEntity, View) -> Unit)? = null
 
-    override fun getItemViewType(position: Int): Int {
-        return if (getItem(position).isIncoming()) VIEW_TYPE_INCOMING else VIEW_TYPE_OUTGOING
-    }
+    override fun getItemViewType(position: Int): Int = if (getItem(position).isIncoming()) VIEW_TYPE_INCOMING else VIEW_TYPE_OUTGOING
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
-        return when (viewType) {
-            VIEW_TYPE_INCOMING -> {
-                val view = LayoutInflater.from(parent.context)
-                    .inflate(R.layout.item_message_incoming, parent, false)
-                IncomingMessageViewHolder(view)
-            }
-            else -> {
-                val view = LayoutInflater.from(parent.context)
-                    .inflate(R.layout.item_message_outgoing, parent, false)
-                OutgoingMessageViewHolder(view)
-            }
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder = when (viewType) {
+        VIEW_TYPE_INCOMING -> {
+            val view = LayoutInflater.from(parent.context)
+                .inflate(R.layout.item_message_incoming, parent, false)
+            IncomingMessageViewHolder(view)
+        }
+
+        else -> {
+            val view = LayoutInflater.from(parent.context)
+                .inflate(R.layout.item_message_outgoing, parent, false)
+            OutgoingMessageViewHolder(view)
         }
     }
 
@@ -54,6 +52,7 @@ class MessageBubbleAdapter : ListAdapter<MessageEntity, RecyclerView.ViewHolder>
         val message = getItem(position)
         when (holder) {
             is IncomingMessageViewHolder -> holder.bind(message)
+
             is OutgoingMessageViewHolder -> {
                 holder.bind(message)
                 if (message.isPending() || message.isFailed()) {
@@ -120,15 +119,19 @@ class MessageBubbleAdapter : ListAdapter<MessageEntity, RecyclerView.ViewHolder>
                 MessageEntity.STATUS_PENDING -> {
                     R.drawable.ic_schedule to R.color.message_pending
                 }
+
                 MessageEntity.STATUS_SENT -> {
                     R.drawable.ic_check to R.color.message_sent
                 }
+
                 MessageEntity.STATUS_ACKED -> {
                     R.drawable.ic_done_all to R.color.message_acked
                 }
+
                 MessageEntity.STATUS_FAILED -> {
                     R.drawable.ic_error_outline to R.color.message_failed
                 }
+
                 else -> {
                     R.drawable.ic_check to R.color.message_sent
                 }
@@ -143,18 +146,8 @@ class MessageBubbleAdapter : ListAdapter<MessageEntity, RecyclerView.ViewHolder>
     }
 
     private class MessageDiffCallback : DiffUtil.ItemCallback<MessageEntity>() {
-        override fun areItemsTheSame(
-            oldItem: MessageEntity,
-            newItem: MessageEntity
-        ): Boolean {
-            return oldItem.id == newItem.id
-        }
+        override fun areItemsTheSame(oldItem: MessageEntity, newItem: MessageEntity): Boolean = oldItem.id == newItem.id
 
-        override fun areContentsTheSame(
-            oldItem: MessageEntity,
-            newItem: MessageEntity
-        ): Boolean {
-            return oldItem == newItem
-        }
+        override fun areContentsTheSame(oldItem: MessageEntity, newItem: MessageEntity): Boolean = oldItem == newItem
     }
 }

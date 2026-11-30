@@ -16,9 +16,10 @@ import java.util.*
 /**
  * RecyclerView adapter for the conversation list.
  */
-class ConversationListAdapter : ListAdapter<ConversationSummary, ConversationListAdapter.ConversationViewHolder>(
-    ConversationDiffCallback()
-) {
+class ConversationListAdapter :
+    ListAdapter<ConversationSummary, ConversationListAdapter.ConversationViewHolder>(
+        ConversationDiffCallback()
+    ) {
 
     var onItemClick: ((ConversationSummary) -> Unit)? = null
     var onItemLongClick: ((ConversationSummary) -> Boolean)? = null
@@ -95,28 +96,22 @@ class ConversationListAdapter : ListAdapter<ConversationSummary, ConversationLis
 
             return when {
                 timestamp >= todayStart -> timeFormat.format(Date(timestamp))
+
                 timestamp >= todayStart - 24 * 60 * 60 * 1000 -> itemView.context.getString(R.string.messages_yesterday)
+
                 diff < 7 * 24 * 60 * 60 * 1000 -> {
                     SimpleDateFormat("EEEE", Locale.getDefault()).format(Date(timestamp))
                 }
+
                 else -> dateFormat.format(Date(timestamp))
             }
         }
     }
 
     private class ConversationDiffCallback : DiffUtil.ItemCallback<ConversationSummary>() {
-        override fun areItemsTheSame(
-            oldItem: ConversationSummary,
-            newItem: ConversationSummary
-        ): Boolean {
-            return oldItem.callsign == newItem.callsign
-        }
+        override fun areItemsTheSame(oldItem: ConversationSummary, newItem: ConversationSummary): Boolean =
+            oldItem.callsign == newItem.callsign
 
-        override fun areContentsTheSame(
-            oldItem: ConversationSummary,
-            newItem: ConversationSummary
-        ): Boolean {
-            return oldItem == newItem
-        }
+        override fun areContentsTheSame(oldItem: ConversationSummary, newItem: ConversationSummary): Boolean = oldItem == newItem
     }
 }

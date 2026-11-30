@@ -11,6 +11,7 @@ import android.view.View
 import androidx.test.core.app.ApplicationProvider
 import com.js8call.example.R
 import com.js8call.example.service.TxOffsets
+import java.time.Duration
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -21,7 +22,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowToast
-import java.time.Duration
 
 /**
  * The waterfall: a tap or drag moves the TX offset (with a prompt outside most radios' passband),
@@ -37,14 +37,19 @@ class WaterfallViewTest {
 
     @Before fun setUp() {
         view = WaterfallView(ContextThemeWrapper(app, R.style.Theme_JS8Call))
-        view.measure(View.MeasureSpec.makeMeasureSpec(1000, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(200, View.MeasureSpec.EXACTLY))
+        view.measure(
+            View.MeasureSpec.makeMeasureSpec(1000, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(200, View.MeasureSpec.EXACTLY)
+        )
         view.layout(0, 0, 1000, 200)
         renderer = WaterfallRenderer()
         view.bindRenderer(renderer)
         view.onOffsetChanged = { offsets += it }
     }
 
-    @After fun tearDown() { renderer.release() }
+    @After fun tearDown() {
+        renderer.release()
+    }
 
     /** One line of spectrum, so the view knows its scale (about 3,000 Hz across). */
     private fun spectrum() {

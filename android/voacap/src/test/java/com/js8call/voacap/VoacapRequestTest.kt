@@ -7,7 +7,7 @@ import org.junit.Test
 class VoacapRequestTest {
     private fun req(bands: List<Double> = listOf(7.078, 14.078), month: Int = 11) = Voacap.Request(
         txLat = 35.8, txLon = -78.6, rxLat = 41.9, rxLon = -87.6, month = month, year = 2026,
-        ssn = 90.0, watts = 20.0, bandsMhz = bands, js8ThresholdDb = -24.0,
+        ssn = 90.0, watts = 20.0, bandsMhz = bands, js8ThresholdDb = -24.0
     )
 
     @Test fun jsonCarriesTheRequestInTheEnginesUnits() {
@@ -28,11 +28,13 @@ class VoacapRequestTest {
         assertEquals(33.98, Voacap.JS8_BANDWIDTH_DB, 0.01)
     }
 
-    @Test(expected = IllegalArgumentException::class) fun tooManyBands() {
+    @Test(expected = IllegalArgumentException::class)
+    fun tooManyBands() {
         req(bands = List(Voacap.MAX_BANDS + 1) { 7.0 + it })
     }
 
-    @Test(expected = IllegalArgumentException::class) fun badMonth() {
+    @Test(expected = IllegalArgumentException::class)
+    fun badMonth() {
         req(month = 13)
     }
 }

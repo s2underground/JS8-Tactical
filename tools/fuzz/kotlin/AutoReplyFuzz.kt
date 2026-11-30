@@ -44,7 +44,9 @@ object AutoReplyFuzz {
                 check(r == "LAST" || r.startsWith("$ME: ${c.from.trim().uppercase()} ")) { "reply not to the asker: '$r' for '$text'" }
                 val hearingPrefix = "$ME: ${c.from.trim().uppercase()} HEARING "
                 if (c.command.uppercase() == "HEARING?" && r.startsWith(hearingPrefix)) {
-                    check(c.from.trim().uppercase() !in r.removePrefix(hearingPrefix).split(' ')) { "told the asker it hears the asker: '$r'" }
+                    check(c.from.trim().uppercase() !in r.removePrefix(hearingPrefix).split(' ')) {
+                        "told the asker it hears the asker: '$r'"
+                    }
                 }
             }
         }

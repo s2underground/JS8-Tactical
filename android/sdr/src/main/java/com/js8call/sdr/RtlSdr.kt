@@ -67,18 +67,25 @@ class RtlSdr private constructor(private var handle: Long) : SdrReceiver {
             0x1b80 to 0xd395, 0x1b80 to 0xd397, 0x1b80 to 0xd398, 0x1b80 to 0xd39d, 0x1b80 to 0xd3a4,
             0x1b80 to 0xd3a8, 0x1b80 to 0xd3af, 0x1b80 to 0xd3b0, 0x1d19 to 0x1101, 0x1d19 to 0x1102,
             0x1d19 to 0x1103, 0x1d19 to 0x1104, 0x1f4d to 0xa803, 0x1f4d to 0xb803, 0x1f4d to 0xc803,
-            0x1f4d to 0xd286, 0x1f4d to 0xd803,
+            0x1f4d to 0xd286, 0x1f4d to 0xd803
         )
 
         fun isKnown(vendorId: Int, productId: Int) = (vendorId to productId) in KNOWN_DEVICES
 
         @JvmStatic private external fun nativeOpen(fd: Int): Long
+
         @JvmStatic private external fun nativeDescribe(h: Long): String
+
         @JvmStatic private external fun nativeHasUpconverter(h: Long): Boolean
+
         @JvmStatic private external fun nativeGains(h: Long): IntArray
+
         @JvmStatic private external fun nativeTune(h: Long, dialHz: Long, ds: Int, ppm: Int, gainTenthsDb: Int): Int
+
         @JvmStatic private external fun nativeRun(h: Long, listener: SdrReceiver.AudioListener): Int
+
         @JvmStatic private external fun nativeCancel(h: Long)
+
         @JvmStatic private external fun nativeClose(h: Long)
     }
 }

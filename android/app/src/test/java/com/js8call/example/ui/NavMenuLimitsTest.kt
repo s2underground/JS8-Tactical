@@ -1,8 +1,8 @@
 package com.js8call.example.ui
 
+import java.io.File
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
 
 /**
  * Material's NavigationRailView takes at most 7 items and BottomNavigationView at most 5;
@@ -11,8 +11,7 @@ import java.io.File
 class NavMenuLimitsTest {
     private fun res(): File = listOf(File("src/main/res"), File("app/src/main/res")).first { it.isDirectory }
 
-    private fun items(variant: String): Int =
-        Regex("<item\\b").findAll(File(res(), "$variant/bottom_nav_menu.xml").readText()).count()
+    private fun items(variant: String): Int = Regex("<item\\b").findAll(File(res(), "$variant/bottom_nav_menu.xml").readText()).count()
 
     @Test
     fun bottomBarFitsFive() {

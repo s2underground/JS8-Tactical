@@ -37,11 +37,20 @@ class UiHelpersTest {
     private val app get() = ApplicationProvider.getApplicationContext<Application>()
     private val prefs get() = PreferenceManager.getDefaultSharedPreferences(app)
 
-    @Before fun setUp() { AppScreens.resetSingletons(); FakeUsbRadio.reset() }
-    @After fun tearDown() { FakeUsbRadio.reset() }
+    @Before fun setUp() {
+        AppScreens.resetSingletons()
+        FakeUsbRadio.reset()
+    }
+
+    @After fun tearDown() {
+        FakeUsbRadio.reset()
+    }
 
     private fun latest() = ShadowDialog.getLatestDialog() as AlertDialog
-    private fun onActivity(s: ActivityScenario<MainActivity>, block: (MainActivity) -> Unit) { s.onActivity(block); AppScreens.idle() }
+    private fun onActivity(s: ActivityScenario<MainActivity>, block: (MainActivity) -> Unit) {
+        s.onActivity(block)
+        AppScreens.idle()
+    }
     private fun screen(s: ActivityScenario<MainActivity>): Fragment {
         var f: Fragment? = null
         s.onActivity { f = AppScreens.host(it).childFragmentManager.primaryNavigationFragment }
@@ -140,7 +149,7 @@ class UiHelpersTest {
     private fun assessment(level: Level, kinds: Set<Kind>, quiet: Boolean = false, carriers: List<Int> = emptyList()) = Assessment(
         dialHz = 7_078_000L, level = level, kinds = kinds, noiseAboveDb = 14f, carriersHz = carriers,
         residentCarriersHz = listOf(600), humHz = listOf(120), decodesQuiet = quiet, snrDropDb = 6f,
-        sinceMs = System.currentTimeMillis() - 60_000L, baselineReady = false,
+        sinceMs = System.currentTimeMillis() - 60_000L, baselineReady = false
     )
 
     @Test fun interferenceIsDescribedShortAndInFull() {
@@ -168,7 +177,9 @@ class UiHelpersTest {
         assertNull(InterferenceUi.warning(app, assessment(Level.NONE, emptySet())))
         assertTrue(InterferenceUi.warning(app, assessment(Level.LIKELY, setOf(Kind.NOISE)))!!.contains("Interference here"))
         TxOffsets.setTxOffset(app, 1500f)
-        assertTrue(InterferenceUi.warning(app, assessment(Level.POSSIBLE, setOf(Kind.CARRIER), carriers = listOf(1520)))!!.contains("1500 Hz"))
+        assertTrue(
+            InterferenceUi.warning(app, assessment(Level.POSSIBLE, setOf(Kind.CARRIER), carriers = listOf(1520)))!!.contains("1500 Hz")
+        )
         assertNull(InterferenceUi.warning(app, assessment(Level.POSSIBLE, setOf(Kind.CARRIER), carriers = listOf(2400))))
         prefs.edit().putBoolean("interference_warn_tx", false).commit()
         assertNull(InterferenceUi.warning(app, assessment(Level.LIKELY, setOf(Kind.NOISE))))

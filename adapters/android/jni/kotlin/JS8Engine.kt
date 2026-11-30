@@ -8,10 +8,7 @@ import java.util.concurrent.locks.ReentrantReadWriteLock
  * This class provides a Kotlin-friendly interface to the native JS8 engine.
  * It handles lifecycle management, audio processing, and event callbacks.
  */
-class JS8Engine private constructor(
-    private var nativeHandle: Long,
-    private val callbackHandler: CallbackHandler
-) : AutoCloseable {
+class JS8Engine private constructor(private var nativeHandle: Long, private val callbackHandler: CallbackHandler) : AutoCloseable {
 
     private val lifecycleLock = ReentrantReadWriteLock(true)
 
@@ -61,7 +58,7 @@ class JS8Engine private constructor(
             text: String,
             submode: Int = 0,
             forceIdentify: Boolean = false,
-            forceData: Boolean = false,
+            forceData: Boolean = false
         ): List<String>? {
             JS8Native.load()
             return nativeFrameTexts(myCall, myGrid, selectedCall, text, submode, forceIdentify, forceData)?.toList()
@@ -75,17 +72,11 @@ class JS8Engine private constructor(
             text: String,
             submode: Int,
             forceIdentify: Boolean,
-            forceData: Boolean,
+            forceData: Boolean
         ): Array<String>?
 
         @JvmStatic
-        private external fun nativeCountFrames(
-            myCall: String,
-            myGrid: String,
-            selectedCall: String,
-            text: String,
-            submode: Int,
-        ): Int
+        private external fun nativeCountFrames(myCall: String, myGrid: String, selectedCall: String, text: String, submode: Int): Int
 
         @JvmStatic
         private external fun nativeCreate(
@@ -100,9 +91,7 @@ class JS8Engine private constructor(
     /**
      * Start the engine. Must be called before submitting audio.
      */
-    fun start(): Boolean {
-        return withNativeHandle { nativeStart(it) }
-    }
+    fun start(): Boolean = withNativeHandle { nativeStart(it) }
 
     /**
      * Stop the engine. Can be restarted later.
@@ -118,9 +107,8 @@ class JS8Engine private constructor(
      * @param timestampNs Capture timestamp in nanoseconds
      * @return true if successful
      */
-    fun submitAudio(samples: ShortArray, timestampNs: Long = System.nanoTime()): Boolean {
-        return withNativeHandle { nativeSubmitAudio(it, samples, samples.size, timestampNs) }
-    }
+    fun submitAudio(samples: ShortArray, timestampNs: Long = System.nanoTime()): Boolean =
+        withNativeHandle { nativeSubmitAudio(it, samples, samples.size, timestampNs) }
 
     /**
      * Submit raw audio at a higher rate; native code will decimate to the engine rate.
@@ -130,16 +118,10 @@ class JS8Engine private constructor(
      * @param inputSampleRateHz Sample rate of the input data (e.g., 48000)
      * @param timestampNs Capture timestamp in nanoseconds
      */
-    fun submitAudioRaw(
-        samples: ShortArray,
-        numSamples: Int,
-        inputSampleRateHz: Int,
-        timestampNs: Long = System.nanoTime()
-    ): Boolean {
-        return withNativeHandle {
+    fun submitAudioRaw(samples: ShortArray, numSamples: Int, inputSampleRateHz: Int, timestampNs: Long = System.nanoTime()): Boolean =
+        withNativeHandle {
             nativeSubmitAudioRaw(it, samples, numSamples, inputSampleRateHz, timestampNs)
         }
-    }
 
     /**
      * Set the operating frequency.
@@ -183,9 +165,7 @@ class JS8Engine private constructor(
     /**
      * Check if the engine is running.
      */
-    fun isRunning(): Boolean {
-        return withNativeHandleOr(false) { nativeIsRunning(it) }
-    }
+    fun isRunning(): Boolean = withNativeHandleOr(false) { nativeIsRunning(it) }
 
     /**
      * Transmit a text message by building JS8 frames and scheduling audio output.
@@ -200,34 +180,26 @@ class JS8Engine private constructor(
         txDelaySec: Double = 0.0,
         forceIdentify: Boolean = false,
         forceData: Boolean = false
-    ): Boolean {
-        return withNativeHandle { handle ->
-            nativeTransmitMessage(
-                handle,
-                text,
-                myCall,
-                myGrid,
-                selectedCall,
-                submode,
-                audioFrequencyHz,
-                txDelaySec,
-                forceIdentify,
-                forceData
-            )
-        }
+    ): Boolean = withNativeHandle { handle ->
+        nativeTransmitMessage(
+            handle,
+            text,
+            myCall,
+            myGrid,
+            selectedCall,
+            submode,
+            audioFrequencyHz,
+            txDelaySec,
+            forceIdentify,
+            forceData
+        )
     }
 
     /**
      * Transmit a pre-encoded 12-character frame with JS8 bit flags.
      */
-    fun transmitFrame(
-        frame: String,
-        bits: Int,
-        submode: Int,
-        audioFrequencyHz: Double,
-        txDelaySec: Double = 0.0
-    ): Boolean {
-        return withNativeHandle { handle ->
+    fun transmitFrame(frame: String, bits: Int, submode: Int, audioFrequencyHz: Double, txDelaySec: Double = 0.0): Boolean =
+        withNativeHandle { handle ->
             nativeTransmitFrame(
                 handle,
                 frame,
@@ -237,24 +209,17 @@ class JS8Engine private constructor(
                 txDelaySec
             )
         }
-    }
 
     /**
      * Start a tuning tone at the given audio frequency.
      */
-    fun startTune(
-        audioFrequencyHz: Double,
-        submode: Int,
-        txDelaySec: Double = 0.0
-    ): Boolean {
-        return withNativeHandle { handle ->
-            nativeStartTune(
-                handle,
-                audioFrequencyHz,
-                submode,
-                txDelaySec
-            )
-        }
+    fun startTune(audioFrequencyHz: Double, submode: Int, txDelaySec: Double = 0.0): Boolean = withNativeHandle { handle ->
+        nativeStartTune(
+            handle,
+            audioFrequencyHz,
+            submode,
+            txDelaySec
+        )
     }
 
     /**
@@ -267,23 +232,17 @@ class JS8Engine private constructor(
     /**
      * Check if a transmission is currently active.
      */
-    fun isTransmitting(): Boolean {
-        return withNativeHandleOr(false) { nativeIsTransmitting(it) }
-    }
+    fun isTransmitting(): Boolean = withNativeHandleOr(false) { nativeIsTransmitting(it) }
 
     /**
      * Check if the TX modulator is actively producing audio.
      */
-    fun isTransmittingAudio(): Boolean {
-        return withNativeHandleOr(false) { nativeIsTransmittingAudio(it) }
-    }
+    fun isTransmittingAudio(): Boolean = withNativeHandleOr(false) { nativeIsTransmittingAudio(it) }
 
     /**
      * Milliseconds until scheduled TX audio begins, or -1 when no TX is active.
      */
-    fun txMillisecondsUntilAudio(): Int {
-        return withNativeHandleOr(-1) { nativeTxMillisecondsUntilAudio(it) }
-    }
+    fun txMillisecondsUntilAudio(): Int = withNativeHandleOr(-1) { nativeTxMillisecondsUntilAudio(it) }
 
     /** Controls whether scheduled modulation may advance and reach the output. */
     fun setTransmitReady(ready: Boolean) {
@@ -296,9 +255,7 @@ class JS8Engine private constructor(
     }
 
     /** Current clock drift offset in milliseconds. */
-    fun timeDriftMs(): Long {
-        return withNativeHandleOr(0L) { nativeGetTimeDriftMs(it) }
-    }
+    fun timeDriftMs(): Long = withNativeHandleOr(0L) { nativeGetTimeDriftMs(it) }
 
     /**
      * Close and destroy the engine. After calling this, the engine cannot be used.
@@ -342,12 +299,7 @@ class JS8Engine private constructor(
     private external fun nativeStart(handle: Long): Boolean
     private external fun nativeStop(handle: Long)
     private external fun nativeDestroy(handle: Long)
-    private external fun nativeSubmitAudio(
-        handle: Long,
-        samples: ShortArray,
-        numSamples: Int,
-        timestampNs: Long
-    ): Boolean
+    private external fun nativeSubmitAudio(handle: Long, samples: ShortArray, numSamples: Int, timestampNs: Long): Boolean
     private external fun nativeSubmitAudioRaw(
         handle: Long,
         samples: ShortArray,
@@ -381,12 +333,7 @@ class JS8Engine private constructor(
         audioFrequencyHz: Double,
         txDelaySec: Double
     ): Boolean
-    private external fun nativeStartTune(
-        handle: Long,
-        audioFrequencyHz: Double,
-        submode: Int,
-        txDelaySec: Double
-    ): Boolean
+    private external fun nativeStartTune(handle: Long, audioFrequencyHz: Double, submode: Int, txDelaySec: Double): Boolean
     private external fun nativeStopTransmit(handle: Long)
     private external fun nativeIsTransmitting(handle: Long): Boolean
     private external fun nativeIsTransmittingAudio(handle: Long): Boolean
@@ -403,27 +350,12 @@ class JS8Engine private constructor(
         /**
          * Called when a message is decoded.
          */
-        fun onDecoded(
-            utc: Int,
-            snr: Int,
-            dt: Float,
-            freq: Float,
-            text: String,
-            type: Int,
-            quality: Float,
-            mode: Int,
-            driftMs: Int
-        )
+        fun onDecoded(utc: Int, snr: Int, dt: Float, freq: Float, text: String, type: Int, quality: Float, mode: Int, driftMs: Int)
 
         /**
          * Called with spectrum/waterfall data.
          */
-        fun onSpectrum(
-            bins: FloatArray,
-            binHz: Float,
-            powerDb: Float,
-            peakDb: Float
-        )
+        fun onSpectrum(bins: FloatArray, binHz: Float, powerDb: Float, peakDb: Float)
 
         /**
          * Called when decode cycle starts.

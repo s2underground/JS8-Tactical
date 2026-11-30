@@ -20,10 +20,13 @@ object DiagnosticsPrivacy {
      * A "/" before the call doesn't protect it: in VE3/K1ABC the K1ABC part is still masked.
      */
     private val CALL = Regex("(?<![A-Za-z0-9])((?:[A-Z]{1,2}|[0-9][A-Z]|[A-Z][0-9])[0-9][A-Z]{1,4})(?:/[A-Z0-9]{1,4})?(?![A-Za-z0-9])")
+
     /** Upper-case words of that shape that aren't callsigns. */
     private val NOT_CALLS = setOf("JS8CALL", "JS8CORE", "JS8LIB", "UTF8", "MP3", "H264")
+
     /** 6- or 8-character Maidenhead locators (FN31pr, FN31pr12; GPS fills in all 8). Group 1 is the 4 kept. */
     private val FINE_GRID = Regex("(?<![A-Za-z0-9])([A-Ra-r]{2}[0-9]{2})([A-Xa-x]{2}(?:[0-9]{2})?)(?![A-Za-z0-9])")
+
     /**
      * MGRS references as the report forms write them: zone and band, 100 km square, then an
      * easting and northing of 1 to 5 digits each, with or without spaces (18S UJ 12345 67890,
@@ -32,10 +35,13 @@ object DiagnosticsPrivacy {
     private val MGRS = Regex(
         "(?<![A-Za-z0-9])[0-9]{1,2}[C-HJ-NP-Xc-hj-np-x] ?[A-HJ-NP-Za-hj-np-z]{2} ?[0-9]{1,10}(?: [0-9]{1,5})?(?![A-Za-z0-9])"
     )
+
     /** Decimal latitude/longitude pairs ("51.4771, -0.0015"; 3 or more decimals each). */
     private val LAT_LON = Regex("(?<![0-9.])-?[0-9]{1,2}\\.[0-9]{3,}\\s*(?:,|;|/| )\\s*-?[0-9]{1,3}\\.[0-9]{3,}(?![0-9.])")
+
     /** A labelled coordinate ("lat=51.4771", "longitude: -0.0015"). */
     private val COORD = Regex("(\\b(?:lat|lon|lng|latitude|longitude)\\b\\s*(?:=|:)?\\s*)-?[0-9]{1,3}\\.[0-9]+", RegexOption.IGNORE_CASE)
+
     // No "[:" anywhere in these patterns: Android's regex engine (ICU) reads "[:" as the start of a
     // POSIX class like [:alpha:], so "[:-]" made this object fail to load on phones (but not in JVM
     // tests) and took the whole diagnostics report down. RegexPortabilityTest guards it.
@@ -66,11 +72,14 @@ object DiagnosticsPrivacy {
 
     /** text='…', raw='…', payloadText='…' and similar in the app's and the engine's log lines. */
     private val QUOTED_TEXT = Regex("\\b(text|raw|frame|payload|reply|ack|message|body)='([^'\\n]*)'", RegexOption.IGNORE_CASE)
+
     /** A log line from the native decoder's frame debugging (tag JS8FrameDebug). */
     private val FRAME_DEBUG_LINE = Regex("^.*JS8FrameDebug.*$", RegexOption.MULTILINE)
     private val ANY_QUOTED = Regex("'([^'\\n]*)'")
+
     /** A value already replaced by its length: left as it is, not measured again. */
     private val MASKED = Regex("\\[[0-9]+ chars\\]")
+
     /** "Decoded: … (SNR: -12 dB)" and "Sending Heartbeat: … at 1500Hz" style lines. */
     private val DECODED_LINE = Regex("(Decoded: |Auto HB ACK: )([^\\n]*?)( \\(SNR: [^\\n]*\\)|$)", RegexOption.MULTILINE)
 
@@ -98,13 +107,24 @@ object DiagnosticsPrivacy {
         t = FINE_GRID.replace(t) { m -> m.groupValues[1] + "*".repeat(m.groupValues[2].length) }
         // The operator's own call in any case or with a suffix, then every other call-shaped word.
         if (me.isNotEmpty()) {
-            t = Regex("(?<![A-Za-z0-9])(?:[A-Za-z0-9]{1,4}/)?" + Regex.escape(me) + "(?:/[A-Za-z0-9]{1,4})?(?![A-Za-z0-9])", RegexOption.IGNORE_CASE)
-                .replace(t, MY_LABEL)
+            t =
+                Regex(
+                    "(?<![A-Za-z0-9])(?:[A-Za-z0-9]{1,4}/)?" + Regex.escape(me) + "(?:/[A-Za-z0-9]{1,4})?(?![A-Za-z0-9])",
+                    RegexOption.IGNORE_CASE
+                )
+                    .replace(t, MY_LABEL)
         }
         t = CALL.replace(t) { m -> if (m.groupValues[1] in NOT_CALLS) m.value else label(m.groupValues[1]) }
         return t
     }
 
-    private fun base(call: String): String =
-        call.trim().uppercase().split('/').maxByOrNull { p -> if (p.any { it.isDigit() } && p.any { it.isLetter() }) p.length + 10 else p.length }.orEmpty()
+    private fun base(call: String): String = call.trim().uppercase().split('/').maxByOrNull { p ->
+        if (p.any { it.isDigit() } &&
+            p.any { it.isLetter() }
+        ) {
+            p.length + 10
+        } else {
+            p.length
+        }
+    }.orEmpty()
 }

@@ -61,7 +61,10 @@ class ReportStore private constructor(context: Context) {
         try {
             val tmp = File(file.parentFile, file.name + ".tmp")
             tmp.writeText(ReportDrafts.encode(list))
-            if (!tmp.renameTo(file)) { file.delete(); tmp.renameTo(file) }
+            if (!tmp.renameTo(file)) {
+                file.delete()
+                tmp.renameTo(file)
+            }
         } catch (e: Exception) {
             Log.e(TAG, "Couldn't save reports", e)
         }
@@ -69,6 +72,7 @@ class ReportStore private constructor(context: Context) {
 
     companion object {
         private const val TAG = "ReportStore"
+
         @Volatile private var instance: ReportStore? = null
         fun of(context: Context): ReportStore =
             instance ?: synchronized(this) { instance ?: ReportStore(context.applicationContext).also { instance = it } }

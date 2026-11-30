@@ -25,11 +25,11 @@ import java.util.TimeZone
 object Cot {
 
     // ATAK spot-map colours (signed ARGB ints, as ATAK writes them).
-    const val RED = -65536            // 0xFFFF0000
-    const val YELLOW = -256           // 0xFFFFFF00
-    const val GREEN = -16711936       // 0xFF00FF00
-    const val CYAN = -16711681        // 0xFF00FFFF
-    const val MAGENTA = -65281        // 0xFFFF00FF
+    const val RED = -65536 // 0xFFFF0000
+    const val YELLOW = -256 // 0xFFFFFF00
+    const val GREEN = -16711936 // 0xFF00FF00
+    const val CYAN = -16711681 // 0xFF00FFFF
+    const val MAGENTA = -65281 // 0xFFFF00FF
     const val WHITE = -1
 
     const val SPOT_TYPE = "b-m-p-s-m"
@@ -45,7 +45,7 @@ object Cot {
         val timeMs: Long,
         val staleMs: Long,
         val argb: Int,
-        val remarks: String,
+        val remarks: String
     ) {
         /** Changes whenever anything a user would see changes; used to avoid resending duplicates. */
         val signature: String get() = "$type|$callsign|${position.lat}|${position.lon}|$ceM|$argb|$remarks|$timeMs"
@@ -61,14 +61,18 @@ object Cot {
                 status.startsWith("GOOD") -> GREEN
                 else -> CYAN
             }
+
             Reports.SITREP -> when {
                 status.startsWith("RED") -> RED
                 status.startsWith("AMBER") -> YELLOW
                 status.startsWith("GREEN") -> GREEN
                 else -> CYAN
             }
+
             Reports.SPOT, Reports.SALUTE -> MAGENTA
+
             Reports.JAM -> YELLOW
+
             else -> CYAN
         }
     }
@@ -85,7 +89,7 @@ object Cot {
         heardMs: Long,
         messageId: Long,
         staleAfterMs: Long,
-        nowMs: Long,
+        nowMs: Long
     ): Point {
         val from = sender?.takeIf { it.isNotBlank() } ?: "UNKNOWN"
         val status = report.values["S"]?.takeIf { report.type == Reports.CHECKIN || report.type == Reports.SITREP }
@@ -108,20 +112,12 @@ object Cot {
             timeMs = heardMs,
             staleMs = heardMs + staleAfterMs,
             argb = colorFor(report),
-            remarks = lines.joinToString("\n"),
+            remarks = lines.joinToString("\n")
         )
     }
 
     /** A heard station at the centre of its grid square (white). */
-    fun stationPoint(
-        call: String,
-        grid: String,
-        position: LatLon,
-        heardMs: Long,
-        snr: Int,
-        staleAfterMs: Long,
-        nowMs: Long,
-    ): Point = Point(
+    fun stationPoint(call: String, grid: String, position: LatLon, heardMs: Long, snr: Int, staleAfterMs: Long, nowMs: Long): Point = Point(
         uid = "$UID_PREFIX.station.$call".replace(Regex("[^A-Za-z0-9._/-]"), "_"),
         type = SPOT_TYPE,
         callsign = "$call (JS8)",
@@ -131,7 +127,7 @@ object Cot {
         staleMs = heardMs + staleAfterMs,
         argb = WHITE,
         remarks = "JS8 station $call, last heard ${utcHuman(heardMs)} at $snr dB.\n" +
-            "Grid $grid: the dot is the centre of the square (${precisionText(grid)}), not the station's exact position.",
+            "Grid $grid: the dot is the centre of the square (${precisionText(grid)}), not the station's exact position."
     )
 
     /** A short-lived test point so a user can check the ATAK connection. */
@@ -144,7 +140,7 @@ object Cot {
         timeMs = nowMs,
         staleMs = nowMs + 5 * 60_000L,
         argb = CYAN,
-        remarks = "Test point from JS8-Tactical. If you can see this, ATAK is receiving. It disappears after 5 minutes.",
+        remarks = "Test point from JS8-Tactical. If you can see this, ATAK is receiving. It disappears after 5 minutes."
     )
 
     /** CoT event XML for a point. */
@@ -225,14 +221,16 @@ object Cot {
     // ------------------------------------------------------------------ helpers
 
     fun esc(s: String): String = buildString(s.length) {
-        for (c in s) when (c) {
-            '&' -> append("&amp;")
-            '<' -> append("&lt;")
-            '>' -> append("&gt;")
-            '"' -> append("&quot;")
-            '\'' -> append("&apos;")
-            '\n' -> append("&#10;")
-            else -> if (c < ' ' && c != '\t') append(' ') else append(c)
+        for (c in s) {
+            when (c) {
+                '&' -> append("&amp;")
+                '<' -> append("&lt;")
+                '>' -> append("&gt;")
+                '"' -> append("&quot;")
+                '\'' -> append("&apos;")
+                '\n' -> append("&#10;")
+                else -> if (c < ' ' && c != '\t') append(' ') else append(c)
+            }
         }
     }
 

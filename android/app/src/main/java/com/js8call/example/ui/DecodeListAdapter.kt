@@ -95,18 +95,8 @@ class DecodeListAdapter : ListAdapter<DecodedMessage, DecodeListAdapter.DecodeVi
     }
 
     private class DecodeDiffCallback : DiffUtil.ItemCallback<DecodedMessage>() {
-        override fun areItemsTheSame(
-            oldItem: DecodedMessage,
-            newItem: DecodedMessage
-        ): Boolean {
-            return oldItem.timestamp == newItem.timestamp
-        }
+        override fun areItemsTheSame(oldItem: DecodedMessage, newItem: DecodedMessage): Boolean = oldItem.timestamp == newItem.timestamp
 
-        override fun areContentsTheSame(
-            oldItem: DecodedMessage,
-            newItem: DecodedMessage
-        ): Boolean {
-            return oldItem == newItem
-        }
+        override fun areContentsTheSame(oldItem: DecodedMessage, newItem: DecodedMessage): Boolean = oldItem == newItem
     }
 }

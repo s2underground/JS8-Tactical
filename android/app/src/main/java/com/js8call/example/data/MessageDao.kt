@@ -1,7 +1,11 @@
 package com.js8call.example.data
 
 import androidx.lifecycle.LiveData
-import androidx.room.*
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.Query
+import androidx.room.Update
 
 /**
  * Data Access Object for message operations.
@@ -61,7 +65,8 @@ interface MessageDao {
      * Get all conversations with summary info for the conversation list.
      * Groups messages by conversationId and returns the most recent message info.
      */
-    @Query("""
+    @Query(
+        """
         SELECT 
             conversationId as callsign,
             text as lastMessage,
@@ -77,10 +82,12 @@ interface MessageDao {
         )
         GROUP BY conversationId
         ORDER BY timestamp DESC
-    """)
+    """
+    )
     fun getConversations(): LiveData<List<ConversationSummary>>
 
-    @Query("""
+    @Query(
+        """
         SELECT 
             conversationId as callsign,
             text as lastMessage,
@@ -96,7 +103,8 @@ interface MessageDao {
         )
         GROUP BY conversationId
         ORDER BY timestamp DESC
-    """)
+    """
+    )
     suspend fun getConversationsSync(): List<ConversationSummary>
 
     // ========== Unread Count Queries ==========

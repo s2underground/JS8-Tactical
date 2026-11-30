@@ -2,19 +2,18 @@ package com.js8call.example.atak
 
 import com.js8call.example.reports.LatLon
 import com.js8call.example.reports.Reports
+import javax.xml.parsers.DocumentBuilderFactory
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.w3c.dom.Element
-import javax.xml.parsers.DocumentBuilderFactory
 
 class CotTest {
 
     private val now = 1794960000000L // 2026-11-18T00:00:00Z
 
-    private fun parse(xml: String): Element =
-        DocumentBuilderFactory.newInstance().newDocumentBuilder()
-            .parse(xml.byteInputStream()).documentElement
+    private fun parse(xml: String): Element = DocumentBuilderFactory.newInstance().newDocumentBuilder()
+        .parse(xml.byteInputStream()).documentElement
 
     private fun Element.child(name: String): Element = getElementsByTagName(name).item(0) as Element
 
@@ -27,7 +26,7 @@ class CotTest {
         assertEquals("b-m-p-s-m", e.getAttribute("type"))
         assertEquals("JS8-Tactical.KX4ABC.SALUTE.42", e.getAttribute("uid"))
         assertEquals("2026-11-18T00:00:00.000Z", e.getAttribute("time"))
-        assertEquals("2026-11-18T23:59:00.000Z", e.getAttribute("stale"))  // 24 h after heard
+        assertEquals("2026-11-18T23:59:00.000Z", e.getAttribute("stale")) // 24 h after heard
         assertEquals("SALUTE KX4ABC (JS8)", e.child("contact").getAttribute("callsign"))
         assertEquals(Cot.MAGENTA.toString(), e.child("color").getAttribute("argb"))
         assertEquals("COT_MAPPING_SPOTMAP/b-m-p-s-m/${Cot.MAGENTA}", e.child("usericon").getAttribute("iconsetpath"))
@@ -58,10 +57,10 @@ class CotTest {
 
     @Test
     fun precisionFollowsWhatWasSent() {
-        assertEquals(70_710.0, Cot.ceFor("18SUJ"), 1.0)          // 100 km square
+        assertEquals(70_710.0, Cot.ceFor("18SUJ"), 1.0) // 100 km square
         assertEquals(7.071, Cot.ceFor("18S UJ 1234 5678"), 0.01)
         assertEquals(0.7071, Cot.ceFor("18SUJ1234567890"), 0.001)
-        assertTrue(Cot.ceFor("EM12") in 100_000.0..120_000.0)     // 1° × 2° at 32 N: ~111 × 188 km
+        assertTrue(Cot.ceFor("EM12") in 100_000.0..120_000.0) // 1° × 2° at 32 N: ~111 × 188 km
         assertTrue(Cot.ceFor("EM12KX") in 2_500.0..5_000.0)
         assertEquals(10.0, Cot.ceFor("32.7767,-96.7970"), 0.0)
         assertEquals(9_999_999.0, Cot.ceFor("SOMEWHERE"), 0.0)

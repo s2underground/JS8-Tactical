@@ -24,7 +24,7 @@ object AiStories {
         /** Every transmission behind this story, oldest first: the citations. */
         val msgs: List<DigestBuilder.Msg> = emptyList(),
         /** No complete copy was heard (gaps shown as […]); the AI doesn't summarise it. */
-        val partial: Boolean = msgs.isNotEmpty() && msgs.none { it.complete },
+        val partial: Boolean = msgs.isNotEmpty() && msgs.none { it.complete }
     ) {
         val sources get() = independent.size
     }
@@ -33,14 +33,13 @@ object AiStories {
         "THAT", "THIS", "WITH", "FROM", "HAVE", "WILL", "BEEN", "WERE", "THEY", "THEIR", "THERE", "WHICH", "ABOUT",
         "AFTER", "BEFORE", "INTO", "OVER", "UNDER", "ALSO", "ONLY", "SOME", "MORE", "MOST", "THAN", "THEN", "WHEN",
         "WHAT", "WHERE", "REMAINS", "REPORTEDLY", "REPORTED", "REPORTS", "REPORT", "TODAY", "GHOSTNET", "ALLCALL",
-        "QST", "MSG", "RELAY", "PLEASE", "PSE", "AGAIN", "STILL", "BEING", "SAID", "SAYS", "ACCORDING",
+        "QST", "MSG", "RELAY", "PLEASE", "PSE", "AGAIN", "STILL", "BEING", "SAID", "SAYS", "ACCORDING"
     )
 
     /** Words that identify the topic: 4+ letters, not callsigns or filler. */
-    fun keywords(text: String): Set<String> =
-        text.uppercase().split(Regex("[^A-Z0-9]+"))
-            .filter { it.length >= 4 && it !in stop && !(it.any(Char::isDigit) && it.any(Char::isLetter)) }
-            .toSet()
+    fun keywords(text: String): Set<String> = text.uppercase().split(Regex("[^A-Z0-9]+"))
+        .filter { it.length >= 4 && it !in stop && !(it.any(Char::isDigit) && it.any(Char::isLetter)) }
+        .toSet()
 
     /** Sent to a group (@GHOSTNET, @ALLCALL) or to no one in particular, not to a single callsign. */
     fun isBroadcast(m: DigestBuilder.Msg): Boolean = m.recipient.isNullOrBlank() || m.recipient.startsWith("@")
@@ -96,9 +95,11 @@ object AiStories {
         if (s.relayedBy.isNotEmpty()) append(" · relayed by ").append(s.relayedBy.joinToString(", "))
     }
 
-    private val ACRONYMS = setOf("US", "UK", "EU", "UN", "HF", "VHF", "UHF", "EOC", "FEMA", "NOAA", "GPS", "NWS", "SFI", "QST", "VARA",
+    private val ACRONYMS = setOf(
+        "US", "UK", "EU", "UN", "HF", "VHF", "UHF", "EOC", "FEMA", "NOAA", "GPS", "NWS", "SFI", "QST", "VARA",
         "ARES", "RACES", "CERT", "AM", "PM", "USDA", "NATO", "CISA", "NASA", "ATAK", "ARRL", "ICAO", "OPEC", "ERCOT", "OSINT",
-        "HUMINT", "SIGINT", "UTC", "JS8", "FT8", "LTE", "GSM", "SAR", "ISP", "CIO", "CEO", "IRGC", "UAV", "UAS", "IED")
+        "HUMINT", "SIGINT", "UTC", "JS8", "FT8", "LTE", "GSM", "SAR", "ISP", "CIO", "CEO", "IRGC", "UAV", "UAS", "IED"
+    )
 
     /** Common English words of up to three letters: lower case. Other short all-letter words are taken as acronyms (FBI, DHS, TSA). */
     private val COMMON_SHORT = setOf(
@@ -111,11 +112,14 @@ object AiStories {
         "FLY", "GUN", "HOT", "ICE", "JOB", "LAW", "LAY", "LOT", "MAP", "MIX", "NET", "ODD", "PAY", "RAN", "RED", "ROW", "SAW",
         "SIT", "SON", "SUN", "TAX", "TIE", "TRY", "WIN", "WON", "ARM", "ASK", "BED", "BOY", "DRY", "EGG", "FAN", "FIT", "FIX",
         "FOG", "FUN", "GAP", "HAT", "HOG", "HUB", "INK", "JET", "KIT", "LAB", "LEG", "LIE", "MUD", "NOR", "OAK", "OWE", "PEN",
-        "PET", "PIG", "POP", "POT", "RAW", "RIB", "ROD", "RUG", "SKY", "SPY", "TAP", "TIN", "TON", "VAN", "WEB", "WIT", "ZIP")
+        "PET", "PIG", "POP", "POT", "RAW", "RIB", "ROD", "RUG", "SKY", "SPY", "TAP", "TIN", "TON", "VAN", "WEB", "WIT", "ZIP"
+    )
 
-    private val TITLE_CASE = setOf("JAN", "FEB", "MAR", "APR", "JUN", "JUL", "AUG", "SEP", "SEPT", "OCT", "NOV", "DEC",
+    private val TITLE_CASE = setOf(
+        "JAN", "FEB", "MAR", "APR", "JUN", "JUL", "AUG", "SEP", "SEPT", "OCT", "NOV", "DEC",
         "JANUARY", "FEBRUARY", "MARCH", "APRIL", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER",
-        "MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY")
+        "MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"
+    )
 
     /** One piece of a word (split on '/'), cased: acronyms and codes kept, months title case, the rest lower case. */
     private fun casePart(part: String, inSlashGroup: Boolean): String {
@@ -147,7 +151,8 @@ object AiStories {
             }
             sb.append(out).append(' ')
             // "U.S." doesn't end a sentence.
-            startOfSentence = (w.endsWith('.') && !Regex("^([A-Z]\\.){2,},?$").matches(w)) || w.endsWith('!') || w.endsWith('?') || w == "//"
+            startOfSentence =
+                (w.endsWith('.') && !Regex("^([A-Z]\\.){2,},?$").matches(w)) || w.endsWith('!') || w.endsWith('?') || w == "//"
         }
         return sb.toString().trim()
     }

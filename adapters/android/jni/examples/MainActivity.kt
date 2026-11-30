@@ -82,11 +82,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    override fun onRequestPermissionsResult(
-        requestCode: Int,
-        permissions: Array<out String>,
-        grantResults: IntArray
-    ) {
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
 
         if (requestCode == REQUEST_RECORD_AUDIO) {
@@ -109,7 +105,7 @@ class MainActivity : AppCompatActivity() {
 
                 engine = JS8Engine.create(
                     sampleRateHz = SAMPLE_RATE,
-                    submodes = 0xFF,  // All submodes
+                    submodes = 0xFF, // All submodes
                     callbackHandler = callbackHandler
                 )
             }
@@ -173,7 +169,11 @@ class MainActivity : AppCompatActivity() {
             // Update UI with decoded message
             val decoded = String.format(
                 "%04d  %+3d dB  %+5.2f s  %7.1f Hz  %s",
-                utc, snr, dt, freq, text
+                utc,
+                snr,
+                dt,
+                freq,
+                text
             )
             Log.i(TAG, "Decoded: $decoded")
 
@@ -186,17 +186,13 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        override fun onSpectrum(
-            bins: FloatArray,
-            binHz: Float,
-            powerDb: Float,
-            peakDb: Float
-        ) {
+        override fun onSpectrum(bins: FloatArray, binHz: Float, powerDb: Float, peakDb: Float) {
             // TODO: Update waterfall display
             // For now, just update status with power level
             statusText.text = String.format(
                 "Running - Power: %.1f dB (peak: %.1f dB)",
-                powerDb, peakDb
+                powerDb,
+                peakDb
             )
         }
 
