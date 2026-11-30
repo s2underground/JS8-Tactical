@@ -1,5 +1,6 @@
 package com.js8call.example.ui.library
 
+import androidx.core.content.edit
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.NavHostFragment
@@ -34,16 +35,15 @@ object AppLinks {
         }
         val dest = TARGETS[target] ?: return
         // Propagation is a view on the Map tab now.
-        if (target == "prop") {
-            androidx.preference.PreferenceManager.getDefaultSharedPreferences(f.requireContext()).edit()
-                .putString(com.js8call.example.ui.map.MapHostFragment.PREF_MODE, com.js8call.example.ui.map.MapHostFragment.PROP).apply()
+        val mapMode = when (target) {
+            "prop" -> com.js8call.example.ui.map.MapHostFragment.PROP
+            "map" -> com.js8call.example.ui.map.MapHostFragment.STATIONS
+            else -> null
         }
-        if (target == "map") {
-            androidx.preference.PreferenceManager.getDefaultSharedPreferences(f.requireContext()).edit()
-                .putString(
-                    com.js8call.example.ui.map.MapHostFragment.PREF_MODE,
-                    com.js8call.example.ui.map.MapHostFragment.STATIONS
-                ).apply()
+        if (mapMode != null) {
+            androidx.preference.PreferenceManager.getDefaultSharedPreferences(f.requireContext()).edit {
+                putString(com.js8call.example.ui.map.MapHostFragment.PREF_MODE, mapMode)
+            }
         }
         val nav = NavHostFragment.findNavController(f)
         val bar = f.requireActivity().findViewById<NavigationBarView>(R.id.bottom_navigation)
