@@ -86,4 +86,23 @@ class DiagnosticsPrivacyTest {
         // The whole scrub does it too.
         assertFalse(scrub(log).contains("JOHN"))
     }
+
+    /** Lines as the native decoder logs them (from a real report): raw frames decode back to calls and text. */
+    @Test fun decoderDebugLinesLoseFramesAndUnpackedText() {
+        val log = """
+            11-29 19:18:59.213 D/JS8FrameDebug( 1925): Trying data unpacker: frame='VkPp3nQw27aK', decoded.type=0x03
+            11-29 19:18:59.213 D/JS8FrameDebug( 1925): unpack_compound: frame='VkPp3nQw27aK', type=0, parts.size=0
+            11-29 19:39:19.193 D/JS8FrameDebug( 1925): unpack_fast_data returned: 'ALREADY GOT MODELS FOR '
+            11-29 19:40:19.195 D/JS8FrameDebug( 1925): unpack_fast_data returned: 'VARIANTS TOO 4MK'
+            11-29 20:28:39.160 D/JS8FrameDebug( 1925): Trying data unpacker: frame='KQ4BR+VQ0Oivm', decoded.type=0x03
+            11-29 19:18:59.213 I/JS8Engine_Native( 1925): DECODED: SNR=-12 dB, freq=1657.5 Hz, text='K9DGY: KQ4BR SNR?', raw='VkPp3nQw27aK', type=3, mode=1
+        """.trimIndent()
+        val out = scrub(log)
+        for (leak in listOf("VkPp3nQw27aK", "ALREADY GOT", "MODELS", "VARIANTS", "4MK", "VQ0Oivm", "K9DGY", "KQ4BR")) {
+            assertFalse("$leak in:\n$out", out.contains(leak))
+        }
+        assertTrue(out, out.contains("frame='[12 chars]'"))
+        assertTrue(out, out.contains("returned: '[23 chars]'"))
+        assertTrue("the lines stay, for timing and flow", out.lines().size == 6 && out.contains("decoded.type=0x03"))
+    }
 }
