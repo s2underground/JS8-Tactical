@@ -47,10 +47,12 @@ class AudioDevicesTest {
         return d
     }
 
+    // Two inputs with the same name (Robolectric's builder only knows output types, so wired headsets
+    // stand in for a tablet's two built-in microphones) and a phone-call input that is never offered.
     private val tablet = listOf(
-        input(19, AudioDeviceInfo.TYPE_BUILTIN_MIC, "SM-X356B"),
+        input(19, AudioDeviceInfo.TYPE_WIRED_HEADSET, "SM-X356B"),
         input(20, AudioDeviceInfo.TYPE_TELEPHONY, "SM-X356B"),
-        input(21, AudioDeviceInfo.TYPE_BUILTIN_MIC, "SM-X356B"),
+        input(21, AudioDeviceInfo.TYPE_WIRED_HEADSET, "SM-X356B"),
     )
     private val radio = input(1258, AudioDeviceInfo.TYPE_USB_HEADSET, "USB-Audio - USB PnP Sound Device")
 
@@ -58,7 +60,7 @@ class AudioDevicesTest {
         audio.setInputDevices(tablet + radio + input(30, AudioDeviceInfo.TYPE_USB_DEVICE, "Sink only", source = false) +
             input(31, AudioDeviceInfo.TYPE_HDMI, "Odd card"))
         val names = AudioDevices.list(app).map { it.name }
-        assertEquals(listOf("Internal Microphone (1)", "Internal Microphone (2)", "USB Headset", "Odd card (type 9)"), names)
+        assertEquals(listOf("Wired Headset (1)", "Wired Headset (2)", "USB Headset", "Odd card (type 9)"), names)
     }
 
     @Test fun noInputsAtAllStillOffersTheDefault() {
@@ -91,7 +93,7 @@ class AudioDevicesTest {
 
     @Test fun choosingWhileRunningMovesTheLiveCapture() {
         audio.setInputDevices(tablet + radio)
-        assertFalse(AudioDevices.select(app, AudioDevices.Device(19, "Internal Microphone (1)"), engineRunning = false))
+        assertFalse(AudioDevices.select(app, AudioDevices.Device(19, "Wired Headset (1)"), engineRunning = false))
         assertNull(shadowOf(app).nextStartedService)
         assertTrue(AudioDevices.select(app, AudioDevices.Device(1258, "USB Headset"), engineRunning = true))
         val i = shadowOf(app).nextStartedService
