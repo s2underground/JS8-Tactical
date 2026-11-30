@@ -28,7 +28,10 @@ import org.robolectric.annotation.Config
 
 /** The message cards on Traffic: complete, gaps, reports, to-me, our own sends, and their actions. */
 @RunWith(RobolectricTestRunner::class)
-@Config(instrumentedPackages = ["org.maplibre.android"], shadows = [ShadowMapLibre::class, ShadowMapView::class, ShadowOfflineManager::class])
+@Config(
+    instrumentedPackages = ["org.maplibre.android"],
+    shadows = [ShadowMapLibre::class, ShadowMapView::class, ShadowOfflineManager::class]
+)
 class ThreadRowsTest {
     private val app get() = ApplicationProvider.getApplicationContext<Application>()
     private val prefs get() = PreferenceManager.getDefaultSharedPreferences(app)
@@ -59,6 +62,7 @@ class ThreadRowsTest {
     /** Every card, bound by the list's own adapter (Robolectric lays out only the rows that fit). */
     private fun cards(v: View): List<View> {
         val list = v.findViewById<RecyclerView>(R.id.thread_list)
+
         @Suppress("UNCHECKED_CAST")
         val adapter = list.adapter as ThreadAdapter
         AppScreens.idleUntil(3_000) { adapter.currentList == traffic.thread.value }
@@ -99,8 +103,10 @@ class ThreadRowsTest {
         assertEquals("the focus is used once", null, traffic.focusMessageId)
         idle()
         val idx = adapter.currentList.indexOf(target)
-        assertTrue("$idx in ${lm.findFirstVisibleItemPosition()}..${lm.findLastVisibleItemPosition()}",
-            idx in lm.findFirstVisibleItemPosition()..lm.findLastVisibleItemPosition())
+        assertTrue(
+            "$idx in ${lm.findFirstVisibleItemPosition()}..${lm.findLastVisibleItemPosition()}",
+            idx in lm.findFirstVisibleItemPosition()..lm.findLastVisibleItemPosition()
+        )
         org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(4_500))
         idle()
         assertEquals("the outline clears after a few seconds", null, adapter.highlightId)
@@ -109,7 +115,13 @@ class ThreadRowsTest {
     @Test fun ourOwnSendsShowWhoTheyWentTo() = screen { _, v ->
         val out = outgoing(v)
         assertTrue(out.map { it.textOf(R.id.out_to) }.toString(), out.any { it.textOf(R.id.out_to) == "You → KN4XYZ" })
-        assertTrue("a relay sits in the target's thread", out.any { it.textOf(R.id.out_to) == "You → KF4MNO" && it.textOf(R.id.out_body)!!.startsWith("via W4QRP") })
+        assertTrue(
+            "a relay sits in the target's thread",
+            out.any {
+                it.textOf(R.id.out_to) == "You → KF4MNO" &&
+                    it.textOf(R.id.out_body)!!.startsWith("via W4QRP")
+            }
+        )
     }
 
     @Test fun aGapCanBeAskedForAgain() = screen { _, v ->

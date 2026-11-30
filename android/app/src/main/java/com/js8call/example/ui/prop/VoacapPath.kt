@@ -49,7 +49,7 @@ object VoacapPath {
         timeMs: Long,
         profile: StationProfile,
         wx: SpaceWeather,
-        ssnForecast: Map<String, Double>,
+        ssnForecast: Map<String, Double>
     ) {
         val ctx = fragment.context ?: return
         if (!Voacap.available()) {
@@ -65,7 +65,7 @@ object VoacapPath {
         val request = Voacap.Request(
             txLat = me.lat, txLon = me.lon, rxLat = to.lat, rxLon = to.lon,
             month = month, year = year, ssn = ssn.ssn, watts = profile.powerW,
-            bandsMhz = bands.map { it.mhz }, js8ThresholdDb = profile.speed.thresholdDb, noise = noise,
+            bandsMhz = bands.map { it.mhz }, js8ThresholdDb = profile.speed.thresholdDb, noise = noise
         )
         io.execute {
             val result = runCatching { Voacap.predict(request) }
@@ -73,21 +73,40 @@ object VoacapPath {
             fragment.activity?.runOnUiThread {
                 if (!fragment.isAdded) return@runOnUiThread
                 result.fold(
-                    onSuccess = { present(fragment, me, to, utc.get(Calendar.HOUR_OF_DAY), year, month, ssn, noise, profile, bands, it, timeMs, wx, ssnForecast) },
+                    onSuccess = {
+                        present(
+                            fragment, me, to,
+                            utc.get(
+                                Calendar.HOUR_OF_DAY
+                            ),
+                            year, month, ssn, noise, profile, bands, it, timeMs, wx, ssnForecast
+                        )
+                    },
                     onFailure = { e ->
                         MaterialAlertDialogBuilder(fragment.requireContext())
                             .setMessage(fragment.getString(R.string.voacap_failed, e.message ?: e.javaClass.simpleName))
                             .setPositiveButton(android.R.string.ok, null).show()
-                    },
+                    }
                 )
             }
         }
     }
 
     private fun present(
-        fragment: Fragment, me: LatLon, to: LatLon, hourUtc: Int, year: Int, month: Int,
-        ssn: SsnForecast.Value, noise: Voacap.Noise, profile: StationProfile, bands: List<Band>,
-        p: Voacap.Prediction, timeMs: Long, wx: SpaceWeather, ssnForecast: Map<String, Double>,
+        fragment: Fragment,
+        me: LatLon,
+        to: LatLon,
+        hourUtc: Int,
+        year: Int,
+        month: Int,
+        ssn: SsnForecast.Value,
+        noise: Voacap.Noise,
+        profile: StationProfile,
+        bands: List<Band>,
+        p: Voacap.Prediction,
+        timeMs: Long,
+        wx: SpaceWeather,
+        ssnForecast: Map<String, Double>
     ) {
         val ctx = fragment.requireContext()
         val pad = (16 * ctx.resources.displayMetrics.density).toInt()
@@ -101,14 +120,14 @@ object VoacapPath {
                 SsnForecast.Source.FROM_FLUX -> R.string.voacap_ssn_flux
                 SsnForecast.Source.FROM_MANUAL_FLUX -> R.string.voacap_ssn_manual
             },
-            ssn.ssn.roundToInt(),
+            ssn.ssn.roundToInt()
         )
         val watts = if (profile.powerW >= 10) profile.powerW.roundToInt().toString() else String.format(Locale.US, "%.1f", profile.powerW)
         val summary = TextView(ctx).apply {
             setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyMedium)
             text = ctx.getString(
                 R.string.voacap_summary, String.format(Locale.US, "%,d", km), dir, "$monthName $year", ssnText,
-                watts, profile.speed.label, profile.speed.thresholdDb.roundToInt(), ctx.getString(noiseLabel(noise)),
+                watts, profile.speed.label, profile.speed.thresholdDb.roundToInt(), ctx.getString(noiseLabel(noise))
             )
         }
         val detail = TextView(ctx).apply {
@@ -125,7 +144,11 @@ object VoacapPath {
             } else {
                 ctx.getString(
                     if (band == null) R.string.voacap_detail_best else R.string.voacap_detail_cell,
-                    h, b.label, (c.reliability * 100).roundToInt(), signed(c.js8Snr), mufText,
+                    h,
+                    b.label,
+                    (c.reliability * 100).roundToInt(),
+                    signed(c.js8Snr),
+                    mufText
                 )
             }
         }
@@ -145,7 +168,10 @@ object VoacapPath {
         val box = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(pad, pad / 2, pad, 0)
-            addView(summary); addView(chart); addView(detail); addView(credit)
+            addView(summary)
+            addView(chart)
+            addView(detail)
+            addView(credit)
         }
         MaterialAlertDialogBuilder(ctx)
             .setTitle(R.string.voacap_title)

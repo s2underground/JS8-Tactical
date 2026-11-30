@@ -20,9 +20,8 @@ object AudioDevices {
     }
 
     /** True when rig audio arrives over the serial link instead of a microphone. */
-    fun usesSerialAudio(context: Context): Boolean =
-        PreferenceManager.getDefaultSharedPreferences(context)
-            .getString("rig_type", "none") == "trusdx_serial"
+    fun usesSerialAudio(context: Context): Boolean = PreferenceManager.getDefaultSharedPreferences(context)
+        .getString("rig_type", "none") == "trusdx_serial"
 
     /** True when an SDR dongle (RTL-SDR, Airspy HF+) is the receiver: audio over USB, no microphone. */
     fun usesRtlSdr(context: Context): Boolean = sdrLabel(context) != null
@@ -41,16 +40,26 @@ object AudioDevices {
     /** The display name for a capture device, or null for types not offered. */
     fun nameFor(device: AudioDeviceInfo): String? = when (device.type) {
         AudioDeviceInfo.TYPE_BUILTIN_MIC -> "Internal Microphone"
+
         AudioDeviceInfo.TYPE_WIRED_HEADSET -> "Wired Headset"
+
         AudioDeviceInfo.TYPE_USB_DEVICE -> device.productName?.toString() ?: "USB Audio Device"
+
         AudioDeviceInfo.TYPE_USB_ACCESSORY -> "USB Audio Accessory"
+
         AudioDeviceInfo.TYPE_USB_HEADSET -> "USB Headset"
+
         AudioDeviceInfo.TYPE_BLUETOOTH_SCO -> "Bluetooth Headset"
+
         AudioDeviceInfo.TYPE_BLUETOOTH_A2DP -> "Bluetooth Audio"
+
         AudioDeviceInfo.TYPE_LINE_ANALOG -> "Line Input"
+
         AudioDeviceInfo.TYPE_LINE_DIGITAL -> "Digital Line Input"
+
         // Phone-call, broadcast-tuner and internal routing inputs can't carry rig audio.
         in NOT_RIG_INPUTS -> null
+
         // Any other input Android reports (a radio's built-in sound card can show up under an
         // unexpected type) is offered rather than hidden, under the name the device gives itself.
         else -> (device.productName?.toString()?.takeIf { it.isNotBlank() } ?: "Audio input") + " (type ${device.type})"
@@ -88,7 +97,11 @@ object AudioDevices {
         append("Inputs:\n")
         for (d in am.getDevices(AudioManager.GET_DEVICES_INPUTS)) {
             append("  id ${d.id} ${typeName(d.type)} \"${d.productName}\" offered as: ${nameFor(d) ?: "(not offered)"}")
-            append(" · rates ${d.sampleRates.joinToString(",").ifEmpty { "any" }} · channels ${d.channelCounts.joinToString(",").ifEmpty { "any" }}\n")
+            append(
+                " · rates ${d.sampleRates.joinToString(",").ifEmpty {
+                    "any"
+                }} · channels ${d.channelCounts.joinToString(",").ifEmpty { "any" }}\n"
+            )
         }
         append("Outputs:\n")
         for (d in am.getDevices(AudioManager.GET_DEVICES_OUTPUTS)) {
@@ -100,12 +113,28 @@ object AudioDevices {
         if (list.isEmpty()) append("  (none attached)\n")
         for (u in list) {
             val classes = (0 until u.interfaceCount).joinToString(",") { i ->
-                when (val c = u.getInterface(i).interfaceClass) { 1 -> "audio"; 2 -> "cdc"; 10 -> "cdc-data"; 3 -> "hid"; 255 -> "vendor"; else -> "class $c" }
+                when (val c = u.getInterface(i).interfaceClass) {
+                    1 -> "audio"
+                    2 -> "cdc"
+                    10 -> "cdc-data"
+                    3 -> "hid"
+                    255 -> "vendor"
+                    else -> "class $c"
+                }
             }
             val product = runCatching { u.productName }.getOrNull()
             val maker = runCatching { u.manufacturerName }.getOrNull()
-            append("  %04x:%04x \"%s\" by \"%s\" · interfaces: %s · permission: %s\n".format(
-                java.util.Locale.US, u.vendorId, u.productId, product, maker, classes, usb?.hasPermission(u)))
+            append(
+                "  %04x:%04x \"%s\" by \"%s\" · interfaces: %s · permission: %s\n".format(
+                    java.util.Locale.US,
+                    u.vendorId,
+                    u.productId,
+                    product,
+                    maker,
+                    classes,
+                    usb?.hasPermission(u)
+                )
+            )
         }
         // What the USB serial driver makes of them: the ports Rig control can open for CAT. A radio
         // whose audio works but has no port here is one the serial driver doesn't recognise.
@@ -146,10 +175,19 @@ object AudioDevices {
         val counts = inputs.groupingBy { it.second }.eachCount()
         val seen = mutableMapOf<String, Int>()
         for ((device, name) in inputs) {
-            if ((counts[name] ?: 0) < 2) { devices.add(Device(device.id, name)); continue }
+            if ((counts[name] ?: 0) < 2) {
+                devices.add(Device(device.id, name))
+                continue
+            }
             val n = (seen[name] ?: 0) + 1
             seen[name] = n
-            val where = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) device.address.takeIf { it.isNotBlank() } else null
+            val where = if (android.os.Build.VERSION.SDK_INT >=
+                android.os.Build.VERSION_CODES.P
+            ) {
+                device.address.takeIf { it.isNotBlank() }
+            } else {
+                null
+            }
             devices.add(Device(device.id, "$name (${where ?: n})"))
         }
 
@@ -216,11 +254,7 @@ object AudioDevices {
      * Show the picker. [onSelected] runs after the choice is stored, so the
      * caller only has to refresh whatever it shows the device on.
      */
-    fun showPicker(
-        context: Context,
-        engineRunning: Boolean,
-        onSelected: (Device) -> Unit
-    ) {
+    fun showPicker(context: Context, engineRunning: Boolean, onSelected: (Device) -> Unit) {
         val devices = list(context)
         val current = selected(context, devices)
         val checked = devices.indexOf(current)
@@ -247,7 +281,9 @@ object AudioDevices {
                         select(context, device, engineRunning)
                         onSelected(device)
                     }
+
                     offer != null -> SdrOffer.confirm(context, offer, refresh)
+
                     else -> SdrOffer.confirmBack(context, refresh)
                 }
             }
@@ -257,6 +293,7 @@ object AudioDevices {
     /** Where the chosen input's ID is kept. */
     const val PREF_SELECTED_ID_KEY = "last_audio_device_id"
     private const val PREF_SELECTED_ID = PREF_SELECTED_ID_KEY
+
     /** The chosen device's name, to find a USB sound card again after it reconnects with a new ID. */
     const val PREF_SELECTED_NAME = "last_audio_device_name"
     private const val DEFAULT_DEVICE_ID = -1

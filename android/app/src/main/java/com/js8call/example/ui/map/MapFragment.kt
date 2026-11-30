@@ -33,6 +33,11 @@ import com.js8call.example.reports.Reports
 import com.js8call.example.ui.traffic.TrafficViewModel
 import com.js8call.example.ui.traffic.ago
 import com.js8call.example.ui.traffic.zuluTime
+import kotlin.math.asin
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.math.sqrt
 import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
@@ -52,11 +57,6 @@ import org.maplibre.geojson.Feature
 import org.maplibre.geojson.FeatureCollection
 import org.maplibre.geojson.LineString
 import org.maplibre.geojson.Point
-import kotlin.math.asin
-import kotlin.math.atan2
-import kotlin.math.cos
-import kotlin.math.sin
-import kotlin.math.sqrt
 
 /**
  * Map tab: heard stations at their grid squares, received reports at their
@@ -121,7 +121,9 @@ class MapFragment : Fragment() {
 
         fun toggle(chip: Int, vararg layers: String) {
             view.findViewById<Chip>(chip).setOnCheckedChangeListener { _, on ->
-                layers.forEach { id -> style?.getLayer(id)?.setProperties(PropertyFactory.visibility(if (on) Property.VISIBLE else Property.NONE)) }
+                layers.forEach { id ->
+                    style?.getLayer(id)?.setProperties(PropertyFactory.visibility(if (on) Property.VISIBLE else Property.NONE))
+                }
                 updateLegend()
                 if (chip == R.id.map_show_links) render()
             }
@@ -161,87 +163,107 @@ class MapFragment : Fragment() {
         val color = Expression.toColor(Expression.get("color"))
         val halo = "#0A0D11"
         // Other stations working each other: dashed, under our own paths.
-        st.addLayer(LineLayer(L_LINKS, S_LINKS).withProperties(
-            PropertyFactory.lineColor(color),
-            PropertyFactory.lineWidth(1.4f),
-            PropertyFactory.lineOpacity(Expression.toNumber(Expression.get("opacity"))),
-            PropertyFactory.lineDasharray(arrayOf(3f, 2f)),
-        ))
-        st.addLayer(SymbolLayer(L_LINK_LABELS, S_LINKS).withProperties(
-            PropertyFactory.symbolPlacement(Property.SYMBOL_PLACEMENT_LINE_CENTER),
-            PropertyFactory.textField(Expression.get("label")),
-            PropertyFactory.textFont(arrayOf("NotoSansBold")),
-            PropertyFactory.textSize(10.5f),
-            PropertyFactory.textColor(color),
-            PropertyFactory.textHaloColor(halo),
-            PropertyFactory.textHaloWidth(1.5f),
-            PropertyFactory.textAllowOverlap(false),
-        ))
-        st.addLayer(LineLayer(L_PATHS, S_PATHS).withProperties(
-            PropertyFactory.lineColor(color),
-            PropertyFactory.lineWidth(1.6f),
-            PropertyFactory.lineOpacity(0.75f),
-        ))
+        st.addLayer(
+            LineLayer(L_LINKS, S_LINKS).withProperties(
+                PropertyFactory.lineColor(color),
+                PropertyFactory.lineWidth(1.4f),
+                PropertyFactory.lineOpacity(Expression.toNumber(Expression.get("opacity"))),
+                PropertyFactory.lineDasharray(arrayOf(3f, 2f))
+            )
+        )
+        st.addLayer(
+            SymbolLayer(L_LINK_LABELS, S_LINKS).withProperties(
+                PropertyFactory.symbolPlacement(Property.SYMBOL_PLACEMENT_LINE_CENTER),
+                PropertyFactory.textField(Expression.get("label")),
+                PropertyFactory.textFont(arrayOf("NotoSansBold")),
+                PropertyFactory.textSize(10.5f),
+                PropertyFactory.textColor(color),
+                PropertyFactory.textHaloColor(halo),
+                PropertyFactory.textHaloWidth(1.5f),
+                PropertyFactory.textAllowOverlap(false)
+            )
+        )
+        st.addLayer(
+            LineLayer(L_PATHS, S_PATHS).withProperties(
+                PropertyFactory.lineColor(color),
+                PropertyFactory.lineWidth(1.6f),
+                PropertyFactory.lineOpacity(0.75f)
+            )
+        )
         // A station placed from its licence address (it sent no grid) is a hollow ring in its colour.
         val approx = Expression.eq(Expression.get("approx"), Expression.literal(true))
-        st.addLayer(CircleLayer(L_STATIONS, S_STATIONS).withProperties(
-            PropertyFactory.circleRadius(6f),
-            PropertyFactory.circleColor(color),
-            PropertyFactory.circleOpacity(Expression.switchCase(approx, Expression.literal(0.15f), Expression.literal(1f))),
-            PropertyFactory.circleStrokeColor(Expression.switchCase(approx, color, Expression.toColor(Expression.literal(halo)))),
-            PropertyFactory.circleStrokeWidth(Expression.switchCase(approx, Expression.literal(2f), Expression.literal(1.5f))),
-        ))
-        st.addLayer(SymbolLayer(L_STATION_LABELS, S_STATIONS).withProperties(
-            PropertyFactory.textField(Expression.get("label")),
-            PropertyFactory.textFont(arrayOf("NotoSansBold")),
-            PropertyFactory.textSize(12f),
-            PropertyFactory.textColor(color),
-            PropertyFactory.textHaloColor(halo),
-            PropertyFactory.textHaloWidth(1.5f),
-            PropertyFactory.textAnchor(Property.TEXT_ANCHOR_LEFT),
-            PropertyFactory.textOffset(arrayOf(0.9f, 0f)),
-            PropertyFactory.textAllowOverlap(false),
-        ))
-        st.addLayer(CircleLayer(L_REPORTS, S_REPORTS).withProperties(
-            PropertyFactory.circleRadius(9f),
-            PropertyFactory.circleColor(color),
-            PropertyFactory.circleStrokeColor("#E6EAF0"),
-            PropertyFactory.circleStrokeWidth(2f),
-        ).withFilter(Expression.neq(Expression.get("kind"), Expression.literal("jam"))))
+        st.addLayer(
+            CircleLayer(L_STATIONS, S_STATIONS).withProperties(
+                PropertyFactory.circleRadius(6f),
+                PropertyFactory.circleColor(color),
+                PropertyFactory.circleOpacity(Expression.switchCase(approx, Expression.literal(0.15f), Expression.literal(1f))),
+                PropertyFactory.circleStrokeColor(Expression.switchCase(approx, color, Expression.toColor(Expression.literal(halo)))),
+                PropertyFactory.circleStrokeWidth(Expression.switchCase(approx, Expression.literal(2f), Expression.literal(1.5f)))
+            )
+        )
+        st.addLayer(
+            SymbolLayer(L_STATION_LABELS, S_STATIONS).withProperties(
+                PropertyFactory.textField(Expression.get("label")),
+                PropertyFactory.textFont(arrayOf("NotoSansBold")),
+                PropertyFactory.textSize(12f),
+                PropertyFactory.textColor(color),
+                PropertyFactory.textHaloColor(halo),
+                PropertyFactory.textHaloWidth(1.5f),
+                PropertyFactory.textAnchor(Property.TEXT_ANCHOR_LEFT),
+                PropertyFactory.textOffset(arrayOf(0.9f, 0f)),
+                PropertyFactory.textAllowOverlap(false)
+            )
+        )
+        st.addLayer(
+            CircleLayer(L_REPORTS, S_REPORTS).withProperties(
+                PropertyFactory.circleRadius(9f),
+                PropertyFactory.circleColor(color),
+                PropertyFactory.circleStrokeColor("#E6EAF0"),
+                PropertyFactory.circleStrokeWidth(2f)
+            ).withFilter(Expression.neq(Expression.get("kind"), Expression.literal("jam")))
+        )
         // Interference / jamming reports: a warning-triangle icon instead of a dot, fading with age.
         st.addImage(I_JAM, jamIcon())
-        st.addLayer(SymbolLayer(L_JAM, S_REPORTS).withProperties(
-            PropertyFactory.iconImage(I_JAM),
-            PropertyFactory.iconAllowOverlap(true),
-            PropertyFactory.iconIgnorePlacement(true),
-            PropertyFactory.iconOpacity(Expression.toNumber(Expression.get("opacity"))),
-        ).withFilter(Expression.eq(Expression.get("kind"), Expression.literal("jam"))))
-        st.addLayer(SymbolLayer(L_REPORT_LABELS, S_REPORTS).withProperties(
-            PropertyFactory.textField(Expression.get("label")),
-            PropertyFactory.textFont(arrayOf("NotoSansBold")),
-            PropertyFactory.textSize(11f),
-            PropertyFactory.textColor("#E6EAF0"),
-            PropertyFactory.textHaloColor(halo),
-            PropertyFactory.textHaloWidth(1.5f),
-            PropertyFactory.textAnchor(Property.TEXT_ANCHOR_TOP),
-            PropertyFactory.textOffset(arrayOf(0f, 1.1f)),
-        ))
-        st.addLayer(CircleLayer(L_ME, S_ME).withProperties(
-            PropertyFactory.circleRadius(8f),
-            PropertyFactory.circleColor("#F2A33A"),
-            PropertyFactory.circleStrokeColor("#E6EAF0"),
-            PropertyFactory.circleStrokeWidth(2.5f),
-        ))
-        st.addLayer(SymbolLayer(L_ME_LABEL, S_ME).withProperties(
-            PropertyFactory.textField("YOU"),
-            PropertyFactory.textFont(arrayOf("NotoSansBold")),
-            PropertyFactory.textSize(11f),
-            PropertyFactory.textColor("#F2A33A"),
-            PropertyFactory.textHaloColor(halo),
-            PropertyFactory.textHaloWidth(1.5f),
-            PropertyFactory.textAnchor(Property.TEXT_ANCHOR_TOP),
-            PropertyFactory.textOffset(arrayOf(0f, 1.1f)),
-        ))
+        st.addLayer(
+            SymbolLayer(L_JAM, S_REPORTS).withProperties(
+                PropertyFactory.iconImage(I_JAM),
+                PropertyFactory.iconAllowOverlap(true),
+                PropertyFactory.iconIgnorePlacement(true),
+                PropertyFactory.iconOpacity(Expression.toNumber(Expression.get("opacity")))
+            ).withFilter(Expression.eq(Expression.get("kind"), Expression.literal("jam")))
+        )
+        st.addLayer(
+            SymbolLayer(L_REPORT_LABELS, S_REPORTS).withProperties(
+                PropertyFactory.textField(Expression.get("label")),
+                PropertyFactory.textFont(arrayOf("NotoSansBold")),
+                PropertyFactory.textSize(11f),
+                PropertyFactory.textColor("#E6EAF0"),
+                PropertyFactory.textHaloColor(halo),
+                PropertyFactory.textHaloWidth(1.5f),
+                PropertyFactory.textAnchor(Property.TEXT_ANCHOR_TOP),
+                PropertyFactory.textOffset(arrayOf(0f, 1.1f))
+            )
+        )
+        st.addLayer(
+            CircleLayer(L_ME, S_ME).withProperties(
+                PropertyFactory.circleRadius(8f),
+                PropertyFactory.circleColor("#F2A33A"),
+                PropertyFactory.circleStrokeColor("#E6EAF0"),
+                PropertyFactory.circleStrokeWidth(2.5f)
+            )
+        )
+        st.addLayer(
+            SymbolLayer(L_ME_LABEL, S_ME).withProperties(
+                PropertyFactory.textField("YOU"),
+                PropertyFactory.textFont(arrayOf("NotoSansBold")),
+                PropertyFactory.textSize(11f),
+                PropertyFactory.textColor("#F2A33A"),
+                PropertyFactory.textHaloColor(halo),
+                PropertyFactory.textHaloWidth(1.5f),
+                PropertyFactory.textAnchor(Property.TEXT_ANCHOR_TOP),
+                PropertyFactory.textOffset(arrayOf(0f, 1.1f))
+            )
+        )
     }
 
     private fun render() {
@@ -256,39 +278,57 @@ class MapFragment : Fragment() {
         val reports = d.reports.filter { it.timeMs >= since && reportBandOk(d, it.sender) }
         val me = myPosition()
 
-        (st.getSource(S_STATIONS) as? GeoJsonSource)?.setGeoJson(FeatureCollection.fromFeatures(stations.map { s ->
-            point(s.position).apply {
-                addStringProperty("id", "s:${s.call}")
-                addStringProperty("label", MapGlyphs.safe(if (s.approx) "${s.call} ~" else s.call))
-                addStringProperty("color", hex(s.color))
-                addBooleanProperty("approx", s.approx)
-            }
-        }))
-        (st.getSource(S_REPORTS) as? GeoJsonSource)?.setGeoJson(FeatureCollection.fromFeatures(reports.map { r ->
-            point(r.position).apply {
-                addStringProperty("id", "r:${r.id}")
-                val jam = r.report.type == Reports.JAM
-                val tag = if (jam) listOfNotNull("JAM", r.report.values["F"]).joinToString(" ") else r.report.type.tag
-                addStringProperty("label", MapGlyphs.safe(listOfNotNull(tag, r.sender).joinToString(" · ")))
-                addStringProperty("color", reportColor(r.report))
-                addStringProperty("kind", if (jam) "jam" else "report")
-                addNumberProperty("opacity", JamReports.opacity(now - r.timeMs))
-            }
-        }))
-        (st.getSource(S_PATHS) as? GeoJsonSource)?.setGeoJson(FeatureCollection.fromFeatures(
-            if (me == null) emptyList() else stations.map { s ->
-                Feature.fromGeometry(LineString.fromLngLats(greatCircle(me, s.position))).apply {
-                    addStringProperty("color", snrColor(s.snr))
+        (st.getSource(S_STATIONS) as? GeoJsonSource)?.setGeoJson(
+            FeatureCollection.fromFeatures(
+                stations.map { s ->
+                    point(s.position).apply {
+                        addStringProperty("id", "s:${s.call}")
+                        addStringProperty("label", MapGlyphs.safe(if (s.approx) "${s.call} ~" else s.call))
+                        addStringProperty("color", hex(s.color))
+                        addBooleanProperty("approx", s.approx)
+                    }
                 }
-            }
-        ))
-        (st.getSource(S_LINKS) as? GeoJsonSource)?.setGeoJson(FeatureCollection.fromFeatures(links.map { l ->
-            Feature.fromGeometry(LineString.fromLngLats(greatCircle(l.aPos, l.bPos))).apply {
-                addStringProperty("color", l.snr?.let { snrColor(it) } ?: "#9AA4B2")
-                addNumberProperty("opacity", if (l.confirmed) 0.8f else 0.45f)
-                addStringProperty("label", MapGlyphs.safe(l.snr?.let { snrText(it) } ?: ""))
-            }
-        }))
+            )
+        )
+        (st.getSource(S_REPORTS) as? GeoJsonSource)?.setGeoJson(
+            FeatureCollection.fromFeatures(
+                reports.map { r ->
+                    point(r.position).apply {
+                        addStringProperty("id", "r:${r.id}")
+                        val jam = r.report.type == Reports.JAM
+                        val tag = if (jam) listOfNotNull("JAM", r.report.values["F"]).joinToString(" ") else r.report.type.tag
+                        addStringProperty("label", MapGlyphs.safe(listOfNotNull(tag, r.sender).joinToString(" · ")))
+                        addStringProperty("color", reportColor(r.report))
+                        addStringProperty("kind", if (jam) "jam" else "report")
+                        addNumberProperty("opacity", JamReports.opacity(now - r.timeMs))
+                    }
+                }
+            )
+        )
+        (st.getSource(S_PATHS) as? GeoJsonSource)?.setGeoJson(
+            FeatureCollection.fromFeatures(
+                if (me == null) {
+                    emptyList()
+                } else {
+                    stations.map { s ->
+                        Feature.fromGeometry(LineString.fromLngLats(greatCircle(me, s.position))).apply {
+                            addStringProperty("color", snrColor(s.snr))
+                        }
+                    }
+                }
+            )
+        )
+        (st.getSource(S_LINKS) as? GeoJsonSource)?.setGeoJson(
+            FeatureCollection.fromFeatures(
+                links.map { l ->
+                    Feature.fromGeometry(LineString.fromLngLats(greatCircle(l.aPos, l.bPos))).apply {
+                        addStringProperty("color", l.snr?.let { snrColor(it) } ?: "#9AA4B2")
+                        addNumberProperty("opacity", if (l.confirmed) 0.8f else 0.45f)
+                        addStringProperty("label", MapGlyphs.safe(l.snr?.let { snrText(it) } ?: ""))
+                    }
+                }
+            )
+        )
         (st.getSource(S_ME) as? GeoJsonSource)?.setGeoJson(
             FeatureCollection.fromFeatures(listOfNotNull(me?.let { point(it) }))
         )
@@ -314,12 +354,19 @@ class MapFragment : Fragment() {
         val points = buildList {
             myPosition()?.let(::add)
             d?.stations?.filter { it.lastHeardMs >= since && bandOk(it.bands) }?.forEach { add(it.position) }
-            if (showLinks()) d?.links?.filter { it.lastHeardMs >= since && bandOk(it.bands) }?.forEach { add(it.aPos); add(it.bPos) }
+            if (showLinks()) {
+                d?.links?.filter { it.lastHeardMs >= since && bandOk(it.bands) }?.forEach {
+                    add(it.aPos)
+                    add(it.bPos)
+                }
+            }
             d?.reports?.filter { it.timeMs >= since && reportBandOk(d, it.sender) }?.forEach { add(it.position) }
         }
         val update = when {
             points.isEmpty() -> CameraUpdateFactory.newLatLngZoom(LatLng(39.5, -98.35), 3.0)
+
             points.size == 1 -> CameraUpdateFactory.newLatLngZoom(LatLng(points[0].lat, points[0].lon), 7.0)
+
             else -> {
                 val b = LatLngBounds.Builder()
                 points.forEach { b.include(LatLng(it.lat, it.lon)) }
@@ -365,7 +412,15 @@ class MapFragment : Fragment() {
                 badge.text = getString(R.string.map_badge_station)
                 title.text = s.call
                 title.setTextColor(s.color)
-                val heard = ago(s.lastHeardMs).let { if (it == "now") getString(R.string.map_just_now) else getString(R.string.map_ago, it) }
+                val heard = ago(s.lastHeardMs).let {
+                    if (it ==
+                        "now"
+                    ) {
+                        getString(R.string.map_just_now)
+                    } else {
+                        getString(R.string.map_ago, it)
+                    }
+                }
                 val worked = data?.links.orEmpty().filter { it.a == s.call || it.b == s.call }
                     .sortedByDescending { it.lastHeardMs }
                 val workedText = worked.take(4).joinToString("\n") { l ->
@@ -386,6 +441,7 @@ class MapFragment : Fragment() {
                 meta.text = listOfNotNull(gridText, me?.let { rangeText(it, s.position) }).joinToString(" · ")
                 open.isVisible = true
             }
+
             is Selection.ReportPoint -> {
                 val r = sel.r
                 badge.text = r.report.type.tag
@@ -427,8 +483,10 @@ class MapFragment : Fragment() {
 
     /** Points along the great circle from [a] to [b], longitudes unwrapped so the line never jumps the antimeridian. */
     private fun greatCircle(a: LatLon, b: LatLon, steps: Int = 48): List<Point> {
-        val lat1 = Math.toRadians(a.lat); val lon1 = Math.toRadians(a.lon)
-        val lat2 = Math.toRadians(b.lat); val lon2 = Math.toRadians(b.lon)
+        val lat1 = Math.toRadians(a.lat)
+        val lon1 = Math.toRadians(a.lon)
+        val lat2 = Math.toRadians(b.lat)
+        val lon2 = Math.toRadians(b.lon)
         val d = 2 * asin(sqrt(sin((lat2 - lat1) / 2).let { it * it } + cos(lat1) * cos(lat2) * sin((lon2 - lon1) / 2).let { it * it }))
         if (d < 1e-6) return listOf(Point.fromLngLat(a.lon, a.lat), Point.fromLngLat(b.lon, b.lat))
         val out = ArrayList<Point>(steps + 1)
@@ -476,7 +534,7 @@ class MapFragment : Fragment() {
         val pick = View.OnClickListener {
             val present = sortBands(
                 data?.let { d -> d.stations.flatMap { it.bands } + d.links.flatMap { it.bands } }.orEmpty().toSet() +
-                    listOfNotNull(bandFilter),
+                    listOfNotNull(bandFilter)
             )
             val menu = androidx.appcompat.widget.PopupMenu(requireContext(), chip)
             menu.menu.add(0, 0, 0, getString(R.string.map_band_all))
@@ -516,8 +574,11 @@ class MapFragment : Fragment() {
                 "EMERG", "RED" -> "#FF6B6B"
                 else -> "#9AA4B2"
             }
+
             r.type == Reports.POSREP -> "#4FC3F7"
+
             r.type == Reports.JAM -> "#FFB300"
+
             else -> "#FF8A3D" // SPOT, SALUTE
         }
     }
@@ -528,7 +589,10 @@ class MapFragment : Fragment() {
         val freq = r.report.values["F"]
         val cutoff = System.currentTimeMillis() - 12 * HOUR
         val others = data?.reports.orEmpty()
-            .filter { it.id != r.id && it.report.type == Reports.JAM && it.timeMs >= cutoff && JamReports.sameFrequency(it.report.values["F"], freq) }
+            .filter {
+                it.id != r.id && it.report.type == Reports.JAM && it.timeMs >= cutoff &&
+                    JamReports.sameFrequency(it.report.values["F"], freq)
+            }
             .mapNotNull { it.sender }.filter { it != r.sender }.distinct()
         return if (others.isEmpty()) "" else "\n" + getString(R.string.map_jam_others, others.joinToString(", "))
     }
@@ -539,17 +603,46 @@ class MapFragment : Fragment() {
         val bmp = createBitmap(size, size)
         val c = Canvas(bmp)
         val s = size.toFloat()
-        val tri = Path().apply { moveTo(s / 2, s * 0.06f); lineTo(s * 0.96f, s * 0.9f); lineTo(s * 0.04f, s * 0.9f); close() }
-        c.drawPath(tri, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFB300.toInt(); style = Paint.Style.FILL })
-        c.drawPath(tri, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF0A0D11.toInt(); style = Paint.Style.STROKE; strokeWidth = s * 0.07f; strokeJoin = Paint.Join.ROUND })
-        val zig = Path().apply {
-            moveTo(s * 0.27f, s * 0.68f); lineTo(s * 0.39f, s * 0.5f); lineTo(s * 0.5f, s * 0.68f)
-            lineTo(s * 0.61f, s * 0.5f); lineTo(s * 0.73f, s * 0.68f)
+        val tri = Path().apply {
+            moveTo(s / 2, s * 0.06f)
+            lineTo(s * 0.96f, s * 0.9f)
+            lineTo(s * 0.04f, s * 0.9f)
+            close()
         }
-        c.drawPath(zig, Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0xFF0A0D11.toInt(); style = Paint.Style.STROKE; strokeWidth = s * 0.08f
-            strokeJoin = Paint.Join.ROUND; strokeCap = Paint.Cap.ROUND
-        })
+        c.drawPath(
+            tri,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = 0xFFFFB300.toInt()
+                style = Paint.Style.FILL
+            }
+        )
+        c.drawPath(
+            tri,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = 0xFF0A0D11.toInt()
+                style = Paint.Style.STROKE
+                strokeWidth = s * 0.07f
+                strokeJoin =
+                    Paint.Join.ROUND
+            }
+        )
+        val zig = Path().apply {
+            moveTo(s * 0.27f, s * 0.68f)
+            lineTo(s * 0.39f, s * 0.5f)
+            lineTo(s * 0.5f, s * 0.68f)
+            lineTo(s * 0.61f, s * 0.5f)
+            lineTo(s * 0.73f, s * 0.68f)
+        }
+        c.drawPath(
+            zig,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = 0xFF0A0D11.toInt()
+                style = Paint.Style.STROKE
+                strokeWidth = s * 0.08f
+                strokeJoin = Paint.Join.ROUND
+                strokeCap = Paint.Cap.ROUND
+            }
+        )
         return bmp
     }
 
@@ -557,12 +650,31 @@ class MapFragment : Fragment() {
 
     // ------------------------------------------------------------- lifecycle
 
-    override fun onStart() { super.onStart(); mapView?.onStart() }
-    override fun onResume() { super.onResume(); mapView?.onResume(); render() }
-    override fun onPause() { mapView?.onPause(); super.onPause() }
-    override fun onStop() { mapView?.onStop(); super.onStop() }
-    override fun onLowMemory() { super.onLowMemory(); mapView?.onLowMemory() }
-    override fun onSaveInstanceState(outState: Bundle) { super.onSaveInstanceState(outState); mapView?.onSaveInstanceState(outState) }
+    override fun onStart() {
+        super.onStart()
+        mapView?.onStart()
+    }
+    override fun onResume() {
+        super.onResume()
+        mapView?.onResume()
+        render()
+    }
+    override fun onPause() {
+        mapView?.onPause()
+        super.onPause()
+    }
+    override fun onStop() {
+        mapView?.onStop()
+        super.onStop()
+    }
+    override fun onLowMemory() {
+        super.onLowMemory()
+        mapView?.onLowMemory()
+    }
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        mapView?.onSaveInstanceState(outState)
+    }
 
     override fun onDestroyView() {
         mapView?.onDestroy()

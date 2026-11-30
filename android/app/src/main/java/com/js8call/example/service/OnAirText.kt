@@ -83,7 +83,11 @@ object OnAirText {
         if (utc < 0 || h > 23 || m > 59 || s > 59) return Math.floorDiv(nowMs, 1000L)
         var candidate = Math.floorDiv(nowMs, DAY_MS) * DAY_MS + (h * 3600L + m * 60L + s) * 1000L
         val diff = candidate - nowMs
-        if (diff > DAY_MS / 2) candidate -= DAY_MS else if (diff < -DAY_MS / 2) candidate += DAY_MS
+        if (diff > DAY_MS / 2) {
+            candidate -= DAY_MS
+        } else if (diff < -DAY_MS / 2) {
+            candidate += DAY_MS
+        }
         return Math.floorDiv(candidate, 1000L)
     }
 

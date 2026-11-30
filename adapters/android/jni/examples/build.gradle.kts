@@ -11,7 +11,7 @@ android {
 
     defaultConfig {
         applicationId = "com.js8call.example"
-        minSdk = 26  // Android 8.0 (required for Oboe)
+        minSdk = 26 // Android 8.0 (required for Oboe)
         targetSdk = 34
         versionCode = 1
         versionName = "1.0"
@@ -35,7 +35,7 @@ android {
     // Configure CMake for native library
     externalNativeBuild {
         cmake {
-            path = file("../../CMakeLists.txt")  // Path to adapter CMakeLists.txt
+            path = file("../../CMakeLists.txt") // Path to adapter CMakeLists.txt
             version = "3.22.1"
         }
     }

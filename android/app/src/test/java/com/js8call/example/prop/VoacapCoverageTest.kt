@@ -7,8 +7,18 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class VoacapCoverageTest {
-    private fun grid(lat0: Double, dLat: Double, rows: Int, lon0: Double, dLon: Double, cols: Int, value: Int) =
-        Voacap.AreaGrid(lat0, dLat, rows, lon0, dLon, cols, Band.entries.size, ByteArray(rows * cols * Band.entries.size) { value.toByte() })
+    private fun grid(lat0: Double, dLat: Double, rows: Int, lon0: Double, dLon: Double, cols: Int, value: Int) = Voacap.AreaGrid(
+        lat0,
+        dLat,
+        rows,
+        lon0,
+        dLon,
+        cols,
+        Band.entries.size,
+        ByteArray(rows * cols * Band.entries.size) {
+            value.toByte()
+        }
+    )
 
     @Test fun nearGridWinsInsideItsBox() {
         val me = LatLon(35.8, -78.6)

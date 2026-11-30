@@ -25,14 +25,17 @@ class PttLedgerTest {
 
     @Test fun aKeyAfterTheReleaseCountsAgain() {
         val l = PttLedger()
-        l.keySent(); l.releaseConfirmed(); l.keySent()
+        l.keySent()
+        l.releaseConfirmed()
+        l.keySent()
         assertTrue(l.keyedSinceRelease())
     }
 
     @Test fun aFailedReleaseLeavesItKeyed() {
         // Only confirmed releases are recorded; a key whose release never took stays keyed.
         val l = PttLedger()
-        l.keySent(); l.keySent()
+        l.keySent()
+        l.keySent()
         assertTrue(l.keyedSinceRelease())
     }
 }

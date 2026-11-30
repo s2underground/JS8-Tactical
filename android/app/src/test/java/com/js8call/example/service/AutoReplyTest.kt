@@ -1,5 +1,6 @@
 package com.js8call.example.service
 
+import java.util.Locale
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -7,7 +8,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import java.util.Locale
 
 class AutoReplyTest {
     private val me = AutoReply.Station(
@@ -15,7 +15,7 @@ class AutoReplyTest {
         info = "FT-891 20W EFHW",
         status = "QRV",
         grid = "fn42",
-        lastTx = "W2XYZ: K1ABC MSG HELLO  ",
+        lastTx = "W2XYZ: K1ABC MSG HELLO  "
     )
     private val heard = AutoReply.Heard { exclude -> listOf("K1ABC", "N3QRS", "W2XYZ", "KD9ABC").filterNot { it in exclude } }
     private val nobody = AutoReply.Heard { emptyList() }
@@ -23,8 +23,14 @@ class AutoReplyTest {
     private fun q(text: String) = RelayProtocol.parseDirectedCommand(text)!!
 
     private lateinit var saved: Locale
-    @Before fun save() { saved = Locale.getDefault() }
-    @After fun restore() { Locale.setDefault(saved) }
+
+    @Before fun save() {
+        saved = Locale.getDefault()
+    }
+
+    @After fun restore() {
+        Locale.setDefault(saved)
+    }
 
     // --- SNR text
 

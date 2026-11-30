@@ -24,13 +24,19 @@ class OwnSignalProbe(
      * below 200 Hz) change level when keying up, which says nothing about where we sent.
      */
     private val searchFromHz: Float = 200f,
-    private val searchToHz: Float = 3_000f,
+    private val searchToHz: Float = 3_000f
 ) {
     /** A stretch that got louder while we sent. */
     data class Peak(val hz: Float, val riseDb: Float)
 
     /** [peaks]: up to three, loudest first; [heardHz]/[riseDb] are the loudest. */
-    data class Reading(val heardHz: Float, val sentHz: Float, val riseDb: Float, val riseAtSentDb: Float, val peaks: List<Peak> = emptyList())
+    data class Reading(
+        val heardHz: Float,
+        val sentHz: Float,
+        val riseDb: Float,
+        val riseAtSentDb: Float,
+        val peaks: List<Peak> = emptyList()
+    )
 
     private var baseline: FloatArray? = null
     private var txSum: FloatArray? = null
@@ -63,7 +69,10 @@ class OwnSignalProbe(
                 skipped = 0
             }
             // Skip the first second or so: PTT and audio take a moment to come up.
-            if (skipped < SKIP_FRAMES) { skipped++; return finished }
+            if (skipped < SKIP_FRAMES) {
+                skipped++
+                return finished
+            }
             val sum = txSum ?: FloatArray(n).also { txSum = it }
             for (i in 0 until n) sum[i] += db[i]
             txFrames++

@@ -17,7 +17,10 @@ class RadioGateTest {
     fun waitsUntilTheRadioStopsSending() {
         var clock = 0L
         var polls = 0
-        val ok = RadioGate.awaitQuiet(isSending = { polls < 4 }, now = { clock }, sleep = { clock += it; polls++ })
+        val ok = RadioGate.awaitQuiet(isSending = { polls < 4 }, now = { clock }, sleep = {
+            clock += it
+            polls++
+        })
         assertTrue(ok)
         assertEquals(4, polls)
     }

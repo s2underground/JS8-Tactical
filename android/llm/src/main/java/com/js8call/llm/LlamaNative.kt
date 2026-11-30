@@ -12,10 +12,22 @@ internal object LlamaNative {
     }
 
     @JvmStatic external fun nativeLoadFd(fd: Int, nCtx: Int, nThreads: Int): Long
+
     @JvmStatic external fun nativeLoadMs(handle: Long): Double
-    @JvmStatic external fun nativeGenerate(handle: Long, system: String, user: String, maxTokens: Int, temperature: Float, listener: TokenSink?): String
+
+    @JvmStatic external fun nativeGenerate(
+        handle: Long,
+        system: String,
+        user: String,
+        maxTokens: Int,
+        temperature: Float,
+        listener: TokenSink?
+    ): String
+
     @JvmStatic external fun nativeStats(handle: Long): LongArray
+
     @JvmStatic external fun nativeError(handle: Long): String
+
     @JvmStatic external fun nativeFree(handle: Long)
 
     /** What the native generator calls with each piece (looked up by name: onToken). */

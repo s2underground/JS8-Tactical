@@ -1753,16 +1753,6 @@
 
 
 
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `SharedPreferences.edit` instead?"
-        errorLine1="        if (target == &quot;map&quot;) androidx.preference.PreferenceManager.getDefaultSharedPreferences(f.requireContext()).edit()"
-        errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/js8call/example/ui/library/AppLinks.kt"
-            line="32"
-            column="30"/>
-    </issue>
 
     <issue
         id="UseKtx"

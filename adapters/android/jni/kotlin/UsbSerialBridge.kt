@@ -77,18 +77,9 @@ class UsbSerialBridge(private val context: Context) {
         nativeUnregister()
     }
 
-    fun getActivePortIndex(): Int? {
-        return withReadLock { activePortIndex }
-    }
+    fun getActivePortIndex(): Int? = withReadLock { activePortIndex }
 
-    fun open(
-        deviceId: Int,
-        portIndex: Int,
-        baudRate: Int,
-        dataBits: Int,
-        stopBits: Int,
-        parity: Int
-    ): Boolean {
+    fun open(deviceId: Int, portIndex: Int, baudRate: Int, dataBits: Int, stopBits: Int, parity: Int): Boolean {
         return withWriteLock {
             if (closedForGood) {
                 Log.i(TAG, "USB serial open refused: bridge closed")
@@ -101,7 +92,8 @@ class UsbSerialBridge(private val context: Context) {
                 activeBaudRate == baudRate &&
                 activeDataBits == dataBits &&
                 activeStopBits == stopBits &&
-                activeParity == parity) {
+                activeParity == parity
+            ) {
                 Log.i(TAG, "USB serial already open deviceId=$deviceId port=$portIndex")
                 return@withWriteLock true
             }

@@ -36,7 +36,7 @@ data class Held(
     /** The report it was posted from. */
     val reportId: String? = null,
     /** Who handed it to us, when that wasn't the author. */
-    val via: String? = null,
+    val via: String? = null
 ) {
     enum class Kind { RELAY, POSTED }
 
@@ -52,9 +52,11 @@ data class Held(
         const val GROUP_FLOOR_MS = 48 * 3600_000L
 
         private const val DAY_MS = 24 * 3600_000L
+
         /** A message held for one station is kept 30 days, or 7 days once that station has had it. */
         const val RELAY_KEEP_MS = 30 * DAY_MS
         const val RELAY_KEEP_DELIVERED_MS = 7 * DAY_MS
+
         /**
          * Most messages held for other stations at once. Anyone can ask us to hold one (MSG TO:),
          * so without a ceiling the list, and the file rewritten on every change, could grow
@@ -151,8 +153,11 @@ object HeldLogic {
 
     /** " MSG ID n" to add to a heartbeat ACK for [who], when something is waiting (empty if not). */
     fun heartbeatExtra(all: List<Held>, who: String, hbTo: String, now: Long): String {
-        val h = nextFor(all, who, now) ?: if (hbTo.startsWith("@") && !hbTo.equals("@HB", true) && !hbTo.equals("@ALLCALL", true))
-            nextForGroup(all, hbTo, who, now) else null
+        val h = nextFor(all, who, now) ?: if (hbTo.startsWith("@") && !hbTo.equals("@HB", true) && !hbTo.equals("@ALLCALL", true)) {
+            nextForGroup(all, hbTo, who, now)
+        } else {
+            null
+        }
         return if (h != null) " MSG ID ${h.id}" else ""
     }
 }

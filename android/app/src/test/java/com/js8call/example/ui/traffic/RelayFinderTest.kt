@@ -13,20 +13,27 @@ class RelayFinderTest {
     private fun st(call: String, weHear: Int? = null, weMin: Long? = null, heardUs: Int? = null, usMin: Long? = null) =
         call to RelayFinder.Station(call, weHear, weMin?.let { now - it * min }, heardUs, usMin?.let { now - it * min })
 
-    private fun link(a: String, b: String, agoMin: Long, snr: Int? = null, reporter: String? = null, both: Boolean = false, hearing: Boolean = false) =
-        RelayFinder.Link(minOf(a, b), maxOf(a, b), now - agoMin * min, snr, reporter, both, hearing)
+    private fun link(
+        a: String,
+        b: String,
+        agoMin: Long,
+        snr: Int? = null,
+        reporter: String? = null,
+        both: Boolean = false,
+        hearing: Boolean = false
+    ) = RelayFinder.Link(minOf(a, b), maxOf(a, b), now - agoMin * min, snr, reporter, both, hearing)
 
     @Test
     fun ranksRelaysByTheirWeakerLeg() {
         val stations = mapOf(
             st("W4QRP", heardUs = -8, usMin = 5),
             st("KD8ABC", weHear = -3, weMin = 2),
-            st("N0DEF", weHear = -20, weMin = 200),
+            st("N0DEF", weHear = -20, weMin = 200)
         )
         val links = listOf(
             link("W4QRP", "W9NWS", 10, snr = -11, reporter = "W4QRP"),
             link("KD8ABC", "W9NWS", 3, both = true),
-            link("N0DEF", "W9NWS", 30, snr = -2, reporter = "N0DEF"),
+            link("N0DEF", "W9NWS", 30, snr = -2, reporter = "N0DEF")
         )
         val plan = RelayFinder.plan("W9NWS", stations, links, now)
         assertEquals(listOf("W4QRP", "KD8ABC", "N0DEF"), plan.options.map { it.relay })
@@ -40,7 +47,7 @@ class RelayFinderTest {
         val stations = mapOf(st("W4QRP", heardUs = -8, usMin = 5))
         val links = listOf(
             link("W4QRP", "W9NWS", 7 * 60, snr = -5), // older than 6 h
-            link("AB1CD", "W9NWS", 5, snr = -5),       // AB1CD: no path from us
+            link("AB1CD", "W9NWS", 5, snr = -5) // AB1CD: no path from us
         )
         assertTrue(RelayFinder.plan("W9NWS", stations, links, now).options.isEmpty())
     }

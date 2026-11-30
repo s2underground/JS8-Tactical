@@ -42,7 +42,7 @@ internal fun ago(ms: Long, now: Long = System.currentTimeMillis()): String {
 /** Groups, "All traffic" and stations in the left column. */
 class StationAdapter(
     private val onLongClick: (TrafficViewModel.StationRow) -> Boolean = { false },
-    private val onClick: (TrafficViewModel.StationRow) -> Unit,
+    private val onClick: (TrafficViewModel.StationRow) -> Unit
 ) : ListAdapter<TrafficViewModel.StationRow, StationAdapter.Holder>(Diff) {
 
     class Holder(view: View) : RecyclerView.ViewHolder(view) {
@@ -87,7 +87,7 @@ class ThreadAdapter(
     private val showSender: () -> Boolean,
     private val onRequestResend: (sender: String) -> Unit,
     private val onShowRaw: (TrafficViewModel.ThreadItem.Incoming) -> Unit,
-    private val onOutgoing: (TrafficViewModel.ThreadItem.Outgoing) -> Unit = {},
+    private val onOutgoing: (TrafficViewModel.ThreadItem.Outgoing) -> Unit = {}
 ) : ListAdapter<TrafficViewModel.ThreadItem, RecyclerView.ViewHolder>(Diff) {
 
     /** A message brought into view from the Digest, outlined until the screen clears it. */
@@ -96,7 +96,11 @@ class ThreadAdapter(
             val old = field
             field = value
             currentList.forEachIndexed { i, item ->
-                if (item is TrafficViewModel.ThreadItem.Incoming && (item.message.id == old || item.message.id == value)) notifyItemChanged(i)
+                if (item is TrafficViewModel.ThreadItem.Incoming &&
+                    (item.message.id == old || item.message.id == value)
+                ) {
+                    notifyItemChanged(i)
+                }
             }
         }
 
@@ -121,13 +125,15 @@ class ThreadAdapter(
         val card: View = view.findViewById(R.id.out_card)
     }
 
-    override fun getItemViewType(position: Int) =
-        if (getItem(position) is TrafficViewModel.ThreadItem.Incoming) IN else OUT
+    override fun getItemViewType(position: Int) = if (getItem(position) is TrafficViewModel.ThreadItem.Incoming) IN else OUT
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val inflater = LayoutInflater.from(parent.context)
-        return if (viewType == IN) InHolder(inflater.inflate(R.layout.item_thread_incoming, parent, false))
-        else OutHolder(inflater.inflate(R.layout.item_thread_outgoing, parent, false))
+        return if (viewType == IN) {
+            InHolder(inflater.inflate(R.layout.item_thread_incoming, parent, false))
+        } else {
+            OutHolder(inflater.inflate(R.layout.item_thread_outgoing, parent, false))
+        }
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
@@ -168,11 +174,14 @@ class ThreadAdapter(
                 h.status.setTextColor(ContextCompat.getColor(ctx, R.color.tac_good_text))
                 h.status.setBackgroundResource(R.drawable.bg_chip_good)
             }
+
             else -> {
                 h.status.text = when {
                     m.missingFrames > 0 && !m.tailMissing && !m.headMissing ->
                         ctx.resources.getQuantityString(R.plurals.traffic_frames_missing, m.missingFrames, m.missingFrames)
+
                     m.headMissing -> ctx.getString(R.string.traffic_start_missing)
+
                     else -> ctx.getString(R.string.traffic_end_missing)
                 }
                 h.status.setTextColor(ContextCompat.getColor(ctx, R.color.tac_warn_text))
@@ -190,25 +199,33 @@ class ThreadAdapter(
         h.body.isVisible = !asFields
         if (asFields) bindReportFields(h.reportFields, report)
         val snr = m.bestSnr?.let { " · $it dB" } ?: ""
-        h.meta.text = if (m.copies > 1)
+        h.meta.text = if (m.copies > 1) {
             ctx.getString(R.string.traffic_meta_multi, zuluTime(m.firstHeardMs), zuluTime(m.lastHeardMs), m.laneHz.toInt(), snr)
-        else ctx.getString(R.string.traffic_meta_single, m.laneHz.toInt(), snr)
+        } else {
+            ctx.getString(R.string.traffic_meta_single, m.laneHz.toInt(), snr)
+        }
         h.itemView.setBackgroundResource(
             when {
                 m.id == highlightId -> R.drawable.bg_card_focus
                 m.isComplete -> R.drawable.bg_card
                 else -> R.drawable.bg_card_warn
-            },
+            }
         )
         h.actions.isVisible = !m.isComplete && sender != null
         h.resend.setOnClickListener { sender?.let(onRequestResend) }
-        h.itemView.setOnLongClickListener { onShowRaw(item); true }
+        h.itemView.setOnLongClickListener {
+            onShowRaw(item)
+            true
+        }
     }
 
     private fun bindOut(h: OutHolder, item: TrafficViewModel.ThreadItem.Outgoing) {
         val ctx = h.itemView.context
         h.card.setOnClickListener { onOutgoing(item) }
-        h.card.setOnLongClickListener { onOutgoing(item); true }
+        h.card.setOnLongClickListener {
+            onOutgoing(item)
+            true
+        }
         h.to.text = if (item.to != null) ctx.getString(R.string.traffic_you_to, item.to) else ctx.getString(R.string.traffic_you)
         h.time.text = zuluTime(item.sentMs)
         h.body.text = item.text
@@ -224,22 +241,33 @@ class ThreadAdapter(
                 orientation = android.widget.LinearLayout.VERTICAL
                 setPadding(0, (4 * dp).toInt(), (16 * dp).toInt(), (6 * dp).toInt())
             }
-            cell.addView(TextView(ctx).apply {
-                text = field.label.uppercase()
-                textSize = 11.5f
-                setTypeface(typeface, Typeface.BOLD)
-                setTextColor(ContextCompat.getColor(ctx, R.color.tac_text_dim))
-            })
-            cell.addView(TextView(ctx).apply {
-                text = value
-                textSize = 15f
-                setTextColor(ContextCompat.getColor(ctx, R.color.tac_text))
-                if (field.kind == Reports.Kind.LOCATION || field.kind == Reports.Kind.TIME || field.kind == Reports.Kind.FREQUENCY) typeface = Typeface.MONOSPACE
-            })
-            grid.addView(cell, android.widget.GridLayout.LayoutParams(
-                android.widget.GridLayout.spec(android.widget.GridLayout.UNDEFINED),
-                android.widget.GridLayout.spec(android.widget.GridLayout.UNDEFINED, 1f),
-            ).apply { width = 0 })
+            cell.addView(
+                TextView(ctx).apply {
+                    text = field.label.uppercase()
+                    textSize = 11.5f
+                    setTypeface(typeface, Typeface.BOLD)
+                    setTextColor(ContextCompat.getColor(ctx, R.color.tac_text_dim))
+                }
+            )
+            cell.addView(
+                TextView(ctx).apply {
+                    text = value
+                    textSize = 15f
+                    setTextColor(ContextCompat.getColor(ctx, R.color.tac_text))
+                    if (field.kind == Reports.Kind.LOCATION || field.kind == Reports.Kind.TIME ||
+                        field.kind == Reports.Kind.FREQUENCY
+                    ) {
+                        typeface = Typeface.MONOSPACE
+                    }
+                }
+            )
+            grid.addView(
+                cell,
+                android.widget.GridLayout.LayoutParams(
+                    android.widget.GridLayout.spec(android.widget.GridLayout.UNDEFINED),
+                    android.widget.GridLayout.spec(android.widget.GridLayout.UNDEFINED, 1f)
+                ).apply { width = 0 }
+            )
         }
     }
 
@@ -250,6 +278,7 @@ class ThreadAdapter(
         segments.forEachIndexed { i, seg ->
             when (seg) {
                 is RollupEngine.Segment.Text -> sb.append(if (i == 0) seg.text.trimStart() else seg.text)
+
                 is RollupEngine.Segment.Gap -> {
                     val label = when (val n = seg.count) {
                         null -> ctx.getString(R.string.traffic_gap_unknown)
@@ -275,6 +304,7 @@ class ThreadAdapter(
             a is TrafficViewModel.ThreadItem.Outgoing && b is TrafficViewModel.ThreadItem.Outgoing -> a.sentMs == b.sentMs
             else -> false
         }
+
         // Rolled messages are mutable (copies merge in), so always rebind.
         override fun areContentsTheSame(a: TrafficViewModel.ThreadItem, b: TrafficViewModel.ThreadItem) = false
     }

@@ -62,13 +62,8 @@ class MonitorFragment : Fragment() {
     // state update apart from a tap.
     private var applyingSwitchState = false
 
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return inflater.inflate(R.layout.fragment_monitor, container, false)
-    }
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? =
+        inflater.inflate(R.layout.fragment_monitor, container, false)
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -188,11 +183,15 @@ class MonitorFragment : Fragment() {
         // Transmitting and Error are both red, so an error changes the mark
         // itself rather than relying on a shade the eye has to measure.
         stateDot.setImageResource(
-            if (engineState == EngineState.ERROR) R.drawable.ic_error_outline
-            else R.drawable.status_dot
+            if (engineState == EngineState.ERROR) {
+                R.drawable.ic_error_outline
+            } else {
+                R.drawable.status_dot
+            }
         )
         ImageViewCompat.setImageTintList(
-            stateDot, ColorStateList.valueOf(ContextCompat.getColor(requireContext(), colorRes))
+            stateDot,
+            ColorStateList.valueOf(ContextCompat.getColor(requireContext(), colorRes))
         )
     }
 
@@ -205,11 +204,15 @@ class MonitorFragment : Fragment() {
         val connected = viewModel.rigConnected.value == true
         val (colorRes, descRes) = when {
             !rigEnabled -> 0 to 0
+
             connected -> R.color.snr_excellent to R.string.monitor_rig_connected
+
             engineState == EngineState.STARTING -> R.color.tx_button_queued to R.string.monitor_rig_connecting
+
             // An error counts as an attempt: a failed start is usually the rig failing to connect
             engineState == EngineState.RUNNING || engineState == EngineState.ERROR ->
                 R.color.message_failed to R.string.monitor_rig_disconnected
+
             else -> R.color.message_pending to R.string.monitor_rig_disconnected
         }
         // Reached at the spectrum rate through renderState; skip unchanged paints
@@ -251,22 +254,27 @@ class MonitorFragment : Fragment() {
                     showAudioDeviceDialog()
                     true
                 }
+
                 R.id.action_time_sync -> {
                     armTimeSync()
                     true
                 }
+
                 R.id.action_time_sync_gps -> {
                     GpsTimeSyncDialog.show(childFragmentManager)
                     true
                 }
+
                 R.id.action_time_drift_adjust -> {
                     showTimeDriftDialog()
                     true
                 }
+
                 R.id.action_time_drift_reset -> {
                     resetTimeDrift()
                     true
                 }
+
                 else -> false
             }
         }
@@ -329,7 +337,9 @@ class MonitorFragment : Fragment() {
                 val value = input.text?.toString()?.toLongOrNull()
                 if (value == null || value < -DRIFT_LIMIT_MS || value > DRIFT_LIMIT_MS) {
                     inputLayout.error = getString(
-                        R.string.monitor_time_drift_range, -DRIFT_LIMIT_MS.toInt(), DRIFT_LIMIT_MS.toInt()
+                        R.string.monitor_time_drift_range,
+                        -DRIFT_LIMIT_MS.toInt(),
+                        DRIFT_LIMIT_MS.toInt()
                     )
                     return@setOnClickListener
                 }
@@ -370,8 +380,10 @@ class MonitorFragment : Fragment() {
             action = JS8EngineService.ACTION_START
             val device = AudioDevices.selected(requireContext())
             putExtra(JS8EngineService.EXTRA_AUDIO_DEVICE_ID, device.id)
-            android.util.Log.d("MonitorFragment",
-                "Starting with device: ${device.name} (ID: ${device.id})")
+            android.util.Log.d(
+                "MonitorFragment",
+                "Starting with device: ${device.name} (ID: ${device.id})"
+            )
         }
         ContextCompat.startForegroundService(requireContext(), intent)
     }
@@ -387,12 +399,10 @@ class MonitorFragment : Fragment() {
         requireContext().startService(intent)
     }
 
-    private fun hasAudioPermission(): Boolean {
-        return ContextCompat.checkSelfPermission(
-            requireContext(),
-            Manifest.permission.RECORD_AUDIO
-        ) == PackageManager.PERMISSION_GRANTED
-    }
+    private fun hasAudioPermission(): Boolean = ContextCompat.checkSelfPermission(
+        requireContext(),
+        Manifest.permission.RECORD_AUDIO
+    ) == PackageManager.PERMISSION_GRANTED
 
     /** Registered with the fragment (before it starts), as the Activity Result API requires. */
     private val audioPermissionRequest =
@@ -441,8 +451,10 @@ class MonitorFragment : Fragment() {
             "mixed" -> setOf("60m", "40m", "30m", "20m", "17m", "15m")
             else -> setOf("80m", "60m", "40m", "30m", "20m")
         }
-        val presetPairs = (baseEntries.indices.map { baseEntries[it] to baseValues[it] } +
-            RadioControls.GHOSTNET.map { it.label to it.hz.toString() })
+        val presetPairs = (
+            baseEntries.indices.map { baseEntries[it] to baseValues[it] } +
+                RadioControls.GHOSTNET.map { it.label to it.hz.toString() }
+            )
             .filter { rigType != "qmx_serial" || qmxBands.any { band -> it.first.removePrefix("GhostNet ").startsWith(band) } }
         val entries = presetPairs.map { it.first }.toMutableList()
         val values = presetPairs.map { it.second }.toMutableList()
@@ -500,9 +512,7 @@ class MonitorFragment : Fragment() {
     }
 
     /** "20m - 14.078 MHz" is too wide for the strip, so show it as "20m · 14.078". */
-    private fun shortFrequencyLabel(entry: String): String {
-        return entry.removeSuffix(" MHz").replace(" - ", " · ")
-    }
+    private fun shortFrequencyLabel(entry: String): String = entry.removeSuffix(" MHz").replace(" - ", " · ")
 
     private fun showFrequencyDialog() {
         MaterialAlertDialogBuilder(requireContext())
@@ -555,10 +565,16 @@ class MonitorFragment : Fragment() {
             }
             applyFrequency(closestIndex)
 
-            android.util.Log.i("MonitorFragment", "Set frequency to ${frequencyEntries[closestIndex]} based on radio frequency $frequencyHz Hz")
+            android.util.Log.i(
+                "MonitorFragment",
+                "Set frequency to ${frequencyEntries[closestIndex]} based on radio frequency $frequencyHz Hz"
+            )
             Snackbar.make(requireView(), "Radio tuned to ${frequencyEntries[closestIndex]}", Snackbar.LENGTH_SHORT).show()
         } else {
-            android.util.Log.d("MonitorFragment", "Radio frequency $frequencyHz Hz doesn't match any preset (closest: ${frequencyValues[closestIndex]} Hz, diff: $closestDiff Hz)")
+            android.util.Log.d(
+                "MonitorFragment",
+                "Radio frequency $frequencyHz Hz doesn't match any preset (closest: ${frequencyValues[closestIndex]} Hz, diff: $closestDiff Hz)"
+            )
         }
     }
 

@@ -1,8 +1,8 @@
 package com.js8call.example
 
+import java.io.File
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
 
 /**
  * Android's java.util.regex is ICU, not the JDK's engine, and a few patterns that the JVM (and

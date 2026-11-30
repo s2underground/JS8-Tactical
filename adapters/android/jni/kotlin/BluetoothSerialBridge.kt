@@ -46,13 +46,11 @@ class BluetoothSerialBridge(private val context: Context) {
     private var activeDataBits: Int? = null
     private var activeStopBits: Int? = null
     private var activeParity: Int? = null
+
     @Volatile private var lastError: String? = null
     private var closedForGood = false
 
-    private data class SocketAttempt(
-        val label: String,
-        val create: () -> BluetoothSocket?
-    )
+    private data class SocketAttempt(val label: String, val create: () -> BluetoothSocket?)
 
     private inline fun <T> withReadLock(action: () -> T): T {
         val readLock = lock.readLock()
@@ -96,14 +94,7 @@ class BluetoothSerialBridge(private val context: Context) {
         nativeUnregister()
     }
 
-    fun open(
-        addressNoColons: String,
-        portIndex: Int,
-        baudRate: Int,
-        dataBits: Int,
-        stopBits: Int,
-        parity: Int
-    ): Boolean {
+    fun open(addressNoColons: String, portIndex: Int, baudRate: Int, dataBits: Int, stopBits: Int, parity: Int): Boolean {
         return withWriteLock {
             lastError = null
             if (closedForGood) {
@@ -129,7 +120,8 @@ class BluetoothSerialBridge(private val context: Context) {
                 activeBaudRate == baudRate &&
                 activeDataBits == dataBits &&
                 activeStopBits == stopBits &&
-                activeParity == parity) {
+                activeParity == parity
+            ) {
                 Log.i(TAG, "Bluetooth serial already open addr=$normalized port=$portIndex")
                 return@withWriteLock true
             }
@@ -271,17 +263,11 @@ class BluetoothSerialBridge(private val context: Context) {
         }
     }
 
-    fun setRts(enabled: Boolean): Boolean {
-        return true
-    }
+    fun setRts(enabled: Boolean): Boolean = true
 
-    fun setDtr(enabled: Boolean): Boolean {
-        return true
-    }
+    fun setDtr(enabled: Boolean): Boolean = true
 
-    fun purge(): Boolean {
-        return true
-    }
+    fun purge(): Boolean = true
 
     fun close() {
         withWriteLock {
@@ -297,9 +283,7 @@ class BluetoothSerialBridge(private val context: Context) {
         }
     }
 
-    fun getLastError(): String? {
-        return lastError
-    }
+    fun getLastError(): String? = lastError
 
     private fun closeLocked() {
         try {
@@ -325,20 +309,20 @@ class BluetoothSerialBridge(private val context: Context) {
         activeParity = null
     }
 
-    private fun buildSocketAttempts(
-        device: BluetoothDevice,
-        portIndex: Int,
-        serviceUuids: List<UUID>
-    ): List<SocketAttempt> {
+    private fun buildSocketAttempts(device: BluetoothDevice, portIndex: Int, serviceUuids: List<UUID>): List<SocketAttempt> {
         val attempts = ArrayList<SocketAttempt>()
         attempts.addAll(buildUuidAttempts(device, portIndex, serviceUuids))
         if (serviceUuids.none { it == SPP_UUID }) {
-            attempts.add(SocketAttempt("spp-secure") {
-                device.createRfcommSocketToServiceRecord(SPP_UUID)
-            })
-            attempts.add(SocketAttempt("spp-insecure") {
-                device.createInsecureRfcommSocketToServiceRecord(SPP_UUID)
-            })
+            attempts.add(
+                SocketAttempt("spp-secure") {
+                    device.createRfcommSocketToServiceRecord(SPP_UUID)
+                }
+            )
+            attempts.add(
+                SocketAttempt("spp-insecure") {
+                    device.createInsecureRfcommSocketToServiceRecord(SPP_UUID)
+                }
+            )
         }
 
         val channels = ArrayList<Int>()
@@ -351,22 +335,22 @@ class BluetoothSerialBridge(private val context: Context) {
             channels.addAll(listOf(1, 2, 3))
         }
         for (channel in channels.distinct()) {
-            attempts.add(SocketAttempt("rfcomm-$channel") {
-                createRfcommSocket(device, channel, insecure = false)
-            })
-            attempts.add(SocketAttempt("rfcomm-insecure-$channel") {
-                createRfcommSocket(device, channel, insecure = true)
-            })
+            attempts.add(
+                SocketAttempt("rfcomm-$channel") {
+                    createRfcommSocket(device, channel, insecure = false)
+                }
+            )
+            attempts.add(
+                SocketAttempt("rfcomm-insecure-$channel") {
+                    createRfcommSocket(device, channel, insecure = true)
+                }
+            )
         }
 
         return attempts
     }
 
-    private fun buildUuidAttempts(
-        device: BluetoothDevice,
-        portIndex: Int,
-        serviceUuids: List<UUID>
-    ): List<SocketAttempt> {
+    private fun buildUuidAttempts(device: BluetoothDevice, portIndex: Int, serviceUuids: List<UUID>): List<SocketAttempt> {
         if (serviceUuids.isEmpty()) return emptyList()
         val ordered = ArrayList<UUID>()
         if (portIndex in serviceUuids.indices) {
@@ -382,35 +366,29 @@ class BluetoothSerialBridge(private val context: Context) {
             if (!seen.add(uuid)) continue
             val idx = serviceUuids.indexOf(uuid)
             val label = if (idx >= 0) "uuid-$idx" else "uuid"
-            attempts.add(SocketAttempt("$label-secure") {
-                device.createRfcommSocketToServiceRecord(uuid)
-            })
-            attempts.add(SocketAttempt("$label-insecure") {
-                device.createInsecureRfcommSocketToServiceRecord(uuid)
-            })
+            attempts.add(
+                SocketAttempt("$label-secure") {
+                    device.createRfcommSocketToServiceRecord(uuid)
+                }
+            )
+            attempts.add(
+                SocketAttempt("$label-insecure") {
+                    device.createInsecureRfcommSocketToServiceRecord(uuid)
+                }
+            )
         }
         return attempts
     }
 
-    private fun createRfcommSocket(
-        device: BluetoothDevice,
-        channel: Int,
-        insecure: Boolean
-    ): BluetoothSocket? {
-        return try {
-            val methodName = if (insecure) "createInsecureRfcommSocket" else "createRfcommSocket"
-            val method = device.javaClass.getMethod(methodName, Int::class.javaPrimitiveType)
-            method.invoke(device, channel) as? BluetoothSocket
-        } catch (_: Exception) {
-            null
-        }
+    private fun createRfcommSocket(device: BluetoothDevice, channel: Int, insecure: Boolean): BluetoothSocket? = try {
+        val methodName = if (insecure) "createInsecureRfcommSocket" else "createRfcommSocket"
+        val method = device.javaClass.getMethod(methodName, Int::class.javaPrimitiveType)
+        method.invoke(device, channel) as? BluetoothSocket
+    } catch (_: Exception) {
+        null
     }
 
-    private fun resolveServiceUuids(
-        device: BluetoothDevice,
-        normalizedAddress: String,
-        timeoutMs: Long
-    ): List<UUID> {
+    private fun resolveServiceUuids(device: BluetoothDevice, normalizedAddress: String, timeoutMs: Long): List<UUID> {
         val cached = BluetoothSerialPortCatalog.getCachedServiceUuids(normalizedAddress)
         if (cached.isNotEmpty()) return cached
         val deviceUuids = device.uuids?.map { it.uuid }?.distinct().orEmpty()

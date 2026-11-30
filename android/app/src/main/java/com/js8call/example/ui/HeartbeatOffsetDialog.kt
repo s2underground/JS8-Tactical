@@ -72,7 +72,7 @@ object HeartbeatOffsetDialog {
                 TxOffsets.HB_TX -> ID_TX
                 TxOffsets.HB_FIXED -> ID_FIXED
                 else -> ID_ZONE
-            },
+            }
         )
         group.setOnCheckedChangeListener { _, _ -> refresh() }
         number.doAfterTextChanged { refresh() }
@@ -84,10 +84,12 @@ object HeartbeatOffsetDialog {
             .setPositiveButton(R.string.hb_offset_save) { _, _ ->
                 when (group.checkedRadioButtonId) {
                     ID_TX -> TxOffsets.setHeartbeat(context, TxOffsets.HB_TX)
+
                     ID_FIXED -> {
                         val hz = number.text?.toString()?.trim()?.toFloatOrNull()
                         if (hz != null && hz >= 0f) TxOffsets.setHeartbeat(context, TxOffsets.HB_FIXED, hz)
                     }
+
                     else -> TxOffsets.setHeartbeat(context, TxOffsets.HB_ZONE)
                 }
                 onSaved?.invoke()

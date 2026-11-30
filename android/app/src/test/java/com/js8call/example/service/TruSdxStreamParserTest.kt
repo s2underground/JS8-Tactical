@@ -11,16 +11,23 @@ class TruSdxStreamParserTest {
         val cat = mutableListOf<String>()
         val audio = mutableListOf<ByteArray>()
         val resyncs = mutableListOf<String>()
-        override fun onCatMessage(message: String) { cat += message }
-        override fun onAudioFrame(samplesU8: ByteArray) { audio += samplesU8 }
-        override fun onResync(reason: String) { resyncs += reason }
+        override fun onCatMessage(message: String) {
+            cat += message
+        }
+        override fun onAudioFrame(samplesU8: ByteArray) {
+            audio += samplesU8
+        }
+        override fun onResync(reason: String) {
+            resyncs += reason
+        }
         fun audioBytes() = audio.fold(ByteArray(0)) { a, b -> a + b }
     }
 
     private fun ascii(s: String) = s.toByteArray(Charsets.US_ASCII)
 
     @Test fun catRepliesWholeOrSplit() {
-        val r = Rec(); val p = TruSdxStreamParser(r)
+        val r = Rec()
+        val p = TruSdxStreamParser(r)
         p.feed(ascii("FA00007078000;I"))
         p.feed(ascii("F00007078000000;"))
         assertEquals(listOf("FA00007078000;", "IF00007078000000;"), r.cat)
@@ -29,7 +36,8 @@ class TruSdxStreamParserTest {
     }
 
     @Test fun audioAfterUsUntilSemicolon() {
-        val r = Rec(); val p = TruSdxStreamParser(r)
+        val r = Rec()
+        val p = TruSdxStreamParser(r)
         val samples = ByteArray(10) { (100 + it).toByte() }
         p.feed(ascii("US") + samples)
         assertTrue(p.streaming)
@@ -41,7 +49,8 @@ class TruSdxStreamParserTest {
     }
 
     @Test fun usInsideOneChunkWithCatBefore() {
-        val r = Rec(); val p = TruSdxStreamParser(r)
+        val r = Rec()
+        val p = TruSdxStreamParser(r)
         val samples = ByteArray(300) { 0x40 }
         p.feed(ascii("ID020;US") + samples + ascii(";"))
         assertEquals(listOf("ID020;"), r.cat)
@@ -51,7 +60,8 @@ class TruSdxStreamParserTest {
 
     @Test fun shortStreamInOneReadDoesNotSwallowTheNextReply() {
         // The stream ends at its ';' even when "US", the audio and the ';' arrive together.
-        val r = Rec(); val p = TruSdxStreamParser(r)
+        val r = Rec()
+        val p = TruSdxStreamParser(r)
         p.feed(ascii("US") + ByteArray(20) { 0x50 } + ascii(";FA00007078000;"))
         assertFalse(p.streaming)
         assertEquals(20, r.audioBytes().size)
@@ -59,7 +69,8 @@ class TruSdxStreamParserTest {
     }
 
     @Test fun audioIsHeldUntilABatchIsReady() {
-        val r = Rec(); val p = TruSdxStreamParser(r)
+        val r = Rec()
+        val p = TruSdxStreamParser(r)
         p.feed(ascii("US") + ByteArray(100) { 1 })
         p.feed(ByteArray(100) { 1 })
         assertTrue(r.audio.isEmpty()) // 200 held, below the batch size
@@ -70,7 +81,8 @@ class TruSdxStreamParserTest {
     }
 
     @Test fun runawayReplyIsDropped() {
-        val r = Rec(); val p = TruSdxStreamParser(r)
+        val r = Rec()
+        val p = TruSdxStreamParser(r)
         p.feed(ByteArray(TruSdxStreamParser.MAX_FRAME_BYTES) { 'A'.code.toByte() })
         p.feed(ascii("B"))
         assertEquals(listOf("frame-overflow"), r.resyncs)
@@ -79,7 +91,8 @@ class TruSdxStreamParserTest {
     }
 
     @Test fun emptySegmentsAndLengthLimits() {
-        val r = Rec(); val p = TruSdxStreamParser(r)
+        val r = Rec()
+        val p = TruSdxStreamParser(r)
         p.feed(ascii(";;;"))
         p.feed(ascii("FA1;"), 0)
         p.feed(ascii("FA1;"), 99) // longer than the buffer: clamped

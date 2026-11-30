@@ -8,10 +8,7 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
 /** QMX CAT protocol only. USB audio remains under Android's normal audio routing. */
-class QmxCatSession(
-    private val serial: QmxDirectSerial,
-    private val listener: Listener
-) {
+class QmxCatSession(private val serial: QmxDirectSerial, private val listener: Listener) {
     interface Listener {
         fun onFrequency(frequencyHz: Long)
         fun onMessage(message: String)
@@ -21,7 +18,9 @@ class QmxCatSession(
     private val running = AtomicBoolean(false)
     private val writeLock = Any()
     private val framer = CatFramer()
+
     @Volatile private var connected = false
+
     @Volatile private var identityReply: CountDownLatch? = null
 
     fun start(deviceId: Int, portIndex: Int, baudRate: Int): Boolean {

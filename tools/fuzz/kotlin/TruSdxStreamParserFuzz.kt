@@ -25,7 +25,9 @@ object TruSdxStreamParserFuzz {
             audio += samplesU8.size
             out.append("A:").append(samplesU8.size)
         }
-        override fun onResync(reason: String) { out.append("R") }
+        override fun onResync(reason: String) {
+            out.append("R")
+        }
     }
 
     @JvmStatic

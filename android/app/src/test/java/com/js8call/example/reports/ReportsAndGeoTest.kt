@@ -24,15 +24,20 @@ class ReportsAndGeoTest {
         assertEquals("18S UJ 2347 0648", Geo.latLonToMgrs(wm, 4))
         assertEquals("18S UJ 23 06", Geo.latLonToMgrs(wm, 2))
         assertEquals("56H LH 34900 52288", Geo.latLonToMgrs(LatLon(-33.8568, 151.2153), 5)) // Sydney
-        assertEquals("32V KN 97230 00510", Geo.latLonToMgrs(LatLon(60.39, 5.32), 5))       // Bergen (zone 32 exception)
+        assertEquals("32V KN 97230 00510", Geo.latLonToMgrs(LatLon(60.39, 5.32), 5)) // Bergen (zone 32 exception)
         assertEquals("27W VM 54138 13689", Geo.latLonToMgrs(LatLon(64.1466, -21.9426), 5)) // Reykjavik
     }
 
     @Test
     fun mgrsRoundTripsAcrossTheGlobe() {
         val points = listOf(
-            LatLon(38.8895, -77.0353), LatLon(-33.8568, 151.2153), LatLon(51.5007, -0.1246),
-            LatLon(64.1466, -21.9426), LatLon(-54.8019, -68.3030), LatLon(0.5, 32.6), LatLon(60.39, 5.32),
+            LatLon(38.8895, -77.0353),
+            LatLon(-33.8568, 151.2153),
+            LatLon(51.5007, -0.1246),
+            LatLon(64.1466, -21.9426),
+            LatLon(-54.8019, -68.3030),
+            LatLon(0.5, 32.6),
+            LatLon(60.39, 5.32)
         )
         for (p in points) {
             val mgrs = Geo.latLonToMgrs(p, 5)!!
@@ -63,7 +68,7 @@ class ReportsAndGeoTest {
     fun encodeCleansValuesAndSkipsEmptyFields() {
         val line = Reports.encode(
             Reports.SALUTE,
-            mapOf("S" to "about 20", "A" to "line at fuel: station", "L" to "18S UJ 1234 5678", "U" to "", "T" to "181320Z"),
+            mapOf("S" to "about 20", "A" to "line at fuel: station", "L" to "18S UJ 1234 5678", "U" to "", "T" to "181320Z")
         )
         assertEquals("#SALUTE S:ABOUT 20 A:LINE AT FUEL STATION L:18S UJ 1234 5678 T:181320Z", line)
     }
@@ -96,7 +101,7 @@ class ReportsAndGeoTest {
     @Test
     fun dtgRejectsImpossibleTimes() {
         val now = 1_795_000_000_000L
-        assertNull(Reports.dtgToMs("271183", now))  // minute 83
+        assertNull(Reports.dtgToMs("271183", now)) // minute 83
         assertNull(Reports.dtgToMs("272500Z", now)) // hour 25
         assertNull(Reports.dtgToMs("001200Z", now)) // day 0
         assertNull(Reports.dtgToMs("321200Z", now)) // day 32

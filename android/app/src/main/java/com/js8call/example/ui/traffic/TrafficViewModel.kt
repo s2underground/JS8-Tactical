@@ -3,22 +3,19 @@ package com.js8call.example.ui.traffic
 import android.app.Application
 import android.os.Handler
 import android.os.Looper
+import androidx.core.content.edit
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import androidx.core.content.edit
 import androidx.preference.PreferenceManager
-import com.js8call.example.prop.Band
-import com.js8call.example.prop.ListeningLog
-import com.js8call.example.prop.SpaceWeatherRepository
-import com.js8call.example.prop.Observation
-import com.js8call.example.prop.ObservationStore
 import com.js8call.example.atak.AtakBridge
 import com.js8call.example.atak.Cot
 import com.js8call.example.digest.DigestBuilder
-import com.js8call.example.team.TeamBoard
-import com.js8call.example.team.TeamMember
-import com.js8call.example.team.TeamRoster
+import com.js8call.example.prop.Band
+import com.js8call.example.prop.ListeningLog
+import com.js8call.example.prop.Observation
+import com.js8call.example.prop.ObservationStore
+import com.js8call.example.prop.SpaceWeatherRepository
 import com.js8call.example.reports.Geo
 import com.js8call.example.reports.LatLon
 import com.js8call.example.reports.Reports
@@ -26,6 +23,9 @@ import com.js8call.example.rollup.HeaderParser
 import com.js8call.example.rollup.RolledMessage
 import com.js8call.example.rollup.RollupEngine
 import com.js8call.example.service.JS8EngineService
+import com.js8call.example.team.TeamBoard
+import com.js8call.example.team.TeamMember
+import com.js8call.example.team.TeamRoster
 import java.io.File
 
 /**
@@ -47,11 +47,12 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
         val lastHeardMs: Long,
         val unread: Int,
         val selected: Boolean,
-        val receiving: Boolean,
+        val receiving: Boolean
     )
 
     sealed class ThreadItem(val timeMs: Long) {
         class Incoming(val message: RolledMessage, val color: Int) : ThreadItem(message.lastHeardMs)
+
         /** [raw] is the text as it was queued (relay form and all), for copying and sending again. */
         class Outgoing(val to: String?, val text: String, val sentMs: Long, val laneHz: Float, val raw: String = text) : ThreadItem(sentMs)
     }
@@ -65,11 +66,16 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
 
     /** A station placed on the map at the centre of its grid square. */
     data class MapStation(
-        val call: String, val grid: String, val position: LatLon, val color: Int, val lastHeardMs: Long, val snr: Int,
+        val call: String,
+        val grid: String,
+        val position: LatLon,
+        val color: Int,
+        val lastHeardMs: Long,
+        val snr: Int,
         /** Band labels ("40m") it was heard on; empty if not known (heard before bands were kept). */
         val bands: Set<String> = emptySet(),
         /** The grid is a guess from the FCC licence address (the station sent none): show it as such. */
-        val approx: Boolean = false,
+        val approx: Boolean = false
     )
 
     /** A received report with a location. */
@@ -81,7 +87,7 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
         val timeMs: Long,
         val color: Int,
         /** When the message was first heard; stable across restarts (ATAK point ids use it). */
-        val firstHeardMs: Long = timeMs,
+        val firstHeardMs: Long = timeMs
     )
 
     /**
@@ -98,7 +104,7 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
         val reporter: String?,
         val confirmed: Boolean,
         val lastHeardMs: Long,
-        val bands: Set<String> = emptySet(),
+        val bands: Set<String> = emptySet()
     )
 
     data class MapData(val stations: List<MapStation>, val reports: List<MapReport>, val links: List<MapLink> = emptyList())
@@ -112,7 +118,7 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
         var grid: String?,
         val firstHeardMs: Long = lastHeardMs,
         /** Dial frequency we were on when last heard: waterfall tags only show on that frequency. */
-        var dialHz: Long? = null,
+        var dialHz: Long? = null
     )
 
     /**
@@ -137,16 +143,20 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
     private val _live = MutableLiveData<Live?>(null)
     val live: LiveData<Live?> = _live
     private val _sending = MutableLiveData<Sending?>(null)
+
     /** What is going out on air now and what is still to go (null when not sending). */
     val sending: LiveData<Sending?> = _sending
     private val _markers = MutableLiveData<List<Marker>>(emptyList())
     val markers: LiveData<List<Marker>> = _markers
 
     private val _ownEcho = MutableLiveData<EchoCheck?>(null)
+
     /** Latest own-echo reading (null until our receiver decodes one of our own sends). */
     val ownEcho: LiveData<EchoCheck?> = _ownEcho
+
     /** Own-callsign frames decoded back, waiting to be matched to what we sent (offset, time). */
     private val echoFrames = mutableListOf<Pair<Float, Long>>()
+
     /**
      * Each transmission's offset and when it was on the air (end = MAX while still going). A long
      * message is only recorded as sent when its last frame finishes, so its first frames can be
@@ -169,6 +179,7 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
     private val _observationsVersion = MutableLiveData(0)
     val observationsVersion: LiveData<Int> = _observationsVersion
     private var rigDialHz: Long? = null
+
     /** Set while the demo loads: its made-up stations are shown but never saved. */
     private var demoBand: Band? = null
 
@@ -182,27 +193,38 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
 
     /** Message history on the device (Settings: keep for N hours, or clear). */
     private val history = TrafficHistory(File(application.filesDir, "traffic-history.tsv"))
+
     /** Station grids and who-worked-whom for the Map, kept across restarts (7 days). */
     private val mapMemory = com.js8call.example.ui.map.MapMemory()
     private val mapMemoryFile = File(application.filesDir, "map-memory.tsv")
     private var lastMapSaveMs = 0L
+
     /** Made-up stations from the demo: shown, never saved. */
     private val demoCalls = mutableSetOf<String>()
-    private val historyIo = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "traffic-history").apply { isDaemon = true } }
+    private val historyIo = java.util.concurrent.Executors.newSingleThreadExecutor { r ->
+        Thread(r, "traffic-history").apply {
+            isDaemon =
+                true
+        }
+    }
     private var replaying = false
+
     /** Earliest message time we hold (replayed history), for the Digest's "data since". */
     private var historyStartMs: Long? = null
+
     /** Messages up to this time count as already read (replayed history). */
     private var viewedBaselineMs = 0L
     private var lastPruneMs = 0L
     private val _historyLoaded = MutableLiveData(false)
     val historyLoaded: LiveData<Boolean> = _historyLoaded
     private val _digestAlerts = MutableLiveData(DigestAlerts(0, DigestBuilder.Tone.GREEN))
+
     /** Open needs/emergencies in the last 24 h, for the Digest button on the Traffic tab. */
     val digestAlerts: LiveData<DigestAlerts> = _digestAlerts
     private var lastDigestCheckMs = 0L
 
     private val _pendingCompose = MutableLiveData<String?>(null)
+
     /** Text another screen wants put in the compose box (e.g. a #SWX line from the Prop tab). */
     val pendingCompose: LiveData<String?> = _pendingCompose
 
@@ -218,12 +240,21 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
 
     private val ticker = object : Runnable {
         override fun run() {
-            if (historyPending) { handler.postDelayed(this, TICK_MS); return }
+            if (historyPending) {
+                handler.postDelayed(this, TICK_MS)
+                return
+            }
             val now = System.currentTimeMillis()
             safeEngine { engine.tick(now) }
             if (listening) currentBand()?.let { listeningLog.add(now, it, TICK_MS / 60_000.0) }
-            if (now - lastFlushMs > 60_000L) { listeningLog.flush(); lastFlushMs = now }
-            if (now - lastPruneMs > 10 * 60_000L) { lastPruneMs = now; pruneHistory(now) }
+            if (now - lastFlushMs > 60_000L) {
+                listeningLog.flush()
+                lastFlushMs = now
+            }
+            if (now - lastPruneMs > 10 * 60_000L) {
+                lastPruneMs = now
+                pruneHistory(now)
+            }
             publish()
             handler.postDelayed(this, TICK_MS)
         }
@@ -237,12 +268,19 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
             listeningLog.flush()
             // Receiver off: nothing is still arriving, so close half-received transmissions now
             // (otherwise "RX…" stays on a station until the idle timeout).
-            if (wasListening && !historyPending) { safeEngine { engine.tick(System.currentTimeMillis() + 10 * 60_000L) }; requestPublish() }
+            if (wasListening && !historyPending) {
+                safeEngine { engine.tick(System.currentTimeMillis() + 10 * 60_000L) }
+                requestPublish()
+            }
         }
     }
 
-    fun requestCompose(text: String) { _pendingCompose.value = text }
-    fun composeConsumed() { _pendingCompose.value = null }
+    fun requestCompose(text: String) {
+        _pendingCompose.value = text
+    }
+    fun composeConsumed() {
+        _pendingCompose.value = null
+    }
 
     /**
      * Traffic listens to the engine service itself, not through the screen, so
@@ -258,12 +296,14 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
                         intent.getFloatExtra(JS8EngineService.EXTRA_FREQ, 0f),
                         intent.getStringExtra(JS8EngineService.EXTRA_TEXT) ?: "",
                         intent.getIntExtra(JS8EngineService.EXTRA_TYPE, 0),
-                        intent.getIntExtra(JS8EngineService.EXTRA_MODE, 0),
+                        intent.getIntExtra(JS8EngineService.EXTRA_MODE, 0)
                     )
+
                     JS8EngineService.ACTION_TX_SENT -> {
                         val text = intent.getStringExtra(JS8EngineService.EXTRA_TX_SENT_TEXT) ?: return
                         addOutgoing(text, intent.getFloatExtra(JS8EngineService.EXTRA_TX_SENT_FREQ, 0f))
                     }
+
                     JS8EngineService.ACTION_TX_STATE -> {
                         val now = System.currentTimeMillis()
                         when (intent.getStringExtra(JS8EngineService.EXTRA_TX_STATE)) {
@@ -272,17 +312,21 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
                                 txSpans += intent.getFloatExtra(JS8EngineService.EXTRA_TX_ON_AIR_HZ, 0f) to (now..Long.MAX_VALUE)
                                 while (txSpans.size > 12) txSpans.removeAt(0)
                             }
+
                             JS8EngineService.TX_STATE_FINISHED, JS8EngineService.TX_STATE_FAILED -> {
                                 closeTxSpan(now)
                                 _sending.value = null
                             }
                         }
                     }
+
                     JS8EngineService.ACTION_TX_PROGRESS -> onTxProgress(intent)
+
                     JS8EngineService.ACTION_RADIO_FREQUENCY -> {
                         val hz = intent.getLongExtra(JS8EngineService.EXTRA_RADIO_FREQUENCY_HZ, 0L)
                         if (hz > 0) setDialFrequency(hz)
                     }
+
                     JS8EngineService.ACTION_ENGINE_STATE -> {
                         val running = intent.getStringExtra(JS8EngineService.EXTRA_STATE) == JS8EngineService.STATE_RUNNING
                         if (!running) _sending.value = null
@@ -311,7 +355,7 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
                 addAction(JS8EngineService.ACTION_TX_PROGRESS)
                 addAction(JS8EngineService.ACTION_RADIO_FREQUENCY)
                 addAction(JS8EngineService.ACTION_ENGINE_STATE)
-            },
+            }
         )
     }
 
@@ -324,12 +368,14 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
         return hours.coerceAtLeast(0) * 3_600_000L
     }
 
-    /** Read the saved history off the main thread, then replay it through the rollup engine. */
     /** Set when this start skipped the saved history because the app kept crashing. */
     private val _safeStart = MutableLiveData<String?>(null)
     val safeStart: LiveData<String?> = _safeStart
-    fun safeStartShown() { _safeStart.value = null }
+    fun safeStartShown() {
+        _safeStart.value = null
+    }
 
+    /** Read the saved history off the main thread, then replay it through the rollup engine. */
     private fun loadHistory() {
         // Crash loop guard: if the app crashed twice in a few minutes, something in the saved
         // history may be what keeps bringing it down. Set it aside (kept, not deleted) and start clean.
@@ -343,13 +389,18 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
             return
         }
         val keep = keepMs()
-        if (keep <= 0) { historyIo.execute { history.clear() }; _historyLoaded.value = true; return }
+        if (keep <= 0) {
+            historyIo.execute { history.clear() }
+            _historyLoaded.value = true
+            return
+        }
         val since = System.currentTimeMillis() - keep
         historyPending = true
         historyIo.execute {
             // Never leave live traffic waiting on a history file that can't be read.
             val entries = runCatching { history.load(since) }.getOrElse {
-                android.util.Log.w("TrafficViewModel", "history load failed", it); emptyList()
+                android.util.Log.w("TrafficViewModel", "history load failed", it)
+                emptyList()
             }
             handler.post { replay(entries) }
         }
@@ -358,7 +409,10 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
     private fun replay(entries: List<TrafficHistory.Entry>) {
         val t0 = android.os.SystemClock.elapsedRealtime()
         // Demo traffic already showing: leave it, don't mix the history in.
-        if (entries.isEmpty() || engine.messages().isNotEmpty()) { finishReplay(entries, t0, replayed = false); return }
+        if (entries.isEmpty() || engine.messages().isNotEmpty()) {
+            finishReplay(entries, t0, replayed = false)
+            return
+        }
         var i = 0
         var failed = 0
         val slice = object : Runnable {
@@ -371,7 +425,10 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
                         val e = entries[i++]
                         try {
                             when (e) {
-                                is TrafficHistory.Entry.Frame -> with(e.frame) { addFrameAt(utc, snr, frequencyHz, text, type, mode, receivedAtMs, e.dialHz) }
+                                is TrafficHistory.Entry.Frame -> with(e.frame) {
+                                    addFrameAt(utc, snr, frequencyHz, text, type, mode, receivedAtMs, e.dialHz)
+                                }
+
                                 is TrafficHistory.Entry.Sent -> addOutgoingAt(e.text, e.frequencyHz, e.timeMs)
                             }
                         } catch (ex: Exception) {
@@ -395,8 +452,11 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
             // Evidence in old messages was logged when they were first heard.
             engine.messages().forEach { reportedIds += it.id }
             viewedBaselineMs = now
-            android.util.Log.i("TrafficViewModel", "history replay: ${entries.size} entries in " +
-                "${android.os.SystemClock.elapsedRealtime() - t0} ms (in slices)" + if (failed > 0) ", $failed skipped" else "")
+            android.util.Log.i(
+                "TrafficViewModel",
+                "history replay: ${entries.size} entries in " +
+                    "${android.os.SystemClock.elapsedRealtime() - t0} ms (in slices)" + if (failed > 0) ", $failed skipped" else ""
+            )
         }
         historyPending = false
         // Live traffic that arrived meanwhile, in the order it came.
@@ -441,7 +501,10 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
         mapMemory.clear()
         linkIds.clear()
         demoCalls.clear()
-        historyIo.execute { history.clear(); mapMemoryFile.delete() }
+        historyIo.execute {
+            history.clear()
+            mapMemoryFile.delete()
+        }
         publish()
     }
 
@@ -485,7 +548,10 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
         messages.forEach { m ->
             if (m.id in linkIds) return@forEach
             val from = m.sender?.uppercase() ?: return@forEach
-            if (isMe(from)) { linkIds += m.id; return@forEach }
+            if (isMe(from)) {
+                linkIds += m.id
+                return@forEach
+            }
             val to = m.recipient?.uppercase()
             val body = m.bodyText.uppercase()
             if (to != null && !to.startsWith("@") && looksLikeCall(to) && !isMe(to)) {
@@ -511,7 +577,10 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
     /** One decoded frame from the engine service. */
     fun addFrame(utc: Int, snr: Int, frequency: Float, text: String, type: Int, mode: Int) {
         val now = System.currentTimeMillis()
-        if (historyPending) { pendingLive += { addFrameAt(utc, snr, frequency, text, type, mode, now) }; return }
+        if (historyPending) {
+            pendingLive += { addFrameAt(utc, snr, frequency, text, type, mode, now) }
+            return
+        }
         addFrameAt(utc, snr, frequency, text, type, mode, now)
     }
 
@@ -520,7 +589,16 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
      * file didn't keep it). Never the dial we're on now: that put this morning's 40m stations on
      * 20m after a restart on 20m.
      */
-    private fun addFrameAt(utc: Int, snr: Int, frequency: Float, text: String, type: Int, mode: Int, now: Long, historyDialHz: Long? = null) {
+    private fun addFrameAt(
+        utc: Int,
+        snr: Int,
+        frequency: Float,
+        text: String,
+        type: Int,
+        mode: Int,
+        now: Long,
+        historyDialHz: Long? = null
+    ) {
         val frame = RollupEngine.Frame(utc, frequency, type, text, snr, mode, now)
         val dialNow = if (replaying || demoBand != null) historyDialHz else currentDialHz()
         safeEngine { engine.addFrame(frame, now) }
@@ -536,8 +614,10 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
                 // A replayed frame from an older file has no dial: its band stays unknown rather than guessed.
                 h.dialHz = dialNow
                 gridIn(text)?.let { h.grid = it }
-                if (!replaying) currentBand()?.let { band ->
-                    observe(Observation(now, header.sender, h.grid, band, snr, Observation.Kind.HEARD))
+                if (!replaying) {
+                    currentBand()?.let { band ->
+                        observe(Observation(now, header.sender, h.grid, band, snr, Observation.Kind.HEARD))
+                    }
                 }
             }
         }
@@ -554,7 +634,10 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
         handler.postDelayed(publishSoon, 300L)
     }
     private var publishPending = false
-    private val publishSoon = Runnable { publishPending = false; publish() }
+    private val publishSoon = Runnable {
+        publishPending = false
+        publish()
+    }
 
     /** Dial frequency from rig control (null or 0 when there is none). */
     fun setDialFrequency(hz: Long?) {
@@ -564,9 +647,8 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
     }
 
     /** Dial frequency we're on: the radio's if rig control reports it, else the one picked in the app. */
-    private fun currentDialHz(): Long? =
-        rigDialHz ?: PreferenceManager.getDefaultSharedPreferences(getApplication())
-            .getString("last_frequency", "")?.trim()?.toLongOrNull()?.takeIf { it > 0 }
+    private fun currentDialHz(): Long? = rigDialHz ?: PreferenceManager.getDefaultSharedPreferences(getApplication())
+        .getString("last_frequency", "")?.trim()?.toLongOrNull()?.takeIf { it > 0 }
 
     /**
      * Relay options for reaching [target] on the band we're on now: who heard us, who we
@@ -599,15 +681,16 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
         return RelayFinder.plan(target, stations, links, now)
     }
 
-    /** Band [call] was on when we last heard it (the dial we were on then), else the band we're on now. */
-    /** The band [call] was last heard on; null when not known (never guessed from where we are now). */
     /** Approximate grid from the FCC licence data, for a station that never sent one (or null). */
     private fun approxGrid(call: String): String? =
         if (call in demoCalls || demoBand != null) null else com.js8call.example.ui.map.LicenceGrids.lookup(getApplication(), call)
 
-    private fun bandOf(call: String): String? =
-        if (demoBand != null) demoBand?.label
-        else Band.forDialHz(heard[call]?.dialHz)?.label
+    /** The band [call] was last heard on; null when not known (never guessed from where we are now). */
+    private fun bandOf(call: String): String? = if (demoBand != null) {
+        demoBand?.label
+    } else {
+        Band.forDialHz(heard[call]?.dialHz)?.label
+    }
 
     /** Waterfall tags: stations heard in the last [MARKER_MS] on the frequency we're on now. */
     private fun refreshMarkers(now: Long) {
@@ -641,19 +724,25 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
             if (hits.size >= 3 && (offsets.maxOrNull() ?: 0f) - (offsets.minOrNull() ?: 0f) > 100f) artifacts += p.hz
         }
         val merged = (_txArtifacts.value.orEmpty() + artifacts)
-            .sorted().fold(mutableListOf<Float>()) { acc, hz -> if (acc.isEmpty() || hz - acc.last() > 40f) acc += hz; acc }
+            .sorted().fold(mutableListOf<Float>()) { acc, hz ->
+                if (acc.isEmpty() || hz - acc.last() > 40f) acc += hz
+                acc
+            }
         if (merged != _txArtifacts.value) _txArtifacts.value = merged
         val line = String.format(
-            java.util.Locale.US, "%s spectrum while sending at %.0f Hz: louder at %s; at the sent offset %+.0f dB%s",
-            java.time.Instant.ofEpochMilli(now).toString(), reading.sentHz,
+            java.util.Locale.US,
+            "%s spectrum while sending at %.0f Hz: louder at %s; at the sent offset %+.0f dB%s",
+            java.time.Instant.ofEpochMilli(now).toString(),
+            reading.sentHz,
             reading.peaks.joinToString(", ") { String.format(java.util.Locale.US, "%.0f Hz (+%.0f dB)", it.hz, it.riseDb) },
             reading.riseAtSentDb,
-            if (artifacts.isNotEmpty()) " · appears on every send at " + artifacts.joinToString { "${it.toInt()} Hz" } else "",
+            if (artifacts.isNotEmpty()) " · appears on every send at " + artifacts.joinToString { "${it.toInt()} Hz" } else ""
         )
         historyIo.execute { OwnEchoLog.append(getApplication(), line) }
     }
     private val spectrumReadings = mutableListOf<Pair<com.js8call.example.ui.OwnSignalProbe.Reading, Long>>()
     private val _txArtifacts = MutableLiveData<List<Float>>(emptyList())
+
     /** Spots (Hz) that light up whenever we transmit, whatever the offset: not our signal. */
     val txArtifacts: LiveData<List<Float>> = _txArtifacts
 
@@ -677,13 +766,18 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
                     val check = EchoCheck(heardHz, sentHz, ms)
                     _ownEcho.value = check
                     val line = String.format(
-                        java.util.Locale.US, "%s sent %.0f Hz, heard back %.0f Hz (%+.0f Hz)%s",
-                        java.time.Instant.ofEpochMilli(ms).toString(), sentHz, heardHz, check.offByHz,
-                        if (check.mismatch) " MISMATCH" else "",
+                        java.util.Locale.US,
+                        "%s sent %.0f Hz, heard back %.0f Hz (%+.0f Hz)%s",
+                        java.time.Instant.ofEpochMilli(ms).toString(),
+                        sentHz,
+                        heardHz,
+                        check.offByHz,
+                        if (check.mismatch) " MISMATCH" else ""
                     )
                     historyIo.execute { OwnEchoLog.append(getApplication(), line) }
                     done += echo
                 }
+
                 now - ms > 120_000L -> done += echo // nothing sent near it
             }
         }
@@ -720,7 +814,10 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
             if (m.id in reportedIds) return@forEach
             val sender = m.sender ?: return@forEach
             // Our own transmissions decoded back (audio loopback) are not evidence of anything.
-            if (isMe(sender)) { reportedIds += m.id; return@forEach }
+            if (isMe(sender)) {
+                reportedIds += m.id
+                return@forEach
+            }
             val body = m.bodyText.uppercase()
             val to = m.recipient?.uppercase()
             var used = false
@@ -742,14 +839,16 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
                     }
                 }
             }
-            if (m.isComplete) Reports.parse(m.bodyText)?.takeIf { it.type == Reports.SWX }?.let { r ->
-                used = true
-                val sfi = r.values["F"]?.toDoubleOrNull()
-                val k = r.values["K"]?.toDoubleOrNull()
-                if (sfi != null && k != null) {
-                    val at = r.values["T"]?.let { Reports.dtgToMs(it) } ?: m.lastHeardMs
-                    if (weather.offerRelayed(sfi, k, at, sender) != null) {
-                        _observationsVersion.value = (_observationsVersion.value ?: 0) + 1
+            if (m.isComplete) {
+                Reports.parse(m.bodyText)?.takeIf { it.type == Reports.SWX }?.let { r ->
+                    used = true
+                    val sfi = r.values["F"]?.toDoubleOrNull()
+                    val k = r.values["K"]?.toDoubleOrNull()
+                    if (sfi != null && k != null) {
+                        val at = r.values["T"]?.let { Reports.dtgToMs(it) } ?: m.lastHeardMs
+                        if (weather.offerRelayed(sfi, k, at, sender) != null) {
+                            _observationsVersion.value = (_observationsVersion.value ?: 0) + 1
+                        }
                     }
                 }
             }
@@ -768,7 +867,10 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
         messages.forEach { m ->
             if (m.id in gridIds) return@forEach
             val sender = m.sender ?: return@forEach
-            if (isMe(sender)) { gridIds += m.id; return@forEach }
+            if (isMe(sender)) {
+                gridIds += m.id
+                return@forEach
+            }
             val grid = gridStatement.find(m.bodyText.uppercase())?.groupValues?.get(1) ?: return@forEach
             heard[sender]?.let { h ->
                 // Keep the more precise of two grids in the same square.
@@ -788,7 +890,6 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
         return me.isNotEmpty() && call != null && call.uppercase().substringBefore('/') == me
     }
 
-    /** Something this station transmitted. */
     /**
      * The service's frame-by-frame account of our send. A send cut short keeps
      * what did go out (whole frames only; a frame cut mid-air is not counted),
@@ -799,14 +900,18 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
         val progress = com.js8call.example.service.TxProgress(
             frames,
             intent.getIntExtra(JS8EngineService.EXTRA_TX_FRAMES_STARTED, 0),
-            intent.getBooleanExtra(JS8EngineService.EXTRA_TX_FRAME_ON_AIR, false),
+            intent.getBooleanExtra(JS8EngineService.EXTRA_TX_FRAME_ON_AIR, false)
         )
         val freq = intent.getFloatExtra(JS8EngineService.EXTRA_TX_SENT_FREQ, 0f)
         if (intent.getBooleanExtra(JS8EngineService.EXTRA_TX_STOPPED, false)) {
             _sending.value = null
             val sent = progress.sentText.trim()
             if (progress.done > 0 && sent.isNotEmpty()) {
-                val note = getApplication<Application>().getString(com.js8call.example.R.string.traffic_tx_stopped_note, progress.done, progress.total)
+                val note = getApplication<Application>().getString(
+                    com.js8call.example.R.string.traffic_tx_stopped_note,
+                    progress.done,
+                    progress.total
+                )
                 addOutgoing("$sent $note", freq)
             }
             return
@@ -814,9 +919,17 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
         _sending.value = Sending(progress, freq)
     }
 
+    /** Something this station transmitted. */
     fun addOutgoing(text: String, frequency: Float) {
         val now = System.currentTimeMillis()
-        if (historyPending) { pendingLive += { record(TrafficHistory.Entry.Sent(now, frequency, text)); addOutgoingAt(text, frequency, now) }; return }
+        if (historyPending) {
+            pendingLive +=
+                {
+                    record(TrafficHistory.Entry.Sent(now, frequency, text))
+                    addOutgoingAt(text, frequency, now)
+                }
+            return
+        }
         record(TrafficHistory.Entry.Sent(now, frequency, text))
         addOutgoingAt(text, frequency, now)
     }
@@ -935,10 +1048,13 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
         fun at(slot: Int, hz: Float, snr: Int, text: String, type: Int) {
             val start = slot0 + slot * 15_000L
             val cal = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).apply { timeInMillis = start }
-            val utc = cal.get(java.util.Calendar.HOUR_OF_DAY) * 10000 + cal.get(java.util.Calendar.MINUTE) * 100 + cal.get(java.util.Calendar.SECOND)
+            val utc =
+                cal.get(java.util.Calendar.HOUR_OF_DAY) * 10000 + cal.get(java.util.Calendar.MINUTE) * 100 +
+                    cal.get(java.util.Calendar.SECOND)
             addFrameAt(utc, snr, hz, text, type, 0, start + 14_000L)
         }
-        val road = listOf("KN4XYZ: @TEAM " to 1, "ROAD BLOCKED AT BRIDGE" to 4, ", REROUTING VIA " to 4, "COUNTY 12, ETA 1" to 4, "630" to 6)
+        val road =
+            listOf("KN4XYZ: @TEAM " to 1, "ROAD BLOCKED AT BRIDGE" to 4, ", REROUTING VIA " to 4, "COUNTY 12, ETA 1" to 4, "630" to 6)
         at(0, 690f, -14, "AC4LT: @HB HEARTBEAT EM72", 3)
         at(0, 1180f, -9, "KN4XYZ: @HB HEARTBEAT EM73", 3)
         at(0, 905f, -16, "N0DEF: @HB HEARTBEAT EM74", 3)
@@ -951,8 +1067,13 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
         listOf("KN4XYZ: @TEAM " to 1, "WATER POINT AT S" to 4, "T MARKS OPEN UNT" to 4, "IL 1800, BRING C" to 4, "ONTAINERS" to 6)
             .forEachIndexed { i, (t, ty) -> if (i != 3) at(20 + i, 1450f, -13, t, ty) }
         listOf(
-            "N0DEF: @TEAM " to 1, "#SALUTE S:ABOUT 2" to 4, "0 A:LINE AT FUEL" to 4, " STATION L:16S FD" to 4,
-            " 6410 3236 U:CIV" to 4, "ILIANS T:181320Z" to 4, " E:CARS" to 6,
+            "N0DEF: @TEAM " to 1,
+            "#SALUTE S:ABOUT 2" to 4,
+            "0 A:LINE AT FUEL" to 4,
+            " STATION L:16S FD" to 4,
+            " 6410 3236 U:CIV" to 4,
+            "ILIANS T:181320Z" to 4,
+            " E:CARS" to 6
         ).forEachIndexed { i, (t, ty) -> at(26 + i, 820f, -15, t, ty) }
         listOf("W4QRP: @TEAM " to 1, "#CHECKIN S:NEED " to 4, "L:EM83 N:WATER" to 6)
             .forEachIndexed { i, (t, ty) -> at(29 + i, 2010f, -7, t, ty) }
@@ -993,7 +1114,7 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
             heard = messages.mapNotNull { it.recipient }.filter { it.startsWith("@") }.distinct(),
             hidden = GroupList.parse(prefs.getString(GroupList.PREF_HIDDEN, null)).toSet(),
             autoShow = prefs.getBoolean(GroupList.PREF_AUTO_SHOW, false),
-            selected = selectedKey,
+            selected = selectedKey
         )
         // Watched #tags (e.g. #SITREP, #SWX): every message that carries the tag.
         val tagRows = myTags().map { t ->
@@ -1003,7 +1124,7 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
                 detail = if (tagged.isEmpty()) "Watching · nothing yet" else "${tagged.size} message${if (tagged.size == 1) "" else "s"}",
                 lastHeardMs = tagged.maxOfOrNull { it.lastHeardMs } ?: 0L,
                 unread = tagged.count { it.lastHeardMs > (lastViewedMs[t] ?: viewedBaselineMs) },
-                selected = t == selectedKey, receiving = false,
+                selected = t == selectedKey, receiving = false
             )
         }
         val byRecipient = messages.groupBy { it.recipient }
@@ -1020,7 +1141,7 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
                 lastHeardMs = last,
                 unread = inGroup.count { it.lastHeardMs > (lastViewedMs[g] ?: viewedBaselineMs) },
                 selected = g == selectedKey,
-                receiving = false,
+                receiving = false
             )
         }.sortedByDescending { it.lastHeardMs }
 
@@ -1034,12 +1155,14 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
                     key = call, label = call, isGroup = false, color = colorFor(call),
                     detail = listOfNotNull(
                         if (unreadForMe > 0) "► FOR YOU" else null,
-                        h.grid ?: approxGrid(call)?.let { "≈$it" }, "+${h.laneHz.toInt()} Hz", "${h.snr} dB",
+                        h.grid ?: approxGrid(call)?.let { "≈$it" },
+                        "+${h.laneHz.toInt()} Hz",
+                        "${h.snr} dB"
                     ).joinToString(" · "),
                     lastHeardMs = h.lastHeardMs,
                     unread = fromThem.count { it.lastHeardMs > (lastViewedMs[call] ?: viewedBaselineMs) },
                     selected = call == selectedKey,
-                    receiving = live.any { it.sender == call },
+                    receiving = live.any { it.sender == call }
                 )
             }
 
@@ -1049,29 +1172,35 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
         val inboxRow = StationRow(
             key = INBOX, label = "Inbox", isGroup = true, color = ACCENT,
             detail = "Stored messages (MSG) sent to you or your groups",
-            lastHeardMs = 0L, unread = inboxUnread, selected = selectedKey == INBOX, receiving = false,
+            lastHeardMs = 0L, unread = inboxUnread, selected = selectedKey == INBOX, receiving = false
         )
         val sent = outgoing.filterNot { OutboxText.isHeartbeat(it.raw) }
         val outboxRow = StationRow(
             key = OUTBOX, label = "Outbox", isGroup = true, color = ACCENT,
             detail = if (sent.isEmpty()) "Messages you send (not heartbeats)" else "${sent.size} sent · tap one to copy or resend",
-            lastHeardMs = 0L, unread = 0, selected = selectedKey == OUTBOX, receiving = false,
+            lastHeardMs = 0L, unread = 0, selected = selectedKey == OUTBOX, receiving = false
         )
         val watchRow = StationRow(
             key = WATCH, label = "+ Watch a group or #tag", isGroup = true, color = ACCENT,
-            detail = "e.g. @GHOSTNET, #SITREP", lastHeardMs = 0L, unread = 0, selected = false, receiving = false,
+            detail = "e.g. @GHOSTNET, #SITREP", lastHeardMs = 0L, unread = 0, selected = false, receiving = false
         )
         val teamRow = StationRow(
             key = TEAM, label = "My team", isGroup = true, color = ACCENT,
-            detail = if (roster.isEmpty()) "Add your team's callsigns" else "${roster.count { it.baseCall in heardBase }} of ${roster.size} heard in 24 h",
-            lastHeardMs = 0L, unread = 0, selected = false, receiving = false,
+            detail = if (roster.isEmpty()) {
+                "Add your team's callsigns"
+            } else {
+                "${roster.count {
+                    it.baseCall in heardBase
+                }} of ${roster.size} heard in 24 h"
+            },
+            lastHeardMs = 0L, unread = 0, selected = false, receiving = false
         )
 
         val allRow = StationRow(
             key = ALL, label = "All traffic", isGroup = true, color = ACCENT,
             detail = "${messages.size} messages · ${heard.size} stations",
             lastHeardMs = messages.maxOfOrNull { it.lastHeardMs } ?: 0L,
-            unread = 0, selected = selectedKey == ALL, receiving = false,
+            unread = 0, selected = selectedKey == ALL, receiving = false
         )
         _stations.value = listOf(allRow, inboxRow, outboxRow, teamRow) + groupRows + tagRows + watchRow + stationRows
 
@@ -1086,8 +1215,13 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
         }.map { ThreadItem.Incoming(it, colorFor(it.sender)) }
         val mine = when {
             key == ALL -> outgoing
+
             key == OUTBOX -> sent
-            key.startsWith("#") -> outgoing.filter { Regex("(^|\\s)" + Regex.escape(key) + "(\\s|$|:)").containsMatchIn(it.text.uppercase()) }
+
+            key.startsWith("#") -> outgoing.filter {
+                Regex("(^|\\s)" + Regex.escape(key) + "(\\s|$|:)").containsMatchIn(it.text.uppercase())
+            }
+
             else -> outgoing.filter { it.to == key }
         }
         _thread.value = (incoming + mine).sortedBy { it.timeMs }
@@ -1099,7 +1233,23 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
 
         // Map: stations with a known grid (this session's and remembered ones), links between
         // other stations, and every report that carries a location.
-        heard.forEach { (call, h) -> h.grid?.let { mapMemory.noteStation(call, it, h.lastHeardMs, h.snr, if (h.dialHz != null || demoBand != null) bandOf(call) else null) } }
+        heard.forEach { (call, h) ->
+            h.grid?.let {
+                mapMemory.noteStation(
+                    call,
+                    it,
+                    h.lastHeardMs,
+                    h.snr,
+                    if (h.dialHz != null ||
+                        demoBand != null
+                    ) {
+                        bandOf(call)
+                    } else {
+                        null
+                    }
+                )
+            }
+        }
         val positions = HashMap<String, LatLon?>()
         fun posOf(call: String): LatLon? = positions.getOrPut(call) {
             (mapMemory.grid(call) ?: heard[call]?.grid)?.let { Geo.maidenheadToLatLon(it) }
@@ -1131,7 +1281,7 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
                     ?: (if (report.type == Reports.JAM) m.sender?.let { posOf(it) } else null)
                     ?: return@mapNotNull null
                 MapReport(m.id, report, m.sender, pos, m.lastHeardMs, colorFor(m.sender), m.firstHeardMs)
-            },
+            }
         )
 
         // Digest button badge, at most every few seconds.
@@ -1165,20 +1315,26 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
         engine.messages().filterNot { isBeacon(it) || isOwnEcho(it) }.map { TeamBoard.Msg(it.sender, it.bodyText, it.lastHeardMs) }
 
     /** What the Net screen needs for [group] since [sinceMs]. */
-    fun netInput(group: String, sinceMs: Long, expected: List<String>, now: Long = System.currentTimeMillis()): com.js8call.example.net.NetRoster.Input {
-        return com.js8call.example.net.NetRoster.Input(
-            group = group,
-            sinceMs = sinceMs,
-            nowMs = now,
-            myCall = myBaseCall(),
-            messages = engine.messages().filterNot { isOwnEcho(it) }.map { com.js8call.example.net.NetRoster.Msg(it.sender, it.recipient, it.bodyText, it.firstHeardMs, it.isComplete) },
-            sent = outgoing.map { com.js8call.example.net.NetRoster.Sent(it.to, it.text, it.sentMs) },
-            stations = heard.mapKeys { it.key.uppercase() }.mapValues { (_, h) -> com.js8call.example.net.NetRoster.Seen(h.grid, h.snr, h.lastHeardMs) },
-            expected = expected,
-        )
-    }
+    fun netInput(
+        group: String,
+        sinceMs: Long,
+        expected: List<String>,
+        now: Long = System.currentTimeMillis()
+    ): com.js8call.example.net.NetRoster.Input = com.js8call.example.net.NetRoster.Input(
+        group = group,
+        sinceMs = sinceMs,
+        nowMs = now,
+        myCall = myBaseCall(),
+        messages = engine.messages().filterNot {
+            isOwnEcho(it)
+        }.map { com.js8call.example.net.NetRoster.Msg(it.sender, it.recipient, it.bodyText, it.firstHeardMs, it.isComplete) },
+        sent = outgoing.map { com.js8call.example.net.NetRoster.Sent(it.to, it.text, it.sentMs) },
+        stations = heard.mapKeys {
+            it.key.uppercase()
+        }.mapValues { (_, h) -> com.js8call.example.net.NetRoster.Seen(h.grid, h.snr, h.lastHeardMs) },
+        expected = expected
+    )
 
-    /** Everything the Digest tab needs for the window starting at [sinceMs]. */
     /**
      * A multi-frame message is still arriving (a frame in the last 30 s and not finished), so
      * automatic replies and the Net Switcher wait for it. A station that never stops sending could
@@ -1189,22 +1345,27 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
     @Synchronized
     fun messageInProgress(now: Long): Boolean {
         val arriving = runCatching { engine.live().any { now - it.lastFrameMs < 30_000L } }.getOrDefault(false)
-        if (!arriving) { inProgressSinceMs = 0L; return false }
+        if (!arriving) {
+            inProgressSinceMs = 0L
+            return false
+        }
         if (inProgressSinceMs == 0L) inProgressSinceMs = now
         return now - inProgressSinceMs <= IN_PROGRESS_HOLD_MAX_MS
     }
     private var inProgressSinceMs = 0L
 
     /** Everything kept on this device, for the Digest's exports: all traffic heard (heartbeats too) and sent. */
-    fun exportEntries(): List<com.js8call.example.digest.ExportBuilder.Entry> =
-        engine.messages().filterNot { isOwnEcho(it) }.map { m ->
-            com.js8call.example.digest.ExportBuilder.Entry(m.firstHeardMs, false, m.sender, m.recipient, m.bodyText,
-                m.bestSnr, m.laneHz, m.isComplete, m.missingFrames, m.copies)
-        } + outgoing.map { com.js8call.example.digest.ExportBuilder.Entry(it.sentMs, true, null, it.to, it.text, laneHz = it.laneHz) }
+    fun exportEntries(): List<com.js8call.example.digest.ExportBuilder.Entry> = engine.messages().filterNot { isOwnEcho(it) }.map { m ->
+        com.js8call.example.digest.ExportBuilder.Entry(
+            m.firstHeardMs, false, m.sender, m.recipient, m.bodyText,
+            m.bestSnr, m.laneHz, m.isComplete, m.missingFrames, m.copies
+        )
+    } + outgoing.map { com.js8call.example.digest.ExportBuilder.Entry(it.sentMs, true, null, it.to, it.text, laneHz = it.laneHz) }
 
     /** Oldest time the app still has traffic for (history kept, or since it started). */
     fun dataStartMs(): Long = minOf(startedMs, historyStartMs ?: startedMs)
 
+    /** Everything the Digest tab needs for the window starting at [sinceMs]. */
     fun digestInput(sinceMs: Long, now: Long = System.currentTimeMillis()): DigestBuilder.Input {
         val prefs = PreferenceManager.getDefaultSharedPreferences(getApplication())
         val messages = engine.messages().filterNot { isBeacon(it) || isOwnEcho(it) }.map { m ->
@@ -1218,7 +1379,7 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
         val wx = runCatching { weather.effective(now, now) }.getOrNull()
         val solar = wx?.takeIf { it.updatedMs > 0 }?.let {
             val ageH = ((now - it.updatedMs) / 3_600_000L).coerceAtLeast(0)
-            "SFI ${it.sfi.toInt()}, K ${"%.0f".format(java.util.Locale.US, it.kIndex)} (${it.source}, ${ageH} h old)"
+            "SFI ${it.sfi.toInt()}, K ${"%.0f".format(java.util.Locale.US, it.kIndex)} (${it.source}, $ageH h old)"
         }
         return DigestBuilder.Input(
             nowMs = now,
@@ -1237,7 +1398,7 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
             },
             heardMe = observationStore.all().filter { it.kind == Observation.Kind.HEARD_ME && it.timeMs >= sinceMs }.map {
                 DigestBuilder.HeardMe(it.call, it.snr, it.timeMs, it.grid ?: heard[it.call]?.grid)
-            },
+            }
         )
     }
 
@@ -1247,9 +1408,13 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
         val stale = AtakBridge.staleAfterMs(app)
         val points = map.reports.map { r ->
             Cot.reportPoint(r.report, r.sender, r.position, r.timeMs, r.firstHeardMs / 1000, stale, now)
-        } + if (AtakBridge.includeStations(app)) map.stations.filter { it.call in heard && it.call !in demoCalls }.map { s ->
-            Cot.stationPoint(s.call, s.grid, s.position, s.lastHeardMs, s.snr, stale, now)
-        } else emptyList()
+        } + if (AtakBridge.includeStations(app)) {
+            map.stations.filter { it.call in heard && it.call !in demoCalls }.map { s ->
+                Cot.stationPoint(s.call, s.grid, s.position, s.lastHeardMs, s.snr, stale, now)
+            }
+        } else {
+            emptyList()
+        }
         try {
             AtakBridge.sync(app, points, now)
         } catch (e: Exception) {
@@ -1327,24 +1492,29 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
          * and the propagation log while the app is in the background.
          * Call on the main thread.
          */
-        fun of(context: android.content.Context): TrafficViewModel =
-            instance ?: synchronized(this) {
-                instance ?: TrafficViewModel(context.applicationContext as Application).also { instance = it }
-            }
+        fun of(context: android.content.Context): TrafficViewModel = instance ?: synchronized(this) {
+            instance ?: TrafficViewModel(context.applicationContext as Application).also { instance = it }
+        }
 
         const val ALL = "*"
+
         /** Station-list row that opens the Team tab. */
         const val TEAM = "§TEAM"
+
         /** Station-list row that adds a group or tag to watch. */
         const val WATCH = "§WATCH"
+
         /** Station-list row that opens the stored-message inbox. */
         const val INBOX = "§INBOX"
+
         /** Station-list row that shows what this station sent (heartbeats left out). */
         const val OUTBOX = "§OUTBOX"
         private const val TICK_MS = 5_000L
         private val relayPattern = Regex("""^([A-Z0-9/]+)>([A-Z0-9/@]+)>(.*)$""")
+
         /** Waterfall tags disappear after this long without hearing the station. */
         private const val MARKER_MS = 5 * 60_000L
+
         /** Own echo heard further than this from where we sent it counts as a mismatch. */
         const val ECHO_TOLERANCE_HZ = 15f
         private const val REPLAY_SLICE_MS = 8L
@@ -1357,16 +1527,25 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
          * reported as heard off-offset when no recent send was near where it was heard.
          */
         fun matchSentHz(heardHz: Float, atMs: Long, spans: List<Pair<Float, LongRange>>, sent: List<Pair<Float, Long>>): Float? {
-            val candidates = spans.filter { (_, r) -> atMs >= r.first - 5_000L && (r.last == Long.MAX_VALUE || atMs <= r.last + 90_000L) }.map { it.first } +
-                sent.filter { (_, t) -> kotlin.math.abs(t - atMs) <= 90_000L }.map { it.first }
+            val candidates =
+                spans.filter { (_, r) ->
+                    atMs >= r.first - 5_000L && (r.last == Long.MAX_VALUE || atMs <= r.last + 90_000L)
+                }.map { it.first } +
+                    sent.filter { (_, t) -> kotlin.math.abs(t - atMs) <= 90_000L }.map { it.first }
             return candidates.minByOrNull { kotlin.math.abs(it - heardHz) }
         }
         private const val ACCENT = 0xFFF2A33A.toInt()
 
         /** Distinct, legible-on-dark colours; amber is reserved for the accent. */
         private val PALETTE = intArrayOf(
-            0xFF4FC3F7.toInt(), 0xFFB39DFF.toInt(), 0xFFA6E35A.toInt(), 0xFFFF8FB1.toInt(),
-            0xFF5EEAD4.toInt(), 0xFFFFD166.toInt(), 0xFF9DB4FF.toInt(), 0xFFF5A3FF.toInt(),
+            0xFF4FC3F7.toInt(),
+            0xFFB39DFF.toInt(),
+            0xFFA6E35A.toInt(),
+            0xFFFF8FB1.toInt(),
+            0xFF5EEAD4.toInt(),
+            0xFFFFD166.toInt(),
+            0xFF9DB4FF.toInt(),
+            0xFFF5A3FF.toInt()
         )
 
         fun colorFor(call: String?): Int {
@@ -1376,11 +1555,11 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
 
         private val snrReport = Regex("""\bSNR\s+([+-]?\d{1,2})\b""")
         private val hearingList = Regex("""\bHEARING\s+([A-Z0-9/ ]+)""")
+
         /** "GRID FN42KJ" or "HEARTBEAT FN42" in a message body. */
         private val gridStatement = Regex("""\b(?:GRID|HEARTBEAT|HB)\s+([A-R]{2}[0-9]{2}(?:[A-X]{2})?)\b""")
         private val gridRegex = Regex("""\b([A-R]{2}[0-9]{2}(?:[A-X]{2})?)\b""")
-        private fun gridIn(text: String): String? =
-            gridRegex.findAll(text.uppercase()).map { it.groupValues[1] }.lastOrNull()
+        private fun gridIn(text: String): String? = gridRegex.findAll(text.uppercase()).map { it.groupValues[1] }.lastOrNull()
 
         private fun firstToken(text: String) = text.trim().split(Regex("\\s+")).firstOrNull()?.trimEnd(':')
         private fun looksLikeCall(t: String) = Regex("""^[A-Z0-9]{1,3}[0-9][A-Z0-9/]*[A-Z]$""").matches(t.uppercase())

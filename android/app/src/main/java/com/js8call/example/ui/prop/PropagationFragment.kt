@@ -28,8 +28,6 @@ import com.google.android.material.textfield.TextInputLayout
 import com.js8call.example.R
 import com.js8call.example.prop.Antenna
 import com.js8call.example.prop.Band
-import com.js8call.example.prop.SsnForecast
-import com.js8call.example.prop.VoacapCoverage
 import com.js8call.example.prop.Js8Speed
 import com.js8call.example.prop.NetPath
 import com.js8call.example.prop.Observation
@@ -38,9 +36,11 @@ import com.js8call.example.prop.Predictor
 import com.js8call.example.prop.PropagationModel
 import com.js8call.example.prop.SpaceWeather
 import com.js8call.example.prop.SpaceWeatherRepository
+import com.js8call.example.prop.SsnForecast
 import com.js8call.example.prop.StationModel
 import com.js8call.example.prop.StationProfile
 import com.js8call.example.prop.Sun
+import com.js8call.example.prop.VoacapCoverage
 import com.js8call.example.prop.WeightedObservation
 import com.js8call.example.reports.Geo
 import com.js8call.example.reports.LatLon
@@ -48,6 +48,9 @@ import com.js8call.example.reports.Reports
 import com.js8call.example.ui.map.myPosition
 import com.js8call.example.ui.traffic.TrafficViewModel
 import com.js8call.example.ui.traffic.zuluTime
+import java.util.Locale
+import java.util.concurrent.Executors
+import kotlin.math.roundToInt
 import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
@@ -70,9 +73,6 @@ import org.maplibre.geojson.FeatureCollection
 import org.maplibre.geojson.LineString
 import org.maplibre.geojson.Point
 import org.maplibre.geojson.Polygon
-import java.util.Locale
-import java.util.concurrent.Executors
-import kotlin.math.roundToInt
 
 /**
  * Propagation tab. Predictions come from [Predictor]: a sky model fitted to
@@ -94,8 +94,10 @@ class PropagationFragment : Fragment() {
     private var hoursAhead = 0f
     private var me: LatLon? = null
     private var centered = false
+
     /** Latest predictor (built off the main thread); used for taps. */
     @Volatile private var predictor: Predictor? = null
+
     /** Learned predictor and last picture, kept while the app runs so reopening the tab is instant. */
     private lateinit var cache: PropCache
 
@@ -104,8 +106,10 @@ class PropagationFragment : Fragment() {
 
     /** Sharper picture of the area on screen when zoomed in (own thread; newest request wins). */
     private val detailWorker = Executors.newSingleThreadExecutor()
+
     @Volatile private var detailGeneration = 0
     private var detailKey: String? = null
+
     @Volatile private var generation = 0
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
@@ -122,7 +126,11 @@ class PropagationFragment : Fragment() {
             ?: prefs.getString(PREF_BAND, null)?.let { runCatching { Band.valueOf(it) }.getOrNull() }
             ?: Band.B40
 
-        com.js8call.example.ui.map.MapHostFragment.addToggle(this, view.findViewById(R.id.prop_controls), com.js8call.example.ui.map.MapHostFragment.PROP)
+        com.js8call.example.ui.map.MapHostFragment.addToggle(
+            this,
+            view.findViewById(R.id.prop_controls),
+            com.js8call.example.ui.map.MapHostFragment.PROP
+        )
         val mv: MapView = view.findViewById(R.id.prop_map)
         mapView = mv
         mv.onCreate(savedInstanceState)
@@ -138,7 +146,10 @@ class PropagationFragment : Fragment() {
                 addOverlay(st)
                 render()
             }
-            m.addOnMapClickListener { latLng -> guarded("Prop tap") { onTap(latLng) }; true }
+            m.addOnMapClickListener { latLng ->
+                guarded("Prop tap") { onTap(latLng) }
+                true
+            }
             m.addOnCameraIdleListener { renderDetail() }
         }
 
@@ -150,7 +161,10 @@ class PropagationFragment : Fragment() {
         }
         view.findViewById<Chip>(R.id.prop_show_predicted).setOnCheckedChangeListener { _, on ->
             setVisible(on, L_COVERAGE, L_DETAIL)
-            if (on) { detailKey = null; renderDetail() }
+            if (on) {
+                detailKey = null
+                renderDetail()
+            }
         }
         view.findViewById<Chip>(R.id.prop_show_heard).setOnCheckedChangeListener { _, on ->
             setVisible(on, L_HEARD_HEAT, L_HEARD_DOTS, L_HEARD_LABELS, L_NET)
@@ -202,79 +216,110 @@ class PropagationFragment : Fragment() {
         val halo = "#0A0D11"
         // Start with the last picture (if any) so reopening the tab doesn't flash empty.
         st.addSource(ImageSource(S_COVERAGE, WORLD_QUAD, cache.bitmap ?: Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)))
-        st.addLayer(RasterLayer(L_COVERAGE, S_COVERAGE).withProperties(
-            PropertyFactory.rasterOpacity(COVERAGE_OPACITY),
-            PropertyFactory.rasterResampling(Property.RASTER_RESAMPLING_LINEAR),
-            PropertyFactory.rasterFadeDuration(0f),
-        ))
+        st.addLayer(
+            RasterLayer(L_COVERAGE, S_COVERAGE).withProperties(
+                PropertyFactory.rasterOpacity(COVERAGE_OPACITY),
+                PropertyFactory.rasterResampling(Property.RASTER_RESAMPLING_LINEAR),
+                PropertyFactory.rasterFadeDuration(0f)
+            )
+        )
         // Detail image: fixed size, moved over the visible area after the camera settles.
         // (MapLibre 13 fixed the native crash this tab hit in 11.8; that was the heatmap
         // layer, not this one, but it is still updated only from the main thread.)
         st.addSource(ImageSource(S_DETAIL, WORLD_QUAD, Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)))
-        st.addLayer(RasterLayer(L_DETAIL, S_DETAIL).withProperties(
-            PropertyFactory.rasterOpacity(DETAIL_OPACITY),
-            PropertyFactory.rasterResampling(Property.RASTER_RESAMPLING_LINEAR),
-            PropertyFactory.rasterFadeDuration(0f),
-            PropertyFactory.visibility(Property.NONE),
-        ))
+        st.addLayer(
+            RasterLayer(L_DETAIL, S_DETAIL).withProperties(
+                PropertyFactory.rasterOpacity(DETAIL_OPACITY),
+                PropertyFactory.rasterResampling(Property.RASTER_RESAMPLING_LINEAR),
+                PropertyFactory.rasterFadeDuration(0f),
+                PropertyFactory.visibility(Property.NONE)
+            )
+        )
         listOf(S_NIGHT, S_TERMINATOR, S_NET, S_HEARD, S_ME).forEach { st.addSource(GeoJsonSource(it)) }
-        st.addLayer(FillLayer(L_NIGHT, S_NIGHT).withProperties(
-            PropertyFactory.fillColor("#000000"),
-            PropertyFactory.fillOpacity(0.28f),
-        ))
-        st.addLayer(LineLayer(L_TERMINATOR, S_TERMINATOR).withProperties(
-            PropertyFactory.lineColor("#C9D1DC"),
-            PropertyFactory.lineWidth(1f),
-            PropertyFactory.lineOpacity(0.45f),
-            PropertyFactory.lineDasharray(arrayOf(3f, 3f)),
-        ))
-        st.addLayer(LineLayer(L_NET, S_NET).withProperties(
-            PropertyFactory.lineColor("#7FD3FA"),
-            PropertyFactory.lineWidth(1.2f),
-            PropertyFactory.lineOpacity(Expression.get("o")),
-        ))
+        st.addLayer(
+            FillLayer(L_NIGHT, S_NIGHT).withProperties(
+                PropertyFactory.fillColor("#000000"),
+                PropertyFactory.fillOpacity(0.28f)
+            )
+        )
+        st.addLayer(
+            LineLayer(L_TERMINATOR, S_TERMINATOR).withProperties(
+                PropertyFactory.lineColor("#C9D1DC"),
+                PropertyFactory.lineWidth(1f),
+                PropertyFactory.lineOpacity(0.45f),
+                PropertyFactory.lineDasharray(arrayOf(3f, 3f))
+            )
+        )
+        st.addLayer(
+            LineLayer(L_NET, S_NET).withProperties(
+                PropertyFactory.lineColor("#7FD3FA"),
+                PropertyFactory.lineWidth(1.2f),
+                PropertyFactory.lineOpacity(Expression.get("o"))
+            )
+        )
         // Soft glow for stations heard. Deliberately not a HeatmapLayer: MapLibre 11.8 crashes in
         // RenderHeatmapLayer::update -> RenderLayer::updateTile (fixed upstream in android-v13.1.0, #4217).
-        st.addLayer(CircleLayer(L_HEARD_HEAT, S_HEARD).withProperties(
-            PropertyFactory.circleRadius(Expression.interpolate(Expression.linear(), Expression.zoom(),
-                Expression.stop(0, 12f), Expression.stop(3, 22f), Expression.stop(7, 44f))),
-            PropertyFactory.circleBlur(1f),
-            PropertyFactory.circleColor("#7FD3FA"),
-            PropertyFactory.circleOpacity(Expression.min(Expression.literal(0.75), Expression.product(Expression.get("w"), Expression.literal(0.55)))),
-        ))
-        st.addLayer(CircleLayer(L_HEARD_DOTS, S_HEARD).withProperties(
-            PropertyFactory.circleRadius(4f),
-            PropertyFactory.circleColor(Expression.switchCase(Expression.get("me"), Expression.color(0xFFF5A3FF.toInt()), Expression.color(0xFF7FD3FA.toInt()))),
-            PropertyFactory.circleStrokeColor(halo),
-            PropertyFactory.circleStrokeWidth(1f),
-        ))
-        st.addLayer(SymbolLayer(L_HEARD_LABELS, S_HEARD).withProperties(
-            PropertyFactory.textField(Expression.get("label")),
-            PropertyFactory.textFont(arrayOf("NotoSansBold")),
-            PropertyFactory.textSize(11f),
-            PropertyFactory.textColor("#C9D1DC"),
-            PropertyFactory.textHaloColor(halo),
-            PropertyFactory.textHaloWidth(1.5f),
-            PropertyFactory.textAnchor(Property.TEXT_ANCHOR_LEFT),
-            PropertyFactory.textOffset(arrayOf(0.7f, 0f)),
-            PropertyFactory.textOptional(true),
-        ))
-        st.addLayer(CircleLayer(L_ME, S_ME).withProperties(
-            PropertyFactory.circleRadius(8f),
-            PropertyFactory.circleColor("#F2A33A"),
-            PropertyFactory.circleStrokeColor("#E6EAF0"),
-            PropertyFactory.circleStrokeWidth(2.5f),
-        ))
-        st.addLayer(SymbolLayer(L_ME_LABEL, S_ME).withProperties(
-            PropertyFactory.textField("YOU"),
-            PropertyFactory.textFont(arrayOf("NotoSansBold")),
-            PropertyFactory.textSize(11f),
-            PropertyFactory.textColor("#F2A33A"),
-            PropertyFactory.textHaloColor(halo),
-            PropertyFactory.textHaloWidth(1.5f),
-            PropertyFactory.textAnchor(Property.TEXT_ANCHOR_TOP),
-            PropertyFactory.textOffset(arrayOf(0f, 1.1f)),
-        ))
+        st.addLayer(
+            CircleLayer(L_HEARD_HEAT, S_HEARD).withProperties(
+                PropertyFactory.circleRadius(
+                    Expression.interpolate(
+                        Expression.linear(),
+                        Expression.zoom(),
+                        Expression.stop(0, 12f),
+                        Expression.stop(3, 22f),
+                        Expression.stop(7, 44f)
+                    )
+                ),
+                PropertyFactory.circleBlur(1f),
+                PropertyFactory.circleColor("#7FD3FA"),
+                PropertyFactory.circleOpacity(
+                    Expression.min(Expression.literal(0.75), Expression.product(Expression.get("w"), Expression.literal(0.55)))
+                )
+            )
+        )
+        st.addLayer(
+            CircleLayer(L_HEARD_DOTS, S_HEARD).withProperties(
+                PropertyFactory.circleRadius(4f),
+                PropertyFactory.circleColor(
+                    Expression.switchCase(Expression.get("me"), Expression.color(0xFFF5A3FF.toInt()), Expression.color(0xFF7FD3FA.toInt()))
+                ),
+                PropertyFactory.circleStrokeColor(halo),
+                PropertyFactory.circleStrokeWidth(1f)
+            )
+        )
+        st.addLayer(
+            SymbolLayer(L_HEARD_LABELS, S_HEARD).withProperties(
+                PropertyFactory.textField(Expression.get("label")),
+                PropertyFactory.textFont(arrayOf("NotoSansBold")),
+                PropertyFactory.textSize(11f),
+                PropertyFactory.textColor("#C9D1DC"),
+                PropertyFactory.textHaloColor(halo),
+                PropertyFactory.textHaloWidth(1.5f),
+                PropertyFactory.textAnchor(Property.TEXT_ANCHOR_LEFT),
+                PropertyFactory.textOffset(arrayOf(0.7f, 0f)),
+                PropertyFactory.textOptional(true)
+            )
+        )
+        st.addLayer(
+            CircleLayer(L_ME, S_ME).withProperties(
+                PropertyFactory.circleRadius(8f),
+                PropertyFactory.circleColor("#F2A33A"),
+                PropertyFactory.circleStrokeColor("#E6EAF0"),
+                PropertyFactory.circleStrokeWidth(2.5f)
+            )
+        )
+        st.addLayer(
+            SymbolLayer(L_ME_LABEL, S_ME).withProperties(
+                PropertyFactory.textField("YOU"),
+                PropertyFactory.textFont(arrayOf("NotoSansBold")),
+                PropertyFactory.textSize(11f),
+                PropertyFactory.textColor("#F2A33A"),
+                PropertyFactory.textHaloColor(halo),
+                PropertyFactory.textHaloWidth(1.5f),
+                PropertyFactory.textAnchor(Property.TEXT_ANCHOR_TOP),
+                PropertyFactory.textOffset(arrayOf(0f, 1.1f))
+            )
+        )
     }
 
     private fun setVisible(on: Boolean, vararg layers: String) {
@@ -292,9 +337,8 @@ class PropagationFragment : Fragment() {
      * app's own model, which learns from what this station hears. Taps, scores elsewhere and the
      * station learning always use the app's own model.
      */
-    private fun usingVoacap(ctx: android.content.Context): Boolean =
-        com.js8call.voacap.Voacap.available() &&
-            PreferenceManager.getDefaultSharedPreferences(ctx).getString(PREF_MODEL, MODEL_VOACAP) == MODEL_VOACAP
+    private fun usingVoacap(ctx: android.content.Context): Boolean = com.js8call.voacap.Voacap.available() &&
+        PreferenceManager.getDefaultSharedPreferences(ctx).getString(PREF_MODEL, MODEL_VOACAP) == MODEL_VOACAP
 
     private fun voacapInputs(me: LatLon, t: Long, profile: StationProfile, wx: SpaceWeather): VoacapCoverage.Inputs {
         val utc = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).apply { timeInMillis = t }
@@ -326,21 +370,27 @@ class PropagationFragment : Fragment() {
 
         // Cheap layers straight away: night side, terminator, my marker.
         val st = style
-        if (st != null) guarded("Prop layers") {
-            val line = PropagationModel.terminator(t)
-            (st.getSource(S_TERMINATOR) as? GeoJsonSource)?.setGeoJson(
-                Feature.fromGeometry(LineString.fromLngLats(line.map { Point.fromLngLat(it.lon, it.lat) })),
-            )
-            val nightPole = if (Sun.subsolarPoint(t).lat >= 0) -MAX_LAT else MAX_LAT
-            val ring = line.map { Point.fromLngLat(it.lon, it.lat.coerceIn(-MAX_LAT, MAX_LAT)) } +
-                listOf(Point.fromLngLat(180.0, nightPole), Point.fromLngLat(-180.0, nightPole), Point.fromLngLat(line.first().lon, line.first().lat.coerceIn(-MAX_LAT, MAX_LAT)))
-            (st.getSource(S_NIGHT) as? GeoJsonSource)?.setGeoJson(Feature.fromGeometry(Polygon.fromLngLats(listOf(ring))))
-            (st.getSource(S_ME) as? GeoJsonSource)?.setGeoJson(
-                FeatureCollection.fromFeatures(listOfNotNull(me?.let { Feature.fromGeometry(Point.fromLngLat(it.lon, it.lat)) })),
-            )
-            if (!centered && me != null) {
-                centered = true
-                map?.moveCamera(CameraUpdateFactory.newLatLngZoom(LatLng(me.lat, me.lon), 2.2))
+        if (st != null) {
+            guarded("Prop layers") {
+                val line = PropagationModel.terminator(t)
+                (st.getSource(S_TERMINATOR) as? GeoJsonSource)?.setGeoJson(
+                    Feature.fromGeometry(LineString.fromLngLats(line.map { Point.fromLngLat(it.lon, it.lat) }))
+                )
+                val nightPole = if (Sun.subsolarPoint(t).lat >= 0) -MAX_LAT else MAX_LAT
+                val ring = line.map { Point.fromLngLat(it.lon, it.lat.coerceIn(-MAX_LAT, MAX_LAT)) } +
+                    listOf(
+                        Point.fromLngLat(180.0, nightPole),
+                        Point.fromLngLat(-180.0, nightPole),
+                        Point.fromLngLat(line.first().lon, line.first().lat.coerceIn(-MAX_LAT, MAX_LAT))
+                    )
+                (st.getSource(S_NIGHT) as? GeoJsonSource)?.setGeoJson(Feature.fromGeometry(Polygon.fromLngLats(listOf(ring))))
+                (st.getSource(S_ME) as? GeoJsonSource)?.setGeoJson(
+                    FeatureCollection.fromFeatures(listOfNotNull(me?.let { Feature.fromGeometry(Point.fromLngLat(it.lon, it.lat)) }))
+                )
+                if (!centered && me != null) {
+                    centered = true
+                    map?.moveCamera(CameraUpdateFactory.newLatLngZoom(LatLng(me.lat, me.lon), 2.2))
+                }
             }
         }
 
@@ -351,7 +401,10 @@ class PropagationFragment : Fragment() {
         val listening = traffic.listeningLog.hours()
         val listenedHours = traffic.listeningLog.totalHours()
         val grids = HashMap<String, String?>().also { m ->
-            all.forEach { o -> m[o.call] = o.grid ?: traffic.gridFor(o.call); o.by?.let { b -> m[b] = traffic.gridFor(b) } }
+            all.forEach { o ->
+                m[o.call] = o.grid ?: traffic.gridFor(o.call)
+                o.by?.let { b -> m[b] = traffic.gridFor(b) }
+            }
         }
         val gridFor: (String) -> String? = { grids[it] }
         val voacap = me != null && usingVoacap(ctx)
@@ -376,33 +429,61 @@ class PropagationFragment : Fragment() {
             }
             predictor = p
             // Same band, same 5-minute slot, same inputs: reuse the last picture.
-            val maps = vIn?.let { runCatching { cache.voacap.maps(it, vHour) }.onFailure { e -> android.util.Log.w("PropFragment", "VOACAP map failed", e) }.getOrNull() }
+            val maps = vIn?.let {
+                runCatching {
+                    cache.voacap.maps(it, vHour)
+                }.onFailure { e -> android.util.Log.w("PropFragment", "VOACAP map failed", e) }.getOrNull()
+            }
             if (gen != generation) return@submit
-            val picKey = if (maps != null) listOf("voacap", vIn.key, vHour, band.name).joinToString("|")
-                else listOf(key, band.name, t / 300_000L, wx.sfi, wx.kIndex, p.nowcast.phi).joinToString("|")
+            val picKey = if (maps != null) {
+                listOf("voacap", vIn.key, vHour, band.name).joinToString("|")
+            } else {
+                listOf(key, band.name, t / 300_000L, wx.sfi, wx.kIndex, p.nowcast.phi).joinToString("|")
+            }
             val reuse = cache.bitmapKey == picKey && cache.bitmap != null && cache.rows != null
             val heard = ObservationStore.relevant(all, band, t, now, gridFor)
                 .groupBy { it.obs.call }
                 .map { (_, list) -> list.maxBy { it.weight }.copy(weight = list.sumOf { it.weight }.coerceAtMost(1.5)) }
             val heardMe = heard.count { w -> all.any { it.call == w.obs.call && it.kind == Observation.Kind.HEARD_ME && it.band == band } }
             val net = ObservationStore.relevantPaths(all, band, t, now, gridFor)
-            val rows = if (reuse) cache.rows!! else Band.entries.map { b ->
-                val counts = IntArray(PropagationModel.CHART_BUCKETS_KM.size)
-                if (me != null) {
-                    ObservationStore.relevant(all, b, t, now, gridFor).map { it.obs.call to it.position }.distinctBy { it.first }
-                        .forEach { (_, pos) -> counts[PropagationModel.CHART_EDGES_KM.indexOfFirst { Geo.distanceKm(me, pos) < it }]++ }
+            val rows = if (reuse) {
+                cache.rows!!
+            } else {
+                Band.entries.map { b ->
+                    val counts = IntArray(PropagationModel.CHART_BUCKETS_KM.size)
+                    if (me != null) {
+                        ObservationStore.relevant(all, b, t, now, gridFor).map { it.obs.call to it.position }.distinctBy { it.first }
+                            .forEach { (_, pos) -> counts[PropagationModel.CHART_EDGES_KM.indexOfFirst { Geo.distanceKm(me, pos) < it }]++ }
+                    }
+                    val row = if (maps != null && me != null) cache.voacap.stoplight(maps, me, b.ordinal) else p.stoplight(b, t)
+                    StoplightView.Row(b, row, counts.toList())
                 }
-                val row = if (maps != null && me != null) cache.voacap.stoplight(maps, me, b.ordinal) else p.stoplight(b, t)
-                StoplightView.Row(b, row, counts.toList())
             }
-            val bitmap = if (reuse) cache.bitmap else {
-                (if (maps != null) cache.voacap.coverage(maps, band.ordinal, GRID_W, GRID_H, MAX_LAT, -MAX_LAT, -180.0, 180.0)
-                else p.coverage(band, t, GRID_W, GRID_H, MAX_LAT, -MAX_LAT, -180.0, 180.0))?.let { toBitmap(it, GRID_W, GRID_H) }
-                    .also { bmp -> cache.bitmap = bmp; cache.rows = rows; cache.bitmapKey = picKey }
+            val bitmap = if (reuse) {
+                cache.bitmap
+            } else {
+                (
+                    if (maps != null) {
+                        cache.voacap.coverage(maps, band.ordinal, GRID_W, GRID_H, MAX_LAT, -MAX_LAT, -180.0, 180.0)
+                    } else {
+                        p.coverage(band, t, GRID_W, GRID_H, MAX_LAT, -MAX_LAT, -180.0, 180.0)
+                    }
+                    )?.let { toBitmap(it, GRID_W, GRID_H) }
+                    .also { bmp ->
+                        cache.bitmap = bmp
+                        cache.rows = rows
+                        cache.bitmapKey = picKey
+                    }
             }
             if (gen != generation) return@submit
             val vText = if (vIn != null) voacapStatus(vIn, maps != null) else null
-            main.post { if (gen == generation) guarded("Prop deliver") { deliver(heard, heardMe, net, rows, bitmap, t, p, listenedHours, vText) } }
+            main.post {
+                if (gen ==
+                    generation
+                ) {
+                    guarded("Prop deliver") { deliver(heard, heardMe, net, rows, bitmap, t, p, listenedHours, vText) }
+                }
+            }
         }
     }
 
@@ -415,36 +496,48 @@ class PropagationFragment : Fragment() {
         t: Long,
         p: Predictor,
         listenedHours: Double,
-        voacapText: String? = null,
+        voacapText: String? = null
     ) {
         val v = view ?: return
         val st = style
         if (st != null) {
-            val meCalls = traffic.observationStore.all().filter { it.kind == Observation.Kind.HEARD_ME && it.band == band }.map { it.call }.toSet()
+            val meCalls = traffic.observationStore.all().filter {
+                it.kind == Observation.Kind.HEARD_ME && it.band == band
+            }.map { it.call }.toSet()
             // Net paths can end at stations we haven't heard ourselves on this band: give those
             // ends a labelled dot (no heat) so a line never ends in empty map.
             val heardCalls = heard.map { it.obs.call }.toSet()
             val ends = net.flatMap { n -> listOfNotNull(n.obs.by?.let { it to n.from }, n.obs.call to n.to) }
                 .filter { it.first !in heardCalls }
                 .distinctBy { it.first }
-            (st.getSource(S_HEARD) as? GeoJsonSource)?.setGeoJson(FeatureCollection.fromFeatures(heard.map { w ->
-                Feature.fromGeometry(Point.fromLngLat(w.position.lon, w.position.lat)).apply {
-                    addNumberProperty("w", w.weight)
-                    addStringProperty("label", w.obs.call)
-                    addBooleanProperty("me", w.obs.call in meCalls)
-                }
-            } + ends.map { (call, pos) ->
-                Feature.fromGeometry(Point.fromLngLat(pos.lon, pos.lat)).apply {
-                    addNumberProperty("w", 0.0)
-                    addStringProperty("label", call)
-                    addBooleanProperty("me", false)
-                }
-            }))
-            (st.getSource(S_NET) as? GeoJsonSource)?.setGeoJson(FeatureCollection.fromFeatures(net.map { n ->
-                Feature.fromGeometry(LineString.fromLngLats(listOf(Point.fromLngLat(n.from.lon, n.from.lat), Point.fromLngLat(n.to.lon, n.to.lat)))).apply {
-                    addNumberProperty("o", (0.25 + 0.5 * n.weight).coerceAtMost(0.8))
-                }
-            }))
+            (st.getSource(S_HEARD) as? GeoJsonSource)?.setGeoJson(
+                FeatureCollection.fromFeatures(
+                    heard.map { w ->
+                        Feature.fromGeometry(Point.fromLngLat(w.position.lon, w.position.lat)).apply {
+                            addNumberProperty("w", w.weight)
+                            addStringProperty("label", w.obs.call)
+                            addBooleanProperty("me", w.obs.call in meCalls)
+                        }
+                    } + ends.map { (call, pos) ->
+                        Feature.fromGeometry(Point.fromLngLat(pos.lon, pos.lat)).apply {
+                            addNumberProperty("w", 0.0)
+                            addStringProperty("label", call)
+                            addBooleanProperty("me", false)
+                        }
+                    }
+                )
+            )
+            (st.getSource(S_NET) as? GeoJsonSource)?.setGeoJson(
+                FeatureCollection.fromFeatures(
+                    net.map { n ->
+                        Feature.fromGeometry(
+                            LineString.fromLngLats(listOf(Point.fromLngLat(n.from.lon, n.from.lat), Point.fromLngLat(n.to.lon, n.to.lat)))
+                        ).apply {
+                            addNumberProperty("o", (0.25 + 0.5 * n.weight).coerceAtMost(0.8))
+                        }
+                    }
+                )
+            )
             (st.getSource(S_COVERAGE) as? ImageSource)?.setImage(bitmap ?: Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888))
         }
         v.findViewById<TextView>(R.id.prop_heard_count).text = when {
@@ -456,8 +549,10 @@ class PropagationFragment : Fragment() {
             this.rows = rows
             selected = band
         }
-        v.findViewById<TextView>(R.id.prop_chart_title).text = getString(R.string.prop_chart_title,
-            if (hoursAhead == 0f) getString(R.string.prop_now, zuluTime(t)) else zuluTime(t))
+        v.findViewById<TextView>(R.id.prop_chart_title).text = getString(
+            R.string.prop_chart_title,
+            if (hoursAhead == 0f) getString(R.string.prop_now, zuluTime(t)) else zuluTime(t)
+        )
         detailKey = null
         renderDetail()
     }
@@ -496,8 +591,11 @@ class PropagationFragment : Fragment() {
             val grid = if (vIn != null) {
                 // A bounded VOACAP run for what is on screen, about 60 points across.
                 val step = ((east - west) / 60.0).coerceIn(0.25, VoacapCoverage.WORLD_STEP_DEG)
-                val box = runCatching { cache.voacap.detail(vIn, hourUtc(t), south, north, west.coerceAtLeast(-180.0), east.coerceAtMost(180.0), step) }.getOrNull()
-                    ?: return@submit
+                val box =
+                    runCatching {
+                        cache.voacap.detail(vIn, hourUtc(t), south, north, west.coerceAtLeast(-180.0), east.coerceAtMost(180.0), step)
+                    }.getOrNull()
+                        ?: return@submit
                 val maps = VoacapCoverage.Maps(box, null, null)
                 cache.voacap.coverage(maps, band.ordinal, DETAIL_W, DETAIL_H, north, south, west, east)
             } else {
@@ -517,7 +615,7 @@ class PropagationFragment : Fragment() {
                     s.getLayer(L_COVERAGE)?.setProperties(PropertyFactory.rasterOpacity(COVERAGE_UNDER_DETAIL_OPACITY))
                     s.getLayer(L_DETAIL)?.setProperties(
                         PropertyFactory.rasterOpacity(DETAIL_OPACITY),
-                        PropertyFactory.visibility(Property.VISIBLE),
+                        PropertyFactory.visibility(Property.VISIBLE)
                     )
                 }
             }
@@ -530,12 +628,14 @@ class PropagationFragment : Fragment() {
 
     private fun voacapStatus(inputs: VoacapCoverage.Inputs, ok: Boolean): String {
         if (!ok) return getString(R.string.prop_voacap_failed)
-        val noise = getString(when (inputs.noise) {
-            com.js8call.voacap.Voacap.Noise.INDUSTRIAL -> R.string.voacap_noise_industrial
-            com.js8call.voacap.Voacap.Noise.RESIDENTIAL -> R.string.voacap_noise_residential
-            com.js8call.voacap.Voacap.Noise.RURAL -> R.string.voacap_noise_rural
-            com.js8call.voacap.Voacap.Noise.REMOTE -> R.string.voacap_noise_remote
-        })
+        val noise = getString(
+            when (inputs.noise) {
+                com.js8call.voacap.Voacap.Noise.INDUSTRIAL -> R.string.voacap_noise_industrial
+                com.js8call.voacap.Voacap.Noise.RESIDENTIAL -> R.string.voacap_noise_residential
+                com.js8call.voacap.Voacap.Noise.RURAL -> R.string.voacap_noise_rural
+                com.js8call.voacap.Voacap.Noise.REMOTE -> R.string.voacap_noise_remote
+            }
+        )
         return getString(R.string.prop_voacap_status, inputs.ssn.roundToInt(), noise)
     }
 
@@ -568,12 +668,14 @@ class PropagationFragment : Fragment() {
         val ctx = context ?: return
         val all = com.js8call.voacap.Voacap.Noise.entries
         val labels = all.map {
-            getString(when (it) {
-                com.js8call.voacap.Voacap.Noise.INDUSTRIAL -> R.string.voacap_noise_industrial
-                com.js8call.voacap.Voacap.Noise.RESIDENTIAL -> R.string.voacap_noise_residential
-                com.js8call.voacap.Voacap.Noise.RURAL -> R.string.voacap_noise_rural
-                com.js8call.voacap.Voacap.Noise.REMOTE -> R.string.voacap_noise_remote
-            })
+            getString(
+                when (it) {
+                    com.js8call.voacap.Voacap.Noise.INDUSTRIAL -> R.string.voacap_noise_industrial
+                    com.js8call.voacap.Voacap.Noise.RESIDENTIAL -> R.string.voacap_noise_residential
+                    com.js8call.voacap.Voacap.Noise.RURAL -> R.string.voacap_noise_rural
+                    com.js8call.voacap.Voacap.Noise.REMOTE -> R.string.voacap_noise_remote
+                }
+            )
         }.toTypedArray()
         com.google.android.material.dialog.MaterialAlertDialogBuilder(ctx)
             .setTitle(R.string.voacap_noise_title)
@@ -596,13 +698,19 @@ class PropagationFragment : Fragment() {
             else -> getString(R.string.prop_learning_status, c.heard, c.pairs, String.format(Locale.US, "%.1f", c.days.coerceAtLeast(0.1)))
         }
         if (p.nowcast.evidence >= 15 && kotlin.math.abs(p.nowcast.phi - 1.0) > 0.01) {
-            parts += getString(R.string.prop_live_tune, String.format(Locale.US, "%+d%%", ((p.nowcast.phi - 1) * 100).roundToInt()), p.nowcast.evidence)
+            parts +=
+                getString(
+                    R.string.prop_live_tune,
+                    String.format(Locale.US, "%+d%%", ((p.nowcast.phi - 1) * 100).roundToInt()),
+                    p.nowcast.evidence
+                )
         }
         return parts.joinToString(" · ")
     }
 
     private fun renderSolar(v: View, wx: SpaceWeather, haveMe: Boolean) {
-        v.findViewById<Chip>(R.id.prop_solar).text = getString(R.string.prop_solar_chip, wx.sfi.roundToInt(), fmtK(wx.kIndex), sourceText(wx))
+        v.findViewById<Chip>(R.id.prop_solar).text =
+            getString(R.string.prop_solar_chip, wx.sfi.roundToInt(), fmtK(wx.kIndex), sourceText(wx))
         val notice = v.findViewById<TextView>(R.id.prop_notice)
         notice.text = when {
             !haveMe -> getString(R.string.prop_no_position)
@@ -616,11 +724,16 @@ class PropagationFragment : Fragment() {
         val age = ageText(wx.updatedMs)
         return when {
             wx.source == SpaceWeatherRepository.SOURCE_NOAA -> getString(R.string.prop_src_noaa, age)
+
             wx.source == SpaceWeatherRepository.SOURCE_MANUAL -> getString(R.string.prop_src_manual, age)
+
             wx.source == SpaceWeatherRepository.SOURCE_FORECAST -> getString(R.string.prop_src_forecast)
+
             wx.source == SpaceWeatherRepository.SOURCE_RECURRENCE -> getString(R.string.prop_src_recurrence)
+
             wx.source.startsWith(SpaceWeatherRepository.SOURCE_RELAY_PREFIX) ->
                 getString(R.string.prop_src_relay, wx.source.removePrefix(SpaceWeatherRepository.SOURCE_RELAY_PREFIX), age)
+
             else -> getString(R.string.prop_src_default)
         }
     }
@@ -639,7 +752,14 @@ class PropagationFragment : Fragment() {
         val path = p.path(to, t) ?: return
         val sky = PropagationModel.Sky(t)
         // The verdict follows the map on screen: VOACAP's when that is the model shown.
-        val vMaps = if (usingVoacap(v.context)) cache.voacap.cached(voacapInputs(me, t, p.profile, weather.effective(t)), hourUtc(t)) else null
+        val vMaps = if (usingVoacap(
+                v.context
+            )
+        ) {
+            cache.voacap.cached(voacapInputs(me, t, p.profile, weather.effective(t)), hourUtc(t))
+        } else {
+            null
+        }
         val r = vMaps?.sample(to.lat, to.lon, band.ordinal)?.toDouble() ?: p.score(to, sky, band)
         val verdict = when {
             r >= 0.66 -> "likely"
@@ -653,13 +773,21 @@ class PropagationFragment : Fragment() {
         val margin = StationModel.marginDb(p.profile, path, band)
         val text = if (vMaps != null) {
             String.format(
-                Locale.US, "%,d km %s on %s: %s (VOACAP %d%%) · best %s",
-                path.distanceKm.roundToInt(), dir, band.label, verdict, (r * 100).roundToInt(), best.label,
+                Locale.US,
+                "%,d km %s on %s: %s (VOACAP %d%%) · best %s",
+                path.distanceKm.roundToInt(),
+                dir,
+                band.label,
+                verdict,
+                (r * 100).roundToInt(),
+                best.label
             )
-        } else String.format(
-            Locale.US, "%,d km %s on %s: %s · MUF %.1f MHz · best %s · your margin %+.0f dB",
-            path.distanceKm.roundToInt(), dir, band.label, verdict, path.medianMufMHz, best.label, margin,
-        )
+        } else {
+            String.format(
+                Locale.US, "%,d km %s on %s: %s · MUF %.1f MHz · best %s · your margin %+.0f dB",
+                path.distanceKm.roundToInt(), dir, band.label, verdict, path.medianMufMHz, best.label, margin
+            )
+        }
         val bar = Snackbar.make(v, text, Snackbar.LENGTH_LONG)
         // VOACAP for the same path: the standard reference, a day at a time (issue #57).
         if (com.js8call.voacap.Voacap.available()) {
@@ -683,7 +811,10 @@ class PropagationFragment : Fragment() {
         val ctx = requireContext()
         val cur = StationProfile.load(ctx)
         val pad = (20 * resources.displayMetrics.density).toInt()
-        val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(pad, pad / 2, pad, 0) }
+        val box = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(pad, pad / 2, pad, 0)
+        }
 
         val powerLayout = TextInputLayout(ctx).apply { hint = getString(R.string.prop_station_power) }
         val powerEdit = TextInputEditText(powerLayout.context).apply {
@@ -694,11 +825,16 @@ class PropagationFragment : Fragment() {
         box.addView(powerLayout)
 
         fun label(res: Int) = TextView(ctx).apply {
-            text = getString(res); setPadding(0, pad / 2, 0, pad / 4)
-            setTextColor(ctx.getColor(R.color.tac_text_dim)); textSize = 13f
+            text = getString(res)
+            setPadding(0, pad / 2, 0, pad / 4)
+            setTextColor(ctx.getColor(R.color.tac_text_dim))
+            textSize = 13f
         }
         box.addView(label(R.string.prop_station_speed))
-        val speedGroup = ChipGroup(ctx).apply { isSingleSelection = true; isSelectionRequired = true }
+        val speedGroup = ChipGroup(ctx).apply {
+            isSingleSelection = true
+            isSelectionRequired = true
+        }
         val speedOptions: List<Js8Speed?> = listOf(null) + Js8Speed.entries
         speedOptions.forEach { sp ->
             val chip = layoutInflater.inflate(R.layout.item_prop_band_chip, speedGroup, false) as Chip
@@ -711,7 +847,10 @@ class PropagationFragment : Fragment() {
         box.addView(speedGroup)
 
         box.addView(label(R.string.prop_station_antenna))
-        val antGroup = ChipGroup(ctx).apply { isSingleSelection = true; isSelectionRequired = true }
+        val antGroup = ChipGroup(ctx).apply {
+            isSingleSelection = true
+            isSelectionRequired = true
+        }
         Antenna.entries.forEach { a ->
             val chip = layoutInflater.inflate(R.layout.item_prop_band_chip, antGroup, false) as Chip
             chip.id = View.generateViewId()
@@ -721,14 +860,24 @@ class PropagationFragment : Fragment() {
             antGroup.addView(chip)
         }
         box.addView(antGroup)
-        val antDetail = TextView(ctx).apply { textSize = 12f; setTextColor(ctx.getColor(R.color.tac_text_quiet)); text = cur.antenna.detail }
+        val antDetail = TextView(ctx).apply {
+            textSize = 12f
+            setTextColor(ctx.getColor(R.color.tac_text_quiet))
+            text = cur.antenna.detail
+        }
         box.addView(antDetail)
         antGroup.setOnCheckedStateChangeListener { g, ids ->
             (ids.firstOrNull()?.let { g.findViewById<Chip>(it)?.tag } as? Antenna)?.let { antDetail.text = it.detail }
         }
 
-        val adjust = MaterialSwitch(ctx).apply { text = getString(R.string.prop_station_adjust); isChecked = cur.adjust }
-        val learn = MaterialSwitch(ctx).apply { text = getString(R.string.prop_station_learn); isChecked = cur.learn }
+        val adjust = MaterialSwitch(ctx).apply {
+            text = getString(R.string.prop_station_adjust)
+            isChecked = cur.adjust
+        }
+        val learn = MaterialSwitch(ctx).apply {
+            text = getString(R.string.prop_station_learn)
+            isChecked = cur.learn
+        }
         box.addView(adjust)
         box.addView(learn)
 
@@ -741,7 +890,10 @@ class PropagationFragment : Fragment() {
                 val speedTag = speedGroup.findViewById<Chip>(speedGroup.checkedChipId)?.tag as? String
                 val speed = speedTag?.takeIf { it != "FOLLOW" }?.let { Js8Speed.valueOf(it) }
                 val ant = antGroup.findViewById<Chip>(antGroup.checkedChipId)?.tag as? Antenna ?: cur.antenna
-                StationProfile.save(ctx, cur.copy(powerW = power, speedOverride = speed, antenna = ant, adjust = adjust.isChecked, learn = learn.isChecked))
+                StationProfile.save(
+                    ctx,
+                    cur.copy(powerW = power, speedOverride = speed, antenna = ant, adjust = adjust.isChecked, learn = learn.isChecked)
+                )
                 render()
             }
             .setNeutralButton(R.string.prop_station_reset) { _, _ -> confirmReset() }
@@ -822,10 +974,15 @@ class PropagationFragment : Fragment() {
             main.post {
                 if (!isAdded) return@post
                 if (result != null) render()
-                if (announce) view?.let { v ->
-                    val msg = if (result != null) getString(R.string.prop_refresh_ok, result.sfi.roundToInt(), fmtK(result.kIndex))
-                    else getString(R.string.prop_refresh_failed)
-                    Snackbar.make(v, msg, Snackbar.LENGTH_LONG).show()
+                if (announce) {
+                    view?.let { v ->
+                        val msg = if (result != null) {
+                            getString(R.string.prop_refresh_ok, result.sfi.roundToInt(), fmtK(result.kIndex))
+                        } else {
+                            getString(R.string.prop_refresh_failed)
+                        }
+                        Snackbar.make(v, msg, Snackbar.LENGTH_LONG).show()
+                    }
                 }
             }
         }
@@ -837,7 +994,11 @@ class PropagationFragment : Fragment() {
     private fun submit(pool: java.util.concurrent.ExecutorService, where: String, block: () -> Unit) {
         try {
             pool.execute {
-                try { block() } catch (e: Throwable) { reportError(where, e) }
+                try {
+                    block()
+                } catch (e: Throwable) {
+                    reportError(where, e)
+                }
             }
         } catch (e: java.util.concurrent.RejectedExecutionException) {
             // Tab is closing; nothing to draw.
@@ -845,7 +1006,11 @@ class PropagationFragment : Fragment() {
     }
 
     private inline fun guarded(where: String, block: () -> Unit) {
-        try { block() } catch (e: Exception) { reportError(where, e) }
+        try {
+            block()
+        } catch (e: Exception) {
+            reportError(where, e)
+        }
     }
 
     private fun reportError(where: String, e: Throwable) {
@@ -878,7 +1043,10 @@ class PropagationFragment : Fragment() {
 
     // ------------------------------------------------------------- lifecycle
 
-    override fun onStart() { super.onStart(); mapView?.onStart() }
+    override fun onStart() {
+        super.onStart()
+        mapView?.onStart()
+    }
     override fun onResume() {
         super.onResume()
         mapView?.onResume()
@@ -887,10 +1055,22 @@ class PropagationFragment : Fragment() {
         if (age > 3 * 3_600_000L) refresh(announce = false)
         render()
     }
-    override fun onPause() { mapView?.onPause(); super.onPause() }
-    override fun onStop() { mapView?.onStop(); super.onStop() }
-    override fun onLowMemory() { super.onLowMemory(); mapView?.onLowMemory() }
-    override fun onSaveInstanceState(outState: Bundle) { super.onSaveInstanceState(outState); mapView?.onSaveInstanceState(outState) }
+    override fun onPause() {
+        mapView?.onPause()
+        super.onPause()
+    }
+    override fun onStop() {
+        mapView?.onStop()
+        super.onStop()
+    }
+    override fun onLowMemory() {
+        super.onLowMemory()
+        mapView?.onLowMemory()
+    }
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        mapView?.onSaveInstanceState(outState)
+    }
 
     override fun onDestroyView() {
         generation++
@@ -920,8 +1100,10 @@ class PropagationFragment : Fragment() {
         private const val MAX_LAT = 85.0
 
         private val WORLD_QUAD = LatLngQuad(
-            LatLng(MAX_LAT, -180.0), LatLng(MAX_LAT, 180.0),
-            LatLng(-MAX_LAT, 180.0), LatLng(-MAX_LAT, -180.0),
+            LatLng(MAX_LAT, -180.0),
+            LatLng(MAX_LAT, 180.0),
+            LatLng(-MAX_LAT, 180.0),
+            LatLng(-MAX_LAT, -180.0)
         )
 
         private const val DETAIL_W = 200
@@ -929,6 +1111,7 @@ class PropagationFragment : Fragment() {
         private const val S_DETAIL = "prop-detail"
         private const val L_DETAIL = "prop-detail"
         private const val COVERAGE_OPACITY = 0.85f
+
         // Stacked: 1 - (1 - 0.3a)(1 - 0.65a) is within a few % of 0.85a for the colours' alpha a (0.27-0.7).
         private const val COVERAGE_UNDER_DETAIL_OPACITY = 0.3f
         private const val DETAIL_OPACITY = 0.65f

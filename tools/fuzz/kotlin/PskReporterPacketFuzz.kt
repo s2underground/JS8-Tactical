@@ -21,8 +21,12 @@ object PskReporterPacketFuzz {
         val added = ArrayList<PskReporterPacket.Spot>()
         repeat(d.consumeInt(0, 120)) {
             val s = PskReporterPacket.Spot(
-                d.consumeString(400), d.consumeString(20), d.consumeInt(-128, 127),
-                d.consumeLong(0, 0xFF_FFFF_FFFFL), d.consumeString(10), d.consumeLong(0, Int.MAX_VALUE.toLong()),
+                d.consumeString(400),
+                d.consumeString(20),
+                d.consumeInt(-128, 127),
+                d.consumeLong(0, 0xFF_FFFF_FFFFL),
+                d.consumeString(10),
+                d.consumeLong(0, Int.MAX_VALUE.toLong())
             )
             if (m.tryAdd(s)) added += s
             check(m.estimatedLength <= PskReporterPacket.MAX_PAYLOAD_LENGTH) { "estimate over the limit" }
@@ -45,14 +49,17 @@ object PskReporterPacketFuzz {
                 PskReporterPacket.TEMPLATE_ID_RECEIVER -> {
                     for (want in listOf(station.call, station.grid, station.programId, station.antenna)) readString(b, want)
                 }
+
                 PskReporterPacket.TEMPLATE_ID_SENDER -> {
                     sawSpots = true
                     for (s in added) {
                         readString(b, s.call)
-                        var f = 0L; repeat(5) { f = (f shl 8) or (b.get().toLong() and 0xFF) }
+                        var f = 0L
+                        repeat(5) { f = (f shl 8) or (b.get().toLong() and 0xFF) }
                         check(f == s.frequencyHz) { "frequency" }
                         check(b.get().toInt() == s.snr) { "snr" }
-                        readString(b, s.mode); readString(b, s.grid)
+                        readString(b, s.mode)
+                        readString(b, s.grid)
                         check(b.get().toInt() == PskReporterPacket.REPORTER_SOURCE_AUTOMATIC) { "source" }
                         check(b.int == s.timestampSeconds.toInt()) { "time" }
                     }
@@ -67,7 +74,8 @@ object PskReporterPacketFuzz {
     private fun readString(b: ByteBuffer, given: String) {
         val n = b.get().toInt() and 0xFF
         check(n <= PskReporterPacket.MAX_STRING_LENGTH) { "string too long" }
-        val a = ByteArray(n); b.get(a)
+        val a = ByteArray(n)
+        b.get(a)
         val full = given.toByteArray(Charsets.UTF_8)
         check(a.contentEquals(full.copyOf(n))) { "string is not a prefix of the input" }
         if (n < full.size) check((full[n].toInt() and 0xC0) != 0x80) { "cut inside a character" }

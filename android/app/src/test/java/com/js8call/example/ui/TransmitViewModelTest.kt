@@ -158,8 +158,7 @@ class TransmitViewModelTest {
         assertEquals(TransmitState.IDLE, viewModel.txState.value)
     }
 
-    private fun queuedTexts(viewModel: TransmitViewModel) =
-        viewModel.queue.value.orEmpty().map { it.message.text }
+    private fun queuedTexts(viewModel: TransmitViewModel) = viewModel.queue.value.orEmpty().map { it.message.text }
 
     @Test
     fun ignoresOtherTrafficAndRelayCommands() {

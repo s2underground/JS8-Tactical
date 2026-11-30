@@ -14,7 +14,9 @@ import java.util.concurrent.atomic.AtomicLong
  */
 class PttLedger {
     private val counter = AtomicLong(0)
+
     @Volatile private var lastKey = 0L
+
     @Volatile private var lastRelease = 0L
 
     /** Call just before a key command goes to the radio. */

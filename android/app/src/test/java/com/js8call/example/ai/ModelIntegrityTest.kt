@@ -1,9 +1,9 @@
 package com.js8call.example.ai
 
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
 
 class ModelIntegrityTest {
 
@@ -33,7 +33,8 @@ class ModelIntegrityTest {
             assertEquals(FileHash.sha256(dst), hash)
             assertEquals(FileHash.sha256(src), hash)
         } finally {
-            src.delete(); dst.delete()
+            src.delete()
+            dst.delete()
         }
     }
 

@@ -42,27 +42,29 @@ object AiModels {
         val url: String,
         val approxBytes: Long,
         /** SHA-256 of the file, as published on its Hugging Face page (lower case hex). */
-        val sha256: String,
+        val sha256: String
     )
 
     /** Both Apache-2.0 and free to download without an account. */
     val ALL = listOf(
         Model(
-            "qwen2.5-0.5b", "Small (Qwen2.5 0.5B)",
+            "qwen2.5-0.5b",
+            "Small (Qwen2.5 0.5B)",
             "Fastest, but often copies text instead of summarising. Good for checking the device can run a model.",
             "qwen2.5-0.5b-instruct-q4_k_m.gguf",
             "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/df5bf01389a39c743ab467d734bf501681e041c5/qwen2.5-0.5b-instruct-q4_k_m.gguf",
             491_000_000L,
-            "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+            "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db"
         ),
         Model(
-            "qwen2.5-1.5b", "Standard (Qwen2.5 1.5B)",
+            "qwen2.5-1.5b",
+            "Standard (Qwen2.5 1.5B)",
             "Recommended. Real summaries, about three times slower.",
             "qwen2.5-1.5b-instruct-q4_k_m.gguf",
             "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/91cad51170dc346986eccefdc2dd33a9da36ead9/qwen2.5-1.5b-instruct-q4_k_m.gguf",
             1_120_000_000L,
-            "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
-        ),
+            "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e"
+        )
     )
 
     fun byId(id: String?) = ALL.firstOrNull { it.id == id }
@@ -76,10 +78,10 @@ object AiModels {
     private val externalIsPrivate: Boolean get() = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q
 
     /** Where checked models live and are loaded from. */
-    fun dir(ctx: Context): File =
-        if (externalIsPrivate) downloadDir(ctx) else File(ctx.filesDir, "models").apply { mkdirs() }
+    fun dir(ctx: Context): File = if (externalIsPrivate) downloadDir(ctx) else File(ctx.filesDir, "models").apply { mkdirs() }
     fun file(ctx: Context, m: Model) = File(dir(ctx), m.file)
     private fun partial(ctx: Context, m: Model) = File(downloadDir(ctx), m.file + ".part")
+
     /** A model an older version left in the external folder on Android 8/9 (moved in on its next check). */
     private fun legacyExternal(ctx: Context, m: Model): File? =
         if (externalIsPrivate) null else File(downloadDir(ctx), m.file).takeIf { it.isFile }
@@ -92,7 +94,9 @@ object AiModels {
 
     private fun looksLikeGguf(f: File): Boolean {
         if (!f.isFile || f.length() < 50_000_000L) return false
-        return runCatching { f.inputStream().use { s -> ByteArray(4).also { s.read(it) } }.contentEquals("GGUF".toByteArray()) }.getOrDefault(false)
+        return runCatching {
+            f.inputStream().use { s -> ByteArray(4).also { s.read(it) } }.contentEquals("GGUF".toByteArray())
+        }.getOrDefault(false)
     }
 
     /** What a passed check is recorded as: the expected hash plus the file's size and time. */
@@ -118,7 +122,7 @@ object AiModels {
                 val placed: Boolean
                 if (src.parentFile == target.parentFile) {
                     ok = runCatching { FileHash.sha256(src) }.getOrNull() == m.sha256
-                    placed = ok && (src == target || (target.delete() || !target.exists()) && src.renameTo(target))
+                    placed = ok && (src == target || ((target.delete() || !target.exists()) && src.renameTo(target)))
                 } else {
                     // Into private storage (Android 8/9): hash the copy as it is written.
                     val tmp = File(target.path + ".tmp")
@@ -128,10 +132,16 @@ object AiModels {
                     src.delete()
                 }
                 if (placed) {
-                    prefs(app).edit { putString(PREF_VERIFIED_PREFIX + m.id, stamp(target, m)); remove(PREF_REJECTED_PREFIX + m.id) }
+                    prefs(app).edit {
+                        putString(PREF_VERIFIED_PREFIX + m.id, stamp(target, m))
+                        remove(PREF_REJECTED_PREFIX + m.id)
+                    }
                 } else {
                     src.delete()
-                    prefs(app).edit { remove(PREF_VERIFIED_PREFIX + m.id); putBoolean(PREF_REJECTED_PREFIX + m.id, !ok) }
+                    prefs(app).edit {
+                        remove(PREF_VERIFIED_PREFIX + m.id)
+                        putBoolean(PREF_REJECTED_PREFIX + m.id, !ok)
+                    }
                 }
             } finally {
                 verifying.remove(m.id)
@@ -143,6 +153,7 @@ object AiModels {
         object None : State()
         data class Downloading(val done: Long, val total: Long, val paused: Boolean) : State()
         data class Failed(val reason: String) : State()
+
         /** Downloaded; checking the SHA-256 (a few seconds). */
         object Verifying : State()
         object Ready : State()
@@ -156,7 +167,8 @@ object AiModels {
                 if (c.moveToFirst()) {
                     val status = c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))
                     val done = c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR))
-                    val total = c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES)).takeIf { it > 0 } ?: m.approxBytes
+                    val total =
+                        c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES)).takeIf { it > 0 } ?: m.approxBytes
                     when (status) {
                         DownloadManager.STATUS_SUCCESSFUL -> {
                             forget(ctx, m)
@@ -166,12 +178,15 @@ object AiModels {
                                 return State.Verifying
                             }
                         }
+
                         DownloadManager.STATUS_FAILED -> {
                             val reason = c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_REASON))
                             forget(ctx, m)
                             return State.Failed("download failed ($reason)")
                         }
+
                         DownloadManager.STATUS_PAUSED -> return State.Downloading(done, total, true)
+
                         else -> return State.Downloading(done, total, false)
                     }
                 }
@@ -193,7 +208,9 @@ object AiModels {
             return State.Verifying
         }
         if (prefs(ctx).getBoolean(PREF_REJECTED_PREFIX + m.id, false)) {
-            return State.Failed("The download didn't match the published checksum, so it was deleted. Download it again; if this keeps happening, please report it.")
+            return State.Failed(
+                "The download didn't match the published checksum, so it was deleted. Download it again; if this keeps happening, please report it."
+            )
         }
         return State.None
     }
@@ -236,7 +253,10 @@ object AiModels {
         cancel(ctx, m)
         file(ctx, m).delete()
         legacyExternal(ctx, m)?.delete()
-        prefs(ctx).edit { remove(PREF_VERIFIED_PREFIX + m.id); remove(PREF_REJECTED_PREFIX + m.id) }
+        prefs(ctx).edit {
+            remove(PREF_VERIFIED_PREFIX + m.id)
+            remove(PREF_REJECTED_PREFIX + m.id)
+        }
     }
 
     fun totalBytesOnDisk(ctx: Context): Long =

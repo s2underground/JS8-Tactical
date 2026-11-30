@@ -18,7 +18,7 @@ class LicenceGridTable private constructor(
     private val buf: ByteBuffer,
     val count: Int,
     /** yyyymmdd the licence data was taken. */
-    val dataDate: Int,
+    val dataDate: Int
 ) {
     /** The approximate grid for [call], or null (not in the table, a portable or foreign call, malformed). */
     fun lookup(call: String): String? {
@@ -49,7 +49,10 @@ class LicenceGridTable private constructor(
             val b = data.duplicate().order(ByteOrder.BIG_ENDIAN)
             if (b.capacity() < HEADER) return null
             if (b.get(0) != 'J'.code.toByte() || b.get(1) != 'S'.code.toByte() ||
-                b.get(2) != '8'.code.toByte() || b.get(3) != 'G'.code.toByte()) return null
+                b.get(2) != '8'.code.toByte() || b.get(3) != 'G'.code.toByte()
+            ) {
+                return null
+            }
             if (b.get(4).toInt() != 1) return null
             val count = b.getInt(8)
             if (count < 0 || count.toLong() * RECORD + HEADER > b.capacity()) return null

@@ -36,7 +36,10 @@ import org.robolectric.annotation.Config
 
 /** The Team tab over the demo traffic: the roster, each member's card, and sharing the board. */
 @RunWith(RobolectricTestRunner::class)
-@Config(instrumentedPackages = ["org.maplibre.android"], shadows = [ShadowMapLibre::class, ShadowMapView::class, ShadowOfflineManager::class])
+@Config(
+    instrumentedPackages = ["org.maplibre.android"],
+    shadows = [ShadowMapLibre::class, ShadowMapView::class, ShadowOfflineManager::class]
+)
 class TeamScreenTest {
     private val app get() = ApplicationProvider.getApplicationContext<Application>()
     private val prefs get() = PreferenceManager.getDefaultSharedPreferences(app)
@@ -58,7 +61,10 @@ class TeamScreenTest {
         idle()
         val d = dialog()
         val (c, n, sec, g) = find<EditText>(d.window!!.decorView)
-        c.setText(call); n.setText(name); sec.setText(section); g.setText(grid)
+        c.setText(call)
+        n.setText(name)
+        sec.setText(section)
+        g.setText(grid)
         press(d, BUTTON_POSITIVE)
     }
 

@@ -4,12 +4,7 @@ import com.js8call.example.util.CallsignValidator
 import com.js8call.example.util.Js8Commands
 
 /** A directed frame as heard: "FROM: TO COMMAND payload" (or "TO> payload" for a relay). */
-data class DirectedCommand(
-    val from: String,
-    val to: String,
-    val command: String,
-    val payload: String
-)
+data class DirectedCommand(val from: String, val to: String, val command: String, val payload: String)
 
 /**
  * Reading the directed and relay frames heard over the air: plain Kotlin with no Android classes,
@@ -50,38 +45,38 @@ object RelayProtocol {
         val trimmed = text.trim()
         if (trimmed.isBlank()) return null
 
-        val tokens = trimmed.split(whitespace)
-        if (tokens.size < 2) return null
+        val words = trimmed.split(whitespace)
+        if (words.size < 2) return null
 
         var index = 0
         var from = ""
-        var toToken = tokens[index]
+        var toWord = words[index]
 
-        if (toToken.endsWith(":")) {
-            from = toToken.trimEnd(':')
+        if (toWord.endsWith(":")) {
+            from = toWord.trimEnd(':')
             index++
-            if (index >= tokens.size) return null
-            toToken = tokens[index]
+            if (index >= words.size) return null
+            toWord = words[index]
         }
 
-        var to = toToken
+        var to = toWord
         val command: String
         val payload: String
 
-        if (toToken.endsWith(">")) {
-            to = toToken.trimEnd('>')
+        if (toWord.endsWith(">")) {
+            to = toWord.trimEnd('>')
             command = ">"
-            payload = tokens.drop(index + 1).joinToString(" ")
+            payload = words.drop(index + 1).joinToString(" ")
         } else {
-            if (index + 1 >= tokens.size) return null
-            val remainder = tokens.drop(index + 1).joinToString(" ")
+            if (index + 1 >= words.size) return null
+            val remainder = words.drop(index + 1).joinToString(" ")
             val match = Js8Commands.matchAt(remainder)
             if (match != null) {
                 command = match.command
                 payload = match.payload
             } else {
-                command = tokens[index + 1]
-                payload = tokens.drop(index + 2).joinToString(" ")
+                command = words[index + 1]
+                payload = words.drop(index + 2).joinToString(" ")
             }
         }
 

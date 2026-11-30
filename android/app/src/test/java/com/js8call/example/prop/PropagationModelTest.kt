@@ -1,11 +1,11 @@
 package com.js8call.example.prop
 
 import com.js8call.example.reports.LatLon
+import java.util.Calendar
+import java.util.TimeZone
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.util.Calendar
-import java.util.TimeZone
 
 /**
  * The model's coefficients were fitted to WSPR reception reports
@@ -15,23 +15,38 @@ import java.util.TimeZone
 class PropagationModelTest {
 
     private data class Golden(
-        val txLat: Double, val txLon: Double, val rxLat: Double, val rxLon: Double,
-        val timeMs: Long, val mhz: Double, val sfi: Double, val k: Double,
-        val raw: Double, val score: Double, val muf: Double, val luf: Double,
+        val txLat: Double,
+        val txLon: Double,
+        val rxLat: Double,
+        val rxLon: Double,
+        val timeMs: Long,
+        val mhz: Double,
+        val sfi: Double,
+        val k: Double,
+        val raw: Double,
+        val score: Double,
+        val muf: Double,
+        val luf: Double
     )
 
     /** From tools/propdata/model.py v2_raw with the shipped coefficients. */
     private val golden = listOf(
         Golden(36.0, -86.0, 40.0, -75.0, 1763490000000L, 7.078, 121.0, 0.3, raw = 0.298874, score = 0.505286, muf = 25.0807, luf = 2.6224),
         Golden(36.0, -86.0, 51.5, 0.0, 1763490000000L, 14.078, 121.0, 0.3, raw = 0.215446, score = 0.355766, muf = 23.8073, luf = 6.3277),
-        Golden(36.0, -86.0, -33.9, 151.2, 1763438400000L, 14.078, 150.0, 4.0, raw = 0.000000, score = 0.000000, muf = 17.3841, luf = 19.3465),
+        Golden(
+            36.0, -86.0, -33.9, 151.2, 1763438400000L, 14.078, 150.0, 4.0,
+            raw = 0.000000, score = 0.000000, muf = 17.3841, luf = 19.3465
+        ),
         Golden(36.0, -86.0, 36.5, -85.0, 1763438400000L, 3.578, 90.0, 2.0, raw = 0.351561, score = 0.602572, muf = 5.4963, luf = 0.1310),
-        Golden(65.0, -20.0, 35.0, 139.0, 1750000000000L, 21.078, 180.0, 5.5, raw = 0.000000, score = 0.000000, muf = 10.4703, luf = 13.4578),
+        Golden(
+            65.0, -20.0, 35.0, 139.0, 1750000000000L, 21.078, 180.0, 5.5,
+            raw = 0.000000, score = 0.000000, muf = 10.4703, luf = 13.4578
+        ),
         Golden(48.0, 2.0, 41.0, 12.5, 1750064400000L, 28.078, 130.0, 1.0, raw = 0.141071, score = 0.236875, muf = 19.9471, luf = 3.9568),
         Golden(36.0, -86.0, 37.0, -84.0, 1763484000000L, 7.078, 121.0, 0.3, raw = 0.484943, score = 0.841317, muf = 14.0288, luf = 1.1553),
         Golden(36.0, -86.0, 51.5, 0.0, 1763484000000L, 28.078, 121.0, 0.3, raw = 0.000000, score = 0.000000, muf = 26.1577, luf = 7.1804),
         Golden(-34.0, 18.5, 52.0, 5.0, 1700000000000L, 21.078, 160.0, 2.0, raw = 0.000000, score = 0.000000, muf = 19.0213, luf = 1.3051),
-        Golden(10.0, -67.0, 40.0, -74.0, 1690000000000L, 24.922, 75.0, 3.7, raw = 0.021036, score = 0.079008, muf = 22.6114, luf = 0.6840),
+        Golden(10.0, -67.0, 40.0, -74.0, 1690000000000L, 24.922, 75.0, 3.7, raw = 0.021036, score = 0.079008, muf = 22.6114, luf = 0.6840)
     )
 
     @Test
@@ -48,9 +63,11 @@ class PropagationModelTest {
 
     private val atlanta = LatLon(33.75, -84.39)
     private fun utc(y: Int, mo: Int, d: Int, h: Int) = Calendar.getInstance(TimeZone.getTimeZone("UTC")).run {
-        clear(); set(y, mo - 1, d, h, 0, 0); timeInMillis
+        clear()
+        set(y, mo - 1, d, h, 0, 0)
+        timeInMillis
     }
-    private val noonLocal = utc(2026, 10, 15, 17)   // 13:00 EDT
+    private val noonLocal = utc(2026, 10, 15, 17) // 13:00 EDT
     private val midnightLocal = utc(2026, 10, 15, 5) // 01:00 EDT
     private val quiet = SpaceWeather(sfi = 150.0, kIndex = 1.0, updatedMs = 0, source = "test")
 

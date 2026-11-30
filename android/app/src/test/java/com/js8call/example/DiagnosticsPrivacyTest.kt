@@ -25,7 +25,10 @@ class DiagnosticsPrivacyTest {
     }
 
     @Test fun addressesMasked() {
-        val out = scrub("bt addr=00:1A:7D:DA:71:13 rigctld 192.168.1.40:4532 mail joe@example.com, report to js8tactical@proton.me, local 127.0.0.1")
+        val out =
+            scrub(
+                "bt addr=00:1A:7D:DA:71:13 rigctld 192.168.1.40:4532 mail joe@example.com, report to js8tactical@proton.me, local 127.0.0.1"
+            )
         assertTrue(out.contains("XX:XX:XX:XX:XX:13"))
         assertFalse(out.contains("00:1A:7D"))
         assertTrue(out.contains("[IP]:4532"))

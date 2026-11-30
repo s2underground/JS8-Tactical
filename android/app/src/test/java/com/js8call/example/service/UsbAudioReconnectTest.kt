@@ -16,6 +16,10 @@ import com.js8call.example.AppBroadcasts
 import com.js8call.example.testing.AppScreens
 import com.js8call.example.testing.FakeJS8Engine
 import com.js8call.example.testing.ShadowJS8Native
+import java.io.File
+import java.time.Duration
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CountDownLatch
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -31,10 +35,6 @@ import org.robolectric.annotation.Config
 import org.robolectric.shadows.AudioDeviceInfoBuilder
 import org.robolectric.shadows.ShadowAudioManager
 import org.robolectric.util.ReflectionHelpers
-import java.io.File
-import java.time.Duration
-import java.util.concurrent.CopyOnWriteArrayList
-import java.util.concurrent.CountDownLatch
 
 /**
  * The radio's USB sound card dropping off and coming back, on the real engine service over
@@ -48,7 +48,9 @@ class UsbAudioReconnectTest {
     private val prefs get() = PreferenceManager.getDefaultSharedPreferences(app)
     private val heard = CopyOnWriteArrayList<Intent>()
     private val receiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) { heard += intent }
+        override fun onReceive(context: Context, intent: Intent) {
+            heard += intent
+        }
     }
     private lateinit var service: ServiceController<JS8EngineService>
     private lateinit var audio: ShadowAudioManager
@@ -61,7 +63,13 @@ class UsbAudioReconnectTest {
         File(app.filesDir, "usb-dropouts.txt").delete()
         shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO, Manifest.permission.POST_NOTIFICATIONS)
         prefs.edit().putString("callsign", "N0CALL").putString("grid", "FN31").commit()
-        AppBroadcasts.register(app, receiver, IntentFilter(JS8EngineService.ACTION_ENGINE_STATE).apply { addAction(JS8EngineService.ACTION_ERROR) })
+        AppBroadcasts.register(
+            app,
+            receiver,
+            IntentFilter(JS8EngineService.ACTION_ENGINE_STATE).apply {
+                addAction(JS8EngineService.ACTION_ERROR)
+            }
+        )
         service = Robolectric.buildService(JS8EngineService::class.java).create()
         audio = shadowOf(service.get().getSystemService(Context.AUDIO_SERVICE) as AudioManager)
         audio.setInputDevices(listOf(radio))
@@ -90,7 +98,10 @@ class UsbAudioReconnectTest {
         return done()
     }
 
-    private fun states() = heard.map { it.getStringExtra(JS8EngineService.EXTRA_STATE) ?: "error: " + it.getStringExtra(JS8EngineService.EXTRA_ERROR_MESSAGE) }
+    private fun states() = heard.map {
+        it.getStringExtra(JS8EngineService.EXTRA_STATE)
+            ?: "error: " + it.getStringExtra(JS8EngineService.EXTRA_ERROR_MESSAGE)
+    }
     private fun log() = UsbDropouts.text(app)
 
     private fun startOnTheRadio() {

@@ -16,13 +16,13 @@ import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.core.content.edit
 import androidx.core.os.bundleOf
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.NavigationUI
 import androidx.navigation.ui.setupWithNavController
-import androidx.core.content.edit
 import androidx.preference.PreferenceManager
 import com.google.android.material.navigation.NavigationBarView
 import com.google.android.material.snackbar.Snackbar
@@ -63,6 +63,7 @@ class MainActivity : AppCompatActivity() {
                     decodeViewModel.addDecode(utc, snr, dt, freq, text, type, quality, mode, driftMs)
                     monitorViewModel.updateSnr(snr)
                 }
+
                 JS8EngineService.ACTION_TX_SENT -> {
                     val text = intent.getStringExtra(JS8EngineService.EXTRA_TX_SENT_TEXT) ?: return
                     val freq = intent.getFloatExtra(JS8EngineService.EXTRA_TX_SENT_FREQ, 0f)
@@ -87,6 +88,7 @@ class MainActivity : AppCompatActivity() {
                     monitorViewModel.updateState(state)
                     // The send queue (TransmitViewModel) follows engine state itself.
                 }
+
                 JS8EngineService.ACTION_SPECTRUM -> {
                     val bins = intent.getFloatArrayExtra(JS8EngineService.EXTRA_BINS)
                     val binHz = intent.getFloatExtra(JS8EngineService.EXTRA_BIN_HZ, 0f)
@@ -104,15 +106,20 @@ class MainActivity : AppCompatActivity() {
                         // Where does our own transmission show up in what the receiver hears?
                         val air = transmitViewModel.onAir.value
                         ownSignalProbe.feed(bins, binHz, air?.first, air?.second ?: 50f)?.let { r ->
-                            android.util.Log.i("JS8MainActivity", "Spectrum while sending: sent=${r.sentHz} peaks=${r.peaks} atSent=${r.riseAtSentDb} dB")
+                            android.util.Log.i(
+                                "JS8MainActivity",
+                                "Spectrum while sending: sent=${r.sentHz} peaks=${r.peaks} atSent=${r.riseAtSentDb} dB"
+                            )
                             trafficViewModel.reportOwnSignal(r)
                         }
                     }
                 }
+
                 JS8EngineService.ACTION_AUDIO_DEVICE -> {
                     val deviceName = intent.getStringExtra(JS8EngineService.EXTRA_AUDIO_DEVICE) ?: "Unknown"
                     monitorViewModel.updateAudioDevice(deviceName)
                 }
+
                 JS8EngineService.ACTION_WARNING -> {
                     val message = intent.getStringExtra(JS8EngineService.EXTRA_ERROR_MESSAGE) ?: return
                     if (intent.getBooleanExtra(JS8EngineService.EXTRA_WARNING_QUIET, false)) {
@@ -125,26 +132,31 @@ class MainActivity : AppCompatActivity() {
                         .setPositiveButton(android.R.string.ok, null)
                         .show()
                 }
+
                 JS8EngineService.ACTION_ERROR -> {
                     val message = intent.getStringExtra(JS8EngineService.EXTRA_ERROR_MESSAGE) ?: "Unknown error"
                     monitorViewModel.onError(message)
                 }
+
                 JS8EngineService.ACTION_AUDIO_DEVICE_LOST -> {
                     val device = intent.getStringExtra(JS8EngineService.EXTRA_AUDIO_DEVICE) ?: "Audio device"
                     val message = getString(R.string.monitor_audio_device_lost, device)
                     monitorViewModel.onError(message)
                     if (!onMonitorTab) Toast.makeText(this@MainActivity, message, Toast.LENGTH_LONG).show()
                 }
+
                 JS8EngineService.ACTION_RADIO_FREQUENCY -> {
                     val frequencyHz = intent.getLongExtra(JS8EngineService.EXTRA_RADIO_FREQUENCY_HZ, 0L)
                     if (frequencyHz > 0) {
                         monitorViewModel.updateFrequency(frequencyHz)
                     }
                 }
+
                 JS8EngineService.ACTION_TIME_DRIFT -> {
                     val driftMs = intent.getLongExtra(JS8EngineService.EXTRA_TIME_DRIFT_MS, 0L)
                     monitorViewModel.updateTimeDrift(driftMs)
                 }
+
                 JS8EngineService.ACTION_RIG_STATUS -> {
                     val connected = intent.getBooleanExtra(JS8EngineService.EXTRA_RIG_CONNECTED, false)
                     monitorViewModel.updateRigConnected(connected)
@@ -161,8 +173,10 @@ class MainActivity : AppCompatActivity() {
         private const val REQUEST_LOCATION = 2
         private const val PREF_KEEP_SCREEN_ON = "keep_screen_on"
         const val ACTION_PROCESS_TX_QUEUE = "com.js8call.example.ACTION_PROCESS_TX_QUEUE"
+
         /** Launched from the "receiver was closed" notification: start listening again. */
         const val EXTRA_RESTART_RECEIVER = "restart_receiver"
+
         /** Proves a restart request came from our own notification (see [newRestartToken]). */
         const val EXTRA_RESTART_TOKEN = "restart_receiver_token"
         private const val PREF_RESTART_TOKEN = "restart_receiver_token"
@@ -209,15 +223,17 @@ class MainActivity : AppCompatActivity() {
         val exitedAgo = System.currentTimeMillis() -
             PreferenceManager.getDefaultSharedPreferences(this).getLong(PREF_EXITED_AT, 0L)
         if (savedInstanceState == null && intent?.action != Intent.ACTION_MAIN && exitedAgo in 0..15_000L) {
-            Log.i("JS8MainActivity", "Reopened ${exitedAgo} ms after Exit by ${intent?.action}; closing")
+            Log.i("JS8MainActivity", "Reopened $exitedAgo ms after Exit by ${intent?.action}; closing")
             finishAndRemoveTask()
             return
         }
         setContentView(R.layout.activity_main)
         if (savedInstanceState == null) CrashReporter.showIfPending(this)
         // First run: Listener / Operator / Net control (sets the Start-here guide).
-        if (savedInstanceState == null) window.decorView.post {
-            if (!isFinishing) com.js8call.example.ui.onboarding.RoleChooser.showIfFirstRun(this)
+        if (savedInstanceState == null) {
+            window.decorView.post {
+                if (!isFinishing) com.js8call.example.ui.onboarding.RoleChooser.showIfFirstRun(this)
+            }
         }
 
         // Set up bottom navigation
@@ -240,17 +256,25 @@ class MainActivity : AppCompatActivity() {
         // Back on the first screen sends the app to the background instead of closing it:
         // closing stops the receiver, which is never what a stray Back press in the field means.
         // (Stop the receiver with its switch, or Stop in the notification.)
-        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-                if (navController.previousBackStackEntry != null) navController.popBackStack()
-                else moveTaskToBack(true)
+        onBackPressedDispatcher.addCallback(
+            this,
+            object : androidx.activity.OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() {
+                    if (navController.previousBackStackEntry != null) {
+                        navController.popBackStack()
+                    } else {
+                        moveTaskToBack(true)
+                    }
+                }
             }
-        })
+        )
         navController.addOnDestinationChangedListener { controller, destination, _ ->
             onMonitorTab = destination.id == R.id.navigation_monitor
             val inMessagesTab = runCatching { controller.getBackStackEntry(R.id.navigation_messages) }.isSuccess
-            if ((destination.id == R.id.navigation_conversation ||
-                    destination.id == R.id.navigation_everything) && inMessagesTab
+            if ((
+                    destination.id == R.id.navigation_conversation ||
+                        destination.id == R.id.navigation_everything
+                    ) && inMessagesTab
             ) {
                 bottomNav.menu.findItem(R.id.navigation_messages)?.isChecked = true
             }
@@ -304,8 +328,10 @@ class MainActivity : AppCompatActivity() {
         intent ?: return
         // Opened because an SDR dongle was plugged in: offer to make it the receiver.
         com.js8call.example.ui.SdrOffer.fromIntent(intent)?.let { found ->
-            if (!com.js8call.example.ui.SdrOffer.inUse(this, found)) window.decorView.post {
-                if (!isFinishing) com.js8call.example.ui.SdrOffer.confirm(this, found)
+            if (!com.js8call.example.ui.SdrOffer.inUse(this, found)) {
+                window.decorView.post {
+                    if (!isFinishing) com.js8call.example.ui.SdrOffer.confirm(this, found)
+                }
             }
         }
         if (intent.getBooleanExtra(EXTRA_RESTART_RECEIVER, false)) {
@@ -325,8 +351,11 @@ class MainActivity : AppCompatActivity() {
             intent.removeExtra("open_messages")
             val call = intent.getStringExtra("callsign")
             runCatching {
-                if (call.isNullOrBlank()) navController.navigate(R.id.navigation_messages)
-                else navController.navigate(R.id.navigation_conversation, bundleOf("callsign" to call))
+                if (call.isNullOrBlank()) {
+                    navController.navigate(R.id.navigation_messages)
+                } else {
+                    navController.navigate(R.id.navigation_conversation, bundleOf("callsign" to call))
+                }
             }
         }
     }
@@ -337,8 +366,11 @@ class MainActivity : AppCompatActivity() {
         // dropout or a stop can happen then): catch up from the service's real state.
         val running = JS8EngineService.engineRunning
         val shown = monitorViewModel.status.value?.state
-        if (running && shown != EngineState.RUNNING) monitorViewModel.updateState(EngineState.RUNNING)
-        else if (!running && shown == EngineState.RUNNING) monitorViewModel.updateState(EngineState.STOPPED)
+        if (running && shown != EngineState.RUNNING) {
+            monitorViewModel.updateState(EngineState.RUNNING)
+        } else if (!running && shown == EngineState.RUNNING) {
+            monitorViewModel.updateState(EngineState.STOPPED)
+        }
         val prefs = PreferenceManager.getDefaultSharedPreferences(this)
         prefs.registerOnSharedPreferenceChangeListener(prefsListener)
         applyKeepScreenOn(prefs.getBoolean(PREF_KEEP_SCREEN_ON, false))
@@ -410,6 +442,7 @@ class MainActivity : AppCompatActivity() {
             ) == PackageManager.PERMISSION_GRANTED -> {
                 // Permission already granted
             }
+
             shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO) -> {
                 // Show explanation
                 Snackbar.make(
@@ -420,6 +453,7 @@ class MainActivity : AppCompatActivity() {
                     requestAudioPermission()
                 }.show()
             }
+
             else -> {
                 // Request permission
                 requestAudioPermission()
@@ -439,6 +473,7 @@ class MainActivity : AppCompatActivity() {
                 hasConnect && hasScan -> {
                     // Permission already granted
                 }
+
                 shouldShowRequestPermissionRationale(Manifest.permission.BLUETOOTH_CONNECT) ||
                     shouldShowRequestPermissionRationale(Manifest.permission.BLUETOOTH_SCAN) -> {
                     Snackbar.make(
@@ -449,6 +484,7 @@ class MainActivity : AppCompatActivity() {
                         requestBluetoothPermission()
                     }.show()
                 }
+
                 else -> {
                     requestBluetoothPermission()
                 }
@@ -476,11 +512,7 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
-    override fun onRequestPermissionsResult(
-        requestCode: Int,
-        permissions: Array<out String>,
-        grantResults: IntArray
-    ) {
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
 
         when (requestCode) {
@@ -503,6 +535,7 @@ class MainActivity : AppCompatActivity() {
                     ).show()
                 }
             }
+
             REQUEST_BLUETOOTH_CONNECT -> {
                 val granted = grantResults.isNotEmpty() &&
                     grantResults.all { it == PackageManager.PERMISSION_GRANTED }

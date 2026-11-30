@@ -1,16 +1,18 @@
 package com.js8call.example.library
 
 import com.js8call.example.library.GuideText.Block
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
 
 class LibraryTest {
 
     @Test
     fun parsesTheGuideFormat() {
-        val g = GuideText.parse("x", """
+        val g = GuideText.parse(
+            "x",
+            """
             ---
             title: Test guide
             summary: One line
@@ -33,7 +35,8 @@ class LibraryTest {
             [[app:settings|Open Settings]]
             [[guide:antenna-basics|Basics]]
             Plain [[not an embed]] stays text.
-        """.trimIndent())
+            """.trimIndent()
+        )
         assertEquals(GuideText.Meta("x", "Test guide", "One line", "Antennas", 5), g.meta)
         val b = g.blocks
         assertEquals(Block.Heading(1, "Heading"), b[0])
@@ -65,16 +68,30 @@ class LibraryTest {
             g.blocks.forEach { b ->
                 when (b) {
                     is Block.Diagram -> assertTrue("${g.meta.id}: diagram ${b.id}", b.id in GuideText.DIAGRAMS)
+
                     is Block.Calc -> assertTrue("${g.meta.id}: calc ${b.id}", b.id in GuideText.CALCS)
+
                     is Block.AppLink -> assertTrue("${g.meta.id}: app ${b.target}", b.target in GuideText.APP_TARGETS)
+
                     is Block.GuideLink -> assertTrue("${g.meta.id}: guide ${b.guideId}", b.guideId in ids)
-                    is Block.Paragraph -> assertTrue("${g.meta.id}: stray embed in \"${b.text}\"", !b.text.contains("[[") || b.text.contains("not an embed"))
+
+                    is Block.Paragraph -> assertTrue(
+                        "${g.meta.id}: stray embed in \"${b.text}\"",
+                        !b.text.contains("[[") || b.text.contains("not an embed")
+                    )
+
                     is Block.Bullets -> b.items.forEach { assertTrue("${g.meta.id}: stray embed in \"$it\"", !it.contains("[[")) }
+
                     is Block.Steps -> b.items.forEach { assertTrue("${g.meta.id}: stray embed in \"$it\"", !it.contains("[[")) }
+
                     else -> {}
                 }
                 // Unbalanced bold markers would show as literal asterisks.
-                val text = when (b) { is Block.Paragraph -> b.text; is Block.Callout -> b.text; else -> "" }
+                val text = when (b) {
+                    is Block.Paragraph -> b.text
+                    is Block.Callout -> b.text
+                    else -> ""
+                }
                 assertEquals("${g.meta.id}: ** pairs in \"$text\"", 0, Regex("""\*\*""").findAll(text).count() % 2)
             }
         }
@@ -84,13 +101,14 @@ class LibraryTest {
 
     @Test
     fun calculatorsMatchTheRulesOfThumb() {
-        assertEquals(66.12, Calculators.dipoleTotalFt(7.078), 0.01)            // 40 m dipole ≈ 66 ft
+        assertEquals(66.12, Calculators.dipoleTotalFt(7.078), 0.01) // 40 m dipole ≈ 66 ft
         assertEquals(42.36, Calculators.wavelengthM(7.078), 0.01)
         assertEquals(33.24, Calculators.quarterWaveFt(7.04), 0.01)
         val nvis = Calculators.nvisHeightFt(7.078)
-        assertEquals(13.9, nvis.start, 0.1); assertEquals(34.7, nvis.endInclusive, 0.1)
+        assertEquals(13.9, nvis.start, 0.1)
+        assertEquals(34.7, nvis.endInclusive, 0.1)
         assertEquals(0.0, Calculators.reflectedFraction(1.0), 1e-9)
-        assertEquals(1.0 / 9, Calculators.reflectedFraction(2.0), 1e-9)       // 2:1 → 11 %
+        assertEquals(1.0 / 9, Calculators.reflectedFraction(2.0), 1e-9) // 2:1 → 11 %
         assertEquals(0.51, Calculators.mismatchLossDb(2.0), 0.01)
         // Table points come back exactly; in between is between.
         assertEquals(1.4, Calculators.Coax.RG58.dbPer100Ft(10.0), 1e-9)

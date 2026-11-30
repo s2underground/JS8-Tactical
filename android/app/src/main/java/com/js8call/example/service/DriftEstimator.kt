@@ -35,22 +35,27 @@ class DriftEstimator(private val windowMs: Long = DEFAULT_WINDOW_MS, private val
 
     /** Lanes in the current estimate. */
     @Synchronized
-    fun lanes(now: Long): Int { estimate(now); return latest.size }
+    fun lanes(now: Long): Int {
+        estimate(now)
+        return latest.size
+    }
 
     @Synchronized
     fun clear() = latest.clear()
 
     companion object {
         const val DEFAULT_WINDOW_MS = 10 * 60_000L
+
         /** Wider than a JS8 signal (50 Hz in Normal), narrower than typical spacing. */
         const val DEFAULT_LANE_HZ = 25f
+
         /** Lanes needed before automatic sync moves the clock. */
         const val MIN_LANES = 3
+
         /** Largest single move automatic sync makes; a bigger correction is reached in steps. */
         const val MAX_STEP_MS = 1_000L
 
         /** The next correction to apply, moving from [current] toward [target] by at most [MAX_STEP_MS]. */
-        fun step(current: Long, target: Long): Long =
-            current + (target - current).coerceIn(-MAX_STEP_MS, MAX_STEP_MS)
+        fun step(current: Long, target: Long): Long = current + (target - current).coerceIn(-MAX_STEP_MS, MAX_STEP_MS)
     }
 }

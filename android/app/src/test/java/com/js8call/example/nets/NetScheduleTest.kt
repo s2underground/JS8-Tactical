@@ -2,17 +2,18 @@ package com.js8call.example.nets
 
 import com.js8call.example.nets.NetSchedule.Home
 import com.js8call.example.nets.NetSchedule.Net
+import java.util.Calendar
+import java.util.TimeZone
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.util.Calendar
-import java.util.TimeZone
 
 class NetScheduleTest {
     /** 2026-11-23 is a Monday. */
     private fun utc(day: Int, h: Int, m: Int = 0): Long = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
-        clear(); set(2026, Calendar.NOVEMBER, day, h, m)
+        clear()
+        set(2026, Calendar.NOVEMBER, day, h, m)
     }.timeInMillis
 
     private val ghost40 = Net("g40", "GhostNet 40m", 7_107_000, NetSchedule.EVERY_DAY, 0 * 60, 2 * 60, speed = 4, heartbeatMin = 30)

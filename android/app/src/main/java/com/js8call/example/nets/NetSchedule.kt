@@ -1,6 +1,5 @@
 package com.js8call.example.nets
 
-
 /**
  * Net Switcher schedule: named nets with a dial frequency, UTC days and times, and optional
  * speed and heartbeat settings, plus what to do between nets ("home"). Pure Kotlin: which net is
@@ -9,8 +8,13 @@ package com.js8call.example.nets
 object NetSchedule {
 
     /** Day bits, Monday first (UTC days). */
-    const val MON = 1; const val TUE = 2; const val WED = 4; const val THU = 8
-    const val FRI = 16; const val SAT = 32; const val SUN = 64
+    const val MON = 1
+    const val TUE = 2
+    const val WED = 4
+    const val THU = 8
+    const val FRI = 16
+    const val SAT = 32
+    const val SUN = 64
     const val EVERY_DAY = 127
     val DAY_BITS = listOf(MON, TUE, WED, THU, FRI, SAT, SUN)
     val DAY_NAMES = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
@@ -29,7 +33,7 @@ object NetSchedule {
         /** Heartbeat interval in minutes while on this net (0 = off); null = leave as it is. */
         val heartbeatMin: Int? = null,
         val enabled: Boolean = true,
-        val notes: String = "",
+        val notes: String = ""
     ) {
         /** Length in minutes (24 h when start == end). */
         val lengthMin: Int get() = (((endMin - startMin) % 1440 + 1440) % 1440).let { if (it == 0) 1440 else it }
@@ -49,7 +53,7 @@ object NetSchedule {
         val speed: Int?,
         val heartbeatMin: Int?,
         /** When this segment began (for a net, its start). */
-        val sinceMs: Long,
+        val sinceMs: Long
     )
 
     private const val DAY_MS = 86_400_000L
@@ -77,14 +81,17 @@ object NetSchedule {
     }
 
     /** The net on at [ms]: of overlapping nets, the one that started last wins (ties: first in the list). */
-    fun activeAt(nets: List<Net>, ms: Long): Occurrence? =
-        nets.flatMap { occurrences(it, ms, ms + 1) }
-            .filter { ms >= it.startMs && ms < it.endMs }
-            .maxWithOrNull(compareBy<Occurrence> { it.startMs }.thenByDescending { nets.indexOf(it.net) })
+    fun activeAt(nets: List<Net>, ms: Long): Occurrence? = nets.flatMap { occurrences(it, ms, ms + 1) }
+        .filter { ms >= it.startMs && ms < it.endMs }
+        .maxWithOrNull(compareBy<Occurrence> { it.startMs }.thenByDescending { nets.indexOf(it.net) })
 
     fun target(nets: List<Net>, home: Home, ms: Long): Target {
         val on = activeAt(nets, ms)
-        if (on != null) return Target("net:${on.net.id}:${on.startMs}", on.net, on.net.dialHz, on.net.speed, on.net.heartbeatMin, on.startMs)
+        if (on !=
+            null
+        ) {
+            return Target("net:${on.net.id}:${on.startMs}", on.net, on.net.dialHz, on.net.speed, on.net.heartbeatMin, on.startMs)
+        }
         // Home since the last net ended (or a week back if none did).
         val lastEnd = nets.flatMap { occurrences(it, ms - 8 * DAY_MS, ms) }.map { it.endMs }.filter { it <= ms }.maxOrNull() ?: 0L
         return Target("home:$lastEnd", null, home.dialHz, home.speed, home.heartbeatMin, lastEnd)
@@ -120,10 +127,13 @@ object NetSchedule {
     fun overlaps(nets: List<Net>, fromMs: Long): List<Pair<Net, Net>> {
         val occ = nets.flatMap { occurrences(it, fromMs, fromMs + 7 * DAY_MS) }
         val out = LinkedHashSet<Pair<Net, Net>>()
-        for (i in occ.indices) for (j in i + 1 until occ.size) {
-            val a = occ[i]; val b = occ[j]
-            if (a.net.id != b.net.id && a.startMs < b.endMs && b.startMs < a.endMs) {
-                out += if (nets.indexOf(a.net) <= nets.indexOf(b.net)) a.net to b.net else b.net to a.net
+        for (i in occ.indices) {
+            for (j in i + 1 until occ.size) {
+                val a = occ[i]
+                val b = occ[j]
+                if (a.net.id != b.net.id && a.startMs < b.endMs && b.startMs < a.endMs) {
+                    out += if (nets.indexOf(a.net) <= nets.indexOf(b.net)) a.net to b.net else b.net to a.net
+                }
             }
         }
         return out.toList()
@@ -154,8 +164,12 @@ object NetSchedule {
     fun encode(nets: List<Net>, home: Home): String = buildString {
         appendLine(listOf("home", home.dialHz ?: "", home.speed ?: "", home.heartbeatMin ?: "").joinToString("\t"))
         nets.forEach { n ->
-            appendLine(listOf(VERSION, n.id, esc(n.name), n.dialHz, n.days, n.startMin, n.endMin,
-                n.speed ?: "", n.heartbeatMin ?: "", if (n.enabled) 1 else 0, esc(n.notes)).joinToString("\t"))
+            appendLine(
+                listOf(
+                    VERSION, n.id, esc(n.name), n.dialHz, n.days, n.startMin, n.endMin,
+                    n.speed ?: "", n.heartbeatMin ?: "", if (n.enabled) 1 else 0, esc(n.notes)
+                ).joinToString("\t")
+            )
         }
     }
 
@@ -166,12 +180,13 @@ object NetSchedule {
             val f = line.split('\t')
             when {
                 f[0] == "home" -> home = Home(f.getOrNull(1)?.toLongOrNull(), f.getOrNull(2)?.toIntOrNull(), f.getOrNull(3)?.toIntOrNull())
+
                 f[0] == VERSION && f.size >= 10 -> runCatching {
                     nets += Net(
                         id = f[1], name = unesc(f[2]), dialHz = f[3].toLong(), days = f[4].toInt(),
                         startMin = f[5].toInt(), endMin = f[6].toInt(),
                         speed = f[7].toIntOrNull(), heartbeatMin = f[8].toIntOrNull(),
-                        enabled = f[9] != "0", notes = unesc(f.getOrNull(10).orEmpty()),
+                        enabled = f[9] != "0", notes = unesc(f.getOrNull(10).orEmpty())
                     )
                 }
             }
@@ -186,9 +201,16 @@ object NetSchedule {
         while (i < s.length) {
             val c = s[i]
             if (c == '\\' && i + 1 < s.length) {
-                when (s[i + 1]) { 't' -> out.append('\t'); 'n' -> out.append('\n'); else -> out.append(s[i + 1]) }
+                when (s[i + 1]) {
+                    't' -> out.append('\t')
+                    'n' -> out.append('\n')
+                    else -> out.append(s[i + 1])
+                }
                 i += 2
-            } else { out.append(c); i++ }
+            } else {
+                out.append(c)
+                i++
+            }
         }
         return out.toString()
     }

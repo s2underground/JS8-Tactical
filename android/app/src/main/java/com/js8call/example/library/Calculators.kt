@@ -79,7 +79,10 @@ object Calculators {
 
     /** JS8 speeds: name, seconds per frame (one frame per time slot), submode number for the engine. */
     enum class Speed(val label: String, val periodS: Int, val submode: Int, val bandwidthHz: Int, val limitDb: Int) {
-        SLOW("Slow", 30, 4, 25, -28), NORMAL("Normal", 15, 0, 50, -24), FAST("Fast", 10, 1, 80, -20), TURBO("Turbo", 6, 2, 160, -18)
+        SLOW("Slow", 30, 4, 25, -28),
+        NORMAL("Normal", 15, 0, 50, -24),
+        FAST("Fast", 10, 1, 80, -20),
+        TURBO("Turbo", 6, 2, 160, -18)
     }
 
     /** On-air time for a message of [frames] frames: each frame takes one whole time slot. */
@@ -96,6 +99,11 @@ object Calculators {
 
     /** "13.9–34.7 ft (4.2–10.6 m)" */
     fun rangeFtAndM(r: ClosedFloatingPointRange<Double>): String = String.format(
-        java.util.Locale.US, "%.0f–%.0f ft (%.1f–%.1f m)", r.start, r.endInclusive, r.start / FT_PER_M, r.endInclusive / FT_PER_M,
+        java.util.Locale.US,
+        "%.0f–%.0f ft (%.1f–%.1f m)",
+        r.start,
+        r.endInclusive,
+        r.start / FT_PER_M,
+        r.endInclusive / FT_PER_M
     )
 }

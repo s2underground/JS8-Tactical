@@ -31,8 +31,29 @@ import java.util.TimeZone
  *  - errors the app caught and survived ([recordNonFatal]).
  */
 object CrashReporter {
+
+    /** Lines left out of a report's app log: frequent chatter that would push out what matters. */
+    internal val LOG_NOISE = Regex(
+        "Audio: \\d+ samples|Decode ready|Decode started|Decode finished|legacy_decode|Submode [A-Z]:|" +
+            "processNextTxIfIdle|ACTION_PROCESS_TX_QUEUE|BLASTBufferQueue|VRI\\[|InsetsController|Ring buffer aligned|spectrum|" +
+            // Twice-a-second engine status lines: idle TX audio, audio submits, empty decode passes.
+            "TX audio: .*active=0|Audio submit|DecodeStarted|DecodeFinished: count=0|Spectrum broadcasts|" +
+            "AutofillManager|SmartClip|ImeFocusController|ImeTracker|InputTransport|" +
+            // Hamlib's step-by-step trace (several lines per CAT command, and the radio is polled
+            // every 2 s). Kept: its warnings and errors, each command that changes something on
+            // the radio (frequency, mode, VFO, data mode, PTT: a payload, so not the polls; the
+            // subcmd says which VFO), which VFO Hamlib meant, and any command that failed.
+            " [VD]/HamlibDebug\\(\\s*\\d+\\): (?!.*(?:cmd=0x(?:05|06|07|25|26|1a|1c), subcmd=0x[0-9a-f]+, payload_len=[1-9]|" +
+            "icom_set_freq called|icom_set_mode\\w*: vfo=|returning\\(-\\d))|" +
+            // The service repeats every JS8Core TX audio line (kept once, from JS8Core).
+            "D/JS8EngineService.*\\[INFO] TX audio:|unpack_data returned: ''|" +
+            // Android's own drawing and touch chatter.
+            "I/SurfaceView|D/SurfaceView|I/SV\\[|I/GestureDetector|I/AdrenoGLES|I/InsetsSourceConsumer|" +
+            "Access denied finding property|W/qdgralloc|D/HWUI|I/WindowManager|D/ViewRootImpl|I/ViewRootImpl"
+    )
     private const val TAG = "CrashReporter"
     private const val FILE = "crash-report.txt"
+
     /** Every report ever shown, newest last (capped), for Settings → Diagnostics. */
     private const val ARCHIVE = "crash-archive.txt"
     private const val ARCHIVE_MAX_BYTES = 256 * 1024
@@ -145,13 +166,20 @@ object CrashReporter {
         val column = android.widget.LinearLayout(activity).apply {
             orientation = android.widget.LinearLayout.VERTICAL
             setPadding(pad, pad / 2, pad, 0)
-            addView(copyButton, android.widget.LinearLayout.LayoutParams(
-                android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
-                android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
-            ))
-            addView(ScrollView(activity).apply { addView(body) }, android.widget.LinearLayout.LayoutParams(
-                android.widget.LinearLayout.LayoutParams.MATCH_PARENT, (activity.resources.displayMetrics.heightPixels * 0.45).toInt(),
-            ))
+            addView(
+                copyButton,
+                android.widget.LinearLayout.LayoutParams(
+                    android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+                    android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+            )
+            addView(
+                ScrollView(activity).apply { addView(body) },
+                android.widget.LinearLayout.LayoutParams(
+                    android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+                    (activity.resources.displayMetrics.heightPixels * 0.45).toInt()
+                )
+            )
         }
         MaterialAlertDialogBuilder(activity)
             .setTitle(R.string.crash_title)
@@ -211,7 +239,10 @@ object CrashReporter {
                 .getBoolean(com.js8call.example.service.JS8EngineService.PREF_RECEIVER_WANTED, false)
             val background = e.importance >= ActivityManager.RunningAppProcessInfo.IMPORTANCE_CACHED
             if ((e.reason == ApplicationExitInfo.REASON_LOW_MEMORY || e.reason == ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE) &&
-                background && !receiverWanted) continue
+                background && !receiverWanted
+            ) {
+                continue
+            }
             val sb = StringBuilder()
             sb.append("Android exit record: ").append(kind).append('\n')
             sb.append("When: ").append(stamp(e.timestamp)).append('\n')
@@ -258,8 +289,11 @@ object CrashReporter {
     private fun appendRaw(body: String) {
         val ctx = appContext ?: return
         val f = file(ctx)
-        val header = if (f.exists() && f.length() > 0) "" else
+        val header = if (f.exists() && f.length() > 0) {
+            ""
+        } else {
             "JS8-Tactical ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}, ${BuildConfig.GIT_SHA}) · Android ${Build.VERSION.RELEASE} · ${Build.MANUFACTURER} ${Build.MODEL}\n"
+        }
         f.appendText("$header\n===== $body\n")
         if (f.length() > MAX_BYTES) f.writeText(f.readText().takeLast(MAX_BYTES))
     }
@@ -284,9 +318,13 @@ object CrashReporter {
         runCatching { collectExitReasons(ctx) }
         val p = androidx.preference.PreferenceManager.getDefaultSharedPreferences(ctx)
         val sb = StringBuilder()
-        sb.append("JS8-Tactical ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}, ${BuildConfig.GIT_SHA}) · Android ${Build.VERSION.RELEASE} · ${Build.MANUFACTURER} ${Build.MODEL}\n")
+        sb.append(
+            "JS8-Tactical ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}, ${BuildConfig.GIT_SHA}) · Android ${Build.VERSION.RELEASE} · ${Build.MANUFACTURER} ${Build.MODEL}\n"
+        )
         sb.append("Report made ${stamp(System.currentTimeMillis())}\n\n")
-        sb.append("Personal details removed: callsigns are MY-STATION / STATION-n; grids cut to 4 characters; positions and addresses masked; message text replaced by its length.\n\n")
+        sb.append(
+            "Personal details removed: callsigns are MY-STATION / STATION-n; grids cut to 4 characters; positions and addresses masked; message text replaced by its length.\n\n"
+        )
         sb.append("== Setup (no callsign)\n")
         // The 4-character grid is what goes out over the air anyway, and helps with propagation and map reports.
         p.getString("grid", "").orEmpty().trim().take(4).takeIf { it.length == 4 }?.let { sb.append("grid (4 characters) = $it\n") }
@@ -312,12 +350,28 @@ object CrashReporter {
         }
         val drops = runCatching { com.js8call.example.service.UsbDropouts.text(ctx) }.getOrElse { "(could not read: ${failure(it)})" }
         sb.append("== Audio and USB devices\n")
-            .append(runCatching { com.js8call.example.ui.AudioDevices.diagnostics(ctx) }.getOrElse { "(could not list: ${failure(it)})\n" }).append('\n')
-        sb.append("== Radio USB dropouts\n").append(if (drops.isBlank()) "(none recorded)\n" else com.js8call.example.util.tailLines(drops, 12_000)).append('\n')
+            .append(
+                runCatching {
+                    com.js8call.example.ui.AudioDevices.diagnostics(ctx)
+                }.getOrElse { "(could not list: ${failure(it)})\n" }
+            ).append('\n')
+        sb.append(
+            "== Radio USB dropouts\n"
+        ).append(if (drops.isBlank()) "(none recorded)\n" else com.js8call.example.util.tailLines(drops, 12_000)).append('\n')
         val echoes = runCatching { com.js8call.example.ui.traffic.OwnEchoLog.text(ctx) }.getOrElse { "(could not read: ${failure(it)})" }
-        sb.append("== Own transmissions heard back (sent vs heard offset)\n").append(if (echoes.isBlank()) "(none decoded)\n" else com.js8call.example.util.tailLines(echoes, 8_000)).append('\n')
-        sb.append("== Interference watch\n").append(runCatching { com.js8call.example.interference.Interference.diagnostics() }.getOrElse { "(could not check: ${it.message})\n" }).append('\n')
-        sb.append("== AI status\n").append(runCatching { com.js8call.example.ai.AiWork.diagnostics(ctx) }.getOrElse { "(could not check: ${it.message})\n" }).append('\n')
+        sb.append(
+            "== Own transmissions heard back (sent vs heard offset)\n"
+        ).append(if (echoes.isBlank()) "(none decoded)\n" else com.js8call.example.util.tailLines(echoes, 8_000)).append('\n')
+        sb.append("== Interference watch\n").append(
+            runCatching {
+                com.js8call.example.interference.Interference.diagnostics()
+            }.getOrElse { "(could not check: ${it.message})\n" }
+        ).append('\n')
+        sb.append("== AI status\n").append(
+            runCatching {
+                com.js8call.example.ai.AiWork.diagnostics(ctx)
+            }.getOrElse { "(could not check: ${it.message})\n" }
+        ).append('\n')
         val ai = runCatching { com.js8call.example.ai.AiSpeedLog.text(ctx) }.getOrElse { "(could not read: ${failure(it)})" }
         if (ai.isNotBlank()) sb.append("== AI speed tests\n").append(com.js8call.example.util.tailLines(ai, 12_000)).append('\n')
         val setAside = runCatching { ctx.filesDir.listFiles { f -> f.name.contains("-set-aside-") }.orEmpty() }.getOrDefault(emptyArray())
@@ -330,18 +384,7 @@ object CrashReporter {
         val log = runCatching {
             // The engine logs several debug lines a second; drop those so the report reaches back
             // hours instead of two minutes.
-            val noise = Regex("Audio: \\d+ samples|Decode ready|Decode started|Decode finished|legacy_decode|Submode [A-Z]:|" +
-                "processNextTxIfIdle|ACTION_PROCESS_TX_QUEUE|BLASTBufferQueue|VRI\\[|InsetsController|Ring buffer aligned|spectrum|" +
-                // Twice-a-second engine status lines: idle TX audio, audio submits, empty decode passes.
-                "TX audio: .*active=0|Audio submit|DecodeStarted|DecodeFinished: count=0|Spectrum broadcasts|" +
-                "AutofillManager|SmartClip|ImeFocusController|ImeTracker|InputTransport|" +
-                // Hamlib's step-by-step trace (several lines per CAT command); its warnings and errors stay.
-                " [VD]/HamlibDebug|" +
-                // The service repeats every JS8Core TX audio line (kept once, from JS8Core).
-                "D/JS8EngineService.*\\[INFO] TX audio:|unpack_data returned: ''|" +
-                // Android's own drawing and touch chatter.
-                "I/SurfaceView|D/SurfaceView|I/SV\\[|I/GestureDetector|I/AdrenoGLES|I/InsetsSourceConsumer|" +
-                "Access denied finding property|W/qdgralloc|D/HWUI|I/WindowManager|D/ViewRootImpl|I/ViewRootImpl")
+            val noise = LOG_NOISE
             val proc = Runtime.getRuntime().exec(arrayOf("logcat", "-d", "-v", "time", "-t", "60000"))
             proc.inputStream.bufferedReader().useLines { lines ->
                 lines.filterNot { noise.containsMatchIn(it) }.toList().takeLast(4000).joinToString("\n")
@@ -353,26 +396,30 @@ object CrashReporter {
             DiagnosticsPrivacy.scrub(sb.toString(), p.getString("callsign", "").orEmpty())
         }.getOrElse {
             // Never share an unscrubbed report: say what failed, nothing else.
-            "JS8-Tactical ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}, ${BuildConfig.GIT_SHA}) · Android ${Build.VERSION.RELEASE} · ${Build.MANUFACTURER} ${Build.MODEL}\n" +
+            "JS8-Tactical ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}, ${BuildConfig.GIT_SHA}) · " +
+                "Android ${Build.VERSION.RELEASE} · ${Build.MANUFACTURER} ${Build.MODEL}\n" +
                 "The privacy scrub failed, so the report was withheld: ${failure(it)}\n"
         }
     }
 
     private inline fun section(sb: StringBuilder, body: () -> Unit) {
-        try { body() } catch (t: Throwable) { sb.append("(this section failed: ${failure(t)})\n") }
+        try {
+            body()
+        } catch (t: Throwable) {
+            sb.append("(this section failed: ${failure(t)})\n")
+        }
     }
 
     /** What went wrong, for a report: type, message and where (no user data). */
-    fun failure(t: Throwable): String =
-        "${t.javaClass.simpleName}: ${t.message} at " + t.stackTrace.take(4).joinToString(" < ") { "${it.className.substringAfterLast('.')}.${it.methodName}:${it.lineNumber}" }
+    fun failure(t: Throwable): String = "${t.javaClass.simpleName}: ${t.message} at " +
+        t.stackTrace.take(4).joinToString(" < ") { "${it.className.substringAfterLast('.')}.${it.methodName}:${it.lineNumber}" }
 
     /** The archive repeats every report each time it was shown; keep each one once, in order. */
-    internal fun distinctReports(past: String): String =
-        past.split(Regex("(?m)^(?=##### |===== )"))
-            .map { it.trimEnd() }
-            .filter { it.startsWith("===== ") }
-            .distinct()
-            .joinToString("\n\n", postfix = "\n")
+    internal fun distinctReports(past: String): String = past.split(Regex("(?m)^(?=##### |===== )"))
+        .map { it.trimEnd() }
+        .filter { it.startsWith("===== ") }
+        .distinct()
+        .joinToString("\n\n", postfix = "\n")
 
     private fun stamp(ms: Long): String =
         SimpleDateFormat("yyyy-MM-dd HH:mm:ss'Z'", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }.format(Date(ms))

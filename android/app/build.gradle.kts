@@ -129,7 +129,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-
     buildFeatures {
         viewBinding = true
         buildConfig = true

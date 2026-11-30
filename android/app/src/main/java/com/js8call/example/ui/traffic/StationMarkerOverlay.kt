@@ -13,21 +13,27 @@ import com.js8call.example.ui.WaterfallRenderer
  * Draws a coloured marker and callsign tag over the waterfall at each active
  * station's latest offset, using the same bin mapping as [WaterfallView].
  */
-class StationMarkerOverlay @JvmOverloads constructor(
-    context: Context,
-    attrs: AttributeSet? = null,
-) : View(context, attrs) {
+class StationMarkerOverlay @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
 
     var renderer: WaterfallRenderer? = null
-        set(value) { field = value; invalidate() }
+        set(value) {
+            field = value
+            invalidate()
+        }
 
     var markers: List<TrafficViewModel.Marker> = emptyList()
-        set(value) { field = value; invalidate() }
+        set(value) {
+            field = value
+            invalidate()
+        }
 
     private val density = resources.displayMetrics.density
     private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeWidth = 3f * density }
     private val tagFill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xE60B0E12.toInt() }
-    private val tagStroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 1f * density }
+    private val tagStroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 1f * density
+    }
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
         textSize = 11f * density

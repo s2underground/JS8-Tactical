@@ -13,11 +13,7 @@
 package com.js8call.example.service
 
 /** Encodes 32 kHz mono PCM into SBC frames of [blocks] x 8 samples. */
-class SbcEncoder(
-    private val blocks: Int = 16,
-    private val bitpool: Int = 40,
-    private val snrAllocation: Boolean = true
-) {
+class SbcEncoder(private val blocks: Int = 16, private val bitpool: Int = 40, private val snrAllocation: Boolean = true) {
     private val x = Array(2) { Array(Sbc.SUBBANDS) { IntArray(5) } }
     private val carry = LongArray(4)
     private var index = 0
@@ -84,8 +80,14 @@ class SbcEncoder(
             t[i] = s
         }
         val y = longArrayOf(
-            t[0] + carry[0], t[2] + t[3], t[4] + t[5], t[6] + t[7],
-            carry[1], carry[2], carry[3], t[1]
+            t[0] + carry[0],
+            t[2] + t[3],
+            t[4] + t[5],
+            t[6] + t[7],
+            carry[1],
+            carry[2],
+            carry[3],
+            t[1]
         )
 
         carry.fill(0)
@@ -210,10 +212,7 @@ class SbcDecoder {
         index = if (index < 9) index + 1 else 0
     }
 
-    private fun dct8(
-        input: IntArray, o: Int, scale: Int,
-        out0: Array<IntArray>, out1: Array<IntArray>, idx: Int
-    ) {
+    private fun dct8(input: IntArray, o: Int, scale: Int, out0: Array<IntArray>, out1: Array<IntArray>, idx: Int) {
         val c = COS16
         val s07 = ((input[o] + input[o + 7]) shr 1).toLong()
         val d07 = ((input[o] - input[o + 7]) shr 1).toLong()
@@ -236,10 +235,22 @@ class SbcDecoder {
         val b0 = round(-d07 * c[3] + d16 * c[7] + d25 * c[1] + d34 * c[5])
 
         fun sat(value: Long) = Sbc.saturate16(value)
-        out0[0][idx] = sat(a0); out0[7][idx] = sat(-a1); out0[1][idx] = sat(a1); out0[6][idx] = sat(-a2)
-        out0[2][idx] = sat(a2); out0[5][idx] = sat(-a3); out0[3][idx] = sat(a3); out0[4][idx] = 0
-        out1[0][idx] = sat(-a0); out1[7][idx] = sat(b0); out1[1][idx] = sat(b0); out1[6][idx] = sat(b1)
-        out1[2][idx] = sat(b1); out1[5][idx] = sat(b2); out1[3][idx] = sat(b2); out1[4][idx] = sat(b3)
+        out0[0][idx] = sat(a0)
+        out0[7][idx] = sat(-a1)
+        out0[1][idx] = sat(a1)
+        out0[6][idx] = sat(-a2)
+        out0[2][idx] = sat(a2)
+        out0[5][idx] = sat(-a3)
+        out0[3][idx] = sat(a3)
+        out0[4][idx] = 0
+        out1[0][idx] = sat(-a0)
+        out1[7][idx] = sat(b0)
+        out1[1][idx] = sat(b0)
+        out1[6][idx] = sat(b1)
+        out1[2][idx] = sat(b1)
+        out1[5][idx] = sat(b2)
+        out1[3][idx] = sat(b2)
+        out1[4][idx] = sat(b3)
     }
 
     private class BitReader(private val buf: ByteArray, start: Int) {
@@ -305,15 +316,12 @@ object Sbc {
         c
     }
 
-    fun frameSize(blocks: Int, bitpool: Int): Int =
-        HEADER_SIZE + (4 * SUBBANDS + blocks * bitpool + 7) / 8
+    fun frameSize(blocks: Int, bitpool: Int): Int = HEADER_SIZE + (4 * SUBBANDS + blocks * bitpool + 7) / 8
 
-    fun maxBitpool(blocks: Int): Int =
-        minOf((16 * SUBBANDS * blocks - HEADER_SIZE * 8 - 4 * SUBBANDS) / blocks, 16 * SUBBANDS)
+    fun maxBitpool(blocks: Int): Int = minOf((16 * SUBBANDS * blocks - HEADER_SIZE * 8 - 4 * SUBBANDS) / blocks, 16 * SUBBANDS)
 
     /** Sample rate of the frame at [offset], in Hz. */
-    fun sampleRateHz(data: ByteArray, offset: Int): Int =
-        SAMPLE_RATES[((data[offset + 1].toInt() and 0xFF) shr 6) and 3]
+    fun sampleRateHz(data: ByteArray, offset: Int): Int = SAMPLE_RATES[((data[offset + 1].toInt() and 0xFF) shr 6) and 3]
 
     /**
      * Length in bytes of the mono 8-subband frame at [offset], or -1 if the

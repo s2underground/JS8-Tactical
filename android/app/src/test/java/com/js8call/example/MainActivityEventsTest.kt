@@ -53,10 +53,15 @@ class MainActivityEventsTest {
     @Test fun decodesAndOwnSendsReachTheDecodeList() = AppScreens.withApp { s ->
         val (decodes, monitor) = models(s)
         send(JS8EngineService.ACTION_DECODE) {
-            putExtra(JS8EngineService.EXTRA_TEXT, "KN4XYZ: CQ"); putExtra(JS8EngineService.EXTRA_SNR, -9)
-            putExtra(JS8EngineService.EXTRA_TYPE, 3); putExtra(JS8EngineService.EXTRA_FREQ, 1500f)
+            putExtra(JS8EngineService.EXTRA_TEXT, "KN4XYZ: CQ")
+            putExtra(JS8EngineService.EXTRA_SNR, -9)
+            putExtra(JS8EngineService.EXTRA_TYPE, 3)
+            putExtra(JS8EngineService.EXTRA_FREQ, 1500f)
         }
-        send(JS8EngineService.ACTION_TX_SENT) { putExtra(JS8EngineService.EXTRA_TX_SENT_TEXT, "N0CALL: HI"); putExtra(JS8EngineService.EXTRA_TX_SENT_FREQ, 1200f) }
+        send(JS8EngineService.ACTION_TX_SENT) {
+            putExtra(JS8EngineService.EXTRA_TX_SENT_TEXT, "N0CALL: HI")
+            putExtra(JS8EngineService.EXTRA_TX_SENT_FREQ, 1200f)
+        }
         send(JS8EngineService.ACTION_TX_SENT) // no text: ignored
         assertEquals(listOf("KN4XYZ: CQ", "N0CALL: HI"), decodes.decodes.value!!.map { it.text })
         assertEquals(-9, monitor.status.value!!.snr)
@@ -81,8 +86,10 @@ class MainActivityEventsTest {
         // Two, not more: Robolectric's stand-in canvas keeps a text record of every draw of the waterfall.
         repeat(2) {
             send(JS8EngineService.ACTION_SPECTRUM) {
-                putExtra(JS8EngineService.EXTRA_BINS, FloatArray(64) { -90f }); putExtra(JS8EngineService.EXTRA_BIN_HZ, 46.9f)
-                putExtra(JS8EngineService.EXTRA_POWER_DB, -80f); putExtra(JS8EngineService.EXTRA_PEAK_DB, -60f)
+                putExtra(JS8EngineService.EXTRA_BINS, FloatArray(64) { -90f })
+                putExtra(JS8EngineService.EXTRA_BIN_HZ, 46.9f)
+                putExtra(JS8EngineService.EXTRA_POWER_DB, -80f)
+                putExtra(JS8EngineService.EXTRA_PEAK_DB, -60f)
             }
         }
         assertEquals(64, monitor.spectrum.value!!.bins.size)
@@ -96,7 +103,10 @@ class MainActivityEventsTest {
     }
 
     @Test fun warningsAndALostSoundCard() = AppScreens.withApp { _ ->
-        send(JS8EngineService.ACTION_WARNING) { putExtra(JS8EngineService.EXTRA_ERROR_MESSAGE, "came back"); putExtra(JS8EngineService.EXTRA_WARNING_QUIET, true) }
+        send(JS8EngineService.ACTION_WARNING) {
+            putExtra(JS8EngineService.EXTRA_ERROR_MESSAGE, "came back")
+            putExtra(JS8EngineService.EXTRA_WARNING_QUIET, true)
+        }
         assertEquals("came back", ShadowToast.getTextOfLatestToast())
         val dialogs = ShadowDialog.getShownDialogs().size
         send(JS8EngineService.ACTION_WARNING) { putExtra(JS8EngineService.EXTRA_ERROR_MESSAGE, "check the cable") }
@@ -110,13 +120,25 @@ class MainActivityEventsTest {
 
     @Test fun aRestartRequestNeedsOurOwnNotificationsToken() {
         shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO)
-        val forged = Intent(app, MainActivity::class.java).putExtra(MainActivity.EXTRA_RESTART_RECEIVER, true).putExtra(MainActivity.EXTRA_RESTART_TOKEN, "guess")
+        val forged = Intent(
+            app,
+            MainActivity::class.java
+        ).putExtra(MainActivity.EXTRA_RESTART_RECEIVER, true).putExtra(MainActivity.EXTRA_RESTART_TOKEN, "guess")
         ActivityScenario.launch<MainActivity>(forged).use {
             AppScreens.idle()
-            assertNull("a forged request starts nothing", generateSequence { shadowOf(app).nextStartedService }.firstOrNull { it.action == JS8EngineService.ACTION_START })
+            assertNull(
+                "a forged request starts nothing",
+                generateSequence { shadowOf(app).nextStartedService }.firstOrNull {
+                    it.action ==
+                        JS8EngineService.ACTION_START
+                }
+            )
         }
         val token = MainActivity.newRestartToken(app)
-        val real = Intent(app, MainActivity::class.java).putExtra(MainActivity.EXTRA_RESTART_RECEIVER, true).putExtra(MainActivity.EXTRA_RESTART_TOKEN, token)
+        val real = Intent(
+            app,
+            MainActivity::class.java
+        ).putExtra(MainActivity.EXTRA_RESTART_RECEIVER, true).putExtra(MainActivity.EXTRA_RESTART_TOKEN, token)
         ActivityScenario.launch<MainActivity>(real).use {
             AppScreens.idle()
             val started = generateSequence { shadowOf(app).nextStartedService }.toList()
@@ -149,7 +171,9 @@ class MainActivityEventsTest {
         ReflectionHelpers.setField(device, "mProductId", 0x800C)
         ReflectionHelpers.setField(device, "mConfigurations", arrayOf<android.hardware.usb.UsbConfiguration>())
         ReflectionHelpers.setField(device, "mInterfaces", arrayOf<android.hardware.usb.UsbInterface>())
-        val i = Intent(UsbManager.ACTION_USB_DEVICE_ATTACHED).setClass(app, MainActivity::class.java).putExtra(UsbManager.EXTRA_DEVICE, device)
+        val i = Intent(
+            UsbManager.ACTION_USB_DEVICE_ATTACHED
+        ).setClass(app, MainActivity::class.java).putExtra(UsbManager.EXTRA_DEVICE, device)
         ActivityScenario.launch<MainActivity>(i).use {
             AppScreens.idle()
             val texts = ShadowDialog.getShownDialogs().flatMap { d -> d.window?.decorView?.let { AppScreens.texts(it) }.orEmpty() }

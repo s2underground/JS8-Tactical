@@ -18,8 +18,16 @@ import kotlin.math.sqrt
 
 /** JS8 dial frequencies used for predictions. */
 enum class Band(val label: String, val mhz: Double) {
-    B160("160m", 1.842), B80("80m", 3.578), B60("60m", 5.357), B40("40m", 7.078), B30("30m", 10.130),
-    B20("20m", 14.078), B17("17m", 18.104), B15("15m", 21.078), B12("12m", 24.922), B10("10m", 28.078);
+    B160("160m", 1.842),
+    B80("80m", 3.578),
+    B60("60m", 5.357),
+    B40("40m", 7.078),
+    B30("30m", 10.130),
+    B20("20m", 14.078),
+    B17("17m", 18.104),
+    B15("15m", 21.078),
+    B12("12m", 24.922),
+    B10("10m", 28.078);
 
     companion object {
         /** Band for a dial frequency in Hz, or null if outside the HF amateur bands above. */
@@ -78,31 +86,54 @@ object Sun {
  */
 object PropagationModel {
 
-    private const val R = 6371.0       // earth radius, km
+    private const val R = 6371.0 // earth radius, km
     private const val MAX_HOP_KM = 3500.0
     private const val MAX_SECANT = 3.6
+
     /** Geomagnetic north pole (dipole approximation). */
     private val POLE = LatLon(80.8, -72.7)
 
     /** Fitted coefficients (see tools/propdata/README.md). */
     object K {
-        const val A0 = 10.01; const val A1 = 0.02908          // daytime foF2 base and SSN slope
-        const val B0 = 5.47; const val B1 = 0.004771        // night-time foF2 base and SSN slope
-        const val WD = 0.2119; const val WN = 0.1671         // season: winter-day boost, summer-night boost
-        const val C0 = 0.3118; const val P = 0.4933           // daylight curve
-        const val LAG = 0.6103                               // weight of the sun 2 h earlier (F2 lag)
-        const val HL = 0.6566; const val EQ = 0.9812         // high-latitude cut, equatorial-anomaly boost
-        const val KS = 0.02864                              // storm depression per K above 3
-        const val H = 318.4; const val MM = 1.142            // layer height (km), MUF scale
-        const val KA = 0.008166                              // absorption growth with SSN
-        const val L0 = 0.1276; const val L1 = 7.387; const val L2 = 1.94; const val L3 = 0.598  // LUF
-        const val U0 = 1.037; const val U1 = 1.098; const val W = 5.685  // ramp shapes near MUF / LUF
-        const val GW1 = 87.56; const val GW2 = 54.37         // ground-wave reach (km) below 4 / 10 MHz
-        const val ES0 = 0.2626; const val ESW = 0.0001575; const val ESP = 6.955  // sporadic-E strength, season
-        const val ESC = 6.079; const val ESK = 0.0345; const val ES2 = 0.2853   // its day curve, freq fall-off, 2-hop share
+        const val A0 = 10.01
+        const val A1 = 0.02908 // daytime foF2 base and SSN slope
+        const val B0 = 5.47
+        const val B1 = 0.004771 // night-time foF2 base and SSN slope
+        const val WD = 0.2119
+        const val WN = 0.1671 // season: winter-day boost, summer-night boost
+        const val C0 = 0.3118
+        const val P = 0.4933 // daylight curve
+        const val LAG = 0.6103 // weight of the sun 2 h earlier (F2 lag)
+        const val HL = 0.6566
+        const val EQ = 0.9812 // high-latitude cut, equatorial-anomaly boost
+        const val KS = 0.02864 // storm depression per K above 3
+        const val H = 318.4
+        const val MM = 1.142 // layer height (km), MUF scale
+        const val KA = 0.008166 // absorption growth with SSN
+        const val L0 = 0.1276
+        const val L1 = 7.387
+        const val L2 = 1.94
+        const val L3 = 0.598 // LUF
+        const val U0 = 1.037
+        const val U1 = 1.098
+        const val W = 5.685 // ramp shapes near MUF / LUF
+        const val GW1 = 87.56
+        const val GW2 = 54.37 // ground-wave reach (km) below 4 / 10 MHz
+        const val ES0 = 0.2626
+        const val ESW = 0.0001575
+        const val ESP = 6.955 // sporadic-E strength, season
+        const val ESC = 6.079
+        const val ESK = 0.0345
+        const val ES2 = 0.2853 // its day curve, freq fall-off, 2-hop share
+
         /** Raw path score → display score (share of spots relative to the best paths, fitted). */
-        val SCORE_REL = doubleArrayOf(0.0, 0.005, 0.074, 0.124, 0.174, 0.225, 0.274, 0.324, 0.374, 0.426, 0.474, 0.524, 0.575, 0.622, 0.673, 0.725, 0.78)
-        val SCORE_VAL = doubleArrayOf(0.0, 0.056, 0.155, 0.214, 0.281, 0.373, 0.463, 0.548, 0.647, 0.741, 0.833, 0.871, 0.907, 0.917, 0.924, 0.973, 1.0)
+        val SCORE_REL =
+            doubleArrayOf(
+                0.0, 0.005, 0.074, 0.124, 0.174, 0.225, 0.274, 0.324, 0.374,
+                0.426, 0.474, 0.524, 0.575, 0.622, 0.673, 0.725, 0.78
+            )
+        val SCORE_VAL =
+            doubleArrayOf(0.0, 0.056, 0.155, 0.214, 0.281, 0.373, 0.463, 0.548, 0.647, 0.741, 0.833, 0.871, 0.907, 0.917, 0.924, 0.973, 1.0)
     }
 
     /**
@@ -116,7 +147,7 @@ object PropagationModel {
         val mufMHz: Double,
         val lufMHz: Double,
         /** Sporadic-E strength before the frequency fall-off. */
-        val esBase: Double = 0.0,
+        val esBase: Double = 0.0
     ) {
         val medianMufMHz: Double get() = mufMHz * (K.U0 - 0.5 * K.U1)
         val fotMHz: Double get() = 0.85 * medianMufMHz
@@ -125,7 +156,8 @@ object PropagationModel {
     private fun sigmoid(x: Double) = 1 / (1 + kotlin.math.exp(-x))
 
     fun magLat(p: LatLon): Double {
-        val phi = Math.toRadians(p.lat); val pl = Math.toRadians(POLE.lat)
+        val phi = Math.toRadians(p.lat)
+        val pl = Math.toRadians(POLE.lat)
         val s = sin(phi) * sin(pl) + cos(phi) * cos(pl) * cos(Math.toRadians(p.lon - POLE.lon))
         return Math.toDegrees(asin(s.coerceIn(-1.0, 1.0)))
     }
@@ -210,7 +242,8 @@ object PropagationModel {
     fun reliability(p: Path, mhz: Double): Double = calibrate(rawScore(p, mhz))
 
     fun calibrate(raw: Double): Double {
-        val xs = K.SCORE_REL; val ys = K.SCORE_VAL
+        val xs = K.SCORE_REL
+        val ys = K.SCORE_VAL
         if (raw <= xs[0]) return ys[0]
         for (i in 1 until xs.size) {
             if (raw <= xs[i]) return ys[i - 1] + (ys[i] - ys[i - 1]) * (raw - xs[i - 1]) / (xs[i] - xs[i - 1])
@@ -220,8 +253,10 @@ object PropagationModel {
 
     /** Point a fraction [f] of the way along the great circle from [a] to [b]. */
     fun intermediate(a: LatLon, b: LatLon, f: Double): LatLon {
-        val lat1 = Math.toRadians(a.lat); val lon1 = Math.toRadians(a.lon)
-        val lat2 = Math.toRadians(b.lat); val lon2 = Math.toRadians(b.lon)
+        val lat1 = Math.toRadians(a.lat)
+        val lon1 = Math.toRadians(a.lon)
+        val lat2 = Math.toRadians(b.lat)
+        val lon2 = Math.toRadians(b.lon)
         val d = 2 * asin(sqrt(sin((lat2 - lat1) / 2).pow(2) + cos(lat1) * cos(lat2) * sin((lon2 - lon1) / 2).pow(2)))
         if (d < 1e-9) return a
         val x1 = sin((1 - f) * d) / sin(d)
@@ -242,6 +277,7 @@ object PropagationModel {
 
     /** Distance-bucket centres used by the band chart (NVIS, regional, mid, long, DX). */
     val CHART_BUCKETS_KM = listOf(150.0, 500.0, 1400.0, 3000.0, 6000.0)
+
     /** Upper edges of the same buckets, for sorting observations into them. */
     val CHART_EDGES_KM = listOf(250.0, 800.0, 2000.0, 4000.0, Double.MAX_VALUE)
 
@@ -297,7 +333,8 @@ object PropagationModel {
     fun destination(p: LatLon, bearingDeg: Double, km: Double): LatLon {
         val d = km / R
         val b = Math.toRadians(bearingDeg)
-        val lat1 = Math.toRadians(p.lat); val lon1 = Math.toRadians(p.lon)
+        val lat1 = Math.toRadians(p.lat)
+        val lon1 = Math.toRadians(p.lon)
         val lat2 = asin(sin(lat1) * cos(d) + cos(lat1) * sin(d) * cos(b))
         val lon2 = lon1 + atan2(sin(b) * sin(d) * cos(lat1), cos(d) - sin(lat1) * sin(lat2))
         return LatLon(Math.toDegrees(lat2), ((Math.toDegrees(lon2) + 540) % 360) - 180)

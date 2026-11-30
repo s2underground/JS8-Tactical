@@ -108,7 +108,5 @@ class MessagesViewModel(application: Application) : AndroidViewModel(application
     /**
      * Search messages.
      */
-    fun searchMessages(query: String): LiveData<List<MessageEntity>> {
-        return repository.searchMessages(query)
-    }
+    fun searchMessages(query: String): LiveData<List<MessageEntity>> = repository.searchMessages(query)
 }

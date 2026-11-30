@@ -33,7 +33,7 @@ class RollupEngine(
     /** Copies further apart than this are never merged. */
     private val mergeWindowMs: Long = 60 * 60 * 1000L,
     /** Upper bound on frames in one transmission (guards bad slot math). */
-    private val maxFramesPerTransmission: Int = 64,
+    private val maxFramesPerTransmission: Int = 64
 ) {
 
     private var nextId = 1L
@@ -79,7 +79,10 @@ class RollupEngine(
     /** Rolled-up messages, oldest first. Includes partial ones that have closed. */
     fun messages(): List<RolledMessage> {
         sortedCache?.let { if (sortedVersion == version) return it }
-        return messages.sortedBy { it.firstHeardMs }.also { sortedCache = it; sortedVersion = version }
+        return messages.sortedBy { it.firstHeardMs }.also {
+            sortedCache = it
+            sortedVersion = version
+        }
     }
 
     /** Bumped on every change to [messages]; [messages()] reuses its sorted copy until then. */
@@ -96,13 +99,12 @@ class RollupEngine(
             framesSoFar = tx.frames.size,
             textSoFar = TextAssembler.segments(tx.ordered(), tx.headMissing, tailMissing = false)
                 .joinToString("") { (it as? Segment.Text)?.text ?: "…" },
-            lastFrameMs = tx.lastFrameMs,
+            lastFrameMs = tx.lastFrameMs
         )
     }
 
     /** Messages grouped into threads by sender (stations whose sender is unknown are grouped by lane). */
-    fun threads(): Map<String, List<RolledMessage>> =
-        messages().groupBy { it.sender ?: "?${it.laneHz.toInt()}" }
+    fun threads(): Map<String, List<RolledMessage>> = messages().groupBy { it.sender ?: "?${it.laneHz.toInt()}" }
 
     fun clear() {
         open.clear()
@@ -168,7 +170,7 @@ class RollupEngine(
         val snr: Int,
         /** Submode: 0 Normal, 1 Fast, 2 Turbo, 4 Slow. */
         val mode: Int = 0,
-        val receivedAtMs: Long,
+        val receivedAtMs: Long
     ) {
         val isFirst get() = (type and 1) != 0
         val isLast get() = (type and 2) != 0
@@ -193,37 +195,21 @@ class RollupEngine(
 
     sealed class Segment {
         data class Text(val text: String) : Segment()
+
         /** [count] frames known to be missing here; null when the count is unknown. */
         data class Gap(val count: Int?) : Segment()
     }
 
-    data class LiveTransmission(
-        val laneHz: Float,
-        val sender: String?,
-        val framesSoFar: Int,
-        val textSoFar: String,
-        val lastFrameMs: Long,
-    )
+    data class LiveTransmission(val laneHz: Float, val sender: String?, val framesSoFar: Int, val textSoFar: String, val lastFrameMs: Long)
 
     /** One received copy of a transmission, positions 0..n-1 (null = missing). */
-    internal class Copy(
-        val laneHz: Float,
-        val frames: List<Frame?>,
-        val firstHeardMs: Long,
-        val lastHeardMs: Long,
-    ) {
+    internal class Copy(val laneHz: Float, val frames: List<Frame?>, val firstHeardMs: Long, val lastHeardMs: Long) {
         val headMissing: Boolean get() = frames.firstOrNull()?.isFirst != true
         val tailMissing: Boolean get() = frames.lastOrNull()?.isLast != true
         val sender: String? = if (headMissing) null else frames.first()?.let { HeaderParser.parse(it.text)?.sender }
     }
 
-    private class Transmission(
-        val id: Long,
-        val laneHz: Float,
-        val startSlot: Long,
-        val periodSeconds: Int,
-        val headMissing: Boolean,
-    ) {
+    private class Transmission(val id: Long, val laneHz: Float, val startSlot: Long, val periodSeconds: Int, val headMissing: Boolean) {
         val frames = sortedMapOf<Int, Frame>()
         var lastFrameMs = 0L
 
@@ -247,7 +233,7 @@ class RollupEngine(
                 laneHz = laneHz,
                 frames = ordered,
                 firstHeardMs = frames.values.minOf { it.receivedAtMs },
-                lastHeardMs = lastFrameMs,
+                lastHeardMs = lastFrameMs
             )
         }
     }
@@ -259,18 +245,25 @@ class RolledMessage private constructor(
     val laneHz: Float,
     frames: List<RollupEngine.Frame?>,
     firstHeardMs: Long,
-    lastHeardMs: Long,
+    lastHeardMs: Long
 ) {
     /** Merged frames by position; null = still missing. */
-    var frames: List<RollupEngine.Frame?> = frames; private set
-    var firstHeardMs: Long = firstHeardMs; private set
-    var lastHeardMs: Long = lastHeardMs; private set
-    var copies: Int = 1; private set
+    var frames: List<RollupEngine.Frame?> = frames
+        private set
+    var firstHeardMs: Long = firstHeardMs
+        private set
+    var lastHeardMs: Long = lastHeardMs
+        private set
+    var copies: Int = 1
+        private set
+
     /** True when copies disagreed at some position (should not happen for exact repeats). */
-    var conflict: Boolean = false; private set
+    var conflict: Boolean = false
+        private set
 
     /** The first frame (with the sender) was never heard. */
     val headMissing: Boolean get() = frames.firstOrNull()?.isFirst != true
+
     /** The last frame was never heard, so more may be missing at the end. */
     val tailMissing: Boolean get() = frames.lastOrNull()?.isLast != true
     val sender: String? get() = derived().sender
@@ -341,8 +334,16 @@ class RolledMessage private constructor(
         // Copies that both end with a last frame must end at the same position.
         if (!copy.tailMissing && !tailMissing && copy.frames.size + offset != frames.size) return false
         // A copy that ends cannot run past this message's end, and vice versa.
-        if (!copy.tailMissing && copy.frames.size + offset < frames.size && frames.drop((copy.frames.size + offset).coerceAtLeast(0)).any { it != null }) return false
-        if (!tailMissing && copy.frames.size + offset > frames.size && copy.frames.drop((frames.size - offset).coerceAtLeast(0)).any { it != null }) return false
+        if (!copy.tailMissing && copy.frames.size + offset < frames.size &&
+            frames.drop((copy.frames.size + offset).coerceAtLeast(0)).any { it != null }
+        ) {
+            return false
+        }
+        if (!tailMissing && copy.frames.size + offset > frames.size &&
+            copy.frames.drop((frames.size - offset).coerceAtLeast(0)).any { it != null }
+        ) {
+            return false
+        }
         return sharedBody > 0
     }
 
@@ -369,8 +370,11 @@ class RolledMessage private constructor(
             if (f == null) return@forEachIndexed
             val j = i + start
             val existing = merged[j]
-            if (existing == null) merged[j] = f
-            else if (existing.text != f.text) conflict = true
+            if (existing == null) {
+                merged[j] = f
+            } else if (existing.text != f.text) {
+                conflict = true
+            }
         }
         frames = merged
         firstHeardMs = minOf(firstHeardMs, copy.firstHeardMs)
@@ -379,8 +383,7 @@ class RolledMessage private constructor(
     }
 
     internal companion object {
-        fun from(id: Long, copy: RollupEngine.Copy) =
-            RolledMessage(id, copy.laneHz, copy.frames, copy.firstHeardMs, copy.lastHeardMs)
+        fun from(id: Long, copy: RollupEngine.Copy) = RolledMessage(id, copy.laneHz, copy.frames, copy.firstHeardMs, copy.lastHeardMs)
     }
 }
 
@@ -409,7 +412,7 @@ internal object TextAssembler {
         frames: List<RollupEngine.Frame?>,
         headMissing: Boolean,
         tailMissing: Boolean,
-        stripHeader: Boolean = false,
+        stripHeader: Boolean = false
     ): List<RollupEngine.Segment> {
         val out = mutableListOf<RollupEngine.Segment>()
         if (headMissing) out += RollupEngine.Segment.Gap(null)
@@ -449,15 +452,24 @@ internal object TextAssembler {
 
     private fun appendText(out: MutableList<RollupEngine.Segment>, text: String) {
         val last = out.lastOrNull()
-        if (last is RollupEngine.Segment.Text) out[out.lastIndex] = RollupEngine.Segment.Text(last.text + text)
-        else out += RollupEngine.Segment.Text(text)
+        if (last is RollupEngine.Segment.Text) {
+            out[out.lastIndex] = RollupEngine.Segment.Text(last.text + text)
+        } else {
+            out += RollupEngine.Segment.Text(text)
+        }
     }
 }
 
 /** Period length for a JS8 submode. */
 fun periodSecondsFor(mode: Int): Int = when (mode) {
-    1 -> 10   // Fast
-    2 -> 6    // Turbo
-    4 -> 30   // Slow
+    1 -> 10
+
+    // Fast
+    2 -> 6
+
+    // Turbo
+    4 -> 30
+
+    // Slow
     else -> 15 // Normal
 }

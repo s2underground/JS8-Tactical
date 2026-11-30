@@ -1,9 +1,9 @@
 package com.js8call.example.ui
 
 import android.widget.PopupMenu
+import android.widget.TextView
 import androidx.annotation.StringRes
 import androidx.preference.PreferenceManager
-import android.widget.TextView
 import com.js8call.example.R
 import com.js8call.example.service.JS8EngineService
 

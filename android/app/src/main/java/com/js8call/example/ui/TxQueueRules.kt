@@ -56,7 +56,9 @@ class AutoReplyBudget(private val max: Int = DEFAULT_MAX, private val windowMs: 
     }
 
     /** An automatic reply went out at [now]. */
-    fun record(now: Long) { sent.addLast(now) }
+    fun record(now: Long) {
+        sent.addLast(now)
+    }
 
     companion object {
         const val DEFAULT_MAX = 5

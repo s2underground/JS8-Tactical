@@ -10,10 +10,10 @@ object AiPrompt {
 
     const val SYSTEM =
         "You summarise amateur radio JS8 traffic for a radio operator in the field. " +
-        "Use only the log you are given; never invent stations, places or events. " +
-        "Write 3 to 6 short bullet points, most important first: emergencies and needs, " +
-        "messages to the operator, reports and bulletins, then notable activity. " +
-        "Name the callsigns involved in each point. If nothing notable happened, say so in one line."
+            "Use only the log you are given; never invent stations, places or events. " +
+            "Write 3 to 6 short bullet points, most important first: emergencies and needs, " +
+            "messages to the operator, reports and bulletins, then notable activity. " +
+            "Name the callsigns involved in each point. If nothing notable happened, say so in one line."
 
     data class Msg(val timeMs: Long, val from: String?, val to: String?, val text: String)
 
@@ -21,19 +21,20 @@ object AiPrompt {
 
     const val BULLETIN_SYSTEM =
         "You condense amateur radio bulletins (sent in capitals) into one short plain-English sentence in your own words, " +
-        "written in normal sentence case, never all capitals. Never copy the bulletin; never use lists or formatting."
+            "written in normal sentence case, never all capitals. Never copy the bulletin; never use lists or formatting."
 
     /** Radio framing removed: sender prefix, @GROUP, MSG, serial numbers like ,V54, and QST. */
-    fun bulletinBody(body: String): String =
-        dropUnfinishedTail(
-            body.trim().replace(Regex("\\s+"), " ")
-                .replace(Regex("^[A-Z0-9/]+:\\s*"), "")
-                // Framing also when the copy starts with a gap ("[…],Q57,QST GRID // …"); the gap mark stays.
-                .replace(Regex("^(\\[…]\\s*)?(@\\S+\\s+)?(MSG\\s+)?(,?[A-Z]\\d+,?)?\\s*(QST\\s+)?")) { m -> if (m.groupValues[1].isNotEmpty()) "[…] " else "" }
-                // JS8 end-of-message junk after a garbled last frame ("{^%} Z5B").
-                .replace(Regex("\\s*\\{\\^%\\}.*$"), "")
-                .trim()
-        ).take(1500)
+    fun bulletinBody(body: String): String = dropUnfinishedTail(
+        body.trim().replace(Regex("\\s+"), " ")
+            .replace(Regex("^[A-Z0-9/]+:\\s*"), "")
+            // Framing also when the copy starts with a gap ("[…],Q57,QST GRID // …"); the gap mark stays.
+            .replace(Regex("^(\\[…]\\s*)?(@\\S+\\s+)?(MSG\\s+)?(,?[A-Z]\\d+,?)?\\s*(QST\\s+)?")) { m ->
+                if (m.groupValues[1].isNotEmpty()) "[…] " else ""
+            }
+            // JS8 end-of-message junk after a garbled last frame ("{^%} Z5B").
+            .replace(Regex("\\s*\\{\\^%\\}.*$"), "")
+            .trim()
+    ).take(1500)
 
     /**
      * A message cut short by a missed frame ends mid-word ("… AFFECTING MT"). When the text has
@@ -61,10 +62,9 @@ object AiPrompt {
     }
 
     /** The bulletin first, the instruction last (small models follow the last thing they read). */
-    fun bulletinUser(body: String): String =
-        "Bulletin:\n" + bulletinBody(body) + "\n\n" +
-            "In one sentence of at most 25 words, in your own words, say what this bulletin reports: " +
-            "what happened, where, key numbers, and any action to take."
+    fun bulletinUser(body: String): String = "Bulletin:\n" + bulletinBody(body) + "\n\n" +
+        "In one sentence of at most 25 words, in your own words, say what this bulletin reports: " +
+        "what happened, where, key numbers, and any action to take."
 
     /** Stable key for a bulletin's text (repeats and relays of the same text share one summary). */
     fun key(body: String): String {
@@ -79,7 +79,7 @@ object AiPrompt {
 
     const val OVERVIEW_SYSTEM =
         "You brief a radio operator in the field in plain sentences, in your own words. " +
-        "Use only the digest you are given; never invent anything; never copy it out; no lists, headings or formatting."
+            "Use only the digest you are given; never invent anything; never copy it out; no lists, headings or formatting."
 
     /** Digest text with each bulletin replaced by its one-line summary when there is one; instruction last. */
     fun overviewUser(digestText: String, bulletinSummaries: List<String>, maxChars: Int = 3500): String {
@@ -95,30 +95,38 @@ object AiPrompt {
 
     const val LEAD_SYSTEM =
         "You write the lead of a short radio news roll-up for an operator in the field. Plain English, normal sentence case " +
-        "(never all capitals), in your own words, no lists, no headings, no formatting. Use only the facts given; never invent anything."
+            "(never all capitals), in your own words, no lists, no headings, no formatting. Use only the facts given; never invent anything."
 
     /**
      * The roll-up's first line, written by the app (always right): what needs action, how much news, how busy.
      * e.g. "Nothing needs action. 2 news stories, 1 confirmed by more than one station. 35 stations heard, 21 new."
      */
     fun situation(needs: Int, waiting: Int, storySources: List<Int>, activity: String?): String = buildString {
-        append(when {
-            needs == 0 && waiting == 0 -> "Nothing needs action."
-            else -> listOfNotNull(
-                if (needs > 0) "$needs need${if (needs == 1) "" else "s"} or emergenc${if (needs == 1) "y" else "ies"} open" else null,
-                if (waiting > 0) "$waiting message${if (waiting == 1) "" else "s"} waiting for you" else null,
-            ).joinToString(", ").replaceFirstChar { it.uppercase() } + ": see below."
-        })
+        append(
+            when {
+                needs == 0 && waiting == 0 -> "Nothing needs action."
+
+                else -> listOfNotNull(
+                    if (needs > 0) "$needs need${if (needs == 1) "" else "s"} or emergenc${if (needs == 1) "y" else "ies"} open" else null,
+                    if (waiting > 0) "$waiting message${if (waiting == 1) "" else "s"} waiting for you" else null
+                ).joinToString(", ").replaceFirstChar { it.uppercase() } + ": see below."
+            }
+        )
         val confirmed = storySources.count { it > 1 }
-        append(' ').append(when (storySources.size) {
-            0 -> "No news bulletins heard."
-            1 -> "1 news story, " + if (confirmed == 1) "confirmed by ${storySources[0]} stations." else "a single report."
-            else -> "${storySources.size} news stories" + if (confirmed > 0) ", $confirmed confirmed by more than one station." else ", each a single report."
-        })
+        append(' ').append(
+            when (storySources.size) {
+                0 -> "No news bulletins heard."
+
+                1 -> "1 news story, " + if (confirmed == 1) "confirmed by ${storySources[0]} stations." else "a single report."
+
+                else ->
+                    "${storySources.size} news stories" +
+                        if (confirmed > 0) ", $confirmed confirmed by more than one station." else ", each a single report."
+            }
+        )
         activity?.takeIf { it.isNotBlank() }?.let { append(' ').append(it.trim().trimEnd('.')).append('.') }
     }
 
-    /** For two or more stories: the model joins them into the main news in 1-2 sentences, citing [n]. */
     /** The model's own fact check: a yes/no question is far easier for a small model than writing. */
     const val CHECK_SYSTEM = "You check summaries of radio messages for mistakes. Reply with one word: YES if the message " +
         "says what the summary says, or NO if the summary adds, changes or gets wrong anything (a name, place, number or meaning)."
@@ -129,9 +137,14 @@ object AiPrompt {
     /** true = supported, false = not, null = the model gave no clear answer. */
     fun verdict(raw: String): Boolean? {
         val w = raw.trim().uppercase().trimStart('*', '"', '\'', ' ').take(3)
-        return when { w.startsWith("YES") -> true; w.startsWith("NO") -> false; else -> null }
+        return when {
+            w.startsWith("YES") -> true
+            w.startsWith("NO") -> false
+            else -> null
+        }
     }
 
+    /** For two or more stories: the model joins them into the main news in 1-2 sentences, citing [n]. */
     fun newsUser(stories: List<Pair<String, Int>>): String = buildString {
         appendLine("NEWS STORIES (numbered, with how many stations reported each independently):")
         stories.take(6).forEachIndexed { i, (text, n) ->
@@ -150,10 +163,12 @@ object AiPrompt {
         val units = linkedMapOf(
             "KILOMETERS" to "KM", "KILOMETRES" to "KM", "KILOMETER" to "KM", "KILOMETRE" to "KM", "KMS" to "KM", "KM" to "KM",
             "MILES" to "MI", "MILE" to "MI", "MI" to "MI", "FEET" to "FT", "FOOT" to "FT", "FT" to "FT",
-            "MPH" to "MPH", "KNOTS" to "KT", "KNOT" to "KT", "KTS" to "KT", "KT" to "KT", "GALLONS" to "GAL", "GALLON" to "GAL", "GAL" to "GAL",
-            "PERCENT" to "%", "%" to "%", "HOURS" to "H", "HOUR" to "H", "HRS" to "H", "HR" to "H", "MINUTES" to "MIN", "MINS" to "MIN", "MIN" to "MIN",
+            "MPH" to "MPH", "KNOTS" to "KT", "KNOT" to "KT", "KTS" to "KT", "KT" to "KT", "GALLONS" to "GAL", "GALLON" to "GAL",
+            "GAL" to "GAL",
+            "PERCENT" to "%", "%" to "%", "HOURS" to "H", "HOUR" to "H", "HRS" to "H", "HR" to "H", "MINUTES" to "MIN", "MINS" to "MIN",
+            "MIN" to "MIN",
             "DAYS" to "D", "DAY" to "D", "MB" to "MB", "HPA" to "MB", "MHZ" to "MHZ", "KHZ" to "KHZ", "WATTS" to "W", "WATT" to "W",
-            "PEOPLE" to "PEOPLE", "PERSONS" to "PEOPLE", "DB" to "DB",
+            "PEOPLE" to "PEOPLE", "PERSONS" to "PEOPLE", "DB" to "DB"
         )
         val alt = units.keys.sortedByDescending { it.length }.joinToString("|") { Regex.escape(it) }
         val re = Regex("(\\d+(?:[.,]\\d+)?)\\s*-?\\s*($alt)(?![A-Z])")
@@ -172,7 +187,15 @@ object AiPrompt {
 
     /** The lead must not copy the prepared facts' framing; restating a story line is fine. */
     fun isLeadEcho(output: String, input: String): Boolean {
-        val headers = listOf("NEEDS AND EMERGENCIES:", "WAITING FOR THE OPERATOR", "NEWS STORIES", "ACTIVITY:", "SINGLE REPORT)", "INDEPENDENT REPORTS)")
+        val headers =
+            listOf(
+                "NEEDS AND EMERGENCIES:",
+                "WAITING FOR THE OPERATOR",
+                "NEWS STORIES",
+                "ACTIVITY:",
+                "SINGLE REPORT)",
+                "INDEPENDENT REPORTS)"
+            )
         if (headers.any { output.uppercase().contains(it) }) return true
         val factsOnly = input.lines().filterNot { it.startsWith("- ") || Regex("^\\[\\d+]").containsMatchIn(it) }.joinToString("\n")
         return isEcho(output, factsOnly)
@@ -204,7 +227,8 @@ object AiPrompt {
     fun user(digestText: String, messages: List<Msg>, maxChars: Int = 6000): String {
         val fmt = SimpleDateFormat("HHmm'Z'", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }
         val lines = messages.sortedBy { it.timeMs }.map { m ->
-            "${fmt.format(Date(m.timeMs))} ${m.from ?: "?"}" + (m.to?.let { " to $it" } ?: "") + ": " + m.text.replace(Regex("\\s+"), " ").trim()
+            "${fmt.format(Date(m.timeMs))} ${m.from ?: "?"}" + (m.to?.let { " to $it" } ?: "") + ": " +
+                m.text.replace(Regex("\\s+"), " ").trim()
         }
         val head = "AUTOMATIC DIGEST:\n" + digestText.trim() + "\n\nMESSAGES HEARD:\n"
         val budget = (maxChars - head.length).coerceAtLeast(500)
@@ -235,7 +259,7 @@ object AiPrompt {
             Msg(t0 + 24 * min, "KC2ABC", "@GHOSTNET", "#CHECKIN S:EMERG L:FN31 N:MEDICAL NEED INSULIN, PHONE AND POWER OUT"),
             Msg(t0 + 27 * min, "KD9XYZ", "@GHOSTNET", "SOLAR FLUX 140 K INDEX 4. 40M FADING AFTER DARK"),
             Msg(t0 + 30 * min, "W5XYZ", "K4ABC", "THANK YOU. WILL MEET AT FIRE STATION 2"),
-            Msg(t0 + 33 * min, "N0ABC", "KC2ABC", "COPY YOUR EMERGENCY. NOTIFYING COUNTY EOC VIA PHONE PATCH"),
+            Msg(t0 + 33 * min, "N0ABC", "KC2ABC", "COPY YOUR EMERGENCY. NOTIFYING COUNTY EOC VIA PHONE PATCH")
         )
         val digest = "1 emergency, 1 need. 5 stations active in the last hour.\n" +
             "Needs and emergencies: KC2ABC EMERG medical (FN31); W5XYZ NEED water (EM40).\n" +

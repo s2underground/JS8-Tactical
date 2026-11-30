@@ -20,7 +20,19 @@ object Library {
                 android.util.Log.w("Library", "bad guide $name", e)
                 null
             }
-        }.sortedWith(compareBy({ SECTIONS.indexOf(it.meta.section).let { i -> if (i < 0) 99 else i } }, { it.meta.order }, { it.meta.title }))
+        }.sortedWith(
+            compareBy({
+                SECTIONS.indexOf(it.meta.section).let { i ->
+                    if (i <
+                        0
+                    ) {
+                        99
+                    } else {
+                        i
+                    }
+                }
+            }, { it.meta.order }, { it.meta.title })
+        )
         cache = guides
         return guides
     }
