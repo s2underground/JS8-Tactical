@@ -148,7 +148,7 @@ android {
 // Robolectric offline. The version is the one Robolectric 4.18.1 uses for SDK 34 (targetSdk).
 val robolectricAndroidAll: Configuration by configurations.creating { isTransitive = false }
 dependencies {
-    robolectricAndroidAll("org.robolectric:android-all-instrumented:17-robolectric-16653203-i7")
+    robolectricAndroidAll("org.robolectric:android-all-instrumented:14-robolectric-10818077-i7")
 }
 val robolectricJars = tasks.register<Sync>("robolectricJars") {
     from(robolectricAndroidAll)
