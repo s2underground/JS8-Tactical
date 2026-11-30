@@ -42,11 +42,15 @@ class DigestStoriesTest {
         PreferenceManager.getDefaultSharedPreferences(app).edit()
             .putBoolean(AiModels.PREF_ENABLED, true).putString("callsign", "N0CALL").putString("grid", "EM96").commit()
         AppScreens.withApp { s ->
+            // Frames that arrive while the saved history loads wait for it; let it finish first.
+            AppScreens.idleUntil(5_000) { traffic.historyLoaded.value == true }
             traffic.addFrame(1200, -10, 1000f, "KN4XYZ: $flood", 3, 0)
             traffic.addFrame(1200, -12, 1300f, "N0DEF: $flood", 3, 0)        // passed on word for word
             traffic.addFrame(1200, -8, 1600f, "W4QRP: $flood2", 3, 0)        // the same story in other words
             traffic.addFrame(1200, -9, 1900f, "AC4LT: $shelter", 3, 0)
             traffic.addFrame(1200, -9, 2200f, "KF4MNO: @ALLCALL POWER IS OUT ACROSS THE EAST SIDE OF TOWN SINCE THIS MORNING,", 1, 0)
+            // The picture is rebuilt shortly after a burst of frames.
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(500))
             idle()
             block(s, AppScreens.open(s, R.id.navigation_digest).requireView())
         }

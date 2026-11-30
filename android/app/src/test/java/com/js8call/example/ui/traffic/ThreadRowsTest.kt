@@ -40,6 +40,8 @@ class ThreadRowsTest {
     private fun screen(block: (ActivityScenario<MainActivity>, View) -> Unit) {
         prefs.edit().putString("callsign", "N0CALL").putString("grid", "EM96").commit()
         AppScreens.withApp { s ->
+            // Frames that arrive while the saved history loads wait for it; let it finish first.
+            AppScreens.idleUntil(5_000) { traffic.historyLoaded.value == true }
             traffic.loadDemo()
             // A message for this station, one whose start was missed, and one of our own sends.
             traffic.addFrame(1200, -5, 1700f, "KN4XYZ: N0CALL HOW COPY", 3, 0)
@@ -47,6 +49,8 @@ class ThreadRowsTest {
             traffic.addFrame(1200, -9, 2400f, " MESSAGE", 2, 0)
             traffic.addOutgoing("KN4XYZ HELLO THERE", 1500f)
             traffic.addOutgoing("W4QRP>KF4MNO>CAN YOU HEAR ME", 1500f)
+            // The picture is rebuilt shortly after a burst of frames.
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(500))
             idle()
             block(s, AppScreens.open(s, R.id.navigation_traffic).requireView())
         }
