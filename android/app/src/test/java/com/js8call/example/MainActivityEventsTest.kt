@@ -78,7 +78,8 @@ class MainActivityEventsTest {
         assertEquals(250L, monitor.status.value!!.timeDriftMs)
         send(JS8EngineService.ACTION_RIG_STATUS) { putExtra(JS8EngineService.EXTRA_RIG_CONNECTED, true) }
         assertEquals(true, monitor.rigConnected.value)
-        repeat(20) {
+        // Two, not more: Robolectric's stand-in canvas keeps a text record of every draw of the waterfall.
+        repeat(2) {
             send(JS8EngineService.ACTION_SPECTRUM) {
                 putExtra(JS8EngineService.EXTRA_BINS, FloatArray(64) { -90f }); putExtra(JS8EngineService.EXTRA_BIN_HZ, 46.9f)
                 putExtra(JS8EngineService.EXTRA_POWER_DB, -80f); putExtra(JS8EngineService.EXTRA_PEAK_DB, -60f)
