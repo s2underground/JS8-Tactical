@@ -137,6 +137,9 @@ class JS8EngineService : Service() {
             // stayed off each time and a queued send went out the moment it returned.
             // Now: wait up to RECONNECT_WINDOW_MS for it, restart, and hold sends a while.
             reconnectName = name
+            reconnectProduct = lost.productName?.toString()?.takeIf { it.isNotBlank() }
+            reconnectType = lost.type
+            reconnectLostAtMs = now
             reconnectDeadlineMs = now + RECONNECT_WINDOW_MS
             holdTxUntilMs = Long.MAX_VALUE
             mainHandler.removeCallbacks(reconnectGiveUp)
@@ -148,8 +151,23 @@ class JS8EngineService : Service() {
             val wanted = reconnectName ?: return
             if (engine != null || engineStartInProgress) return
             if (System.currentTimeMillis() > reconnectDeadlineMs) return
-            val back = added.firstOrNull { it.isSource && AudioDevices.nameFor(it) == wanted } ?: return
-            Log.i(TAG, "Audio device back: $wanted (new ID: ${back.id}); restarting the receiver shortly")
+            val now = System.currentTimeMillis()
+            val back = added.firstOrNull { isTheLostDevice(it, wanted) }
+            if (back == null) {
+                // Logged so a radio that comes back under another name shows up in the report.
+                added.filter { it.isSource && it.type in USB_AUDIO_TYPES }.forEach {
+                    UsbDropouts.note(this@JS8EngineService, now, "USB audio input appeared: ${AudioDevices.nameFor(it) ?: "type ${it.type}"} · not taken as $wanted")
+                }
+                return
+            }
+            val backName = AudioDevices.nameFor(back) ?: wanted
+            Log.i(TAG, "Audio device back: $backName (new ID: ${back.id}); restarting the receiver shortly")
+            UsbDropouts.note(
+                this@JS8EngineService, now,
+                "$backName back after ${(now - reconnectLostAtMs) / 1000} s" + if (backName != wanted) " (was $wanted)" else "",
+            )
+            // It's back: from here a slow shutdown of the old receiver delays the restart, never cancels it.
+            mainHandler.removeCallbacks(reconnectGiveUp)
             mainHandler.removeCallbacks(reconnectRestart)
             reconnectDeviceId = back.id
             // Let the USB device (and its serial port) finish enumerating first
@@ -158,7 +176,23 @@ class JS8EngineService : Service() {
     }
 
     private var reconnectName: String? = null
+    /** The lost device's own product name and type, to know it again if it returns under another type. */
+    private var reconnectProduct: String? = null
+    private var reconnectType = -1
+    private var reconnectLostAtMs = 0L
     private var reconnectDeadlineMs = 0L
+
+    /**
+     * The device that dropped out, back again: same name, or (for USB audio) the same product name
+     * under another USB type, since Android can report a returning sound card as a headset one time
+     * and a plain USB device the next.
+     */
+    private fun isTheLostDevice(d: AudioDeviceInfo, wanted: String): Boolean {
+        if (!d.isSource) return false
+        if (AudioDevices.nameFor(d) == wanted) return true
+        val product = reconnectProduct ?: return false
+        return reconnectType in USB_AUDIO_TYPES && d.type in USB_AUDIO_TYPES && d.productName?.toString() == product
+    }
     private var reconnectDeviceId = -1
     /** Sends wait until this time (radio link just came back and may still be settling). */
     @Volatile private var holdTxUntilMs = 0L
@@ -179,6 +213,12 @@ class JS8EngineService : Service() {
         }
         reconnectName = null
         mainHandler.removeCallbacks(reconnectGiveUp)
+        engineStoppingSinceMs.takeIf { it > 0 }?.let { since ->
+            UsbDropouts.note(
+                this@JS8EngineService, System.currentTimeMillis(),
+                "the old receiver's audio was still stopping after ${(System.currentTimeMillis() - since) / 1000} s · restarting anyway",
+            )
+        }
         selectedAudioDeviceId = id
         PreferenceManager.getDefaultSharedPreferences(this@JS8EngineService).edit().putInt("last_audio_device_id", id).apply()
         holdTxUntilMs = System.currentTimeMillis() + RECONNECT_TX_HOLD_MS
@@ -193,16 +233,25 @@ class JS8EngineService : Service() {
         }
     }
 
-    /** Set when a dropout restart is under way; the dropout log records the recovery once the engine is up. */
+    /** Set when a dropout restart is under way; the dropout log records the recovery once the receiver is listening. */
     @Volatile private var reconnectStartPending = false
 
-    /** Something from the previous run that startEngine waits for is still shutting down. */
-    private fun restartBlocked(): Boolean =
-        engineStoppingSinceMs > 0 || rigTeardownPending || trusdxStartupWorkerActive || qmxStartupWorkerActive
+    /**
+     * Something from the previous run that startEngine waits for is still shutting down. The old
+     * engine's audio counts only for [ENGINE_STOP_WAIT_MS], as in startEngine: stopping a stream on a
+     * sound card that went away can hang (AAudio waiting on a dead USB callback), and waiting on it
+     * kept the receiver off until the reconnect window ran out and the service gave up.
+     */
+    private fun restartBlocked(): Boolean {
+        val stoppingFor = engineStoppingSinceMs.let { if (it > 0) System.currentTimeMillis() - it else -1L }
+        return stoppingFor in 0..ENGINE_STOP_WAIT_MS || rigTeardownPending || trusdxStartupWorkerActive ||
+            qmxStartupWorkerActive || sdrWorkersActive.get() > 0 || uvproWorkersActive.get() > 0
+    }
 
     private val reconnectGiveUp = Runnable {
         if (reconnectName == null || engine != null || engineStartInProgress) return@Runnable
         Log.w(TAG, "Audio device did not come back within ${RECONNECT_WINDOW_MS / 60_000} min; stopping")
+        UsbDropouts.note(this, System.currentTimeMillis(), "$reconnectName not back within ${RECONNECT_WINDOW_MS / 60_000} min · receiver stopped")
         reconnectName = null
         holdTxUntilMs = 0L
         stopSelf()
@@ -643,7 +692,9 @@ class JS8EngineService : Service() {
             ACTION_START -> {
                 Log.i(TAG, "Starting engine")
                 PreferenceManager.getDefaultSharedPreferences(this).edit().putBoolean(PREF_RECEIVER_WANTED, true).apply()
+                reconnectName?.let { UsbDropouts.note(this, System.currentTimeMillis(), "receiver started by hand while waiting for $it") }
                 reconnectName = null
+                reconnectStartPending = false
                 holdTxUntilMs = 0L
                 mainHandler.removeCallbacks(reconnectRestart)
                 mainHandler.removeCallbacks(reconnectGiveUp)
@@ -659,6 +710,7 @@ class JS8EngineService : Service() {
             }
             ACTION_STOP -> {
                 PreferenceManager.getDefaultSharedPreferences(this).edit().putBoolean(PREF_RECEIVER_WANTED, false).apply()
+                reconnectName?.let { UsbDropouts.note(this, System.currentTimeMillis(), "receiver stopped by hand while waiting for $it") }
                 reconnectName = null
                 holdTxUntilMs = 0L
                 mainHandler.removeCallbacks(reconnectRestart)
@@ -921,7 +973,7 @@ class JS8EngineService : Service() {
                 return
             }
             val stoppingFor = engineStoppingSinceMs.let { if (it > 0) System.currentTimeMillis() - it else -1L }
-            if (stoppingFor in 0..15_000L) {
+            if (stoppingFor in 0..ENGINE_STOP_WAIT_MS) {
                 Log.w(TAG, "Ignoring engine start while the previous engine is still releasing audio")
                 broadcastError("The receiver is still shutting down. Please try again in a few seconds.")
                 broadcastEngineState(STATE_STOPPED)
@@ -1087,10 +1139,6 @@ class JS8EngineService : Service() {
             // Start engine
             if (engine?.start() == true) {
                 Log.i(TAG, "Engine started successfully")
-                if (reconnectStartPending) {
-                    reconnectStartPending = false
-                    UsbDropouts.recordRecovery(this, System.currentTimeMillis())
-                }
                 spectrumEventCount = 0
 
                 applyTxBoostSetting()
@@ -2432,6 +2480,12 @@ class JS8EngineService : Service() {
     }
 
     private fun broadcastEngineState(state: String) {
+        // Logged once the receiver is really listening again (audio capture up), not when the
+        // engine object starts: a capture that fails after that is a failed restart.
+        if (state == STATE_RUNNING && reconnectStartPending) {
+            reconnectStartPending = false
+            UsbDropouts.recordRecovery(this, System.currentTimeMillis())
+        }
         holdCpu(state == STATE_RUNNING || state == STATE_STARTING)
         engineRunning = state == STATE_RUNNING
         val intent = Intent(ACTION_ENGINE_STATE).apply {
@@ -2619,6 +2673,10 @@ class JS8EngineService : Service() {
     }
 
     private fun broadcastError(message: String) {
+        if (reconnectStartPending) {
+            reconnectStartPending = false
+            UsbDropouts.note(this, System.currentTimeMillis(), "came back · automatic restart failed: $message")
+        }
         val intent = Intent(ACTION_ERROR).apply {
             putExtra(EXTRA_ERROR_MESSAGE, message)
         }
@@ -4880,6 +4938,11 @@ class JS8EngineService : Service() {
         private const val RECONNECT_WINDOW_MS = 10 * 60_000L
         /** Pause after it reappears, so the USB device (and its serial port) finish enumerating. */
         private const val RECONNECT_SETTLE_MS = 3_000L
+        /** How long a start waits for the previous engine's audio to finish stopping. */
+        private const val ENGINE_STOP_WAIT_MS = 15_000L
+        private val USB_AUDIO_TYPES = setOf(
+            AudioDeviceInfo.TYPE_USB_DEVICE, AudioDeviceInfo.TYPE_USB_HEADSET, AudioDeviceInfo.TYPE_USB_ACCESSORY,
+        )
         /** Sends wait this long after an automatic restart. */
         private const val RECONNECT_TX_HOLD_MS = 30_000L
         private const val TX_MONITOR_INTERVAL_MS = 250L
