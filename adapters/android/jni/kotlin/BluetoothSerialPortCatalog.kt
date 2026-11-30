@@ -85,9 +85,7 @@ object BluetoothSerialPortCatalog {
         return cachedServiceUuids[normalized].orEmpty()
     }
 
-    fun getSerialServiceUuids(addressNoColons: String): List<UUID> {
-        return filterSerialUuids(getCachedServiceUuids(addressNoColons))
-    }
+    fun getSerialServiceUuids(addressNoColons: String): List<UUID> = filterSerialUuids(getCachedServiceUuids(addressNoColons))
 
     fun filterSerialUuids(uuids: List<UUID>): List<UUID> {
         if (uuids.isEmpty()) return emptyList()

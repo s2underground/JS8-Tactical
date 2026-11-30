@@ -19,7 +19,7 @@ data class ReceivedMsg(
     /** The checksum the sender added matches the text: nothing lost or garbled. */
     val intact: Boolean,
     /** Frame slots that went by with nothing heard while it came in. */
-    val gaps: Int,
+    val gaps: Int
 )
 
 /**
@@ -37,10 +37,7 @@ data class ReceivedMsg(
  * Memory is bounded whatever is heard: one message per offset, dropped after four frame periods
  * without a frame, or when it passes [maxChars] (hours of airtime, far beyond a real message).
  */
-class MsgAssembler(
-    private val toleranceHz: Float = DEFAULT_TOLERANCE_HZ,
-    private val maxChars: Int = DEFAULT_MAX_CHARS,
-) {
+class MsgAssembler(private val toleranceHz: Float = DEFAULT_TOLERANCE_HZ, private val maxChars: Int = DEFAULT_MAX_CHARS) {
     private class Pending(
         val command: String,
         val from: String,
@@ -51,7 +48,7 @@ class MsgAssembler(
         val periodMs: Long,
         var lastUpdated: Long,
         var gaps: Int = 0,
-        val text: StringBuilder = StringBuilder(),
+        val text: StringBuilder = StringBuilder()
     ) {
         val timeoutMs: Long get() = 4 * periodMs
     }
@@ -65,8 +62,14 @@ class MsgAssembler(
      */
     @Synchronized
     fun onFrame(
-        text: String, snr: Int, freq: Float, type: Int, now: Long, submode: Int, periodMs: Long,
-        accepts: (command: String, to: String) -> Boolean,
+        text: String,
+        snr: Int,
+        freq: Float,
+        type: Int,
+        now: Long,
+        submode: Int,
+        periodMs: Long,
+        accepts: (command: String, to: String) -> Boolean
     ): ReceivedMsg? {
         if (!freq.isFinite() || periodMs <= 0) return null
         expire(now)
@@ -86,7 +89,7 @@ class MsgAssembler(
                 freq = freq,
                 submode = submode,
                 periodMs = periodMs,
-                lastUpdated = now,
+                lastUpdated = now
             )
             val key = keyNear(freq) ?: freq.roundToInt()
             pending[key] = msg
@@ -135,8 +138,7 @@ class MsgAssembler(
     }
 
     /** The pending message nearest [freq], within the tolerance. */
-    private fun keyNear(freq: Float): Int? =
-        pending.keys.filter { abs(freq - it) <= toleranceHz }.minByOrNull { abs(freq - it) }
+    private fun keyNear(freq: Float): Int? = pending.keys.filter { abs(freq - it) <= toleranceHz }.minByOrNull { abs(freq - it) }
 
     companion object {
         const val DEFAULT_TOLERANCE_HZ = 10.0f

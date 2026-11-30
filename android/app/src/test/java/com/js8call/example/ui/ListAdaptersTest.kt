@@ -1,6 +1,7 @@
 package com.js8call.example.ui
 
 import android.app.Application
+import android.os.Looper
 import android.view.ContextThemeWrapper
 import android.view.View
 import android.widget.FrameLayout
@@ -19,7 +20,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
-import android.os.Looper
 
 /** The list rows: decodes, conversation bubbles and the conversation list. */
 @RunWith(RobolectricTestRunner::class)
@@ -45,8 +45,15 @@ class ListAdaptersTest {
         var clicked: DecodedMessage? = null
         var longClicked: DecodedMessage? = null
         a.onItemClick = { clicked = it }
-        a.onItemLongClick = { longClicked = it; true }
-        val heard = DecodedMessage(utc = 1234, snr = -7, dt = 0.3f, frequency = 1500.25f, text = "KN4XYZ: CQ", type = 3, quality = 1f, mode = 0, timestamp = 1)
+        a.onItemLongClick = {
+            longClicked = it
+            true
+        }
+        val heard =
+            DecodedMessage(
+                utc = 1234, snr = -7, dt = 0.3f, frequency = 1500.25f,
+                text = "KN4XYZ: CQ", type = 3, quality = 1f, mode = 0, timestamp = 1
+            )
         val group = heard.copy(text = "W1AW: @team MEET", snr = 5, timestamp = 2)
         val mine = heard.copy(text = "N0CALL: HI", outgoing = true, timestamp = 3)
         val (r1, r2, r3) = bindAll(a, listOf(heard, group, mine))
@@ -76,19 +83,34 @@ class ListAdaptersTest {
         val unsent = mutableListOf<MessageEntity>()
         var longPressed: MessageEntity? = null
         a.onUnsentClick = { m, _ -> unsent += m }
-        a.onMessageLongClick = { longPressed = it; true }
+        a.onMessageLongClick = {
+            longPressed = it
+            true
+        }
         val now = System.currentTimeMillis()
         fun msg(id: Long, conv: String, dir: Int, status: Int = MessageEntity.STATUS_SENT, snr: Int? = null, from: String? = null) =
-            MessageEntity(id = id, conversationId = conv, direction = dir, senderCallsign = from, text = "text $id", timestamp = now, snr = snr, status = status)
-        val rows = bindAll(a, listOf(
-            msg(1, "@TEAM", MessageEntity.DIRECTION_INCOMING, snr = -12, from = "KN4XYZ"),
-            msg(2, "KN4XYZ", MessageEntity.DIRECTION_INCOMING, from = "KN4XYZ"),
-            msg(3, "KN4XYZ", MessageEntity.DIRECTION_OUTGOING, MessageEntity.STATUS_PENDING),
-            msg(4, "KN4XYZ", MessageEntity.DIRECTION_OUTGOING, MessageEntity.STATUS_SENT),
-            msg(5, "KN4XYZ", MessageEntity.DIRECTION_OUTGOING, MessageEntity.STATUS_ACKED),
-            msg(6, "KN4XYZ", MessageEntity.DIRECTION_OUTGOING, MessageEntity.STATUS_FAILED),
-            msg(7, "KN4XYZ", MessageEntity.DIRECTION_OUTGOING, 99),
-        ))
+            MessageEntity(
+                id = id,
+                conversationId = conv,
+                direction = dir,
+                senderCallsign = from,
+                text = "text $id",
+                timestamp = now,
+                snr = snr,
+                status = status
+            )
+        val rows = bindAll(
+            a,
+            listOf(
+                msg(1, "@TEAM", MessageEntity.DIRECTION_INCOMING, snr = -12, from = "KN4XYZ"),
+                msg(2, "KN4XYZ", MessageEntity.DIRECTION_INCOMING, from = "KN4XYZ"),
+                msg(3, "KN4XYZ", MessageEntity.DIRECTION_OUTGOING, MessageEntity.STATUS_PENDING),
+                msg(4, "KN4XYZ", MessageEntity.DIRECTION_OUTGOING, MessageEntity.STATUS_SENT),
+                msg(5, "KN4XYZ", MessageEntity.DIRECTION_OUTGOING, MessageEntity.STATUS_ACKED),
+                msg(6, "KN4XYZ", MessageEntity.DIRECTION_OUTGOING, MessageEntity.STATUS_FAILED),
+                msg(7, "KN4XYZ", MessageEntity.DIRECTION_OUTGOING, 99)
+            )
+        )
         assertEquals("KN4XYZ", rows[0].text(R.id.sender_text))
         assertEquals("-12 dB", rows[0].text(R.id.snr_text))
         assertFalse("no sender line in a one-to-one thread", rows[1].shown(R.id.sender_text))
@@ -110,12 +132,15 @@ class ListAdaptersTest {
         a.onItemClick = { opened = it }
         val now = System.currentTimeMillis()
         val day = 24 * 3600_000L
-        val rows = bindAll(a, listOf(
-            ConversationSummary("@TEAM", "meet at 5", now, 3),
-            ConversationSummary("kn4xyz", "hello", now - day - 3600_000L, 0),
-            ConversationSummary("W1AW", "qst", now - 4 * day, 150),
-            ConversationSummary("K1ABC", "old", now - 30 * day, 0),
-        ))
+        val rows = bindAll(
+            a,
+            listOf(
+                ConversationSummary("@TEAM", "meet at 5", now, 3),
+                ConversationSummary("kn4xyz", "hello", now - day - 3600_000L, 0),
+                ConversationSummary("W1AW", "qst", now - 4 * day, 150),
+                ConversationSummary("K1ABC", "old", now - 30 * day, 0)
+            )
+        )
         assertEquals("@", rows[0].text(R.id.avatar_text))
         assertEquals("3", rows[0].text(R.id.unread_badge))
         assertTrue(rows[0].shown(R.id.unread_badge))

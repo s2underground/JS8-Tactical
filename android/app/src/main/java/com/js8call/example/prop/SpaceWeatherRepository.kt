@@ -30,7 +30,7 @@ class SpaceWeatherRepository(context: Context) {
         sfi = prefs.getFloat(KEY_SFI, DEFAULT_SFI).toDouble(),
         kIndex = prefs.getFloat(KEY_K, DEFAULT_K).toDouble(),
         updatedMs = prefs.getLong(KEY_UPDATED, 0L),
-        source = prefs.getString(KEY_SOURCE, SOURCE_DEFAULT) ?: SOURCE_DEFAULT,
+        source = prefs.getString(KEY_SOURCE, SOURCE_DEFAULT) ?: SOURCE_DEFAULT
     )
 
     /** Best values for [timeMs]: fresh live data, else the saved outlook, else one solar rotation back, else the last known. */
@@ -75,13 +75,12 @@ class SpaceWeatherRepository(context: Context) {
         prefs.edit { putString(KEY_SSN_FORECAST, SsnForecast.encode(months)) }
     }
 
-    fun forecast(): List<ForecastDay> =
-        prefs.getString(KEY_FORECAST, "").orEmpty().lines().mapNotNull { ForecastDay.decode(it) }
+    fun forecast(): List<ForecastDay> = prefs.getString(KEY_FORECAST, "").orEmpty().lines().mapNotNull { ForecastDay.decode(it) }
 
-    fun history(): Map<String, Double> =
-        prefs.getString(KEY_HISTORY, "").orEmpty().lines().mapNotNull { line ->
-            val p = line.split(','); if (p.size == 2) p[1].toDoubleOrNull()?.let { p[0] to it } else null
-        }.toMap()
+    fun history(): Map<String, Double> = prefs.getString(KEY_HISTORY, "").orEmpty().lines().mapNotNull { line ->
+        val p = line.split(',')
+        if (p.size == 2) p[1].toDoubleOrNull()?.let { p[0] to it } else null
+    }.toMap()
 
     private fun saveForecast(days: List<ForecastDay>) {
         if (days.isEmpty()) return
@@ -145,13 +144,20 @@ class SpaceWeatherRepository(context: Context) {
         private const val FLUX_URL = "https://services.swpc.noaa.gov/json/f107_cm_flux.json"
         private const val KP_URL = "https://services.swpc.noaa.gov/json/planetary_k_index_1m.json"
         private const val OUTLOOK_URL = "https://services.swpc.noaa.gov/text/27-day-outlook.txt"
+
         /** Monthly smoothed sunspot forecast, for VOACAP (about 20 KB). */
         private const val SSN_FORECAST_URL = "https://services.swpc.noaa.gov/json/solar-cycle/predicted-solar-cycle.json"
         private val MONTHS = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
         fun dateKey(ms: Long): String {
             val c = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).apply { timeInMillis = ms }
-            return String.format(java.util.Locale.US, "%04d-%02d-%02d", c.get(java.util.Calendar.YEAR), c.get(java.util.Calendar.MONTH) + 1, c.get(java.util.Calendar.DAY_OF_MONTH))
+            return String.format(
+                java.util.Locale.US,
+                "%04d-%02d-%02d",
+                c.get(java.util.Calendar.YEAR),
+                c.get(java.util.Calendar.MONTH) + 1,
+                c.get(java.util.Calendar.DAY_OF_MONTH)
+            )
         }
 
         /** The fallback chain, pure so it can be tested. */
@@ -181,19 +187,17 @@ class SpaceWeatherRepository(context: Context) {
         }
 
         /** Daily flux from the f107_cm_flux.json array (last value of each day). */
-        fun parseFluxHistory(json: String): Map<String, Double> =
-            objects(json).mapNotNull { o ->
-                val flux = o["flux"]?.toDoubleOrNull()?.takeIf { it > 0 } ?: return@mapNotNull null
-                val t = o["time_tag"]?.takeIf { it.length >= 10 } ?: return@mapNotNull null
-                t to flux
-            }.sortedBy { it.first }.associate { it.first.substring(0, 10) to it.second }
+        fun parseFluxHistory(json: String): Map<String, Double> = objects(json).mapNotNull { o ->
+            val flux = o["flux"]?.toDoubleOrNull()?.takeIf { it > 0 } ?: return@mapNotNull null
+            val t = o["time_tag"]?.takeIf { it.length >= 10 } ?: return@mapNotNull null
+            t to flux
+        }.sortedBy { it.first }.associate { it.first.substring(0, 10) to it.second }
 
         /** Latest 10.7 cm flux from an array of objects with a "flux" field. */
-        fun parseFlux(json: String): Double? =
-            objects(json).mapNotNull { o ->
-                val flux = o["flux"]?.toDoubleOrNull()?.takeIf { it > 0 } ?: return@mapNotNull null
-                (o["time_tag"] ?: "") to flux
-            }.maxByOrNull { it.first }?.second
+        fun parseFlux(json: String): Double? = objects(json).mapNotNull { o ->
+            val flux = o["flux"]?.toDoubleOrNull()?.takeIf { it > 0 } ?: return@mapNotNull null
+            (o["time_tag"] ?: "") to flux
+        }.maxByOrNull { it.first }?.second
 
         /**
          * Latest Kp. Accepts an array of objects (kp_index / estimated_kp / Kp)
@@ -220,12 +224,11 @@ class SpaceWeatherRepository(context: Context) {
          * files are simple enough that this avoids depending on a JSON library
          * (and keeps the parsers testable off-device).
          */
-        private fun objects(json: String): List<Map<String, String>> =
-            Regex("""\{([^{}]*)\}""").findAll(json).map { m ->
-                Regex(""""([^"]+)"\s*:\s*("([^"]*)"|[^,}\s]+)""").findAll(m.groupValues[1]).associate { kv ->
-                    val raw = kv.groupValues[2]
-                    kv.groupValues[1] to (if (raw.startsWith('"')) kv.groupValues[3] else raw)
-                }
-            }.toList()
+        private fun objects(json: String): List<Map<String, String>> = Regex("""\{([^{}]*)\}""").findAll(json).map { m ->
+            Regex(""""([^"]+)"\s*:\s*("([^"]*)"|[^,}\s]+)""").findAll(m.groupValues[1]).associate { kv ->
+                val raw = kv.groupValues[2]
+                kv.groupValues[1] to (if (raw.startsWith('"')) kv.groupValues[3] else raw)
+            }
+        }.toList()
     }
 }

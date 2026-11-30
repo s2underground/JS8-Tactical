@@ -5,11 +5,7 @@ package com.js8call.example.storeforward
  * others (relayed and posted), and offers from other stations that hold messages for us.
  * [HeldStore] keeps a HeldBook in a JSON file. Pure logic: unit-tested and fuzzed (`HeldBookFuzz`).
  */
-class HeldBook(
-    held: List<Held> = emptyList(),
-    waiting: List<Waiting> = emptyList(),
-    nextId: Int = 1,
-) {
+class HeldBook(held: List<Held> = emptyList(), waiting: List<Waiting> = emptyList(), nextId: Int = 1) {
     /** A message another station says it has for us (from YES MSG ID / HEARTBEAT … MSG ID / NEXT MSG ID). */
     data class Waiting(val station: String, val id: Int, val seenMs: Long, val askedMs: Long? = null)
 
@@ -17,6 +13,7 @@ class HeldBook(
         private set
     var waiting: List<Waiting> = waiting
         private set
+
     /** The id the next held message gets; never reuses an id already held. */
     var nextId: Int = maxOf(nextId, (held.maxOfOrNull { it.id } ?: 0) + 1)
         private set
@@ -29,12 +26,25 @@ class HeldBook(
         return withId
     }
 
-    fun update(h: Held) { held = held.map { if (it.id == h.id) h else it } }
-    fun delete(id: Int) { held = held.filterNot { it.id == id } }
+    fun update(h: Held) {
+        held = held.map { if (it.id == h.id) h else it }
+    }
+    fun delete(id: Int) {
+        held = held.filterNot { it.id == id }
+    }
 
     /** Records that message [id] went out to [who]. */
     fun markSent(id: Int, who: String, now: Long) {
-        held = held.map { if (it.id == id) it.copy(deliveredTo = it.deliveredTo + Held.base(who), sends = it.sends + 1, lastSentMs = now) else it }
+        held =
+            held.map {
+                if (it.id ==
+                    id
+                ) {
+                    it.copy(deliveredTo = it.deliveredTo + Held.base(who), sends = it.sends + 1, lastSentMs = now)
+                } else {
+                    it
+                }
+            }
     }
 
     /** The posted copy of a report, if it is posted. */

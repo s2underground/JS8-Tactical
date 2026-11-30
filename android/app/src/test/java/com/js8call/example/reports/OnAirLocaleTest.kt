@@ -1,11 +1,11 @@
 package com.js8call.example.reports
 
 import com.js8call.example.nets.NetSchedule
+import java.util.Locale
 import org.junit.After
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import java.util.Locale
 
 /**
  * Text the app sends on the air must not depend on the phone's language. Under Arabic,
@@ -15,8 +15,13 @@ import java.util.Locale
 class OnAirLocaleTest {
     private lateinit var saved: Locale
 
-    @Before fun save() { saved = Locale.getDefault() }
-    @After fun restore() { Locale.setDefault(saved) }
+    @Before fun save() {
+        saved = Locale.getDefault()
+    }
+
+    @After fun restore() {
+        Locale.setDefault(saved)
+    }
 
     private val locales = listOf("ar", "ar-EG", "fa-IR", "bn-BD", "mr-IN", "ne-NP", "my-MM")
     private val ascii = Regex("^[\\x20-\\x7E]*$")

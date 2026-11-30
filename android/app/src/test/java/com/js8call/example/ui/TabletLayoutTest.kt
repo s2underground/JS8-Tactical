@@ -38,7 +38,7 @@ import org.robolectric.annotation.Config
 @Config(
     qualifiers = "sw800dp-w1280dp-h800dp-land-xhdpi",
     instrumentedPackages = ["org.maplibre.android"],
-    shadows = [ShadowMapLibre::class, ShadowMapView::class, ShadowOfflineManager::class],
+    shadows = [ShadowMapLibre::class, ShadowMapView::class, ShadowOfflineManager::class]
 )
 class TabletLayoutTest {
     private val app get() = ApplicationProvider.getApplicationContext<Application>()
@@ -56,7 +56,7 @@ class TabletLayoutTest {
         for (dest in listOf(
             R.id.navigation_traffic, R.id.navigation_monitor, R.id.navigation_messages, R.id.navigation_everything,
             R.id.navigation_nets, R.id.navigation_propagation, R.id.navigation_team, R.id.navigation_digest,
-            R.id.navigation_library, R.id.navigation_guide, R.id.navigation_settings,
+            R.id.navigation_library, R.id.navigation_guide, R.id.navigation_settings
         )) {
             val f = AppScreens.open(s, dest)
             assertTrue("$dest", f.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))
@@ -72,10 +72,28 @@ class TabletLayoutTest {
 
     @Test fun reportsListOnTheLeftAndTheOpenReportOnTheRight() = AppScreens.withApp { s ->
         val now = System.currentTimeMillis()
-        store.put(ReportDrafts.Draft(id = "armed", kind = "SITREP", to = "@TEAM", values = mapOf("S" to "GREEN"),
-            schedule = ReportDrafts.Schedule(now - 60_000L, repeatMin = 60), createdMs = now, updatedMs = now))
-        store.put(ReportDrafts.Draft(id = "missed", title = "Old check-in", body = "all well", createdMs = now - 3 * 86_400_000L,
-            updatedMs = now - 3 * 86_400_000L, lastResult = "missed", lastSentMs = now - 86_400_000L))
+        store.put(
+            ReportDrafts.Draft(
+                id = "armed",
+                kind = "SITREP",
+                to = "@TEAM",
+                values = mapOf("S" to "GREEN"),
+                schedule = ReportDrafts.Schedule(now - 60_000L, repeatMin = 60),
+                createdMs = now,
+                updatedMs = now
+            )
+        )
+        store.put(
+            ReportDrafts.Draft(
+                id = "missed",
+                title = "Old check-in",
+                body = "all well",
+                createdMs = now - 3 * 86_400_000L,
+                updatedMs = now - 3 * 86_400_000L,
+                lastResult = "missed",
+                lastSentMs = now - 86_400_000L
+            )
+        )
         var f = reports(s)
         idle()
         val v = f.requireView()

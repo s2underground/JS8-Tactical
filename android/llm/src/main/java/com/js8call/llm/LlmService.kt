@@ -36,9 +36,26 @@ class LlmService : Service() {
             }
         }
 
-        override fun loadMs(handle: Long): Double = synchronized(engine) { checked(handle).let { if (it == 0L) 0.0 else LlamaNative.nativeLoadMs(it) } }
+        override fun loadMs(handle: Long): Double = synchronized(engine) {
+            checked(handle).let {
+                if (it ==
+                    0L
+                ) {
+                    0.0
+                } else {
+                    LlamaNative.nativeLoadMs(it)
+                }
+            }
+        }
 
-        override fun generate(handle: Long, system: String?, user: String?, maxTokens: Int, temperature: Float, listener: ITokenListener?): String {
+        override fun generate(
+            handle: Long,
+            system: String?,
+            user: String?,
+            maxTokens: Int,
+            temperature: Float,
+            listener: ITokenListener?
+        ): String {
             val h = checked(handle)
             if (h == 0L) return ""
             val sink = listener?.let { l ->
@@ -48,13 +65,39 @@ class LlmService : Service() {
                 }
             }
             return synchronized(engine) {
-                if (checked(h) == 0L) "" else LlamaNative.nativeGenerate(h, system.orEmpty(), user.orEmpty(), maxTokens.coerceIn(1, 4096), temperature, sink)
+                if (checked(h) ==
+                    0L
+                ) {
+                    ""
+                } else {
+                    LlamaNative.nativeGenerate(h, system.orEmpty(), user.orEmpty(), maxTokens.coerceIn(1, 4096), temperature, sink)
+                }
             }
         }
 
-        override fun stats(handle: Long): LongArray = synchronized(engine) { checked(handle).let { if (it == 0L) LongArray(4) else LlamaNative.nativeStats(it) } }
+        override fun stats(handle: Long): LongArray = synchronized(engine) {
+            checked(handle).let {
+                if (it ==
+                    0L
+                ) {
+                    LongArray(4)
+                } else {
+                    LlamaNative.nativeStats(it)
+                }
+            }
+        }
 
-        override fun error(handle: Long): String = synchronized(engine) { checked(handle).let { if (it == 0L) "not loaded" else LlamaNative.nativeError(it) } }
+        override fun error(handle: Long): String = synchronized(engine) {
+            checked(handle).let {
+                if (it ==
+                    0L
+                ) {
+                    "not loaded"
+                } else {
+                    LlamaNative.nativeError(it)
+                }
+            }
+        }
 
         override fun free(handle: Long) {
             synchronized(engine) {

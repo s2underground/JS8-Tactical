@@ -35,7 +35,10 @@ import org.robolectric.shadows.ShadowPopupMenu
  * operator sends stays in the send queue, where the test reads exactly what would go on the air.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(instrumentedPackages = ["org.maplibre.android"], shadows = [ShadowMapLibre::class, ShadowMapView::class, ShadowOfflineManager::class])
+@Config(
+    instrumentedPackages = ["org.maplibre.android"],
+    shadows = [ShadowMapLibre::class, ShadowMapView::class, ShadowOfflineManager::class]
+)
 class TrafficScreenTest {
     private val app get() = ApplicationProvider.getApplicationContext<Application>()
     private val prefs get() = PreferenceManager.getDefaultSharedPreferences(app)
@@ -140,7 +143,12 @@ class TrafficScreenTest {
     }
 
     @Test fun moreMenuOpensEachPlace() = screen { s, v0 ->
-        val places = mapOf(4 to R.id.navigation_monitor, 7 to R.id.navigation_reports, 9 to R.id.navigation_library, 10 to R.id.navigation_nets)
+        val places = mapOf(
+            4 to R.id.navigation_monitor,
+            7 to R.id.navigation_reports,
+            9 to R.id.navigation_library,
+            10 to R.id.navigation_nets
+        )
         var v = v0
         places.forEach { (item, dest) ->
             menu(v, item)

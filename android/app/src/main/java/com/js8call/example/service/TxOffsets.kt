@@ -54,8 +54,7 @@ object TxOffsets {
     }
 
     /** Speed in use for sending (pref [JS8EngineService.PREF_TX_SUBMODE]). */
-    fun submode(ctx: Context): Int =
-        prefs(ctx).getInt(JS8EngineService.PREF_TX_SUBMODE, JS8EngineService.SUBMODE_NORMAL)
+    fun submode(ctx: Context): Int = prefs(ctx).getInt(JS8EngineService.PREF_TX_SUBMODE, JS8EngineService.SUBMODE_NORMAL)
 
     /** Width of a signal at [submode]. */
     fun bandwidthHz(submode: Int): Float = when (submode) {
@@ -79,12 +78,17 @@ object TxOffsets {
         val p = prefs(ctx)
         return when (hbMode(ctx)) {
             HB_TX -> txOffset(ctx)
+
             HB_FIXED -> hbFixed(ctx)
+
             else -> {
                 val bw = bandwidthHz(submode(ctx))
                 val saved = p.getFloat(KEY_HB_NEXT, -1f)
-                if (saved >= 0f && inZone(saved, bw)) saved
-                else pickInZone(bw).also { p.edit().putFloat(KEY_HB_NEXT, it).apply() }
+                if (saved >= 0f && inZone(saved, bw)) {
+                    saved
+                } else {
+                    pickInZone(bw).also { p.edit().putFloat(KEY_HB_NEXT, it).apply() }
+                }
             }
         }
     }
@@ -95,8 +99,11 @@ object TxOffsets {
         val p = prefs(ctx)
         val bw = bandwidthHz(submode)
         val saved = p.getFloat(KEY_HB_NEXT, -1f)
-        return if (saved >= 0f && inZone(saved, bw)) saved
-        else pickInZone(bw).also { p.edit().putFloat(KEY_HB_NEXT, it).apply() }
+        return if (saved >= 0f && inZone(saved, bw)) {
+            saved
+        } else {
+            pickInZone(bw).also { p.edit().putFloat(KEY_HB_NEXT, it).apply() }
+        }
     }
 
     /** A heartbeat went out: in zone mode, pick (and show) the spot for the next one. */

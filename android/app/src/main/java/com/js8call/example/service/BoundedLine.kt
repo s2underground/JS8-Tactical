@@ -19,12 +19,7 @@ object BoundedLine {
      * The line without its "\n" (and a trailing "\r"), or null at end of stream before any text.
      * Throws [IOException] past [maxChars], [SocketTimeoutException] past [deadlineMs].
      */
-    fun read(
-        reader: Reader,
-        deadlineMs: Long,
-        maxChars: Int = MAX_CHARS,
-        now: () -> Long = System::currentTimeMillis,
-    ): String? {
+    fun read(reader: Reader, deadlineMs: Long, maxChars: Int = MAX_CHARS, now: () -> Long = System::currentTimeMillis): String? {
         val sb = StringBuilder()
         while (true) {
             if (now() > deadlineMs) throw SocketTimeoutException("reply took too long")

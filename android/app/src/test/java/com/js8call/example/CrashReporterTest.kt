@@ -13,6 +13,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.google.android.material.button.MaterialButton
 import com.js8call.example.service.JS8EngineService
 import com.js8call.example.testing.AppScreens
+import java.io.File
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -26,7 +27,6 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowActivityManager.ApplicationExitInfoBuilder
 import org.robolectric.shadows.ShadowDialog
 import org.robolectric.util.ReflectionHelpers
-import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
 class CrashReporterTest {
@@ -104,13 +104,18 @@ class CrashReporterTest {
 
     @Test fun androidsExitRecordsAreAddedOnceEach() {
         val am = shadowOf(app.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager)
-        fun exit(reason: Int, at: Long, importance: Int = ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND, trace: ByteArray? = null, detail: String? = null) =
-            am.addApplicationExitInfo(
-                ApplicationExitInfoBuilder.newBuilder().setProcessName(app.packageName).setReason(reason).setTimestamp(at)
-                    .setImportance(importance).setPss(200 * 1024L).setDescription(detail)
-                    .apply { trace?.let { setTraceInputStream(it.inputStream()) } }
-                    .build()
-            )
+        fun exit(
+            reason: Int,
+            at: Long,
+            importance: Int = ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND,
+            trace: ByteArray? = null,
+            detail: String? = null
+        ) = am.addApplicationExitInfo(
+            ApplicationExitInfoBuilder.newBuilder().setProcessName(app.packageName).setReason(reason).setTimestamp(at)
+                .setImportance(importance).setPss(200 * 1024L).setDescription(detail)
+                .apply { trace?.let { setTraceInputStream(it.inputStream()) } }
+                .build()
+        )
         val now = System.currentTimeMillis()
         exit(ApplicationExitInfo.REASON_CRASH, now - 5_000, detail = "crash detail")
         exit(ApplicationExitInfo.REASON_ANR, now - 4_000, trace = "\"main\" prio=5 ANR TRACE LINE".toByteArray())
@@ -139,10 +144,9 @@ class CrashReporterTest {
         assertTrue(report, "Receiver switched on at the time: yes" in report)
     }
 
-    private fun reportDialog(): AlertDialog? =
-        ShadowDialog.getShownDialogs().filterIsInstance<AlertDialog>().lastOrNull { d ->
-            d.isShowing && AppScreens.find<MaterialButton>(d.window!!.decorView).any { it.text == "COPY ERROR REPORT" }
-        }
+    private fun reportDialog(): AlertDialog? = ShadowDialog.getShownDialogs().filterIsInstance<AlertDialog>().lastOrNull { d ->
+        d.isShowing && AppScreens.find<MaterialButton>(d.window!!.decorView).any { it.text == "COPY ERROR REPORT" }
+    }
 
     @Test fun aPendingReportIsOfferedOnceAtLaunchScrubbedWithCopyAndShare() {
         prefs.edit().putString("callsign", "N0CALL").commit()

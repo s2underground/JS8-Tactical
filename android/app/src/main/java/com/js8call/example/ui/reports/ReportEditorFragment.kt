@@ -1,6 +1,5 @@
 package com.js8call.example.ui.reports
 
-import androidx.core.view.isNotEmpty
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.graphics.Typeface
@@ -22,6 +21,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.core.view.isNotEmpty
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.NavHostFragment
 import androidx.preference.PreferenceManager
@@ -61,7 +61,10 @@ class ReportEditorFragment : Fragment() {
         val draftId = arguments?.getString(ARG_ID)
         draft = draftId?.let { store.get(it) } ?: store.create()
 
-        val root = ScrollView(ctx).apply { setBackgroundColor(color(R.color.tac_ground)); isFillViewport = true }
+        val root = ScrollView(ctx).apply {
+            setBackgroundColor(color(R.color.tac_ground))
+            isFillViewport = true
+        }
         val col = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(12), dp(16), dp(32))
@@ -74,62 +77,126 @@ class ReportEditorFragment : Fragment() {
             setTypeface(typeface, Typeface.BOLD)
             setPadding(dp(12), dp(10), dp(12), dp(10))
         }
-        col.addView(armedTop, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(10) })
+        col.addView(
+            armedTop,
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                bottomMargin =
+                    dp(10)
+            }
+        )
 
         // Title
-        col.addView(edit(draft.title, getString(R.string.reports_title_hint), 20f, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS).apply {
-            setTypeface(typeface, Typeface.BOLD)
-            watch { draft = draft.copy(title = it); changed(previewToo = false) }
-        })
+        col.addView(
+            edit(
+                draft.title,
+                getString(R.string.reports_title_hint),
+                20f,
+                InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
+            ).apply {
+                setTypeface(typeface, Typeface.BOLD)
+                watch {
+                    draft = draft.copy(title = it)
+                    changed(previewToo = false)
+                }
+            }
+        )
 
         // To
         col.addView(label(getString(R.string.reports_to)))
-        toInput = edit(draft.to, getString(R.string.reports_to_hint), 16f, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS).apply {
-            typeface = Typeface.MONOSPACE
-            watch { draft = draft.copy(to = it.trim().uppercase()); changed(); if (::asMessageNote.isInitialized) renderAsMessageNote() }
-        }
+        toInput =
+            edit(
+                draft.to,
+                getString(R.string.reports_to_hint),
+                16f,
+                InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+            ).apply {
+                typeface = Typeface.MONOSPACE
+                watch {
+                    draft = draft.copy(to = it.trim().uppercase())
+                    changed()
+                    if (::asMessageNote.isInitialized) renderAsMessageNote()
+                }
+            }
         col.addView(toInput)
         val toChips = ChipGroup(ctx).apply { isSingleLine = true }
         // Everyone, who Traffic is talking to, the groups saved on Traffic, recent recipients, @ALLCALL.
-        val suggestions = (listOf("") + listOfNotNull(TrafficViewModel.of(ctx).sendTarget()) + ReportUi.savedGroups(ctx) +
-            store.list().map { it.to } + listOf("@ALLCALL")).map { it.uppercase() }.distinct().take(14)
+        val suggestions = (
+            listOf("") + listOfNotNull(TrafficViewModel.of(ctx).sendTarget()) + ReportUi.savedGroups(ctx) +
+                store.list().map { it.to } + listOf("@ALLCALL")
+            ).map { it.uppercase() }.distinct().take(14)
         suggestions.forEach { t ->
-            toChips.addView(Chip(ctx).apply {
-                text = t.ifBlank { getString(R.string.reports_everyone) }
-                setOnClickListener { toInput.setText(t) }
-            })
+            toChips.addView(
+                Chip(ctx).apply {
+                    text = t.ifBlank { getString(R.string.reports_everyone) }
+                    setOnClickListener { toInput.setText(t) }
+                }
+            )
         }
-        col.addView(HorizontalScrollView(ctx).apply { isHorizontalScrollBarEnabled = false; addView(toChips) })
+        col.addView(
+            HorizontalScrollView(ctx).apply {
+                isHorizontalScrollBarEnabled = false
+                addView(toChips)
+            }
+        )
 
         // Send as a JS8 message, so it lands in the recipient's inbox
         asMessageSwitch = MaterialSwitch(ctx).apply {
             text = getString(R.string.reports_as_message)
             isChecked = draft.asMessage
             setTextColor(color(R.color.tac_text))
-            setOnCheckedChangeListener { _, on -> draft = draft.copy(asMessage = on); renderAsMessageNote(); changed() }
+            setOnCheckedChangeListener { _, on ->
+                draft = draft.copy(asMessage = on)
+                renderAsMessageNote()
+                changed()
+            }
         }
         col.addView(asMessageSwitch)
-        asMessageNote = TextView(ctx).apply { textSize = 12f; setTextColor(color(R.color.tac_text_quiet)) }
+        asMessageNote = TextView(ctx).apply {
+            textSize = 12f
+            setTextColor(color(R.color.tac_text_quiet))
+        }
         col.addView(asMessageNote)
         renderAsMessageNote()
 
         // Kind
         col.addView(label(getString(R.string.reports_kind)))
-        val kinds = ChipGroup(ctx).apply { isSingleSelection = true; isSelectionRequired = true; isSingleLine = true }
-        (listOf(ReportDrafts.FREE_TEXT to getString(R.string.reports_free_text)) + Reports.ALL.map { it.tag to it.tag }).forEach { (tag, name) ->
-            kinds.addView(Chip(ctx).apply {
-                text = name
-                isCheckable = true
-                id = View.generateViewId()
-                isChecked = draft.kind == tag
-                setOnClickListener {
-                    if (draft.kind != tag) { draft = draft.copy(kind = tag); buildContent(); changed() }
-                }
-            })
+        val kinds = ChipGroup(ctx).apply {
+            isSingleSelection = true
+            isSelectionRequired = true
+            isSingleLine = true
         }
-        col.addView(HorizontalScrollView(ctx).apply { isHorizontalScrollBarEnabled = false; addView(kinds) })
+        (
+            listOf(ReportDrafts.FREE_TEXT to getString(R.string.reports_free_text)) + Reports.ALL.map {
+                it.tag to it.tag
+            }
+            ).forEach { (tag, name) ->
+            kinds.addView(
+                Chip(ctx).apply {
+                    text = name
+                    isCheckable = true
+                    id = View.generateViewId()
+                    isChecked = draft.kind == tag
+                    setOnClickListener {
+                        if (draft.kind != tag) {
+                            draft = draft.copy(kind = tag)
+                            buildContent()
+                            changed()
+                        }
+                    }
+                }
+            )
+        }
+        col.addView(
+            HorizontalScrollView(ctx).apply {
+                isHorizontalScrollBarEnabled = false
+                addView(kinds)
+            }
+        )
 
-        content = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(8), 0, 0) }
+        content = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, dp(8), 0, 0)
+        }
         col.addView(content)
 
         // What goes on air
@@ -137,10 +204,25 @@ class ReportEditorFragment : Fragment() {
         val air = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(12), dp(10), dp(12), dp(10))
-            background = GradientDrawable().apply { cornerRadius = dp(8).toFloat(); setColor(color(R.color.tac_panel)); setStroke(dp(1), color(R.color.tac_divider)) }
+            background =
+                GradientDrawable().apply {
+                    cornerRadius = dp(8).toFloat()
+                    setColor(color(R.color.tac_panel))
+                    setStroke(dp(1), color(R.color.tac_divider))
+                }
         }
-        preview = TextView(ctx).apply { typeface = Typeface.MONOSPACE; textSize = 14f; setTextColor(color(R.color.tac_text)); setTextIsSelectable(true) }
-        airtime = TextView(ctx).apply { textSize = 12.5f; setTextColor(color(R.color.tac_text_dim)); setPadding(0, dp(6), 0, 0) }
+        preview =
+            TextView(ctx).apply {
+                typeface = Typeface.MONOSPACE
+                textSize = 14f
+                setTextColor(color(R.color.tac_text))
+                setTextIsSelectable(true)
+            }
+        airtime = TextView(ctx).apply {
+            textSize = 12.5f
+            setTextColor(color(R.color.tac_text_dim))
+            setPadding(0, dp(6), 0, 0)
+        }
         air.addView(preview)
         air.addView(airtime)
         col.addView(air)
@@ -155,12 +237,20 @@ class ReportEditorFragment : Fragment() {
         col.addView(label(getString(R.string.reports_auto)))
         scheduleBox = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         col.addView(scheduleBox)
-        lastSent = TextView(ctx).apply { textSize = 12.5f; setTextColor(color(R.color.tac_text_quiet)); setPadding(0, dp(8), 0, 0) }
+        lastSent = TextView(ctx).apply {
+            textSize = 12.5f
+            setTextColor(color(R.color.tac_text_quiet))
+            setPadding(0, dp(8), 0, 0)
+        }
         col.addView(lastSent)
 
         // Store and forward: offer this report to stations that ask (QUERY MSGS / QUERY MSG)
         col.addView(label(getString(R.string.sf_post_section)))
-        postStatus = TextView(ctx).apply { textSize = 12.5f; setTextColor(color(R.color.tac_text_dim)); setPadding(0, 0, 0, dp(4)) }
+        postStatus = TextView(ctx).apply {
+            textSize = 12.5f
+            setTextColor(color(R.color.tac_text_dim))
+            setPadding(0, 0, 0, dp(4))
+        }
         col.addView(postStatus)
         postButton = MaterialButton(ctx, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
             isAllCaps = false
@@ -173,45 +263,84 @@ class ReportEditorFragment : Fragment() {
         renderPosted()
 
         // Actions
-        val actions = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(16), 0, 0) }
-        actions.addView(MaterialButton(ctx).apply {
-            text = getString(R.string.reports_send_now)
-            setOnClickListener {
-                save()
-                ReportUi.confirmSend(this@ReportEditorFragment, draft) { store.get(draft.id)?.let { draft = it; renderStatus(); renderSpeed(); renderPreview() } }
-            }
-        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        actions.addView(MaterialButton(ctx, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
-            text = getString(R.string.reports_duplicate)
-            setOnClickListener {
-                save()
-                val now = System.currentTimeMillis()
-                val copy = draft.copy(id = java.util.UUID.randomUUID().toString(), title = getString(R.string.reports_copy_of, draft.displayTitle()),
-                    createdMs = now, updatedMs = now, schedule = null, lastSentMs = null, lastResult = null)
-                store.put(copy)
-                val host = parentFragment as? ReportsFragment
-                if (embedded && host != null) host.open(copy.id)
-                else NavHostFragment.findNavController(this@ReportEditorFragment).navigate(R.id.navigation_report_edit, Bundle().apply { putString(ARG_ID, copy.id) })
-            }
-        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(8) })
-        actions.addView(MaterialButton(ctx, null, androidx.appcompat.R.attr.borderlessButtonStyle).apply {
-            text = getString(R.string.reports_delete)
-            setTextColor(0xFFFF6B6B.toInt())
-            setOnClickListener {
-                MaterialAlertDialogBuilder(ctx)
-                    .setTitle(getString(R.string.reports_delete_confirm, draft.displayTitle()))
-                    .setPositiveButton(R.string.reports_delete) { _, _ ->
-                        handler.removeCallbacks(saveSoon)
-                        store.delete(draft.id)
-                        deleted = true
-                        val host = parentFragment as? ReportsFragment
-                        if (embedded && host != null) host.onDeleted(draft.id)
-                        else NavHostFragment.findNavController(this@ReportEditorFragment).popBackStack()
+        val actions = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dp(16), 0, 0)
+        }
+        actions.addView(
+            MaterialButton(ctx).apply {
+                text = getString(R.string.reports_send_now)
+                setOnClickListener {
+                    save()
+                    ReportUi.confirmSend(this@ReportEditorFragment, draft) {
+                        store.get(draft.id)?.let {
+                            draft = it
+                            renderStatus()
+                            renderSpeed()
+                            renderPreview()
+                        }
                     }
-                    .setNegativeButton(android.R.string.cancel, null)
-                    .show()
+                }
+            },
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        )
+        actions.addView(
+            MaterialButton(ctx, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+                text = getString(R.string.reports_duplicate)
+                setOnClickListener {
+                    save()
+                    val now = System.currentTimeMillis()
+                    val copy = draft.copy(
+                        id = java.util.UUID.randomUUID().toString(),
+                        title = getString(R.string.reports_copy_of, draft.displayTitle()),
+                        createdMs = now,
+                        updatedMs = now,
+                        schedule = null,
+                        lastSentMs = null,
+                        lastResult = null
+                    )
+                    store.put(copy)
+                    val host = parentFragment as? ReportsFragment
+                    if (embedded && host != null) {
+                        host.open(copy.id)
+                    } else {
+                        NavHostFragment.findNavController(this@ReportEditorFragment).navigate(
+                            R.id.navigation_report_edit,
+                            Bundle().apply {
+                                putString(ARG_ID, copy.id)
+                            }
+                        )
+                    }
+                }
+            },
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                marginStart = dp(8)
             }
-        })
+        )
+        actions.addView(
+            MaterialButton(ctx, null, androidx.appcompat.R.attr.borderlessButtonStyle).apply {
+                text = getString(R.string.reports_delete)
+                setTextColor(0xFFFF6B6B.toInt())
+                setOnClickListener {
+                    MaterialAlertDialogBuilder(ctx)
+                        .setTitle(getString(R.string.reports_delete_confirm, draft.displayTitle()))
+                        .setPositiveButton(R.string.reports_delete) { _, _ ->
+                            handler.removeCallbacks(saveSoon)
+                            store.delete(draft.id)
+                            deleted = true
+                            val host = parentFragment as? ReportsFragment
+                            if (embedded && host != null) {
+                                host.onDeleted(draft.id)
+                            } else {
+                                NavHostFragment.findNavController(this@ReportEditorFragment).popBackStack()
+                            }
+                        }
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show()
+                }
+            }
+        )
         col.addView(actions)
 
         buildContent()
@@ -267,10 +396,15 @@ class ReportEditorFragment : Fragment() {
         // Deleted elsewhere (e.g. a blank report discarded from the list): don't bring it back.
         val stored = store.get(draft.id) ?: return
         // Keep what the auto-sender wrote (schedule moved on, last sent) unless we changed it here.
-        val merged = if (stored.lastSentMs != draft.lastSentMs && (stored.lastSentMs ?: 0) > (draft.lastSentMs ?: 0))
-            draft.copy(lastSentMs = stored.lastSentMs, lastResult = stored.lastResult,
-                schedule = if (draft.schedule == null) null else stored.schedule)
-        else draft
+        val merged = if (stored.lastSentMs != draft.lastSentMs && (stored.lastSentMs ?: 0) > (draft.lastSentMs ?: 0)) {
+            draft.copy(
+                lastSentMs = stored.lastSentMs,
+                lastResult = stored.lastResult,
+                schedule = if (draft.schedule == null) null else stored.schedule
+            )
+        } else {
+            draft
+        }
         if (stored == merged) return
         draft = merged.copy(updatedMs = System.currentTimeMillis())
         store.put(draft)
@@ -280,7 +414,10 @@ class ReportEditorFragment : Fragment() {
 
     private fun changed(previewToo: Boolean = true) {
         // The preview repeats the whole report: redrawn once typing pauses, not on every key.
-        if (previewToo) { handler.removeCallbacks(previewSoon); handler.postDelayed(previewSoon, 250) }
+        if (previewToo) {
+            handler.removeCallbacks(previewSoon)
+            handler.postDelayed(previewSoon, 250)
+        }
         handler.removeCallbacks(saveSoon)
         handler.postDelayed(saveSoon, 800)
     }
@@ -292,52 +429,116 @@ class ReportEditorFragment : Fragment() {
         content.removeAllViews()
         val type = draft.type
         if (type == null) {
-            content.addView(edit(draft.body, getString(R.string.reports_body_hint), 16f,
-                InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES).apply {
-                minLines = 12
-                gravity = Gravity.TOP or Gravity.START
-                isSingleLine = false
-                setHorizontallyScrolling(false)
-                setPadding(dp(12), dp(10), dp(12), dp(10))
-                background = GradientDrawable().apply { cornerRadius = dp(8).toFloat(); setColor(color(R.color.tac_panel)); setStroke(dp(1), color(R.color.tac_divider)) }
-                watch { draft = draft.copy(body = it); changed() }
-            })
-            content.addView(TextView(ctx).apply {
-                text = getString(R.string.reports_body_note)
-                textSize = 12f
-                setTextColor(color(R.color.tac_text_quiet))
-                setPadding(0, dp(4), 0, 0)
-            })
+            content.addView(
+                edit(
+                    draft.body,
+                    getString(R.string.reports_body_hint),
+                    16f,
+                    InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+                ).apply {
+                    minLines = 12
+                    gravity = Gravity.TOP or Gravity.START
+                    isSingleLine = false
+                    setHorizontallyScrolling(false)
+                    setPadding(dp(12), dp(10), dp(12), dp(10))
+                    background =
+                        GradientDrawable().apply {
+                            cornerRadius = dp(8).toFloat()
+                            setColor(color(R.color.tac_panel))
+                            setStroke(dp(1), color(R.color.tac_divider))
+                        }
+                    watch {
+                        draft = draft.copy(body = it)
+                        changed()
+                    }
+                }
+            )
+            content.addView(
+                TextView(ctx).apply {
+                    text = getString(R.string.reports_body_note)
+                    textSize = 12f
+                    setTextColor(color(R.color.tac_text_quiet))
+                    setPadding(0, dp(4), 0, 0)
+                }
+            )
             return
         }
-        content.addView(TextView(ctx).apply {
-            text = type.title
-            textSize = 15f
-            setTypeface(typeface, Typeface.BOLD)
-            setTextColor(color(R.color.tac_text))
-        })
+        content.addView(
+            TextView(ctx).apply {
+                text = type.title
+                textSize = 15f
+                setTypeface(typeface, Typeface.BOLD)
+                setTextColor(color(R.color.tac_text))
+            }
+        )
         type.fields.forEach { field ->
             content.addView(label(field.label))
-            val input = edit(draft.values[field.key].orEmpty(), field.hint.ifBlank { field.options.joinToString(", ") }, 16f,
-                InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS).apply {
-                if (field.kind == Reports.Kind.LOCATION || field.kind == Reports.Kind.TIME || field.kind == Reports.Kind.FREQUENCY) typeface = Typeface.MONOSPACE
-                watch { v -> draft = draft.copy(values = LinkedHashMap(draft.values).apply { put(field.key, v) }); changed() }
+            val input = edit(
+                draft.values[field.key].orEmpty(),
+                field.hint.ifBlank { field.options.joinToString(", ") },
+                16f,
+                InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
+            ).apply {
+                if (field.kind == Reports.Kind.LOCATION || field.kind == Reports.Kind.TIME ||
+                    field.kind == Reports.Kind.FREQUENCY
+                ) {
+                    typeface = Typeface.MONOSPACE
+                }
+                watch { v ->
+                    draft = draft.copy(values = LinkedHashMap(draft.values).apply { put(field.key, v) })
+                    changed()
+                }
             }
             content.addView(input)
             val quick = ChipGroup(ctx).apply { isSingleLine = true }
             when (field.kind) {
-                Reports.Kind.CHOICE -> field.options.forEach { o -> quick.addView(Chip(ctx).apply { text = o; setOnClickListener { input.setText(o) } }) }
+                Reports.Kind.CHOICE -> field.options.forEach { o ->
+                    quick.addView(
+                        Chip(ctx).apply {
+                            text = o
+                            setOnClickListener { input.setText(o) }
+                        }
+                    )
+                }
+
                 Reports.Kind.LOCATION -> {
                     val grid = PreferenceManager.getDefaultSharedPreferences(ctx).getString("grid", "").orEmpty().uppercase()
-                    if (grid.isNotBlank()) quick.addView(Chip(ctx).apply { text = getString(R.string.reports_my_grid, grid); setOnClickListener { input.setText(grid) } })
+                    if (grid.isNotBlank()) {
+                        quick.addView(
+                            Chip(ctx).apply {
+                                text = getString(R.string.reports_my_grid, grid)
+                                setOnClickListener { input.setText(grid) }
+                            }
+                        )
+                    }
                 }
-                Reports.Kind.TIME -> quick.addView(Chip(ctx).apply { text = getString(R.string.reports_now); setOnClickListener { input.setText(Reports.dtg()) } })
+
+                Reports.Kind.TIME -> quick.addView(
+                    Chip(ctx).apply {
+                        text = getString(R.string.reports_now)
+                        setOnClickListener { input.setText(Reports.dtg()) }
+                    }
+                )
+
                 Reports.Kind.FREQUENCY -> ReportUi.dialKhz(ctx)?.let { khz ->
-                    quick.addView(Chip(ctx).apply { text = getString(R.string.reports_this_dial, khz); setOnClickListener { input.setText(khz) } })
+                    quick.addView(
+                        Chip(ctx).apply {
+                            text = getString(R.string.reports_this_dial, khz)
+                            setOnClickListener { input.setText(khz) }
+                        }
+                    )
                 }
+
                 else -> {}
             }
-            if (quick.isNotEmpty()) content.addView(HorizontalScrollView(ctx).apply { isHorizontalScrollBarEnabled = false; addView(quick) })
+            if (quick.isNotEmpty()) {
+                content.addView(
+                    HorizontalScrollView(ctx).apply {
+                        isHorizontalScrollBarEnabled = false
+                        addView(quick)
+                    }
+                )
+            }
         }
     }
 
@@ -350,7 +551,10 @@ class ReportEditorFragment : Fragment() {
             else -> "$to $text"
         }
         val ctx = requireContext()
-        if (ReportUi.isCounted(ctx, draft)) { airtime.text = ReportUi.cachedAirtime(ctx, draft)?.label() ?: ""; return }
+        if (ReportUi.isCounted(ctx, draft)) {
+            airtime.text = ReportUi.cachedAirtime(ctx, draft)?.label() ?: ""
+            return
+        }
         airtime.text = getString(R.string.reports_counting)
         // Counted once typing pauses, off the main thread; only the latest text's answer is shown.
         handler.removeCallbacks(countSoon)
@@ -368,18 +572,28 @@ class ReportEditorFragment : Fragment() {
     private fun renderSpeed() {
         val ctx = requireContext()
         speedBox.removeAllViews()
-        speedBox.addView(HorizontalScrollView(ctx).apply {
-            isHorizontalScrollBarEnabled = false
-            addView(ReportUi.speedChips(ctx, draft.speed, allowTraffic = true) { v ->
-                if (v != draft.speed) { draft = draft.copy(speed = v); renderSpeed(); changed() }
-            }.apply { isSingleLine = true })
-        })
-        speedBox.addView(TextView(ctx).apply {
-            text = ReportUi.speedNote(ctx, ReportUi.speedOf(ctx, draft))
-            textSize = 12f
-            setTextColor(color(R.color.tac_text_quiet))
-            setPadding(0, dp(2), 0, 0)
-        })
+        speedBox.addView(
+            HorizontalScrollView(ctx).apply {
+                isHorizontalScrollBarEnabled = false
+                addView(
+                    ReportUi.speedChips(ctx, draft.speed, allowTraffic = true) { v ->
+                        if (v != draft.speed) {
+                            draft = draft.copy(speed = v)
+                            renderSpeed()
+                            changed()
+                        }
+                    }.apply { isSingleLine = true }
+                )
+            }
+        )
+        speedBox.addView(
+            TextView(ctx).apply {
+                text = ReportUi.speedNote(ctx, ReportUi.speedOf(ctx, draft))
+                textSize = 12f
+                setTextColor(color(R.color.tac_text_quiet))
+                setPadding(0, dp(2), 0, 0)
+            }
+        )
     }
 
     // ---------------------------------------------------------------- schedule
@@ -402,31 +616,46 @@ class ReportEditorFragment : Fragment() {
         renderArmed()
         if (s == null) return
         scheduleBox.addView(armedBox(ctx, s))
-        scheduleBox.addView(MaterialButton(ctx, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
-            text = ReportUi.whenLabel(s.atMs)
-            setTextColor(color(R.color.tac_text))
-            setOnClickListener { pickTime(s) }
-        })
-        val repeats = ChipGroup(ctx).apply { isSingleSelection = true; isSelectionRequired = true; isSingleLine = true }
-        listOf(0, 60, 120, 240, 360, 720, 1440).forEach { min ->
-            repeats.addView(Chip(ctx).apply {
-                text = if (min == 0) getString(R.string.reports_once) else ReportUi.repeatLabel(min)
-                isCheckable = true
-                id = View.generateViewId()
-                isChecked = s.repeatMin == min
-                setOnClickListener {
-                    draft = draft.copy(schedule = draft.schedule?.copy(repeatMin = min))
-                    changed(previewToo = false)
-                }
-            })
+        scheduleBox.addView(
+            MaterialButton(ctx, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+                text = ReportUi.whenLabel(s.atMs)
+                setTextColor(color(R.color.tac_text))
+                setOnClickListener { pickTime(s) }
+            }
+        )
+        val repeats = ChipGroup(ctx).apply {
+            isSingleSelection = true
+            isSelectionRequired = true
+            isSingleLine = true
         }
-        scheduleBox.addView(HorizontalScrollView(ctx).apply { isHorizontalScrollBarEnabled = false; addView(repeats) })
-        scheduleBox.addView(TextView(ctx).apply {
-            text = getString(R.string.reports_auto_note)
-            textSize = 12f
-            setTextColor(color(R.color.tac_text_quiet))
-            setPadding(0, dp(4), 0, 0)
-        })
+        listOf(0, 60, 120, 240, 360, 720, 1440).forEach { min ->
+            repeats.addView(
+                Chip(ctx).apply {
+                    text = if (min == 0) getString(R.string.reports_once) else ReportUi.repeatLabel(min)
+                    isCheckable = true
+                    id = View.generateViewId()
+                    isChecked = s.repeatMin == min
+                    setOnClickListener {
+                        draft = draft.copy(schedule = draft.schedule?.copy(repeatMin = min))
+                        changed(previewToo = false)
+                    }
+                }
+            )
+        }
+        scheduleBox.addView(
+            HorizontalScrollView(ctx).apply {
+                isHorizontalScrollBarEnabled = false
+                addView(repeats)
+            }
+        )
+        scheduleBox.addView(
+            TextView(ctx).apply {
+                text = getString(R.string.reports_auto_note)
+                textSize = 12f
+                setTextColor(color(R.color.tac_text_quiet))
+                setPadding(0, dp(4), 0, 0)
+            }
+        )
     }
 
     /** The banner at the top of the editor: shown only while the report is set to send on its own. */
@@ -474,12 +703,21 @@ class ReportEditorFragment : Fragment() {
         DatePickerDialog(ctx, { _, y, m, d ->
             cal.set(y, m, d)
             TimePickerDialog(ctx, { _, h, min ->
-                cal.set(Calendar.HOUR_OF_DAY, h); cal.set(Calendar.MINUTE, min); cal.set(Calendar.SECOND, 0); cal.set(Calendar.MILLISECOND, 0)
+                cal.set(Calendar.HOUR_OF_DAY, h)
+                cal.set(Calendar.MINUTE, min)
+                cal.set(Calendar.SECOND, 0)
+                cal.set(Calendar.MILLISECOND, 0)
                 draft = draft.copy(schedule = (draft.schedule ?: s).copy(atMs = cal.timeInMillis))
                 changed(previewToo = false)
                 renderSchedule()
-                if (cal.timeInMillis < System.currentTimeMillis()) view?.let {
-                    com.google.android.material.snackbar.Snackbar.make(it, R.string.reports_time_past, com.google.android.material.snackbar.Snackbar.LENGTH_LONG).show()
+                if (cal.timeInMillis < System.currentTimeMillis()) {
+                    view?.let {
+                        com.google.android.material.snackbar.Snackbar.make(
+                            it,
+                            R.string.reports_time_past,
+                            com.google.android.material.snackbar.Snackbar.LENGTH_LONG
+                        ).show()
+                    }
                 }
             }, cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE), DateFormat.is24HourFormat(ctx)).show()
         }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).show()
@@ -487,7 +725,10 @@ class ReportEditorFragment : Fragment() {
 
     private fun nextRoundHour(): Long {
         val c = Calendar.getInstance().apply {
-            add(Calendar.HOUR_OF_DAY, 1); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+            add(Calendar.HOUR_OF_DAY, 1)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
         }
         return c.timeInMillis
     }
@@ -519,7 +760,9 @@ class ReportEditorFragment : Fragment() {
     private fun EditText.watch(onChange: (String) -> Unit) = addTextChangedListener(object : TextWatcher {
         override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
         override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-        override fun afterTextChanged(s: Editable?) { onChange(s?.toString().orEmpty()) }
+        override fun afterTextChanged(s: Editable?) {
+            onChange(s?.toString().orEmpty())
+        }
     })
 
     private fun color(id: Int) = ContextCompat.getColor(requireContext(), id)
@@ -527,6 +770,7 @@ class ReportEditorFragment : Fragment() {
 
     companion object {
         const val ARG_ID = "id"
+
         /** Shown in the Reports tab's right-hand pane rather than on its own page. */
         const val ARG_EMBEDDED = "embedded"
     }

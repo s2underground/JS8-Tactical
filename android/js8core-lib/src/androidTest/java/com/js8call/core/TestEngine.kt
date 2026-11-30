@@ -2,8 +2,8 @@ package com.js8call.core
 
 import android.os.SystemClock
 import android.util.Log
-import org.junit.Assert.assertTrue
 import java.util.concurrent.CopyOnWriteArrayList
+import org.junit.Assert.assertTrue
 
 /** One decode as the engine reported it. */
 internal data class Decode(val text: String, val snr: Int, val dt: Float, val freq: Float, val type: Int) {
@@ -19,6 +19,7 @@ internal class TestEngine(private val submode: Int = SUBMODE_NORMAL) : AutoClose
     private val decodes = CopyOnWriteArrayList<Decode>()
     private val tapped = ArrayList<ShortArray>()
     private var tapRate = SAMPLE_RATE
+
     /** Counted before the JNI drops repeats. */
     val framesPerJob = CopyOnWriteArrayList<Int>()
 
@@ -28,8 +29,15 @@ internal class TestEngine(private val submode: Int = SUBMODE_NORMAL) : AutoClose
         enableTxAudioTap = true,
         callbackHandler = object : JS8Engine.CallbackHandler {
             override fun onDecoded(
-                utc: Int, snr: Int, dt: Float, freq: Float, text: String,
-                type: Int, quality: Float, mode: Int, driftMs: Int
+                utc: Int,
+                snr: Int,
+                dt: Float,
+                freq: Float,
+                text: String,
+                type: Int,
+                quality: Float,
+                mode: Int,
+                driftMs: Int
             ) {
                 decodes.add(Decode(text, snr, dt, freq, type))
             }
@@ -49,9 +57,7 @@ internal class TestEngine(private val submode: Int = SUBMODE_NORMAL) : AutoClose
                 Log.w(TAG, "engine error: $message")
             }
 
-            override fun onSpectrum(
-                bins: FloatArray, binHz: Float, powerDb: Float, peakDb: Float
-            ) = Unit
+            override fun onSpectrum(bins: FloatArray, binHz: Float, powerDb: Float, peakDb: Float) = Unit
             override fun onDecodeStarted(submodes: Int) = Unit
             override fun onLog(level: Int, message: String) = Unit
         }
@@ -97,11 +103,7 @@ internal class TestEngine(private val submode: Int = SUBMODE_NORMAL) : AutoClose
      * to defer to the next boundary on its own, and returns what came off the
      * TX tap: at the engine rate, leading silence trimmed.
      */
-    fun transmitFromMidPeriod(
-        text: String,
-        forceData: Boolean = false,
-        audioFrequencyHz: Double = 1500.0
-    ): ShortArray {
+    fun transmitFromMidPeriod(text: String, forceData: Boolean = false, audioFrequencyHz: Double = 1500.0): ShortArray {
         engine.setTransmitReady(true)
         val periodMs = periodMs(submode)
         val askAtMs = periodMs - 2_000L

@@ -3,16 +3,16 @@ package com.js8call.example.prop
 import com.js8call.example.reports.Geo
 import com.js8call.example.reports.LatLon
 import com.js8call.example.reports.Reports
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Test
 import java.io.File
 import java.nio.file.Files
 import java.util.Random
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.ln
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
 
 class StationAndLearningTest {
 
@@ -70,7 +70,15 @@ class StationAndLearningTest {
         repeat(1500) { i ->
             val isNear = i % 2 == 0
             val truth = sigmoid(ln(0.4 / 0.6) - 0.5 + if (isNear) 1.5 else 0.0)
-            pairs += LearningPair(i * 3_600_000L, "S$i", if (isNear) near else far, Band.B40, rnd.nextDouble() < truth, if (isNear) 150.0 else 1500.0)
+            pairs +=
+                LearningPair(
+                    i * 3_600_000L,
+                    "S$i",
+                    if (isNear) near else far,
+                    Band.B40,
+                    rnd.nextDouble() < truth,
+                    if (isNear) 150.0 else 1500.0
+                )
         }
         val c = Learner.fit(pairs) { 0.4 }
         val nearOff = c.offset(Band.B40, 150.0)
@@ -94,7 +102,7 @@ class StationAndLearningTest {
         val obs = listOf(
             Observation(hour + 600_000, "N0DEF", "EM74", Band.B40, -12, Observation.Kind.HEARD),
             Observation(hour - 3_000_000, "W4QRP", "EM83", Band.B40, -15, Observation.Kind.HEARD), // heard just before
-            Observation(hour + 900_000, "K1ABC", null, Band.B40, -9, Observation.Kind.PATH, by = "N0DEF"),
+            Observation(hour + 900_000, "K1ABC", null, Band.B40, -9, Observation.Kind.PATH, by = "N0DEF")
         )
         val grids = mapOf("K1ABC" to "FN42")
         val pairs = Learner.pairs(obs, mapOf((hour to Band.B40) to 45.0), { grids[it] }, me)

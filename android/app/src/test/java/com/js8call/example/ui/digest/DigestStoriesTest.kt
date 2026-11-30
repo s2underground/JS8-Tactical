@@ -27,7 +27,10 @@ import org.robolectric.annotation.Config
 
 /** The news roll-up on the Digest with AI on: bulletins grouped into stories, sources counted by the app. */
 @RunWith(RobolectricTestRunner::class)
-@Config(instrumentedPackages = ["org.maplibre.android"], shadows = [ShadowMapLibre::class, ShadowMapView::class, ShadowOfflineManager::class])
+@Config(
+    instrumentedPackages = ["org.maplibre.android"],
+    shadows = [ShadowMapLibre::class, ShadowMapView::class, ShadowOfflineManager::class]
+)
 class DigestStoriesTest {
     private val app get() = ApplicationProvider.getApplicationContext<Application>()
     private val traffic get() = TrafficViewModel.of(app)
@@ -45,8 +48,8 @@ class DigestStoriesTest {
             // Frames that arrive while the saved history loads wait for it; let it finish first.
             AppScreens.idleUntil(5_000) { traffic.historyLoaded.value == true }
             traffic.addFrame(1200, -10, 1000f, "KN4XYZ: $flood", 3, 0)
-            traffic.addFrame(1200, -12, 1300f, "N0DEF: $flood", 3, 0)        // passed on word for word
-            traffic.addFrame(1200, -8, 1600f, "W4QRP: $flood2", 3, 0)        // the same story in other words
+            traffic.addFrame(1200, -12, 1300f, "N0DEF: $flood", 3, 0) // passed on word for word
+            traffic.addFrame(1200, -8, 1600f, "W4QRP: $flood2", 3, 0) // the same story in other words
             traffic.addFrame(1200, -9, 1900f, "AC4LT: $shelter", 3, 0)
             traffic.addFrame(1200, -9, 2200f, "KF4MNO: @ALLCALL POWER IS OUT ACROSS THE EAST SIDE OF TOWN SINCE THIS MORNING,", 1, 0)
             // The picture is rebuilt shortly after a burst of frames.
@@ -61,11 +64,17 @@ class DigestStoriesTest {
     @Test fun bulletinsBecomeStoriesWithTheirSourcesCounted() = digest { _, v ->
         val t = texts(v)
         assertTrue(t.toString(), t.any { it.startsWith("STORIES (") })
-        assertTrue("two stations told the flood story in their own words: ${t.filter { "source" in it }}",
-            t.any { "2 independent sources" in it && "relayed by N0DEF" in it })
+        assertTrue(
+            "two stations told the flood story in their own words: ${t.filter { "source" in it }}",
+            t.any { "2 independent sources" in it && "relayed by N0DEF" in it }
+        )
         assertTrue(t.any { "1 source: AC4LT" in it })
-        assertTrue("no model here: the card says how to get one", t.any { it == v.context.getString(R.string.ai_overview_no_model) } ||
-            t.any { it == v.context.getString(R.string.ai_overview_off) } || t.any { it == v.context.getString(R.string.ai_overview_no_engine) })
+        assertTrue(
+            "no model here: the card says how to get one",
+            t.any { it == v.context.getString(R.string.ai_overview_no_model) } ||
+                t.any { it == v.context.getString(R.string.ai_overview_off) } ||
+                t.any { it == v.context.getString(R.string.ai_overview_no_engine) }
+        )
     }
 
     @Test fun aStoryOpensItsSourcesAndEachLeadsToTraffic() = digest { s, v ->

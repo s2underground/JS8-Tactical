@@ -18,6 +18,10 @@ import com.js8call.example.R
 import com.js8call.example.atak.AtakBridge
 import com.js8call.example.testing.AppScreens
 import com.js8call.example.testing.AppScreens.idle
+import java.net.DatagramPacket
+import java.net.DatagramSocket
+import java.net.InetAddress
+import java.time.Duration
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -27,10 +31,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowToast
-import java.net.DatagramPacket
-import java.net.DatagramSocket
-import java.net.InetAddress
-import java.time.Duration
 
 /** Settings actions: the grid from GPS, rig type hints, ATAK test and removal, history clearing. */
 @RunWith(RobolectricTestRunner::class)
@@ -46,9 +46,14 @@ class SettingsActionsTest {
 
     private fun settings(s: ActivityScenario<MainActivity>) = AppScreens.open(s, R.id.navigation_settings) as PreferenceFragmentCompat
     private fun grid(f: PreferenceFragmentCompat) = f.findPreference<GridSquarePreference>("grid")!!
-    private fun useGps(f: PreferenceFragmentCompat) { grid(f).onUpdateClickListener?.invoke(); idle() }
+    private fun useGps(f: PreferenceFragmentCompat) {
+        grid(f).onUpdateClickListener?.invoke()
+        idle()
+    }
     private fun fix(lat: Double, lon: Double, ageMs: Long = 0) = Location(LocationManager.GPS_PROVIDER).apply {
-        latitude = lat; longitude = lon; time = System.currentTimeMillis() - ageMs
+        latitude = lat
+        longitude = lon
+        time = System.currentTimeMillis() - ageMs
     }
 
     @Test fun aRecentFixSetsTheGrid() = AppScreens.withApp { s ->
@@ -120,7 +125,10 @@ class SettingsActionsTest {
                 val buf = ByteArray(8192)
                 atak.receive(DatagramPacket(buf, buf.size))
                 AppScreens.idleUntil(3_000) { f.findPreference<Preference>("atak_test")!!.summary?.contains("point updates sent") == true }
-                assertTrue("${f.findPreference<Preference>("atak_test")!!.summary}", f.findPreference<Preference>("atak_test")!!.summary!!.contains("sent"))
+                assertTrue(
+                    "${f.findPreference<Preference>("atak_test")!!.summary}",
+                    f.findPreference<Preference>("atak_test")!!.summary!!.contains("sent")
+                )
 
                 f.findPreference<Preference>("atak_remove")!!.performClick()
                 idle()

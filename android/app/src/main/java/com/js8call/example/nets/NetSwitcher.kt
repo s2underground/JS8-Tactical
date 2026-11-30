@@ -31,7 +31,7 @@ object NetSwitcher {
         overrideUntilMs: Long,
         now: Long,
         transmitting: Boolean,
-        receiving: Boolean,
+        receiving: Boolean
     ): Decision {
         if (!enabled) return Decision.Idle
         if (now < overrideUntilMs) return Decision.Idle
@@ -63,6 +63,7 @@ class NetStore private constructor(private val ctx: Context) {
     @Volatile private var cache: Pair<List<NetSchedule.Net>, NetSchedule.Home>? = null
 
     private val _changes = MutableLiveData(0)
+
     /** Bumped on any change (nets, state, log), for screens to redraw. */
     val changes: LiveData<Int> = _changes
 
@@ -96,29 +97,48 @@ class NetStore private constructor(private val ctx: Context) {
 
     var enabled: Boolean
         get() = prefs.getBoolean(KEY_ENABLED, false)
-        set(v) { prefs.edit().putBoolean(KEY_ENABLED, v).remove(KEY_APPLIED).putLong(KEY_OVERRIDE, 0L).apply(); bump() }
+        set(v) {
+            prefs.edit().putBoolean(KEY_ENABLED, v).remove(KEY_APPLIED).putLong(KEY_OVERRIDE, 0L).apply()
+            bump()
+        }
 
     var appliedKey: String?
         get() = prefs.getString(KEY_APPLIED, null)
-        set(v) { prefs.edit().putString(KEY_APPLIED, v).apply(); bump() }
+        set(v) {
+            prefs.edit().putString(KEY_APPLIED, v).apply()
+            bump()
+        }
 
     var overrideUntilMs: Long
         get() = prefs.getLong(KEY_OVERRIDE, 0L)
-        set(v) { prefs.edit().putLong(KEY_OVERRIDE, v).apply(); bump() }
+        set(v) {
+            prefs.edit().putLong(KEY_OVERRIDE, v).apply()
+            bump()
+        }
 
     /** The dial the switcher last set (to tell its own changes from the operator's). */
     var lastSetDialHz: Long
         get() = prefs.getLong(KEY_LAST_DIAL, 0L)
-        set(v) { prefs.edit().putLong(KEY_LAST_DIAL, v).apply() }
+        set(v) {
+            prefs.edit().putLong(KEY_LAST_DIAL, v).apply()
+        }
 
     /** Hold heartbeats and auto-replies this many minutes after a band change (0 = don't). */
     var holdAfterBandChangeMin: Int
         get() = prefs.getString(KEY_HOLD, "0")?.toIntOrNull() ?: 0
-        set(v) { prefs.edit().putString(KEY_HOLD, v.toString()).apply(); bump() }
+        set(v) {
+            prefs.edit().putString(KEY_HOLD, v.toString()).apply()
+            bump()
+        }
 
     /** What the switcher is waiting on right now, if anything (shown on the Nets page). */
     @Volatile var waiting: String? = null
-        set(v) { if (field != v) { field = v; bump() } }
+        set(v) {
+            if (field != v) {
+                field = v
+                bump()
+            }
+        }
 
     data class LogLine(val ms: Long, val text: String)
 
@@ -146,7 +166,8 @@ class NetStore private constructor(private val ctx: Context) {
 
         // Holds only the application context (see of()), which lives as long as the process.
         @SuppressLint("StaticFieldLeak")
-        @Volatile private var instance: NetStore? = null
+        @Volatile
+        private var instance: NetStore? = null
         fun of(ctx: Context): NetStore =
             instance ?: synchronized(this) { instance ?: NetStore(ctx.applicationContext).also { instance = it } }
     }

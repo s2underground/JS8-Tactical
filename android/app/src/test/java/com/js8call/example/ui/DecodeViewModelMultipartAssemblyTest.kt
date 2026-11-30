@@ -7,8 +7,14 @@ import org.junit.Test
 class DecodeViewModelMultipartAssemblyTest {
     // JS8 frame type bits: 0x1 first, 0x2 last, 0x4 data.
     private fun frame(text: String, type: Int) = DecodedMessage(
-        utc = 0, snr = 0, dt = 0f, frequency = 0f, text = text,
-        type = type, quality = 0f, mode = 0
+        utc = 0,
+        snr = 0,
+        dt = 0f,
+        frequency = 0f,
+        text = text,
+        type = type,
+        quality = 0f,
+        mode = 0
     )
 
     private fun directed(text: String) = frame(text, 0x1)

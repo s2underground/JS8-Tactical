@@ -6,8 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PskSpotQueueTest {
-    private fun PskSpotQueue.hear(call: String, f: Long, now: Long, snr: Int = 0) =
-        add(call, "fn31", snr, f, "js8", now, now)
+    private fun PskSpotQueue.hear(call: String, f: Long, now: Long, snr: Int = 0) = add(call, "fn31", snr, f, "js8", now, now)
 
     @Test fun heardAgainOnTheSameBandReplacesTheWaitingSpot() {
         val q = PskSpotQueue()

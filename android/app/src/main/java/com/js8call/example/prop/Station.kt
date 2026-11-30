@@ -11,7 +11,10 @@ import kotlin.math.sin
 
 /** JS8 speeds and the weakest signal each decodes (dB in 2500 Hz, JS8Call documentation). */
 enum class Js8Speed(val label: String, val thresholdDb: Double, val submode: Int) {
-    SLOW("Slow", -28.0, 4), NORMAL("Normal", -24.0, 0), FAST("Fast", -20.0, 1), TURBO("Turbo", -18.0, 2);
+    SLOW("Slow", -28.0, 4),
+    NORMAL("Normal", -24.0, 0),
+    FAST("Fast", -20.0, 1),
+    TURBO("Turbo", -18.0, 2);
 
     companion object {
         fun forSubmode(submode: Int) = entries.firstOrNull { it.submode == submode } ?: NORMAL
@@ -25,14 +28,21 @@ enum class Js8Speed(val label: String, val thresholdDb: Double, val submode: Int
  * (low dipole: close in; vertical: far out). What the station actually does
  * is learned from its own log on top of this.
  */
-enum class Antenna(val label: String, val detail: String, private val pattern: DoubleArray, private val lossDb: (Band) -> Double = { 0.0 }) {
+enum class Antenna(
+    val label: String,
+    val detail: String,
+    private val pattern: DoubleArray,
+    private val lossDb: (Band) -> Double = { 0.0 }
+) {
     AVERAGE("Not set", "No adjustment for antenna", doubleArrayOf(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)),
     NVIS_DIPOLE("Low dipole (NVIS)", "Wire 3–6 m up: best within ~500 km", doubleArrayOf(-15.0, -10.0, -5.0, -2.0, 1.0, 2.5, 3.0)),
     HIGH_DIPOLE("Dipole, 10 m+ high", "Good all-rounder, regional to DX", doubleArrayOf(-6.0, -2.0, 2.0, 3.0, 2.0, 0.0, -3.0)),
     END_FED("End-fed / inverted L", "EFHW or similar wire", doubleArrayOf(-10.0, -6.0, -2.0, 0.0, 0.5, 0.5, 0.0), { -1.0 }),
     VERTICAL("Vertical with radials", "Weak close in, good long range", doubleArrayOf(-2.0, 0.0, 1.0, 0.0, -2.0, -6.0, -15.0)),
     MOBILE_WHIP("Mobile whip", "Vehicle or manpack whip", doubleArrayOf(-2.0, 0.0, 1.0, 0.0, -2.0, -6.0, -12.0), { b -> -whipLoss(b) }),
-    MAG_LOOP("Small magnetic loop", "Compact loop, lossy on low bands", doubleArrayOf(-3.0, -1.0, 0.0, 0.0, 0.0, -1.0, -3.0), { b -> -loopLoss(b) }),
+    MAG_LOOP("Small magnetic loop", "Compact loop, lossy on low bands", doubleArrayOf(-3.0, -1.0, 0.0, 0.0, 0.0, -1.0, -3.0), { b ->
+        -loopLoss(b)
+    }),
     RANDOM_WIRE("Random wire / compromise", "Short or improvised wire", doubleArrayOf(-13.0, -9.0, -6.0, -4.0, -3.0, -3.0, -3.0)),
     BEAM("Beam (pointed at them)", "Yagi or similar, aimed", doubleArrayOf(3.0, 5.0, 6.0, 5.0, 3.0, -2.0, -5.0));
 
@@ -53,13 +63,26 @@ enum class Antenna(val label: String, val detail: String, private val pattern: D
 
 /** Efficiency loss (dB) of a short mobile whip. */
 private fun whipLoss(b: Band) = when (b) {
-    Band.B160 -> 25.0; Band.B80 -> 18.0; Band.B60 -> 14.0; Band.B40 -> 10.0; Band.B30 -> 8.0
-    Band.B20 -> 5.0; Band.B17 -> 4.0; Band.B15 -> 3.0; Band.B12 -> 3.0; Band.B10 -> 2.0
+    Band.B160 -> 25.0
+    Band.B80 -> 18.0
+    Band.B60 -> 14.0
+    Band.B40 -> 10.0
+    Band.B30 -> 8.0
+    Band.B20 -> 5.0
+    Band.B17 -> 4.0
+    Band.B15 -> 3.0
+    Band.B12 -> 3.0
+    Band.B10 -> 2.0
 }
 
 private fun loopLoss(b: Band) = when (b) {
-    Band.B160 -> 18.0; Band.B80 -> 12.0; Band.B60 -> 9.0; Band.B40 -> 6.0; Band.B30 -> 4.0
-    Band.B20 -> 2.0; else -> 1.0
+    Band.B160 -> 18.0
+    Band.B80 -> 12.0
+    Band.B60 -> 9.0
+    Band.B40 -> 6.0
+    Band.B30 -> 4.0
+    Band.B20 -> 2.0
+    else -> 1.0
 }
 
 /** What this station brings to a path. */
@@ -71,7 +94,7 @@ data class StationProfile(
     val adjust: Boolean = true,
     val learn: Boolean = true,
     /** Transmit speed currently set, used when there is no override. */
-    val txSpeed: Js8Speed = Js8Speed.NORMAL,
+    val txSpeed: Js8Speed = Js8Speed.NORMAL
 ) {
     val speed: Js8Speed get() = speedOverride ?: txSpeed
 
@@ -91,7 +114,7 @@ data class StationProfile(
                 antenna = p.getString(KEY_ANTENNA, null)?.let { runCatching { Antenna.valueOf(it) }.getOrNull() } ?: Antenna.AVERAGE,
                 adjust = p.getBoolean(KEY_ADJUST, true),
                 learn = p.getBoolean(KEY_LEARN, true),
-                txSpeed = Js8Speed.forSubmode(p.getInt(KEY_TX_SUBMODE, 0)),
+                txSpeed = Js8Speed.forSubmode(p.getInt(KEY_TX_SUBMODE, 0))
             )
         }
 

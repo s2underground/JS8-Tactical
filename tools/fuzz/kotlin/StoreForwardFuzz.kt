@@ -16,8 +16,7 @@ import com.js8call.example.storeforward.SfParse
 object StoreForwardFuzz {
     private val CALLS = listOf("K1ABC", "K1ABC/P", "W2/K1ABC", "N0CALL", "KN4XYZ", "VE3/KN4XYZ/M", "@TEAM", "@ALLCALL", "@HB")
 
-    private fun call(d: FuzzedDataProvider): String =
-        if (d.consumeBoolean()) d.pickValue(CALLS) else d.consumeAsciiString(14)
+    private fun call(d: FuzzedDataProvider): String = if (d.consumeBoolean()) d.pickValue(CALLS) else d.consumeAsciiString(14)
 
     @JvmStatic
     fun fuzzerTestOneInput(d: FuzzedDataProvider) {
@@ -34,7 +33,7 @@ object StoreForwardFuzz {
                 receivedMs = d.consumeLong(0, now),
                 kind = if (d.consumeBoolean()) Held.Kind.RELAY else Held.Kind.POSTED,
                 expiresMs = if (d.consumeBoolean()) d.consumeLong(0, now * 2 + 1) else null,
-                deliveredTo = List(d.consumeInt(0, 3)) { call(d) }.toSet(),
+                deliveredTo = List(d.consumeInt(0, 3)) { call(d) }.toSet()
             )
         }
         val who = call(d)

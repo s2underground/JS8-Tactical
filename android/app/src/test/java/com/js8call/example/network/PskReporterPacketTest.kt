@@ -1,10 +1,10 @@
 package com.js8call.example.network
 
+import java.nio.ByteBuffer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.nio.ByteBuffer
 
 /** Decodes the packets PskReporterPacket builds, field by field, against the IPFIX layout. */
 class PskReporterPacketTest {
@@ -16,8 +16,17 @@ class PskReporterPacketTest {
         fun u8() = b.get().toInt() and 0xFF
         fun u16() = b.short.toInt() and 0xFFFF
         fun i32() = b.int
-        fun str(): String { val n = u8(); val a = ByteArray(n); b.get(a); return String(a, Charsets.UTF_8) }
-        fun freq(): Long { var f = 0L; repeat(5) { f = (f shl 8) or u8().toLong() }; return f }
+        fun str(): String {
+            val n = u8()
+            val a = ByteArray(n)
+            b.get(a)
+            return String(a, Charsets.UTF_8)
+        }
+        fun freq(): Long {
+            var f = 0L
+            repeat(5) { f = (f shl 8) or u8().toLong() }
+            return f
+        }
     }
 
     /** Set id → record bytes, in order. */
@@ -25,12 +34,16 @@ class PskReporterPacketTest {
         val r = Reader(packet)
         assertEquals(PskReporterPacket.IPFIX_VERSION, r.u16())
         assertEquals(packet.size, r.u16())
-        r.i32(); r.i32(); r.i32()
+        r.i32()
+        r.i32()
+        r.i32()
         val out = ArrayList<Pair<Int, ByteArray>>()
         while (r.b.remaining() >= 4) {
-            val id = r.u16(); val len = r.u16()
+            val id = r.u16()
+            val len = r.u16()
             assertTrue("set length $len", len >= 4 && len % 4 == 0 && len - 4 <= r.b.remaining())
-            val body = ByteArray(len - 4); r.b.get(body)
+            val body = ByteArray(len - 4)
+            r.b.get(body)
             out += id to body
         }
         assertEquals(0, r.b.remaining())
@@ -41,7 +54,8 @@ class PskReporterPacketTest {
         val p = PskReporterPacket.newMessage(0x01020304, false, station).finish(sequence = 77, exportTimeSeconds = 1_764_000_123)
         assertEquals(0, p.size % 4)
         val r = Reader(p)
-        r.u16(); r.u16()
+        r.u16()
+        r.u16()
         assertEquals(1_764_000_123, r.i32())
         assertEquals(77, r.i32())
         assertEquals(0x01020304, r.i32())

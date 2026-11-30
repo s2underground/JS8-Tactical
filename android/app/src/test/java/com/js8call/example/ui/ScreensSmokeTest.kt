@@ -19,7 +19,10 @@ import org.robolectric.annotation.Config
 
 /** Every screen in the app opens, lays out and draws its first state without crashing. */
 @RunWith(ParameterizedRobolectricTestRunner::class)
-@Config(instrumentedPackages = ["org.maplibre.android"], shadows = [ShadowMapLibre::class, ShadowMapView::class, ShadowOfflineManager::class])
+@Config(
+    instrumentedPackages = ["org.maplibre.android"],
+    shadows = [ShadowMapLibre::class, ShadowMapView::class, ShadowOfflineManager::class]
+)
 class ScreensSmokeTest(@Suppress("unused") private val name: String, private val dest: Int, private val callsign: String?) {
     companion object {
         @JvmStatic
@@ -41,7 +44,7 @@ class ScreensSmokeTest(@Suppress("unused") private val name: String, private val
             arrayOf("messages", R.id.navigation_messages, null),
             arrayOf("everything", R.id.navigation_everything, null),
             arrayOf("conversation", R.id.navigation_conversation, "K1ABC"),
-            arrayOf("settings", R.id.navigation_settings, null),
+            arrayOf("settings", R.id.navigation_settings, null)
         )
     }
 

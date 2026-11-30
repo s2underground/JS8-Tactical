@@ -25,10 +25,10 @@ object LicenceGrids {
     private const val TAG = "LicenceGrids"
 
     @Volatile private var table: LicenceGridTable? = null
+
     @Volatile private var started = false
 
-    fun enabled(context: Context): Boolean =
-        PreferenceManager.getDefaultSharedPreferences(context).getBoolean(PREF, true)
+    fun enabled(context: Context): Boolean = PreferenceManager.getDefaultSharedPreferences(context).getBoolean(PREF, true)
 
     /** The approximate grid for [call], or null. Starts loading the table on first call. */
     fun lookup(context: Context, call: String): String? {
@@ -63,7 +63,16 @@ object LicenceGrids {
                     raf.channel.map(FileChannel.MapMode.READ_ONLY, 0, raf.length())
                 }
                 table = LicenceGridTable.parse(mapped)
-                Log.i(TAG, if (table != null) "licence grids: ${table?.count} calls, data ${table?.dataDate}" else "licence grids: file not readable")
+                Log.i(
+                    TAG,
+                    if (table !=
+                        null
+                    ) {
+                        "licence grids: ${table?.count} calls, data ${table?.dataDate}"
+                    } else {
+                        "licence grids: file not readable"
+                    }
+                )
             } catch (e: java.io.FileNotFoundException) {
                 Log.i(TAG, "licence grids: not in this build")
             } catch (e: Exception) {

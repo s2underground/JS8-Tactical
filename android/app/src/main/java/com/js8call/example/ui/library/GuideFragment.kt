@@ -31,7 +31,11 @@ class GuideFragment : Fragment() {
         val ctx = requireContext()
         val id = arguments?.getString(ARG_ID).orEmpty()
         val guide = Library.get(ctx, id)
-        val band = try { TrafficViewModel.of(requireContext()).currentBand() } catch (_: Exception) { null }
+        val band = try {
+            TrafficViewModel.of(requireContext()).currentBand()
+        } catch (_: Exception) {
+            null
+        }
 
         val root = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
@@ -43,15 +47,19 @@ class GuideFragment : Fragment() {
             setBackgroundColor(color(R.color.tac_panel))
             setPadding(dp(4), dp(4), dp(16), dp(4))
         }
-        header.addView(MaterialButton(ctx, null, androidx.appcompat.R.attr.borderlessButtonStyle).apply {
-            text = "‹ Library"
-            setOnClickListener { findNavController().popBackStack() }
-        })
-        header.addView(TextView(ctx).apply {
-            text = guide?.meta?.section.orEmpty()
-            setTextColor(color(R.color.tac_text_dim))
-            textSize = 13f
-        })
+        header.addView(
+            MaterialButton(ctx, null, androidx.appcompat.R.attr.borderlessButtonStyle).apply {
+                text = "‹ Library"
+                setOnClickListener { findNavController().popBackStack() }
+            }
+        )
+        header.addView(
+            TextView(ctx).apply {
+                text = guide?.meta?.section.orEmpty()
+                setTextColor(color(R.color.tac_text_dim))
+                textSize = 13f
+            }
+        )
         root.addView(header)
 
         val body = LinearLayout(ctx).apply {
@@ -68,12 +76,14 @@ class GuideFragment : Fragment() {
             body.addView(para("This guide isn't in this version of the app."))
             return root
         }
-        body.addView(TextView(ctx).apply {
-            text = guide.meta.title
-            setTextColor(color(R.color.tac_text))
-            textSize = 24f
-            setTypeface(typeface, Typeface.BOLD)
-        })
+        body.addView(
+            TextView(ctx).apply {
+                text = guide.meta.title
+                setTextColor(color(R.color.tac_text))
+                textSize = 24f
+                setTypeface(typeface, Typeface.BOLD)
+            }
+        )
         if (guide.meta.summary.isNotBlank()) body.addView(para(guide.meta.summary, dim = true))
         guide.blocks.forEach { b -> body.addView(render(b, band)) }
         return root
@@ -89,18 +99,26 @@ class GuideFragment : Fragment() {
                 setTypeface(typeface, Typeface.BOLD)
                 setPadding(0, dp(if (b.level == 1) 22 else 16), 0, dp(4))
             }
+
             is Block.Paragraph -> para(b.text)
+
             is Block.Bullets -> list(b.items, numbered = false)
+
             is Block.Steps -> list(b.items, numbered = true)
+
             is Block.Callout -> callout(b)
+
             is Block.Diagram -> LinearLayout(ctx).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding(0, dp(10), 0, dp(6))
                 addView(DiagramView(ctx, b.id))
                 if (b.caption.isNotBlank()) addView(para(b.caption, dim = true, size = 13f))
             }
+
             is Block.Calc -> spaced(CalcViews.create(ctx, b.id, band))
+
             is Block.AppLink -> button("→ ${b.label}") { if (AppLinks.known(b.target)) AppLinks.open(this, b.target) }
+
             is Block.GuideLink -> button("📖 ${b.label}") { AppLinks.openGuide(this, b.guideId) }
         }
     }
@@ -128,24 +146,31 @@ class GuideFragment : Fragment() {
         orientation = LinearLayout.VERTICAL
         setPadding(0, dp(4), 0, dp(4))
         items.forEachIndexed { i, item ->
-            addView(LinearLayout(context).apply {
-                orientation = LinearLayout.HORIZONTAL
-                addView(TextView(context).apply {
-                    text = if (numbered) "${i + 1}." else "•"
-                    setTextColor(color(R.color.tac_accent))
-                    textSize = 16f
-                    setTypeface(typeface, Typeface.BOLD)
-                    minWidth = dp(26)
-                })
-                addView(TextView(context).apply {
-                    text = styled(item)
-                    setTextColor(color(R.color.tac_text))
-                    textSize = 16f
-                    setLineSpacing(0f, 1.25f)
-                    setTextIsSelectable(true)
-                }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-                setPadding(0, dp(3), 0, dp(3))
-            })
+            addView(
+                LinearLayout(context).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    addView(
+                        TextView(context).apply {
+                            text = if (numbered) "${i + 1}." else "•"
+                            setTextColor(color(R.color.tac_accent))
+                            textSize = 16f
+                            setTypeface(typeface, Typeface.BOLD)
+                            minWidth = dp(26)
+                        }
+                    )
+                    addView(
+                        TextView(context).apply {
+                            text = styled(item)
+                            setTextColor(color(R.color.tac_text))
+                            textSize = 16f
+                            setLineSpacing(0f, 1.25f)
+                            setTextIsSelectable(true)
+                        },
+                        LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                    )
+                    setPadding(0, dp(3), 0, dp(3))
+                }
+            )
         }
     }
 
@@ -155,37 +180,50 @@ class GuideFragment : Fragment() {
             GuideText.Kind.TIP -> CalloutStyle("TIP", color(R.color.tac_good_text), color(R.color.tac_good_tint), 0xFF24523C.toInt())
             GuideText.Kind.NOTE -> CalloutStyle("NOTE", color(R.color.tac_info_text), color(R.color.tac_info_tint), 0xFF23465A.toInt())
         }
-        return spaced(LinearLayout(requireContext()).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(14), dp(10), dp(14), dp(10))
-            background = GradientDrawable().apply { cornerRadius = dp(8).toFloat(); setColor(bg); setStroke(dp(1), border) }
-            addView(TextView(context).apply {
-                text = label
-                setTextColor(fg)
-                textSize = 12f
-                letterSpacing = 0.08f
-                setTypeface(typeface, Typeface.BOLD)
-            })
-            addView(TextView(context).apply {
-                text = styled(b.text)
-                setTextColor(color(R.color.tac_text))
-                textSize = 15f
-                setLineSpacing(0f, 1.2f)
-                setTextIsSelectable(true)
-            })
-        })
+        return spaced(
+            LinearLayout(requireContext()).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(14), dp(10), dp(14), dp(10))
+                background = GradientDrawable().apply {
+                    cornerRadius = dp(8).toFloat()
+                    setColor(bg)
+                    setStroke(dp(1), border)
+                }
+                addView(
+                    TextView(context).apply {
+                        text = label
+                        setTextColor(fg)
+                        textSize = 12f
+                        letterSpacing = 0.08f
+                        setTypeface(typeface, Typeface.BOLD)
+                    }
+                )
+                addView(
+                    TextView(context).apply {
+                        text = styled(b.text)
+                        setTextColor(color(R.color.tac_text))
+                        textSize = 15f
+                        setLineSpacing(0f, 1.2f)
+                        setTextIsSelectable(true)
+                    }
+                )
+            }
+        )
     }
 
-    private fun button(label: String, onClick: () -> Unit) = spaced(MaterialButton(requireContext(), null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
-        text = label
-        isAllCaps = false
-        gravity = Gravity.START or Gravity.CENTER_VERTICAL
-        setOnClickListener { onClick() }
-    })
+    private fun button(label: String, onClick: () -> Unit) = spaced(
+        MaterialButton(requireContext(), null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+            text = label
+            isAllCaps = false
+            gravity = Gravity.START or Gravity.CENTER_VERTICAL
+            setOnClickListener { onClick() }
+        }
+    )
 
     private fun spaced(v: View): View {
         v.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-            topMargin = dp(8); bottomMargin = dp(8)
+            topMargin = dp(8)
+            bottomMargin = dp(8)
         }
         return v
     }

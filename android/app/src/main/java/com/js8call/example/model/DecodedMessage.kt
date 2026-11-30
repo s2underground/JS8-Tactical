@@ -49,23 +49,33 @@ data class DecodedMessage(
      */
     val snrColorRes: Int
         get() = when {
-            snr >= -5 -> R.color.snr_excellent   // >= -5 dB
-            snr >= -10 -> R.color.snr_good       // -10 to -6 dB
-            snr >= -15 -> R.color.snr_fair       // -15 to -11 dB
-            snr >= -25 -> R.color.snr_poor       // -25 to -16 dB
-            else -> R.color.snr_weak             // < -25 dB
+            snr >= -5 -> R.color.snr_excellent
+
+            // >= -5 dB
+            snr >= -10 -> R.color.snr_good
+
+            // -10 to -6 dB
+            snr >= -15 -> R.color.snr_fair
+
+            // -15 to -11 dB
+            snr >= -25 -> R.color.snr_poor
+
+            // -25 to -16 dB
+            else -> R.color.snr_weak // < -25 dB
         }
 
     /**
      * Format as display string.
      */
-    fun toDisplayString(): String {
-        return String.format(
-            java.util.Locale.US,
-            "%04d  %+3d dB  %+5.1f s  %7.1f Hz  %s",
-            utc, snr, dt, frequency, text
-        )
-    }
+    fun toDisplayString(): String = String.format(
+        java.util.Locale.US,
+        "%04d  %+3d dB  %+5.1f s  %7.1f Hz  %s",
+        utc,
+        snr,
+        dt,
+        frequency,
+        text
+    )
 
     /**
      * Format time as local HH:MM:SS derived from UTC HHMMSS.
@@ -103,8 +113,4 @@ data class DecodedMessage(
  * Buffer for accumulating multipart message frames.
  * Groups frames by frequency to assemble complete messages.
  */
-data class MessageBuffer(
-    val frames: MutableList<DecodedMessage>,
-    val firstTimestamp: Long,
-    val frequencyKey: Int
-)
+data class MessageBuffer(val frames: MutableList<DecodedMessage>, val firstTimestamp: Long, val frequencyKey: Int)

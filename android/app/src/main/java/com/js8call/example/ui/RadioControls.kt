@@ -33,7 +33,13 @@ object RadioControls {
             .toMutableList()
         // The operator's own frequencies, with their names (issue #65).
         CustomFrequencies.load(context).forEach { e -> list += Band(CustomFrequencies.bandLabel(e), e.hz) }
-        val defaultHz = if (rigType == "qmx_serial") list.firstOrNull()?.hz ?: 14_078_000L else (baseValues.getOrNull(3)?.toLongOrNull() ?: 14_078_000L)
+        val defaultHz = if (rigType ==
+            "qmx_serial"
+        ) {
+            list.firstOrNull()?.hz ?: 14_078_000L
+        } else {
+            (baseValues.getOrNull(3)?.toLongOrNull() ?: 14_078_000L)
+        }
         val saved = prefs.getString("last_frequency", defaultHz.toString())?.toLongOrNull() ?: defaultHz
         val index = list.indexOfFirst { it.hz == saved }.takeIf { it >= 0 } ?: list.indexOfFirst { it.hz == defaultHz }.coerceAtLeast(0)
         return list to index
@@ -46,7 +52,7 @@ object RadioControls {
     val GHOSTNET = listOf(
         Band("GhostNet 80m - 3.575 MHz", 3_575_000L),
         Band("GhostNet 40m - 7.107 MHz", 7_107_000L),
-        Band("GhostNet 20m - 14.107 MHz", 14_107_000L),
+        Band("GhostNet 20m - 14.107 MHz", 14_107_000L)
     )
 
     /**
@@ -92,8 +98,7 @@ object RadioControls {
     }
 
     /** True when starting needs the microphone permission first (serial-audio rigs don't). */
-    fun needsMicPermission(context: Context): Boolean =
-        !AudioDevices.usesSerialAudio(context) && !AudioDevices.usesRtlSdr(context) &&
-            ContextCompat.checkSelfPermission(context, android.Manifest.permission.RECORD_AUDIO) !=
-            android.content.pm.PackageManager.PERMISSION_GRANTED
+    fun needsMicPermission(context: Context): Boolean = !AudioDevices.usesSerialAudio(context) && !AudioDevices.usesRtlSdr(context) &&
+        ContextCompat.checkSelfPermission(context, android.Manifest.permission.RECORD_AUDIO) !=
+        android.content.pm.PackageManager.PERMISSION_GRANTED
 }

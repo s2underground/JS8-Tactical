@@ -11,7 +11,7 @@ class OnAirTextTest {
         assertEquals("EM73", OnAirText.grid4(" EM73TU "))
         assertEquals("FN31", OnAirText.grid4("FN31"))
         assertEquals("", OnAirText.grid4("EM7"))
-        assertEquals("", OnAirText.grid4("ZZ99"))   // not a locator
+        assertEquals("", OnAirText.grid4("ZZ99")) // not a locator
         assertEquals("", OnAirText.grid4(null))
     }
 

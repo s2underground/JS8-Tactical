@@ -24,7 +24,7 @@ object AutoReply {
         val status: String = "",
         val grid: String = "",
         /** The last message the operator sent (not an automatic reply), for AGN?. */
-        val lastTx: String = "",
+        val lastTx: String = ""
     )
 
     /** Stations heard recently, leaving out [exclude] (upper-case callsigns). */
@@ -59,11 +59,10 @@ object AutoReply {
     }
 
     /** Whether a directed frame is one this station should answer: to us, by callsign, from another callsign. */
-    fun isForMe(me: String, d: DirectedCommand): Boolean =
-        !d.to.startsWith("@") &&
-            CallsignValidator.matches(me, d.to) &&
-            CallsignValidator.isAmateurCallsign(d.from) &&
-            !CallsignValidator.matches(me, d.from)
+    fun isForMe(me: String, d: DirectedCommand): Boolean = !d.to.startsWith("@") &&
+        CallsignValidator.matches(me, d.to) &&
+        CallsignValidator.isAmateurCallsign(d.from) &&
+        !CallsignValidator.matches(me, d.from)
 
     /** Queries answered when sent to a group this station has joined (desktop JS8Call's set). */
     val GROUP_QUERIES = setOf("SNR?", "?", "INFO?", "STATUS?", "GRID?", "HEARING?")
@@ -123,13 +122,19 @@ object AutoReply {
     private fun answer(command: String, snr: Int, me: Station, prefix: String, heard: Heard, exclude: Set<String>): String? =
         when (command.uppercase()) {
             "SNR?", "?" -> formatSnr(snr).takeIf { it.isNotEmpty() }?.let { "$prefix SNR $it" }
+
             "INFO?" -> me.info.trim().takeIf { it.isNotEmpty() }?.let { "$prefix INFO $it" }
+
             "STATUS?" -> me.status.trim().takeIf { it.isNotEmpty() }?.let { "$prefix STATUS $it" }
+
             // Only the 4-character square goes on the air (project rule, as heartbeats do): GPS
             // fills the setting to 8 characters, a position to within a few hundred metres.
             "GRID?" -> me.grid.trim().uppercase().take(4).takeIf { it.length == 4 }?.let { "$prefix GRID $it" }
+
             "HEARING?" -> heard.recent(exclude).takeIf { it.isNotEmpty() }?.let { "$prefix HEARING ${it.joinToString(" ")}" }
+
             "AGN?" -> me.lastTx.trimEnd().takeIf { it.isNotBlank() }
+
             else -> null
         }
 }

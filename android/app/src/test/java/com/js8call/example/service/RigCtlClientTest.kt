@@ -1,5 +1,11 @@
 package com.js8call.example.service
 
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.net.InetAddress
+import java.net.ServerSocket
+import java.util.concurrent.CopyOnWriteArrayList
+import kotlin.concurrent.thread
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -7,18 +13,14 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import java.io.BufferedReader
-import java.io.InputStreamReader
-import java.net.InetAddress
-import java.net.ServerSocket
-import java.util.concurrent.CopyOnWriteArrayList
-import kotlin.concurrent.thread
 
 /** RigCtlClient against a fake rigctld on localhost: what it sends, and how it reads replies. */
 class RigCtlClientTest {
     private lateinit var server: ServerSocket
     private val received = CopyOnWriteArrayList<String>()
+
     @Volatile private var reply: (String) -> String? = { "RPRT 0\n" }
+
     @Volatile private var dropNext = false
 
     @Before fun start() {
@@ -34,8 +36,14 @@ class RigCtlClientTest {
                             while (true) {
                                 val line = r.readLine() ?: break
                                 received += line
-                                if (dropNext) { dropNext = false; break }
-                                reply(line)?.let { w.write(it.toByteArray()); w.flush() }
+                                if (dropNext) {
+                                    dropNext = false
+                                    break
+                                }
+                                reply(line)?.let {
+                                    w.write(it.toByteArray())
+                                    w.flush()
+                                }
                             }
                         }
                     }

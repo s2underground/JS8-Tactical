@@ -19,6 +19,7 @@ import java.util.Locale
 object CustomFrequencies {
 
     const val PREF = "custom_frequencies"
+
     /** The old single custom frequency (MHz), read once and carried over. */
     const val LEGACY_PREF = "custom_frequency_mhz"
     const val MAX_LABEL = 32
@@ -37,8 +38,7 @@ object CustomFrequencies {
     fun encode(list: List<Entry>): String = list.joinToString("\n") { "${it.hz}\t${cleanLabel(it.label)}" }
 
     /** Labels are one line, no tabs, and short enough for a band list. */
-    fun cleanLabel(label: String): String =
-        label.replace(Regex("[\\t\\r\\n]+"), " ").trim().take(MAX_LABEL)
+    fun cleanLabel(label: String): String = label.replace(Regex("[\\t\\r\\n]+"), " ").trim().take(MAX_LABEL)
 
     /** MHz typed by the operator to Hz; null if it isn't a positive number. */
     fun parseMhz(text: String): Long? {
@@ -48,12 +48,10 @@ object CustomFrequencies {
     }
 
     /** 7107000 → "7.107"; 14078500 → "14.0785". */
-    fun mhzText(hz: Long): String =
-        String.format(Locale.US, "%.6f", hz / 1_000_000.0).trimEnd('0').trimEnd('.')
+    fun mhzText(hz: Long): String = String.format(Locale.US, "%.6f", hz / 1_000_000.0).trimEnd('0').trimEnd('.')
 
     /** How an entry reads in a band list, in the presets' "name - freq MHz" form. */
-    fun bandLabel(e: Entry): String =
-        "${e.label.ifBlank { "Custom" }} - ${mhzText(e.hz)} MHz"
+    fun bandLabel(e: Entry): String = "${e.label.ifBlank { "Custom" }} - ${mhzText(e.hz)} MHz"
 
     /** The saved list, carrying over the old single custom frequency the first time. */
     fun load(context: Context): List<Entry> {
@@ -78,10 +76,23 @@ object CustomFrequencies {
         val items = list.map { bandLabel(it) }.toTypedArray()
         val b = MaterialAlertDialogBuilder(context)
             .setTitle(R.string.custom_freq_title)
-            .setPositiveButton(R.string.custom_freq_add) { _, _ -> edit(context, null) { onChanged(); manage(context, onChanged) } }
+            .setPositiveButton(R.string.custom_freq_add) { _, _ ->
+                edit(context, null) {
+                    onChanged()
+                    manage(context, onChanged)
+                }
+            }
             .setNegativeButton(R.string.custom_freq_done, null)
-        if (items.isEmpty()) b.setMessage(R.string.custom_freq_empty)
-        else b.setItems(items) { _, which -> edit(context, list[which]) { onChanged(); manage(context, onChanged) } }
+        if (items.isEmpty()) {
+            b.setMessage(R.string.custom_freq_empty)
+        } else {
+            b.setItems(items) { _, which ->
+                edit(context, list[which]) {
+                    onChanged()
+                    manage(context, onChanged)
+                }
+            }
+        }
         b.show()
     }
 
@@ -96,7 +107,10 @@ object CustomFrequencies {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
             setText(entry?.label.orEmpty())
         }
-        val freqLayout = TextInputLayout(context).apply { hint = context.getString(R.string.custom_freq_mhz_hint); addView(freqField) }
+        val freqLayout = TextInputLayout(context).apply {
+            hint = context.getString(R.string.custom_freq_mhz_hint)
+            addView(freqField)
+        }
         val labelLayout = TextInputLayout(context).apply {
             hint = context.getString(R.string.custom_freq_label_hint)
             counterMaxLength = MAX_LABEL
@@ -106,7 +120,8 @@ object CustomFrequencies {
         val box = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(pad, pad / 2, pad, 0)
-            addView(freqLayout); addView(labelLayout)
+            addView(freqLayout)
+            addView(labelLayout)
         }
         val b = MaterialAlertDialogBuilder(context)
             .setTitle(if (entry == null) R.string.custom_freq_add_title else R.string.custom_freq_edit_title)

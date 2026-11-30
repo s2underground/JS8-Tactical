@@ -34,10 +34,19 @@ object MsgAssemblerFuzz {
             val text = when (d.consumeInt(0, 3)) {
                 0 -> "${d.consumeString(10)}: ${d.pickValue(arrayOf("KN4CRD", "@RACES", "W1ABC"))} " +
                     "${d.pickValue(arrayOf("MSG", "MSG TO:", "QUERY", "ACK"))} ${d.consumeString(30)}"
+
                 else -> d.consumeString(30)
             }
-            val msg = a.onFrame(text, d.consumeInt(-30, 30), d.consumeFloat(), d.consumeInt(0, 7), now, d.consumeInt(0, 4),
-                d.pickValue(arrayOf(0L, 4_000L, 6_000L, 10_000L, 15_000L, 30_000L)), accepts)
+            val msg = a.onFrame(
+                text,
+                d.consumeInt(-30, 30),
+                d.consumeFloat(),
+                d.consumeInt(0, 7),
+                now,
+                d.consumeInt(0, 4),
+                d.pickValue(arrayOf(0L, 4_000L, 6_000L, 10_000L, 15_000L, 30_000L)),
+                accepts
+            )
             check(a.pendingCount() <= 400) { "too many messages pending: ${a.pendingCount()}" }
             if (msg != null) {
                 check(accepts(msg.command, msg.to)) { "took a message not for us: $msg" }

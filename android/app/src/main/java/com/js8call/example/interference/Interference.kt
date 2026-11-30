@@ -21,6 +21,7 @@ object Interference {
 
     private val lock = Any()
     private var detector: InterferenceDetector? = null
+
     /** The app's files directory (a File, not a Context, so nothing leaks). */
     private var dir: File? = null
     private var lastPublished: InterferenceDetector.Assessment? = null
@@ -28,6 +29,7 @@ object Interference {
     private val io = Executors.newSingleThreadExecutor { r -> Thread(r, "interference-io").apply { isDaemon = true } }
 
     private val _state = MutableLiveData<InterferenceDetector.Assessment?>(null)
+
     /** The current judgement for the dial in use; null when the watch is off or the receiver isn't running. */
     val state: LiveData<InterferenceDetector.Assessment?> = _state
 
@@ -51,7 +53,10 @@ object Interference {
             val d = detector(ctx)
             d.onSpectrum(nowMs, dialHz, bins, binHz)
             publish(d.assessment())
-            if (nowMs - lastSaveMs > SAVE_EVERY_MS) { lastSaveMs = nowMs; saveLocked(d) }
+            if (nowMs - lastSaveMs > SAVE_EVERY_MS) {
+                lastSaveMs = nowMs
+                saveLocked(d)
+            }
         }
     }
 
@@ -90,8 +95,11 @@ object Interference {
     /** Plain-text status for the diagnostics report (no callsigns involved). */
     fun diagnostics(): String = synchronized(lock) {
         val a = lastPublished ?: return@synchronized "watch idle\n"
-        "dial ${a.dialHz / 1000} kHz · ${a.level} ${a.kinds} · floor ${a.noiseAboveDb?.let { "%+.1f dB".format(java.util.Locale.US, it) } ?: "no baseline"}" +
-            " · carriers ${a.carriersHz} · resident ${a.residentCarriersHz} · hum ${a.humHz} · quiet ${a.decodesQuiet} · snr drop ${a.snrDropDb}\n" +
+        "dial ${a.dialHz / 1000} kHz · ${a.level} ${a.kinds} · floor ${a.noiseAboveDb?.let {
+            "%+.1f dB".format(java.util.Locale.US, it)
+        } ?: "no baseline"}" +
+            " · carriers ${a.carriersHz} · resident ${a.residentCarriersHz} · hum ${a.humHz}" +
+            " · quiet ${a.decodesQuiet} · snr drop ${a.snrDropDb}\n" +
             "baselines for ${detector?.baselines?.size ?: 0} dials\n" +
             "last windows (floor dB/sweeps/pulsed/decodes): ${detector?.recentWindows() ?: "-"}\n"
     }

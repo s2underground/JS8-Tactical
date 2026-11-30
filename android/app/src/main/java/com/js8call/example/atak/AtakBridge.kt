@@ -42,24 +42,28 @@ object AtakBridge {
     data class Status(val sentPackets: Int, val lastSentMs: Long, val lastError: String?, val target: String)
 
     private val io = Executors.newSingleThreadExecutor { r -> Thread(r, "atak-cot").apply { isDaemon = true } }
-    private val lastSent = HashMap<String, Pair<String, Long>>() // uid -> (signature, sentMs)
+    private val lastSent = HashMap<String, Pair<String, Long>>()
+
+    // uid -> (signature, sentMs)
     @Volatile var status = Status(0, 0L, null, "")
         private set
 
     fun enabled(ctx: Context) = prefs(ctx).getBoolean(KEY_ENABLED, false)
     fun includeStations(ctx: Context) = prefs(ctx).getBoolean(KEY_STATIONS, false)
     fun staleAfterMs(ctx: Context): Long =
-        (prefs(ctx).getString(KEY_STALE_HOURS, "24")?.toDoubleOrNull() ?: 24.0).coerceIn(0.1, 24.0 * 365) .let { (it * 3_600_000L).toLong() }
+        (prefs(ctx).getString(KEY_STALE_HOURS, "24")?.toDoubleOrNull() ?: 24.0).coerceIn(0.1, 24.0 * 365).let { (it * 3_600_000L).toLong() }
 
     fun target(ctx: Context): Target {
         val p = prefs(ctx)
         return when (p.getString(KEY_TARGET, "local")) {
             "mesh" -> Target("239.2.3.1", 6969, "Mesh SA multicast 239.2.3.1:6969")
+
             "custom" -> {
                 val host = p.getString(KEY_HOST, "")?.trim().orEmpty().ifEmpty { "127.0.0.1" }
                 val port = p.getString(KEY_PORT, "4242")?.trim()?.toIntOrNull()?.takeIf { it in 1..65535 } ?: 4242
                 Target(host, port, "$host:$port")
             }
+
             else -> Target("127.0.0.1", 4242, "This device, UDP 4242")
         }
     }
@@ -101,7 +105,10 @@ object AtakBridge {
         val payloads = uids.map { Cot.deleteXml(it, now) }
         lastSent.clear()
         p.edit().remove(KEY_SENT_UIDS).apply()
-        io.execute { val err = sendAll(target, payloads); done(uids.size - 1, err) }
+        io.execute {
+            val err = sendAll(target, payloads)
+            done(uids.size - 1, err)
+        }
     }
 
     /** Forget what was sent, so everything is sent again (e.g. after the target changes). */
@@ -117,26 +124,26 @@ object AtakBridge {
     }
 
     /** Returns null on success, else a short error for the settings screen. */
-    private fun sendAll(target: Target, payloads: List<String>): String? {
-        return try {
-            val addr = InetAddress.getByName(target.host)
-            val socket: DatagramSocket = if (addr.isMulticastAddress) {
-                MulticastSocket().apply { timeToLive = MULTICAST_TTL }
-            } else DatagramSocket()
-            socket.use { s ->
-                payloads.forEach { xml ->
-                    val bytes = xml.toByteArray(Charsets.UTF_8)
-                    s.send(DatagramPacket(bytes, bytes.size, addr, target.port))
-                }
-            }
-            status = Status(status.sentPackets + payloads.size, System.currentTimeMillis(), null, target.label)
-            null
-        } catch (e: Exception) {
-            val msg = "${e.javaClass.simpleName}: ${e.message ?: "send failed"}"
-            Log.w(TAG, "CoT send to ${target.label} failed", e)
-            status = status.copy(lastError = msg, target = target.label)
-            msg
+    private fun sendAll(target: Target, payloads: List<String>): String? = try {
+        val addr = InetAddress.getByName(target.host)
+        val socket: DatagramSocket = if (addr.isMulticastAddress) {
+            MulticastSocket().apply { timeToLive = MULTICAST_TTL }
+        } else {
+            DatagramSocket()
         }
+        socket.use { s ->
+            payloads.forEach { xml ->
+                val bytes = xml.toByteArray(Charsets.UTF_8)
+                s.send(DatagramPacket(bytes, bytes.size, addr, target.port))
+            }
+        }
+        status = Status(status.sentPackets + payloads.size, System.currentTimeMillis(), null, target.label)
+        null
+    } catch (e: Exception) {
+        val msg = "${e.javaClass.simpleName}: ${e.message ?: "send failed"}"
+        Log.w(TAG, "CoT send to ${target.label} failed", e)
+        status = status.copy(lastError = msg, target = target.label)
+        msg
     }
 
     private fun prefs(ctx: Context) = PreferenceManager.getDefaultSharedPreferences(ctx.applicationContext)

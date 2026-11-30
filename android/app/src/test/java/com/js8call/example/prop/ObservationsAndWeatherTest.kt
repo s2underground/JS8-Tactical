@@ -2,12 +2,12 @@ package com.js8call.example.prop
 
 import com.js8call.example.reports.Geo
 import com.js8call.example.reports.LatLon
+import java.io.File
+import java.nio.file.Files
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
-import java.nio.file.Files
 
 class ObservationsAndWeatherTest {
 
@@ -45,7 +45,7 @@ class ObservationsAndWeatherTest {
             Observation(now - hour, "NOW1", "EM74", Band.B40, -10, Observation.Kind.HEARD),
             Observation(now - day + 6 * hour, "LATER", "FN31", Band.B40, -10, Observation.Kind.HEARD),
             Observation(now - 2 * day + 6 * hour, "LATER2", null, Band.B40, -10, Observation.Kind.HEARD),
-            Observation(now - hour, "OTHERBAND", "EM74", Band.B20, -10, Observation.Kind.HEARD),
+            Observation(now - hour, "OTHERBAND", "EM74", Band.B20, -10, Observation.Kind.HEARD)
         )
         val grids = mapOf("LATER2" to "DM79")
         val atNow = ObservationStore.relevant(all, Band.B40, now, now) { grids[it] }.map { it.obs.call }
@@ -72,9 +72,11 @@ class ObservationsAndWeatherTest {
     fun noaaParsersAcceptBothKpLayoutsAndFlux() {
         val flux = """[{"time_tag":"2026-11-16T20:00:00","flux":151.2},{"time_tag":"2026-11-17T20:00:00","flux":148.0}]"""
         assertEquals(148.0, SpaceWeatherRepository.parseFlux(flux)!!, 0.01)
-        val objects = """[{"time_tag":"2026-11-18T10:00:00","kp_index":2,"estimated_kp":2.33},{"time_tag":"2026-11-18T10:01:00","kp_index":3,"estimated_kp":3.0}]"""
+        val objects = """[{"time_tag":"2026-11-18T10:00:00","kp_index":2,"estimated_kp":2.33},""" +
+            """{"time_tag":"2026-11-18T10:01:00","kp_index":3,"estimated_kp":3.0}]"""
         assertEquals(3.0, SpaceWeatherRepository.parseKp(objects)!!, 0.01)
-        val rows = """[["time_tag","Kp","a_running","station_count"],["2026-11-18 06:00:00.000","1.67","6","8"],["2026-11-18 09:00:00.000","2.33","9","8"]]"""
+        val rows = """[["time_tag","Kp","a_running","station_count"],""" +
+            """["2026-11-18 06:00:00.000","1.67","6","8"],["2026-11-18 09:00:00.000","2.33","9","8"]]"""
         assertEquals(2.33, SpaceWeatherRepository.parseKp(rows)!!, 0.01)
     }
 

@@ -67,7 +67,10 @@ class UsbPermissionHelperTest {
         answer() // the receiver is gone after one answer
         assertEquals(listOf(true), answers)
 
-        UsbPermissionHelper.requestPermission(app, device("/dev/bus/usb/001/005").also { shadowOf(usb).addOrUpdateUsbDevice(it, false) }) { answers += it }
+        UsbPermissionHelper.requestPermission(app, device("/dev/bus/usb/001/005").also { shadowOf(usb).addOrUpdateUsbDevice(it, false) }) {
+            answers +=
+                it
+        }
         answer() // denied
         assertEquals(listOf(true, false), answers)
     }

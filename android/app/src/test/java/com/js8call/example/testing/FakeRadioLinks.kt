@@ -1,3 +1,6 @@
+// Robolectric shadows must use the framework's own method names (__constructor__ and the like).
+@file:Suppress("ktlint:standard:function-naming")
+
 package com.js8call.example.testing
 
 import android.content.Context
@@ -7,15 +10,15 @@ import com.js8call.core.HamlibRigControl
 import com.js8call.core.QmxDirectSerial
 import com.js8call.core.TruSdxDirectSerial
 import com.js8call.core.UsbSerialBridge
+import java.io.ByteArrayOutputStream
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.TimeUnit
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Implementation
 import org.robolectric.annotation.Implements
 import org.robolectric.shadow.api.Shadow
 import org.robolectric.util.ReflectionHelpers
-import java.io.ByteArrayOutputStream
-import java.util.concurrent.CopyOnWriteArrayList
-import java.util.concurrent.LinkedBlockingQueue
-import java.util.concurrent.TimeUnit
 
 /**
  * A USB radio for JVM tests: a USB device Android lists (with permission granted), a serial port
@@ -59,23 +62,34 @@ class FakeUsbSerial {
         private val fromRadio = LinkedBlockingQueue<ByteArray>()
         val rts = CopyOnWriteArrayList<Boolean>()
         val dtr = CopyOnWriteArrayList<Boolean>()
+
         @Volatile var isOpen = false
 
         fun reset() {
-            opened.clear(); synchronized(written) { written.reset() }; fromRadio.clear(); rts.clear(); dtr.clear(); isOpen = false
+            opened.clear()
+            synchronized(written) { written.reset() }
+            fromRadio.clear()
+            rts.clear()
+            dtr.clear()
+            isOpen = false
         }
 
         /** Everything the app has written to the radio so far, as ASCII. */
         fun writtenText(): String = synchronized(written) { String(written.toByteArray(), Charsets.ISO_8859_1) }
 
         /** Bytes from the radio to the app. */
-        fun radioSends(bytes: ByteArray) { fromRadio.put(bytes) }
+        fun radioSends(bytes: ByteArray) {
+            fromRadio.put(bytes)
+        }
         fun radioSends(text: String) = radioSends(text.toByteArray(Charsets.US_ASCII))
     }
 
     @Implementation fun __constructor__(context: Context) = Unit
+
     @Implementation fun registerNative() = Unit
+
     @Implementation fun unregisterNative() = Unit
+
     @Implementation fun getActivePortIndex(): Int? = opened.lastOrNull()?.portIndex
 
     @Implementation
@@ -100,12 +114,27 @@ class FakeUsbSerial {
         return length
     }
 
-    @Implementation fun setRts(enabled: Boolean): Boolean { rts += enabled; return true }
-    @Implementation fun setDtr(enabled: Boolean): Boolean { dtr += enabled; return true }
+    @Implementation fun setRts(enabled: Boolean): Boolean {
+        rts += enabled
+        return true
+    }
+
+    @Implementation fun setDtr(enabled: Boolean): Boolean {
+        dtr += enabled
+        return true
+    }
+
     @Implementation fun purge(): Boolean = true
+
     @Implementation fun isDeviceAttached(): Boolean = isOpen
-    @Implementation fun close() { isOpen = false }
-    @Implementation fun shutdown() { isOpen = false }
+
+    @Implementation fun close() {
+        isOpen = false
+    }
+
+    @Implementation fun shutdown() {
+        isOpen = false
+    }
 }
 
 /** Hamlib's native rig control: an open always succeeds; every command is recorded. */
@@ -119,9 +148,15 @@ class FakeHamlib {
         val ptt = CopyOnWriteArrayList<Boolean>()
         val modes = CopyOnWriteArrayList<String>()
 
-        fun reset() { opens.clear(); frequencies.clear(); ptt.clear(); modes.clear() }
+        fun reset() {
+            opens.clear()
+            frequencies.clear()
+            ptt.clear()
+            modes.clear()
+        }
 
-        @JvmStatic @Implementation fun nativeWaitForPendingOpens(timeoutMs: Long): Boolean = true
+        @JvmStatic @Implementation
+        fun nativeWaitForPendingOpens(timeoutMs: Long): Boolean = true
     }
 
     @Implementation fun nativeGetLastError(): String = ""
@@ -139,9 +174,21 @@ class FakeHamlib {
     }
 
     @Implementation fun nativeClose(handle: Long) = Unit
-    @Implementation fun nativeSetFrequency(handle: Long, frequencyHz: Long): Boolean { frequencies += frequencyHz; return true }
-    @Implementation fun nativeSetPtt(handle: Long, enabled: Boolean): Boolean { ptt += enabled; return true }
-    @Implementation fun nativeSetMode(handle: Long, mode: String, passband: Int): Boolean { modes += mode; return true }
+
+    @Implementation fun nativeSetFrequency(handle: Long, frequencyHz: Long): Boolean {
+        frequencies += frequencyHz
+        return true
+    }
+
+    @Implementation fun nativeSetPtt(handle: Long, enabled: Boolean): Boolean {
+        ptt += enabled
+        return true
+    }
+
+    @Implementation fun nativeSetMode(handle: Long, mode: String, passband: Int): Boolean {
+        modes += mode
+        return true
+    }
 }
 
 /**
@@ -154,21 +201,34 @@ class FakeDirectSerial {
         @Volatile private var listener: TruSdxDirectSerial.Listener? = null
         private val written = ByteArrayOutputStream()
         val opened = CopyOnWriteArrayList<Int>()
+
         @Volatile var isOpen = false
+
         /** Replies the radio gives as soon as the app writes the matching command (e.g. "ID;" to "ID020;"). */
         val autoReplies = java.util.concurrent.ConcurrentHashMap<String, String>()
 
-        fun reset() { listener = null; synchronized(written) { written.reset() }; opened.clear(); isOpen = false; autoReplies.clear() }
+        fun reset() {
+            listener = null
+            synchronized(written) { written.reset() }
+            opened.clear()
+            isOpen = false
+            autoReplies.clear()
+        }
 
         fun writtenText(): String = synchronized(written) { String(written.toByteArray(), Charsets.ISO_8859_1) }
 
         /** Bytes from the radio to the app. */
-        fun radioSends(bytes: ByteArray) { checkNotNull(listener) { "port not open" }.onData(bytes) }
+        fun radioSends(bytes: ByteArray) {
+            checkNotNull(listener) { "port not open" }.onData(bytes)
+        }
         fun radioSends(text: String) = radioSends(text.toByteArray(Charsets.ISO_8859_1))
     }
 
     @Implementation fun __constructor__(context: Context) = Unit
-    @Implementation fun setListener(l: TruSdxDirectSerial.Listener?) { listener = l }
+
+    @Implementation fun setListener(l: TruSdxDirectSerial.Listener?) {
+        listener = l
+    }
 
     @Implementation
     fun open(deviceId: Int, portIndex: Int, baudRate: Int, dataBits: Int, stopBits: Int, parity: Int): Boolean {
@@ -184,15 +244,24 @@ class FakeDirectSerial {
         val text = String(buffer, 0, length, Charsets.ISO_8859_1)
         synchronized(written) { written.write(buffer, 0, length) }
         autoReplies.forEach { (cmd, reply) ->
-            if (cmd in text) kotlin.concurrent.thread(isDaemon = true) { runCatching { listener?.onData(reply.toByteArray(Charsets.ISO_8859_1)) } }
+            if (cmd in
+                text
+            ) {
+                kotlin.concurrent.thread(isDaemon = true) { runCatching { listener?.onData(reply.toByteArray(Charsets.ISO_8859_1)) } }
+            }
         }
         return length
     }
 
     @Implementation fun setRts(enabled: Boolean): Boolean = true
+
     @Implementation fun setDtr(enabled: Boolean): Boolean = true
+
     @Implementation fun purge(): Boolean = true
-    @Implementation fun close() { isOpen = false }
+
+    @Implementation fun close() {
+        isOpen = false
+    }
 }
 
 /** The QMX's own CAT port: recorded like [FakeDirectSerial], with replies the radio gives to commands. */
@@ -201,27 +270,48 @@ class FakeQmxSerial {
     companion object {
         @Volatile private var listener: QmxDirectSerial.Listener? = null
         private val written = ByteArrayOutputStream()
+
         @Volatile var isOpen = false
         val autoReplies = java.util.concurrent.ConcurrentHashMap<String, String>()
 
-        fun reset() { listener = null; synchronized(written) { written.reset() }; isOpen = false; autoReplies.clear() }
+        fun reset() {
+            listener = null
+            synchronized(written) { written.reset() }
+            isOpen = false
+            autoReplies.clear()
+        }
         fun writtenText(): String = synchronized(written) { String(written.toByteArray(), Charsets.ISO_8859_1) }
-        fun radioSends(text: String) { checkNotNull(listener) { "port not open" }.onData(text.toByteArray(Charsets.ISO_8859_1)) }
+        fun radioSends(text: String) {
+            checkNotNull(listener) { "port not open" }.onData(text.toByteArray(Charsets.ISO_8859_1))
+        }
     }
 
     @Implementation fun __constructor__(context: Context) = Unit
-    @Implementation fun setListener(l: QmxDirectSerial.Listener?) { listener = l }
-    @Implementation fun open(deviceId: Int, portIndex: Int, baudRate: Int): Boolean { isOpen = true; return true }
+
+    @Implementation fun setListener(l: QmxDirectSerial.Listener?) {
+        listener = l
+    }
+
+    @Implementation fun open(deviceId: Int, portIndex: Int, baudRate: Int): Boolean {
+        isOpen = true
+        return true
+    }
 
     @Implementation
     fun write(data: ByteArray, timeoutMs: Int): Boolean {
         val text = String(data, Charsets.ISO_8859_1)
         synchronized(written) { written.write(data) }
         autoReplies.forEach { (cmd, reply) ->
-            if (cmd in text) kotlin.concurrent.thread(isDaemon = true) { runCatching { listener?.onData(reply.toByteArray(Charsets.ISO_8859_1)) } }
+            if (cmd in
+                text
+            ) {
+                kotlin.concurrent.thread(isDaemon = true) { runCatching { listener?.onData(reply.toByteArray(Charsets.ISO_8859_1)) } }
+            }
         }
         return true
     }
 
-    @Implementation fun close() { isOpen = false }
+    @Implementation fun close() {
+        isOpen = false
+    }
 }

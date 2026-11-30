@@ -13,7 +13,7 @@ enum class EngineState {
 /**
  * Monitoring status information.
  */
- data class MonitorStatus(
+data class MonitorStatus(
     val state: EngineState = EngineState.STOPPED,
     val snr: Int = 0,
     val powerDb: Float = 0f,
@@ -79,7 +79,7 @@ data class TransmitMessage(
      * Dial frequency this message belongs on (set while the Net Switcher is on): it waits in the
      * queue until the radio is back there, so it never goes out on another net. null = any.
      */
-    val dialHz: Long? = null,
+    val dialHz: Long? = null
 )
 
 /**

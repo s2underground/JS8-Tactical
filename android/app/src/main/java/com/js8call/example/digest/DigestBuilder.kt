@@ -20,7 +20,6 @@ object DigestBuilder {
     /** Replies that close an exchange: answers to GRID?, SNR?, INFO?, STATUS?, HEARING?, and ACK/73. Questions don't match. */
     private val answerOnly = Regex("""^(?:HEARTBEAT\s+SNR|SNR|GRID|HEARING|INFO|STATUS|ACK|NACK|RR|QSL|73|SK|FB)\b(?!\?)""")
 
-
     data class Msg(
         val id: Long,
         val sender: String?,
@@ -29,7 +28,7 @@ object DigestBuilder {
         val timeMs: Long,
         val complete: Boolean,
         val missingFrames: Int,
-        val snr: Int?,
+        val snr: Int?
     )
 
     data class Sent(val to: String?, val text: String, val timeMs: Long)
@@ -57,17 +56,23 @@ object DigestBuilder {
         /** When the app started collecting, if later than [sinceMs]. */
         val dataStartMs: Long?,
         val activity: List<Activity> = emptyList(),
-        val heardMe: List<HeardMe> = emptyList(),
+        val heardMe: List<HeardMe> = emptyList()
     )
 
     enum class Tone { RED, AMBER, GREEN, NEUTRAL }
 
-    /** One line of the digest. [call] makes it tappable (opens that station's traffic). */
-    /** [full]: the whole message, for bulletins (the AI one-line summary is keyed on it). */
-    /** [msgId]: the message the line is about, so tapping it can open Traffic right at that message. */
+    /**
+     * One line of the digest. [call] makes it tappable (opens that station's traffic); [full] is the
+     * whole message, for bulletins (the AI one-line summary is keyed on it); [msgId] is the message
+     * the line is about, so tapping it can open Traffic right at that message.
+     */
     data class Line(
-        val text: String, val detail: String = "", val tone: Tone = Tone.NEUTRAL, val call: String? = null,
-        val full: String? = null, val msgId: Long? = null,
+        val text: String,
+        val detail: String = "",
+        val tone: Tone = Tone.NEUTRAL,
+        val call: String? = null,
+        val full: String? = null,
+        val msgId: Long? = null
     )
 
     data class Section(val title: String, val lines: List<Line>, val tone: Tone = Tone.NEUTRAL, val empty: String = "Nothing")
@@ -133,14 +138,27 @@ object DigestBuilder {
             val status = sr.report.values["S"].orEmpty()
             val what = listOfNotNull(sr.report.values["R"], sr.report.values["N"]).joinToString("; ").ifEmpty { "no details" }
             val where = sr.report.type.locationField?.let { sr.report.values[it.key] }
-            Line("${sr.msg.sender} $status: $what", listOfNotNull(where, ago(sr.msg.timeMs, input.nowMs)).joinToString(" · "), sr.level, sr.msg.sender, msgId = sr.msg.id)
+            Line(
+                "${sr.msg.sender} $status: $what",
+                listOfNotNull(where, ago(sr.msg.timeMs, input.nowMs)).joinToString(" · "),
+                sr.level,
+                sr.msg.sender,
+                msgId = sr.msg.id
+            )
         }.toMutableList()
         // Free-text distress words from stations without an open status report.
         inWindow.filter { m ->
             Reports.parse(m.body) == null && distressWords(m) && m.sender !in latestBySender.keys
         }.groupBy { it.sender }.forEach { (sender, msgs) ->
             val m = msgs.maxByOrNull { it.timeMs }!!
-            alertLines += Line("${sender ?: "Unknown"}: ${m.body.trim().take(80)}", "keyword · ${ago(m.timeMs, input.nowMs)}", Tone.AMBER, sender, msgId = m.id)
+            alertLines +=
+                Line(
+                    "${sender ?: "Unknown"}: ${m.body.trim().take(80)}",
+                    "keyword · ${ago(m.timeMs, input.nowMs)}",
+                    Tone.AMBER,
+                    sender,
+                    msgId = m.id
+                )
         }
         if (resolved.isNotEmpty()) alertLines += Line("Now reporting OK: ${resolved.sorted().joinToString(", ")}", tone = Tone.GREEN)
 
@@ -150,17 +168,30 @@ object DigestBuilder {
                 // Answers to our own queries (GRID EN90, SNR -12, ACK…) need no reply.
                 !answerOnly.containsMatchIn(it.body.trim().uppercase())
         }
-        val unanswered = toMe.filter { m -> input.sent.none { s -> s.timeMs > m.timeMs && s.to?.uppercase() in setOf(m.sender!!.uppercase(), m.recipient?.uppercase()) } }
+        val unanswered = toMe.filter { m ->
+            input.sent.none { s ->
+                s.timeMs > m.timeMs &&
+                    s.to?.uppercase() in setOf(m.sender!!.uppercase(), m.recipient?.uppercase())
+            }
+        }
         val forYou = unanswered.sortedByDescending { it.timeMs }.take(8).map { m ->
             val partial = if (!m.complete) " [incomplete]" else ""
-            Line("${m.sender} → ${m.recipient}: ${m.body.trim().take(70)}$partial", "unanswered · ${ago(m.timeMs, input.nowMs)}",
-                if (m.recipient?.uppercase() == me) Tone.AMBER else Tone.NEUTRAL, m.sender, msgId = m.id)
+            Line(
+                "${m.sender} → ${m.recipient}: ${m.body.trim().take(70)}$partial",
+                "unanswered · ${ago(m.timeMs, input.nowMs)}",
+                if (m.recipient?.uppercase() == me) Tone.AMBER else Tone.NEUTRAL,
+                m.sender,
+                msgId = m.id
+            )
         }.toMutableList()
         val incompleteToMe = toMe.count { !it.complete }
-        if (incompleteToMe > 0) forYou += Line(
-            "$incompleteToMe message${s(incompleteToMe)} to you arrived with gaps",
-            "ask the sender for a repeat (AGN?)", Tone.AMBER,
-        )
+        if (incompleteToMe > 0) {
+            forYou += Line(
+                "$incompleteToMe message${s(incompleteToMe)} to you arrived with gaps",
+                "ask the sender for a repeat (AGN?)",
+                Tone.AMBER
+            )
+        }
 
         // ---- Reports.
         val reports = inWindow.mapNotNull { m -> Reports.parse(m.body)?.let { m to it } }
@@ -172,8 +203,13 @@ object DigestBuilder {
         reports.filter { it.second.type == Reports.SPOT || it.second.type == Reports.SALUTE }
             .sortedByDescending { it.first.timeMs }.take(5).forEach { (m, r) ->
                 val loc = r.type.locationField?.let { r.values[it.key] }
-                Line("${r.type.tag} from ${m.sender ?: "unknown"}: ${r.summary.take(70)}",
-                    listOfNotNull(loc, ago(m.timeMs, input.nowMs)).joinToString(" · "), Tone.NEUTRAL, m.sender, msgId = m.id).let(reportLines::add)
+                Line(
+                    "${r.type.tag} from ${m.sender ?: "unknown"}: ${r.summary.take(70)}",
+                    listOfNotNull(loc, ago(m.timeMs, input.nowMs)).joinToString(" · "),
+                    Tone.NEUTRAL,
+                    m.sender,
+                    msgId = m.id
+                ).let(reportLines::add)
             }
 
         // ---- Stations.
@@ -187,12 +223,22 @@ object DigestBuilder {
             heardInWindow.sortedWith(compareByDescending<Station> { byCount[it.call] ?: 0 }.thenByDescending { it.lastHeardMs })
                 .take(5).forEach { st ->
                     val n = byCount[st.call] ?: 0
-                    val dist = if (myPos != null && st.grid != null) Geo.maidenheadToLatLon(st.grid)?.let { " · ${Geo.distanceKm(myPos, it).toInt()} km" }.orEmpty() else ""
-                    stationLines += Line(st.call, "$n msg${s(n)} · ${st.snr} dB$dist · last ${ago(st.lastHeardMs, input.nowMs)}", call = st.call)
+                    val dist = if (myPos != null &&
+                        st.grid != null
+                    ) {
+                        Geo.maidenheadToLatLon(st.grid)?.let { " · ${Geo.distanceKm(myPos, it).toInt()} km" }.orEmpty()
+                    } else {
+                        ""
+                    }
+                    stationLines +=
+                        Line(st.call, "$n msg${s(n)} · ${st.snr} dB$dist · last ${ago(st.lastHeardMs, input.nowMs)}", call = st.call)
                 }
             if (myPos != null) {
                 heardInWindow.mapNotNull { st -> st.grid?.let { Geo.maidenheadToLatLon(it) }?.let { st to Geo.distanceKm(myPos, it) } }
-                    .maxByOrNull { it.second }?.let { (st, km) -> stationLines += Line("Farthest: ${st.call}", "${km.toInt()} km, grid ${st.grid}", call = st.call) }
+                    .maxByOrNull { it.second }?.let { (st, km) ->
+                        stationLines +=
+                            Line("Farthest: ${st.call}", "${km.toInt()} km, grid ${st.grid}", call = st.call)
+                    }
             }
         }
 
@@ -201,35 +247,51 @@ object DigestBuilder {
             .filter { isBulletin(it) }
             .sortedByDescending { it.timeMs }.take(5).map { m ->
                 val body = m.body.trim().replace(Regex("\\s+"), " ")
-                Line("${m.sender}${m.recipient?.let { " → $it" }.orEmpty()}: ${body.take(140)}${if (body.length > 140) "…" else ""}",
+                Line(
+                    "${m.sender}${m.recipient?.let { " → $it" }.orEmpty()}: ${body.take(140)}${if (body.length > 140) "…" else ""}",
                     listOfNotNull("${body.length} chars", incompleteText(m), ago(m.timeMs, input.nowMs)).joinToString(" · "),
-                    if (m.complete) Tone.NEUTRAL else Tone.AMBER, m.sender, full = body, msgId = m.id)
+                    if (m.complete) Tone.NEUTRAL else Tone.AMBER,
+                    m.sender,
+                    full = body,
+                    msgId = m.id
+                )
             }
 
         // ---- Nets and groups: who sent to each group (check-ins included), and how much.
-        val netLines = inWindow.filter { it.sender != null && it.recipient?.startsWith("@") == true && it.recipient.uppercase() !in quietGroups }
+        val netLines = inWindow.filter {
+            it.sender != null && it.recipient?.startsWith("@") == true &&
+                it.recipient.uppercase() !in quietGroups
+        }
             .groupBy { it.recipient!!.uppercase() }
             .map { (group, msgs) -> Triple(group, msgs, msgs.mapNotNull { it.sender?.uppercase() }.distinct()) }
             .sortedByDescending { it.third.size }
             .take(6)
             .map { (group, msgs, senders) ->
                 val checkins = msgs.count { Reports.parse(it.body)?.type == Reports.CHECKIN }
-                Line("$group: ${senders.size} station${s(senders.size)}, ${msgs.size} message${s(msgs.size)}" +
-                    if (checkins > 0) ", $checkins check-in${s(checkins)}" else "",
+                Line(
+                    "$group: ${senders.size} station${s(senders.size)}, ${msgs.size} message${s(msgs.size)}" +
+                        if (checkins > 0) ", $checkins check-in${s(checkins)}" else "",
                     senders.take(12).joinToString(", ") + if (senders.size > 12) " +${senders.size - 12}" else "",
-                    if (group in mine) Tone.AMBER else Tone.NEUTRAL)
+                    if (group in mine) Tone.AMBER else Tone.NEUTRAL
+                )
             }
 
         // ---- Who's working whom: directed exchanges between other stations.
         val pairLines = inWindow.filter { m ->
-            val a = m.sender?.uppercase(); val b = m.recipient?.uppercase()
+            val a = m.sender?.uppercase()
+            val b = m.recipient?.uppercase()
             a != null && b != null && !b.startsWith("@") && a != me && b != me
         }.groupBy { m -> listOf(m.sender!!.uppercase(), m.recipient!!.uppercase()).sorted().let { it[0] to it[1] } }
             .filter { it.value.size >= 2 }
             .entries.sortedByDescending { it.value.size }.take(5)
             .map { (pair, msgs) ->
                 val last = msgs.maxByOrNull { it.timeMs }!!
-                Line("${pair.first} ↔ ${pair.second}", "${msgs.size} messages · last ${ago(last.timeMs, input.nowMs)}", call = last.sender, msgId = last.id)
+                Line(
+                    "${pair.first} ↔ ${pair.second}",
+                    "${msgs.size} messages · last ${ago(last.timeMs, input.nowMs)}",
+                    call = last.sender,
+                    msgId = last.id
+                )
             }
 
         // ---- Gone quiet: regulars in this window not heard for a while (3x their usual gap, at least an hour).
@@ -245,7 +307,9 @@ object DigestBuilder {
                 Triple(call, silent, acts.size)
             }
             .sortedBy { it.second }.take(6)
-            .map { (call, silent, n) -> Line(call, "silent ${ago(input.nowMs - silent, input.nowMs).removeSuffix(" ago")} · was heard $n times", Tone.NEUTRAL, call) }
+            .map { (call, silent, n) ->
+                Line(call, "silent ${ago(input.nowMs - silent, input.nowMs).removeSuffix(" ago")} · was heard $n times", Tone.NEUTRAL, call)
+            }
 
         // ---- Who heard you: your signal, from their reports.
         val heardMeInWindow = input.heardMe.filter { it.timeMs >= input.sinceMs }
@@ -253,11 +317,21 @@ object DigestBuilder {
         val heardMeLines = mutableListOf<Line>()
         if (heardMeInWindow.isNotEmpty()) {
             heardMeLines += Line("${heardMeInWindow.size} station${s(heardMeInWindow.size)} reported hearing you")
-            heardMeInWindow.maxByOrNull { it.snr }?.let { heardMeLines += Line("Strongest: ${it.call}", "${it.snr} dB · ${ago(it.timeMs, input.nowMs)}", call = it.call) }
-            if (myPos != null) heardMeInWindow.mapNotNull { hm -> hm.grid?.let { Geo.maidenheadToLatLon(it) }?.let { hm to Geo.distanceKm(myPos, it) } }
-                .maxByOrNull { it.second }?.let { (hm, km) ->
-                    heardMeLines += Line("Farthest: ${hm.call}", "${km.toInt()} km · ${hm.snr} dB · ${ago(hm.timeMs, input.nowMs)}", call = hm.call)
+            heardMeInWindow.maxByOrNull { it.snr }?.let {
+                heardMeLines +=
+                    Line("Strongest: ${it.call}", "${it.snr} dB · ${ago(it.timeMs, input.nowMs)}", call = it.call)
+            }
+            if (myPos !=
+                null
+            ) {
+                heardMeInWindow.mapNotNull { hm ->
+                    hm.grid?.let { Geo.maidenheadToLatLon(it) }?.let { hm to Geo.distanceKm(myPos, it) }
                 }
+                    .maxByOrNull { it.second }?.let { (hm, km) ->
+                        heardMeLines +=
+                            Line("Farthest: ${hm.call}", "${km.toInt()} km · ${hm.snr} dB · ${ago(hm.timeMs, input.nowMs)}", call = hm.call)
+                    }
+            }
         }
 
         // ---- Your station.
@@ -265,7 +339,8 @@ object DigestBuilder {
         val stationStatus = mutableListOf<Line>()
         stationStatus += Line("${inWindow.size} message${s(inWindow.size)} heard, ${sentInWindow.size} sent")
         inWindow.groupBy { it.timeMs / 3_600_000L }.maxByOrNull { it.value.size }?.takeIf { it.value.size >= 5 }?.let { (hour, msgs) ->
-            stationStatus += Line("Busiest hour ${hhmmOnly(hour * 3_600_000L)}–${hhmmOnly((hour + 1) * 3_600_000L)} UTC: ${msgs.size} messages")
+            stationStatus +=
+                Line("Busiest hour ${hhmmOnly(hour * 3_600_000L)}–${hhmmOnly((hour + 1) * 3_600_000L)} UTC: ${msgs.size} messages")
         }
         input.listeningHours?.let { stationStatus += Line("Listened about ${"%.1f".format(Locale.US, it)} h") }
         input.solar?.let { stationStatus += Line("Solar: $it") }
@@ -278,9 +353,13 @@ object DigestBuilder {
         val headline = when {
             open.isNotEmpty() -> "${open.size} open need${s(open.size)} or emergenc${if (open.size == 1) "y" else "ies"}" +
                 if (unanswered.isNotEmpty()) "; ${unanswered.size} unanswered for you" else ""
+
             alertLines.any { it.tone == Tone.AMBER } -> "Possible distress traffic heard; check below"
+
             unanswered.isNotEmpty() -> "No open needs; ${unanswered.size} unanswered for you"
+
             inWindow.isEmpty() -> "Nothing heard in this window"
+
             else -> "No open needs or emergencies"
         }
         val window = buildString {
@@ -292,7 +371,22 @@ object DigestBuilder {
             tone = tone,
             windowText = window,
             sections = listOf(
-                Section("Needs and emergencies", alertLines, if (open.any { it.level == Tone.RED }) Tone.RED else if (alertLines.any { it.tone == Tone.AMBER }) Tone.AMBER else Tone.NEUTRAL, "None reported"),
+                Section(
+                    "Needs and emergencies",
+                    alertLines,
+                    if (open.any { it.level == Tone.RED }) {
+                        Tone.RED
+                    } else if (alertLines.any {
+                            it.tone ==
+                                Tone.AMBER
+                        }
+                    ) {
+                        Tone.AMBER
+                    } else {
+                        Tone.NEUTRAL
+                    },
+                    "None reported"
+                ),
                 Section("For you", forYou, if (forYou.isNotEmpty()) Tone.AMBER else Tone.NEUTRAL, "Nothing waiting for a reply"),
                 Section("Bulletins and long messages", bulletinLines, empty = "None"),
                 Section("Nets and groups", netLines, empty = "No group traffic"),
@@ -301,8 +395,8 @@ object DigestBuilder {
                 Section("Stations", stationLines, empty = "No stations heard"),
                 Section("Gone quiet", quietLines, empty = "Nobody regular has gone silent"),
                 Section("Who heard you", heardMeLines, empty = "No reports of hearing you"),
-                Section("Your station", stationStatus),
-            ),
+                Section("Your station", stationStatus)
+            )
         )
     }
 
@@ -314,15 +408,15 @@ object DigestBuilder {
      * (marked incomplete, gaps shown as […]): 26 of 27 frames of a report is worth having, and
      * the gap can be filled with a resend request.
      */
-    fun isBulletin(m: Msg): Boolean =
-        m.sender != null && Reports.parse(m.body) == null &&
-            readable(m.body).length >= BULLETIN_CHARS && (m.complete || m.missingFrames <= MAX_MISSING_FOR_BULLETIN)
+    fun isBulletin(m: Msg): Boolean = m.sender != null && Reports.parse(m.body) == null &&
+        readable(m.body).length >= BULLETIN_CHARS && (m.complete || m.missingFrames <= MAX_MISSING_FOR_BULLETIN)
 
     /** Body without the gap markers, for length checks. */
     fun readable(body: String): String = body.replace("[…]", " ").replace(Regex("\\s+"), " ").trim()
 
     /** A long message held back because more than this many frames are missing. */
     const val MAX_MISSING_FOR_BULLETIN = 2
+
     /** "incomplete: 1 frame missing" for a partial copy, null for a complete one. */
     fun incompleteText(m: Msg): String? = when {
         m.complete -> null
@@ -330,6 +424,7 @@ object DigestBuilder {
         else -> "incomplete: end not heard"
     }
     private const val QUIET_MIN_MS = 60 * 60_000L
+
     /** Groups that are just beacons or calls to everyone, not nets. */
     private val quietGroups = setOf("@HB", "@ALLCALL", "@CQ")
 
@@ -342,7 +437,7 @@ object DigestBuilder {
         val min = ((now - t) / 60_000L).coerceAtLeast(0)
         return when {
             min < 1 -> "just now"
-            min < 60 -> "${min} min ago"
+            min < 60 -> "$min min ago"
             min < 48 * 60 -> "${min / 60} h ago"
             else -> "${min / (24 * 60)} d ago"
         }

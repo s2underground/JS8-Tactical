@@ -13,7 +13,7 @@ class GroupListTest {
     @Test fun onAddsHeardGroupsButNeverHb() {
         assertEquals(
             listOf("@GHOSTNET", "@NCNET", "@TEXAS"),
-            GroupList.visible(listOf("@GHOSTNET"), heard, emptySet(), autoShow = true, selected = null),
+            GroupList.visible(listOf("@GHOSTNET"), heard, emptySet(), autoShow = true, selected = null)
         )
     }
 
@@ -21,7 +21,7 @@ class GroupListTest {
         // Build 344: "Stop watching" @NCNET did nothing; the next message to it brought it back.
         assertEquals(
             listOf("@GHOSTNET", "@TEXAS"),
-            GroupList.visible(listOf("@GHOSTNET"), heard, setOf("@NCNET"), autoShow = true, selected = null),
+            GroupList.visible(listOf("@GHOSTNET"), heard, setOf("@NCNET"), autoShow = true, selected = null)
         )
     }
 

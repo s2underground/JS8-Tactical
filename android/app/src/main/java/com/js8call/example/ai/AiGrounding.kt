@@ -23,8 +23,10 @@ object AiGrounding {
     private val GENERIC = setOf("I", "JS8", "JS8CALL", "HF", "VHF", "UHF", "UTC", "AM", "PM", "AI", "OK")
 
     /** Units a figure may carry when the model writes "11km" or "11 km" for "11KM". */
-    private val UNITS = setOf("KM", "M", "MI", "MILE", "MILES", "MPH", "KPH", "KMH", "KT", "KTS", "FT", "HZ", "KHZ", "MHZ",
-        "W", "KW", "DB", "C", "F", "H", "HR", "HRS", "MIN", "MINS", "Z", "ST", "ND", "RD", "TH", "S", "MS", "PCT", "K")
+    private val UNITS = setOf(
+        "KM", "M", "MI", "MILE", "MILES", "MPH", "KPH", "KMH", "KT", "KTS", "FT", "HZ", "KHZ", "MHZ",
+        "W", "KW", "DB", "C", "F", "H", "HR", "HRS", "MIN", "MINS", "Z", "ST", "ND", "RD", "TH", "S", "MS", "PCT", "K"
+    )
 
     fun sentences(text: String): List<Sentence> {
         val out = ArrayList<Sentence>()
@@ -92,21 +94,21 @@ object AiGrounding {
         return listOf(up.removeSuffix("S"), up.removeSuffix("ES"), up + "S", up + "ES").any { it.length >= 2 && it in words }
     }
 
-    private fun canonical(n: String): String =
-        n.toBigDecimalOrNull()?.stripTrailingZeros()?.toPlainString() ?: n
+    private fun canonical(n: String): String = n.toBigDecimalOrNull()?.stripTrailingZeros()?.toPlainString() ?: n
 
     // ------------------------------------------------------------------ citations
 
-    private val STOP = setOf("THAT", "WITH", "FROM", "THIS", "HAVE", "BEEN", "WERE", "THEY", "THEIR", "THERE", "WHICH", "WILL",
+    private val STOP = setOf(
+        "THAT", "WITH", "FROM", "THIS", "HAVE", "BEEN", "WERE", "THEY", "THEIR", "THERE", "WHICH", "WILL",
         "ABOUT", "AFTER", "INTO", "ALSO", "MORE", "SOME", "THAN", "THEN", "OVER", "WHEN", "WHAT", "SAID", "SAYS", "REPORT",
-        "REPORTS", "REPORTED", "STATION", "STATIONS", "SINGLE", "INDEPENDENT", "SOURCE", "SOURCES", "NEWS", "STORY")
+        "REPORTS", "REPORTED", "STATION", "STATIONS", "SINGLE", "INDEPENDENT", "SOURCE", "SOURCES", "NEWS", "STORY"
+    )
 
     /** Content words of [text] (four letters or more, plural folded), plus names and figures. */
-    fun contentWords(text: String): Set<String> =
-        Regex("[\\p{L}\\p{N}]+").findAll(text.uppercase()).map { it.value }
-            .filter { (it.length >= 4 && it !in STOP) || it.any(Char::isDigit) }
-            .map { if (it.length > 4 && it.endsWith("S") && !it.endsWith("SS")) it.dropLast(1) else it }
-            .toSet()
+    fun contentWords(text: String): Set<String> = Regex("[\\p{L}\\p{N}]+").findAll(text.uppercase()).map { it.value }
+        .filter { (it.length >= 4 && it !in STOP) || it.any(Char::isDigit) }
+        .map { if (it.length > 4 && it.endsWith("S") && !it.endsWith("SS")) it.dropLast(1) else it }
+        .toSet()
 
     /** A citation the app changed: in sentence [sentence] (0-based), [from] became [to]. */
     data class Fix(val sentence: Int, val from: List<Int>, val to: Int)
@@ -132,7 +134,13 @@ object AiGrounding {
             if (best + 1 in sen.cites || score[best] < 3 || score[best] < 2 * cited) return@forEach
             // Replace the sentence's citation marks with the right one.
             val fixed = CITE.replace(sen.text, "").replace(Regex("\\s+([.!?])"), "$1").trimEnd()
-            val withCite = if (fixed.isNotEmpty() && fixed.last() in ".!?") fixed.dropLast(1) + " [${best + 1}]" + fixed.last() else "$fixed [${best + 1}]"
+            val withCite = if (fixed.isNotEmpty() &&
+                fixed.last() in ".!?"
+            ) {
+                fixed.dropLast(1) + " [${best + 1}]" + fixed.last()
+            } else {
+                "$fixed [${best + 1}]"
+            }
             out.replace(sen.range.first, sen.range.last + 1, withCite)
             fixes += Fix(i, sen.cites, best + 1)
         }

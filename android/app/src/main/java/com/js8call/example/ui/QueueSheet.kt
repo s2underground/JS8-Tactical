@@ -21,13 +21,8 @@ import com.js8call.example.ui.TransmitViewModel.QueueItem
  */
 class QueueSheet : BottomSheetDialogFragment() {
 
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return inflater.inflate(R.layout.sheet_queue, container, false)
-    }
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? =
+        inflater.inflate(R.layout.sheet_queue, container, false)
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -60,9 +55,7 @@ class QueueSheet : BottomSheetDialogFragment() {
         }
     }
 
-    private class QueueAdapter(
-        private val onCancel: (QueueItem) -> Unit
-    ) : ListAdapter<QueueItem, QueueAdapter.Holder>(Diff()) {
+    private class QueueAdapter(private val onCancel: (QueueItem) -> Unit) : ListAdapter<QueueItem, QueueAdapter.Holder>(Diff()) {
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
             val view = LayoutInflater.from(parent.context).inflate(R.layout.item_queue, parent, false)
@@ -84,11 +77,19 @@ class QueueSheet : BottomSheetDialogFragment() {
                 text.text = message.text
                 detail.text = when {
                     item.sending -> context.getString(R.string.queue_sending)
-                    message.dialHz != null && !com.js8call.example.nets.NetSwitcher.sameDial(message.dialHz,
-                        androidx.preference.PreferenceManager.getDefaultSharedPreferences(context).getString("last_frequency", "")?.toLongOrNull()) ->
+
+                    message.dialHz != null && !com.js8call.example.nets.NetSwitcher.sameDial(
+                        message.dialHz,
+                        androidx.preference.PreferenceManager.getDefaultSharedPreferences(
+                            context
+                        ).getString("last_frequency", "")?.toLongOrNull()
+                    ) ->
                         context.getString(R.string.queue_waits_for_dial, com.js8call.example.nets.NetSchedule.mhz(message.dialHz))
+
                     message.priority > 0 -> context.getString(R.string.queue_auto_reply)
+
                     message.directed != null -> context.getString(R.string.queue_to, message.directed)
+
                     else -> context.getString(R.string.queue_broadcast)
                 }
                 cancel.isVisible = !item.sending
@@ -97,11 +98,9 @@ class QueueSheet : BottomSheetDialogFragment() {
         }
 
         private class Diff : DiffUtil.ItemCallback<QueueItem>() {
-            override fun areItemsTheSame(oldItem: QueueItem, newItem: QueueItem) =
-                oldItem.message === newItem.message
+            override fun areItemsTheSame(oldItem: QueueItem, newItem: QueueItem) = oldItem.message === newItem.message
 
-            override fun areContentsTheSame(oldItem: QueueItem, newItem: QueueItem) =
-                oldItem == newItem
+            override fun areContentsTheSame(oldItem: QueueItem, newItem: QueueItem) = oldItem == newItem
         }
     }
 

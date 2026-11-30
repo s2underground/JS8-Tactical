@@ -28,7 +28,7 @@ object AppBroadcasts {
             val type = appContext?.let { intent.resolveTypeIfNeeded(it.contentResolver) }
             filter.match(intent.action, type, intent.scheme, intent.data, intent.categories, LOG_TAG) >= 0
         },
-        deliver = { receiver, intent -> appContext?.let { receiver.onReceive(it, intent) } },
+        deliver = { receiver, intent -> appContext?.let { receiver.onReceive(it, intent) } }
     )
 
     fun register(context: Context, receiver: BroadcastReceiver, filter: IntentFilter) {
@@ -53,7 +53,7 @@ object AppBroadcasts {
 internal class BroadcastDispatcher<R : Any, F : Any, M : Any>(
     private val post: (Runnable) -> Unit,
     private val matches: (F, M) -> Boolean,
-    private val deliver: (R, M) -> Unit,
+    private val deliver: (R, M) -> Unit
 ) {
     private class Registration<R, F>(val receiver: R, val filter: F) {
         @Volatile var active = true

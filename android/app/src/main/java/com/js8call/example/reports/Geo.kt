@@ -27,16 +27,22 @@ object Geo {
         var lonSize = 20.0
         var latSize = 10.0
         if (g.length >= 4) {
-            lon += (g[2] - '0') * 2.0; lat += (g[3] - '0') * 1.0
-            lonSize = 2.0; latSize = 1.0
+            lon += (g[2] - '0') * 2.0
+            lat += (g[3] - '0') * 1.0
+            lonSize = 2.0
+            latSize = 1.0
         }
         if (g.length >= 6) {
-            lon += (g[4] - 'A') * (5.0 / 60.0); lat += (g[5] - 'A') * (2.5 / 60.0)
-            lonSize = 5.0 / 60.0; latSize = 2.5 / 60.0
+            lon += (g[4] - 'A') * (5.0 / 60.0)
+            lat += (g[5] - 'A') * (2.5 / 60.0)
+            lonSize = 5.0 / 60.0
+            latSize = 2.5 / 60.0
         }
         if (g.length >= 8) {
-            lon += (g[6] - '0') * (0.5 / 60.0); lat += (g[7] - '0') * (0.25 / 60.0)
-            lonSize = 0.5 / 60.0; latSize = 0.25 / 60.0
+            lon += (g[6] - '0') * (0.5 / 60.0)
+            lat += (g[7] - '0') * (0.25 / 60.0)
+            lonSize = 0.5 / 60.0
+            latSize = 0.25 / 60.0
         }
         return LatLon(lat + latSize / 2, lon + lonSize / 2)
     }
@@ -46,18 +52,25 @@ object Geo {
         var lon = p.lon + 180.0
         var lat = p.lat + 90.0
         val sb = StringBuilder()
-        sb.append('A' + (lon / 20).toInt().coerceIn(0, 17)); sb.append('A' + (lat / 10).toInt().coerceIn(0, 17))
-        lon %= 20.0; lat %= 10.0
+        sb.append('A' + (lon / 20).toInt().coerceIn(0, 17))
+        sb.append('A' + (lat / 10).toInt().coerceIn(0, 17))
+        lon %= 20.0
+        lat %= 10.0
         if (chars >= 4) {
-            sb.append('0' + (lon / 2).toInt()); sb.append('0' + lat.toInt())
-            lon %= 2.0; lat %= 1.0
+            sb.append('0' + (lon / 2).toInt())
+            sb.append('0' + lat.toInt())
+            lon %= 2.0
+            lat %= 1.0
         }
         if (chars >= 6) {
-            sb.append('A' + (lon / (5.0 / 60)).toInt()); sb.append('A' + (lat / (2.5 / 60)).toInt())
-            lon %= 5.0 / 60; lat %= 2.5 / 60
+            sb.append('A' + (lon / (5.0 / 60)).toInt())
+            sb.append('A' + (lat / (2.5 / 60)).toInt())
+            lon %= 5.0 / 60
+            lat %= 2.5 / 60
         }
         if (chars >= 8) {
-            sb.append('0' + (lon / (0.5 / 60)).toInt()); sb.append('0' + (lat / (0.25 / 60)).toInt())
+            sb.append('0' + (lon / (0.5 / 60)).toInt())
+            sb.append('0' + (lat / (0.25 / 60)).toInt())
         }
         return sb.toString()
     }
@@ -99,14 +112,22 @@ object Geo {
         val a = cos(phi) * (Math.toRadians(p.lon) - lon0)
         val e4 = E2 * E2
         val e6 = e4 * E2
-        val m = A * ((1 - E2 / 4 - 3 * e4 / 64 - 5 * e6 / 256) * phi -
-            (3 * E2 / 8 + 3 * e4 / 32 + 45 * e6 / 1024) * sin(2 * phi) +
-            (15 * e4 / 256 + 45 * e6 / 1024) * sin(4 * phi) -
-            (35 * e6 / 3072) * sin(6 * phi))
-        val easting = K0 * n * (a + (1 - t + c) * a.pow(3) / 6 +
-            (5 - 18 * t + t * t + 72 * c - 58 * EP2) * a.pow(5) / 120) + 500000.0
-        var northing = K0 * (m + n * tan(phi) * (a * a / 2 + (5 - t + 9 * c + 4 * c * c) * a.pow(4) / 24 +
-            (61 - 58 * t + t * t + 600 * c - 330 * EP2) * a.pow(6) / 720))
+        val m = A * (
+            (1 - E2 / 4 - 3 * e4 / 64 - 5 * e6 / 256) * phi -
+                (3 * E2 / 8 + 3 * e4 / 32 + 45 * e6 / 1024) * sin(2 * phi) +
+                (15 * e4 / 256 + 45 * e6 / 1024) * sin(4 * phi) -
+                (35 * e6 / 3072) * sin(6 * phi)
+            )
+        val easting = K0 * n * (
+            a + (1 - t + c) * a.pow(3) / 6 +
+                (5 - 18 * t + t * t + 72 * c - 58 * EP2) * a.pow(5) / 120
+            ) + 500000.0
+        var northing = K0 * (
+            m + n * tan(phi) * (
+                a * a / 2 + (5 - t + 9 * c + 4 * c * c) * a.pow(4) / 24 +
+                    (61 - 58 * t + t * t + 600 * c - 330 * EP2) * a.pow(6) / 720
+                )
+            )
         if (p.lat < 0) northing += 10_000_000.0
         return Utm(zone, p.lat >= 0, easting, northing)
     }
@@ -128,11 +149,15 @@ object Geo {
         val c1 = EP2 * cos(phi1).pow(2)
         val r1 = A * (1 - E2) / (1 - E2 * sin(phi1).pow(2)).pow(1.5)
         val d = x / (n1 * K0)
-        val lat = phi1 - (n1 * tan(phi1) / r1) * (d * d / 2 -
-            (5 + 3 * t1 + 10 * c1 - 4 * c1 * c1 - 9 * EP2) * d.pow(4) / 24 +
-            (61 + 90 * t1 + 298 * c1 + 45 * t1 * t1 - 252 * EP2 - 3 * c1 * c1) * d.pow(6) / 720)
-        val lon = (d - (1 + 2 * t1 + c1) * d.pow(3) / 6 +
-            (5 - 2 * c1 + 28 * t1 - 3 * c1 * c1 + 8 * EP2 + 24 * t1 * t1) * d.pow(5) / 120) / cos(phi1)
+        val lat = phi1 - (n1 * tan(phi1) / r1) * (
+            d * d / 2 -
+                (5 + 3 * t1 + 10 * c1 - 4 * c1 * c1 - 9 * EP2) * d.pow(4) / 24 +
+                (61 + 90 * t1 + 298 * c1 + 45 * t1 * t1 - 252 * EP2 - 3 * c1 * c1) * d.pow(6) / 720
+            )
+        val lon = (
+            d - (1 + 2 * t1 + c1) * d.pow(3) / 6 +
+                (5 - 2 * c1 + 28 * t1 - 3 * c1 * c1 + 8 * EP2 + 24 * t1 * t1) * d.pow(5) / 120
+            ) / cos(phi1)
         // A square at the edge of zone 1 or 60 can reach past the antimeridian: wrap into -180..180.
         val lonDeg = lon0 + Math.toDegrees(lon)
         return LatLon(Math.toDegrees(lat), ((lonDeg + 540.0) % 360.0) - 180.0)
@@ -159,9 +184,12 @@ object Geo {
         val e = (floor((u.easting % 100000) / scale)).toInt()
         val n = (floor((u.northing % 100000) / scale)).toInt()
         val fmt = "%0${digits}d"
-        return if (digits == 0) "${u.zone}${bandFor(p.lat)} $col$row"
-        // Locale.ROOT: sent on the air; some locales would write the digits in another script.
-        else "${u.zone}${bandFor(p.lat)} $col$row ${fmt.format(java.util.Locale.ROOT, e)} ${fmt.format(java.util.Locale.ROOT, n)}"
+        return if (digits == 0) {
+            "${u.zone}${bandFor(p.lat)} $col$row"
+        } // Locale.ROOT: sent on the air; some locales would write the digits in another script.
+        else {
+            "${u.zone}${bandFor(p.lat)} $col$row ${fmt.format(java.util.Locale.ROOT, e)} ${fmt.format(java.util.Locale.ROOT, n)}"
+        }
     }
 
     private val mgrsRegex = Regex("""^(\d{1,2})\s*([C-HJ-NP-X])\s*([A-HJ-NP-Z])([A-HJ-NP-V])\s*(\d*)\s*(\d*)$""")
@@ -224,7 +252,8 @@ object Geo {
 
     /** Initial bearing from [a] to [b] in degrees (0 = north). */
     fun bearingDeg(a: LatLon, b: LatLon): Double {
-        val p1 = Math.toRadians(a.lat); val p2 = Math.toRadians(b.lat)
+        val p1 = Math.toRadians(a.lat)
+        val p2 = Math.toRadians(b.lat)
         val dl = Math.toRadians(b.lon - a.lon)
         val y = sin(dl) * cos(p2)
         val x = cos(p1) * sin(p2) - sin(p1) * cos(p2) * cos(dl)

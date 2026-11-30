@@ -1,10 +1,10 @@
 package com.js8call.example.rollup
 
-import org.junit.Assert.assertTrue
-import org.junit.Test
 import java.util.Calendar
 import java.util.Random
 import java.util.TimeZone
+import org.junit.Assert.assertTrue
+import org.junit.Test
 
 /**
  * A busy net, heavier than the Nov 19 GhostNet session: 90 stations on one band for three hours,
@@ -14,7 +14,9 @@ import java.util.TimeZone
  */
 class RollupStressTest {
     private val base: Long = Calendar.getInstance(TimeZone.getTimeZone("UTC")).run {
-        clear(); set(2026, Calendar.NOVEMBER, 20, 0, 0, 0); timeInMillis
+        clear()
+        set(2026, Calendar.NOVEMBER, 20, 0, 0, 0)
+        timeInMillis
     }
 
     private fun utcOf(ms: Long): Int {
@@ -22,8 +24,10 @@ class RollupStressTest {
         return c.get(Calendar.HOUR_OF_DAY) * 10000 + c.get(Calendar.MINUTE) * 100 + c.get(Calendar.SECOND)
     }
 
-    private val words = listOf("CHECKIN", "QRV", "WX CLEAR", "NET CONTROL", "POWER OUT", "ROAD OPEN", "73", "SNR -12",
-        "GRID FN31", "ALL GOOD", "RELAY", "STANDBY", "TRAFFIC", "SITREP GREEN", "ACK", "HEARING KN4XYZ")
+    private val words = listOf(
+        "CHECKIN", "QRV", "WX CLEAR", "NET CONTROL", "POWER OUT", "ROAD OPEN", "73", "SNR -12",
+        "GRID FN31", "ALL GOOD", "RELAY", "STANDBY", "TRAFFIC", "SITREP GREEN", "ACK", "HEARING KN4XYZ"
+    )
 
     /** One message as JS8-like frames: header frame, then 0–5 data frames, the last one flagged. */
     private fun message(rnd: Random, sender: String): List<Pair<String, Int>> {

@@ -39,7 +39,7 @@ object RelayFinder {
         val targetHeardUs: Leg?,
         /** We hear the target. */
         val weHearTarget: Leg?,
-        val options: List<Option>,
+        val options: List<Option>
     )
 
     /** One station, as seen from here. */
@@ -47,12 +47,18 @@ object RelayFinder {
 
     /** A link between two other stations ([MapMemory.Link] in plain terms). */
     data class Link(
-        val a: String, val b: String, val lastHeardMs: Long, val snr: Int?, val reporter: String?,
-        val bothWays: Boolean, val hearing: Boolean,
+        val a: String,
+        val b: String,
+        val lastHeardMs: Long,
+        val snr: Int?,
+        val reporter: String?,
+        val bothWays: Boolean,
+        val hearing: Boolean
     )
 
     /** Ignore evidence older than this. */
     const val MAX_AGE_MS = 6 * 3_600_000L
+
     /** Evidence loses about two thirds of its weight in this time. */
     private const val FRESH_MS = 90 * 60_000.0
 

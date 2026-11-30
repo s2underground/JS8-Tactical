@@ -35,8 +35,10 @@ class JS8EngineLoopbackTest {
         // Normal mode leaves the data flag out of the transmitted frame type;
         // the JNI proves it by unpacking and must report it set, or every
         // consumer keyed on the flag drops the frame.
-        assertTrue("type 0x${"%X".format(frame.type)} lacks the data flag",
-            frame.type and 0x4 != 0)
+        assertTrue(
+            "type 0x${"%X".format(frame.type)} lacks the data flag",
+            frame.type and 0x4 != 0
+        )
     }
 
     /** Transmits [text], places the capture in a noisy period and decodes it. */

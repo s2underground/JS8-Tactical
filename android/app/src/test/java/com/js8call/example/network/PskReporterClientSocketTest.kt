@@ -1,5 +1,9 @@
 package com.js8call.example.network
 
+import java.net.DatagramPacket
+import java.net.DatagramSocket
+import java.net.InetAddress
+import java.net.SocketTimeoutException
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -7,10 +11,6 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import java.net.DatagramPacket
-import java.net.DatagramSocket
-import java.net.InetAddress
-import java.net.SocketTimeoutException
 
 /** The PSK Reporter sender against a local UDP socket (never the real service). */
 @RunWith(RobolectricTestRunner::class)
@@ -32,7 +32,12 @@ class PskReporterClientSocketTest {
         server.soTimeout = timeoutMs
         val buf = ByteArray(16_384)
         val p = DatagramPacket(buf, buf.size)
-        return try { server.receive(p); buf.copyOf(p.length) } catch (_: SocketTimeoutException) { null }
+        return try {
+            server.receive(p)
+            buf.copyOf(p.length)
+        } catch (_: SocketTimeoutException) {
+            null
+        }
     }
 
     private fun u16(b: ByteArray, at: Int) = ((b[at].toInt() and 0xff) shl 8) or (b[at + 1].toInt() and 0xff)

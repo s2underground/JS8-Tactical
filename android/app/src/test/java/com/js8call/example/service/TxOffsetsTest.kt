@@ -1,9 +1,9 @@
 package com.js8call.example.service
 
+import kotlin.random.Random
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import kotlin.random.Random
 
 class TxOffsetsTest {
     @Test

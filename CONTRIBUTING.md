@@ -79,8 +79,10 @@ Contributions must follow these style guides:
 
 - **Kotlin** (the app and its modules): the official
   [Kotlin coding conventions](https://kotlinlang.org/docs/coding-conventions.html) and the
-  [Android Kotlin style guide](https://developer.android.com/kotlin/style-guide); indentation and
-  line length as set in [.editorconfig](.editorconfig).
+  [Android Kotlin style guide](https://developer.android.com/kotlin/style-guide), checked by
+  [ktlint](https://pinterest.github.io/ktlint/) in its `android_studio` style with the indentation
+  and line length set in [.editorconfig](.editorconfig). Run `scripts/ktlint.sh --format` before
+  pushing; it fixes most findings itself.
 - **C++** (`adapters/`, `android/*/src/main/cpp`, `tools/`): C++20, formatted like the surrounding
   file, following the [C++ Core Guidelines](https://isocpp.github.io/CppCoreGuidelines/) for safety:
   no owning raw pointers in new code, bounds-checked access in anything that parses input, no
@@ -95,8 +97,8 @@ Prefer small, readable functions and comments that explain *why*.
 
 Enforced automatically on every pull request: Kotlin compiler warnings fail the build
 (`allWarningsAsErrors` in CI); Android lint fails on any new finding (`warningsAsErrors` with a
-baseline); CodeQL security queries on C/C++ and Kotlin; sanitizers on the native tests. Automatic
-formatting checks (ktlint) are planned.
+baseline); ktlint fails on any Kotlin style finding; CodeQL security queries on C/C++ and Kotlin;
+sanitizers on the native tests; the privacy check (no real callsigns, log lines or session links).
 
 ## Releases
 

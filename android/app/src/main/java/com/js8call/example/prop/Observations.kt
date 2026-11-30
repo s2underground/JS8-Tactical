@@ -23,7 +23,7 @@ data class Observation(
     val snr: Int,
     val kind: Kind,
     /** For [Kind.PATH]: the station that heard [call]. */
-    val by: String? = null,
+    val by: String? = null
 ) {
     /**
      * HEARD: this station decoded [call]. HEARD_ME: [call] reported hearing
@@ -40,8 +40,13 @@ data class Observation(
             if (p.size != 6 && p.size != 7) return null
             return runCatching {
                 Observation(
-                    p[0].toLong(), p[1], p[2].ifBlank { null }, Band.valueOf(p[3]), p[4].toInt(), Kind.valueOf(p[5]),
-                    p.getOrNull(6)?.ifBlank { null },
+                    p[0].toLong(),
+                    p[1],
+                    p[2].ifBlank { null },
+                    Band.valueOf(p[3]),
+                    p[4].toInt(),
+                    Kind.valueOf(p[5]),
+                    p.getOrNull(6)?.ifBlank { null }
                 )
             }.getOrNull()
         }
@@ -114,7 +119,7 @@ class ObservationStore(private val file: File, private val keepMs: Long = 30 * D
             band: Band,
             timeMs: Long,
             nowMs: Long,
-            gridFor: (String) -> String?,
+            gridFor: (String) -> String?
         ): List<WeightedObservation> = all.mapNotNull { o ->
             if (o.band != band || o.kind == Observation.Kind.PATH) return@mapNotNull null
             val grid = o.grid ?: gridFor(o.call) ?: return@mapNotNull null
@@ -124,19 +129,14 @@ class ObservationStore(private val file: File, private val keepMs: Long = 30 * D
         }
 
         /** Paths other stations reported on [band], weighted the same way: (hearer, heard, observation, weight). */
-        fun relevantPaths(
-            all: List<Observation>,
-            band: Band,
-            timeMs: Long,
-            nowMs: Long,
-            gridFor: (String) -> String?,
-        ): List<NetPath> = all.mapNotNull { o ->
-            if (o.band != band || o.kind != Observation.Kind.PATH) return@mapNotNull null
-            val by = o.by?.let(gridFor)?.let { Geo.maidenheadToLatLon(it) } ?: return@mapNotNull null
-            val heard = (o.grid ?: gridFor(o.call))?.let { Geo.maidenheadToLatLon(it) } ?: return@mapNotNull null
-            val w = timeWeight(o.timeMs, timeMs, nowMs)
-            if (w <= 0.02) null else NetPath(by, heard, o, w)
-        }
+        fun relevantPaths(all: List<Observation>, band: Band, timeMs: Long, nowMs: Long, gridFor: (String) -> String?): List<NetPath> =
+            all.mapNotNull { o ->
+                if (o.band != band || o.kind != Observation.Kind.PATH) return@mapNotNull null
+                val by = o.by?.let(gridFor)?.let { Geo.maidenheadToLatLon(it) } ?: return@mapNotNull null
+                val heard = (o.grid ?: gridFor(o.call))?.let { Geo.maidenheadToLatLon(it) } ?: return@mapNotNull null
+                val w = timeWeight(o.timeMs, timeMs, nowMs)
+                if (w <= 0.02) null else NetPath(by, heard, o, w)
+            }
 
         /**
          * How much an observation from [obsMs] says about [timeMs]: for "now",

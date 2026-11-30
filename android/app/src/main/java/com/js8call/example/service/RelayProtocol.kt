@@ -4,12 +4,7 @@ import com.js8call.example.util.CallsignValidator
 import com.js8call.example.util.Js8Commands
 
 /** A directed frame as heard: "FROM: TO COMMAND payload" (or "TO> payload" for a relay). */
-data class DirectedCommand(
-    val from: String,
-    val to: String,
-    val command: String,
-    val payload: String
-)
+data class DirectedCommand(val from: String, val to: String, val command: String, val payload: String)
 
 /**
  * Reading the directed and relay frames heard over the air: plain Kotlin with no Android classes,

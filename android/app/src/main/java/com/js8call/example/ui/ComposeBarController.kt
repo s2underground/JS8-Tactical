@@ -42,7 +42,7 @@ class ComposeBarController(
             // Hardware Enter arrives as IME_NULL, once for down and once for up.
             val enterKey = actionId == EditorInfo.IME_NULL &&
                 (event?.keyCode == KeyEvent.KEYCODE_ENTER || event?.keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER)
-            if (actionId == EditorInfo.IME_ACTION_SEND || enterKey && event.action == KeyEvent.ACTION_DOWN) {
+            if (actionId == EditorInfo.IME_ACTION_SEND || (enterKey && event.action == KeyEvent.ACTION_DOWN)) {
                 send()
             }
             actionId == EditorInfo.IME_ACTION_SEND || enterKey
@@ -77,14 +77,23 @@ class ComposeBarController(
         popup.setOnMenuItemClickListener { item ->
             val command = when (item.itemId) {
                 R.id.cmd_cq -> "CQ CQ CQ"
+
                 R.id.cmd_hb -> "HB"
+
                 R.id.cmd_snr -> "SNR?"
+
                 R.id.cmd_grid -> "GRID?"
+
                 R.id.cmd_info -> "INFO?"
+
                 R.id.cmd_status -> "STATUS?"
+
                 R.id.cmd_hearing -> "HEARING?"
+
                 R.id.cmd_agn -> "AGN?"
+
                 R.id.cmd_query_msgs -> "QUERY MSGS"
+
                 R.id.cmd_msg -> {
                     // Store-and-forward: the station keeps it in its inbox until read.
                     val typed = input.text?.toString()?.trim().orEmpty()
@@ -95,6 +104,7 @@ class ComposeBarController(
                     if (onSend("MSG $typed")) input.text?.clear()
                     return@setOnMenuItemClickListener true
                 }
+
                 else -> return@setOnMenuItemClickListener false
             }
             onSend(command)

@@ -30,7 +30,10 @@ import org.robolectric.shadows.ShadowToast
 
 /** The decode list on the Monitor screen: a decode's actions, and the header buttons. */
 @RunWith(RobolectricTestRunner::class)
-@Config(instrumentedPackages = ["org.maplibre.android"], shadows = [ShadowMapLibre::class, ShadowMapView::class, ShadowOfflineManager::class])
+@Config(
+    instrumentedPackages = ["org.maplibre.android"],
+    shadows = [ShadowMapLibre::class, ShadowMapView::class, ShadowOfflineManager::class]
+)
 class MonitorDecodesTest {
     private val app get() = ApplicationProvider.getApplicationContext<Application>()
     private val queued get() = TransmitViewModel.of(app).queue.value.orEmpty().map { it.message.text }
@@ -54,6 +57,7 @@ class MonitorDecodesTest {
     /** Row [i] of the decode list, bound by its own adapter. */
     private fun row(v: View, i: Int): View {
         val rv = v.findViewById<RecyclerView>(R.id.decodes_recycler_view)
+
         @Suppress("UNCHECKED_CAST")
         val a = rv.adapter as RecyclerView.Adapter<RecyclerView.ViewHolder>
         AppScreens.idleUntil(3_000) { a.itemCount >= 2 }

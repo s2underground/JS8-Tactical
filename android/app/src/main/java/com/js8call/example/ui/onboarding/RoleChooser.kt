@@ -29,8 +29,7 @@ object RoleChooser {
     const val OPERATOR = "operator"
     const val NET_CONTROL = "netcontrol"
 
-    fun role(ctx: android.content.Context): String? =
-        PreferenceManager.getDefaultSharedPreferences(ctx).getString(KEY, null)
+    fun role(ctx: android.content.Context): String? = PreferenceManager.getDefaultSharedPreferences(ctx).getString(KEY, null)
 
     fun isListener(ctx: android.content.Context) = role(ctx) == LISTENER
 
@@ -50,49 +49,75 @@ object RoleChooser {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(4), dp(20), dp(8))
         }
-        box.addView(TextView(activity).apply {
-            text = "This sets what the app shows you first. You can change it any time in Settings."
-            setTextColor(ContextCompat.getColor(activity, R.color.tac_text_dim))
-            textSize = 14f
-            setPadding(0, 0, 0, dp(10))
-        })
+        box.addView(
+            TextView(activity).apply {
+                text = "This sets what the app shows you first. You can change it any time in Settings."
+                setTextColor(ContextCompat.getColor(activity, R.color.tac_text_dim))
+                textSize = 14f
+                setPadding(0, 0, 0, dp(10))
+            }
+        )
         listOf(
-            Triple(LISTENER, "I want to listen", "I have a shortwave receiver (or a radio I won't transmit with). Show me how to hear and read JS8 traffic. Send controls are hidden."),
-            Triple(OPERATOR, "I want to send and receive", "I have, or will have, a transceiver. Show me how to set up my station and antenna and make my first contact."),
-            Triple(NET_CONTROL, "I run a net or a team", "I'm the radio operator for a group. Show me the Team tab, groups, reports and the Digest."),
+            Triple(
+                LISTENER,
+                "I want to listen",
+                "I have a shortwave receiver (or a radio I won't transmit with). Show me how to hear and read JS8 traffic. Send controls are hidden."
+            ),
+            Triple(
+                OPERATOR,
+                "I want to send and receive",
+                "I have, or will have, a transceiver. Show me how to set up my station and antenna and make my first contact."
+            ),
+            Triple(
+                NET_CONTROL,
+                "I run a net or a team",
+                "I'm the radio operator for a group. Show me the Team tab, groups, reports and the Digest."
+            )
         ).forEach { (key, title, detail) ->
-            box.addView(LinearLayout(activity).apply {
-                orientation = LinearLayout.VERTICAL
-                setPadding(dp(14), dp(12), dp(14), dp(12))
-                background = GradientDrawable().apply {
-                    cornerRadius = dp(10).toFloat()
-                    setColor(ContextCompat.getColor(activity, R.color.tac_card))
-                    setStroke(dp(if (key == current) 2 else 1),
-                        ContextCompat.getColor(activity, if (key == current) R.color.tac_accent else R.color.tac_border))
+            box.addView(
+                LinearLayout(activity).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(dp(14), dp(12), dp(14), dp(12))
+                    background = GradientDrawable().apply {
+                        cornerRadius = dp(10).toFloat()
+                        setColor(ContextCompat.getColor(activity, R.color.tac_card))
+                        setStroke(
+                            dp(if (key == current) 2 else 1),
+                            ContextCompat.getColor(activity, if (key == current) R.color.tac_accent else R.color.tac_border)
+                        )
+                    }
+                    layoutParams =
+                        LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                            bottomMargin =
+                                dp(8)
+                        }
+                    addView(
+                        TextView(activity).apply {
+                            text = title
+                            textSize = 17f
+                            setTypeface(typeface, Typeface.BOLD)
+                            setTextColor(ContextCompat.getColor(activity, R.color.tac_text))
+                        }
+                    )
+                    addView(
+                        TextView(activity).apply {
+                            text = detail
+                            textSize = 14f
+                            setTextColor(ContextCompat.getColor(activity, R.color.tac_text_dim))
+                            setPadding(0, dp(3), 0, 0)
+                        }
+                    )
+                    val tv = TypedValue()
+                    activity.theme.resolveAttribute(android.R.attr.selectableItemBackground, tv, true)
+                    foreground = ContextCompat.getDrawable(activity, tv.resourceId)
+                    isClickable = true
+                    setOnClickListener {
+                        PreferenceManager.getDefaultSharedPreferences(activity).edit().putString(KEY, key).apply()
+                        dialog.dismiss()
+                        openStartGuide(activity, key)
+                    }
                 }
-                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(8) }
-                addView(TextView(activity).apply {
-                    text = title
-                    textSize = 17f
-                    setTypeface(typeface, Typeface.BOLD)
-                    setTextColor(ContextCompat.getColor(activity, R.color.tac_text))
-                })
-                addView(TextView(activity).apply {
-                    text = detail
-                    textSize = 14f
-                    setTextColor(ContextCompat.getColor(activity, R.color.tac_text_dim))
-                    setPadding(0, dp(3), 0, 0)
-                })
-                val tv = TypedValue()
-                activity.theme.resolveAttribute(android.R.attr.selectableItemBackground, tv, true)
-                foreground = ContextCompat.getDrawable(activity, tv.resourceId)
-                isClickable = true
-                setOnClickListener {
-                    PreferenceManager.getDefaultSharedPreferences(activity).edit().putString(KEY, key).apply()
-                    dialog.dismiss()
-                    openStartGuide(activity, key)
-                }
-            })
+            )
         }
         val skipLabel: CharSequence = if (current == null) "Skip for now" else activity.getString(android.R.string.cancel)
         dialog = MaterialAlertDialogBuilder(activity)

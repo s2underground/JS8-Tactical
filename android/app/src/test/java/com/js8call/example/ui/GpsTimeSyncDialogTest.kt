@@ -18,6 +18,7 @@ import com.js8call.example.R
 import com.js8call.example.service.JS8EngineService
 import com.js8call.example.testing.AppScreens
 import com.js8call.example.testing.AppScreens.idle
+import java.time.Duration
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -26,7 +27,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowToast
-import java.time.Duration
 
 /** Sync clock from GPS: permission, GPS off, waiting for fixes, the result, applying it, timing out. */
 @RunWith(RobolectricTestRunner::class)
@@ -40,16 +40,22 @@ class GpsTimeSyncDialogTest {
         var d: AlertDialog? = null
         s.onActivity { a -> GpsTimeSyncDialog.show(a.supportFragmentManager) }
         idle()
-        s.onActivity { a -> d = (a.supportFragmentManager.findFragmentByTag(GpsTimeSyncDialog.TAG) as GpsTimeSyncDialog).dialog as AlertDialog }
+        s.onActivity { a ->
+            d =
+                (a.supportFragmentManager.findFragmentByTag(GpsTimeSyncDialog.TAG) as GpsTimeSyncDialog).dialog as AlertDialog
+        }
         return d!!
     }
 
-    private fun body(d: AlertDialog) = AppScreens.find<TextView>(d.window!!.decorView).map { it.text.toString() }.filter { it.length > 30 }.joinToString("\n")
+    private fun body(d: AlertDialog) = AppScreens.find<TextView>(d.window!!.decorView).map {
+        it.text.toString()
+    }.filter { it.length > 30 }.joinToString("\n")
     private fun fix(offsetMs: Long = 0, accuracy: Float = 5f) = Location(LocationManager.GPS_PROVIDER).apply {
         time = System.currentTimeMillis() + offsetMs
         elapsedRealtimeNanos = SystemClock.elapsedRealtimeNanos()
         this.accuracy = accuracy
-        latitude = 36.0; longitude = -86.0
+        latitude = 36.0
+        longitude = -86.0
     }
 
     @Test fun withoutPermissionItAsksFirst() = AppScreens.withApp { s ->

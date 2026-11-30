@@ -26,7 +26,7 @@ object RadioGate {
         maxWaitMs: Long = MAX_WAIT_MS,
         isSending: () -> Boolean = { sending },
         now: () -> Long = System::currentTimeMillis,
-        sleep: (Long) -> Unit = { Thread.sleep(it) },
+        sleep: (Long) -> Unit = { Thread.sleep(it) }
     ): Boolean {
         if (!isSending()) return true
         val start = now()

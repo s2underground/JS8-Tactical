@@ -9,7 +9,7 @@ class CustomFrequenciesTest {
         val list = listOf(
             CustomFrequencies.Entry(7_107_000, "GhostNet"),
             CustomFrequencies.Entry(7_095_000, "Local Net"),
-            CustomFrequencies.Entry(14_078_500, ""),
+            CustomFrequencies.Entry(14_078_500, "")
         )
         assertEquals(list, CustomFrequencies.parse(CustomFrequencies.encode(list)))
     }
@@ -34,7 +34,7 @@ class CustomFrequenciesTest {
         val raw = "7107000\tGhostNet\nnot a number\tx\n-5\tneg\n7107000\tagain\n3575000"
         assertEquals(
             listOf(CustomFrequencies.Entry(7_107_000, "GhostNet"), CustomFrequencies.Entry(3_575_000, "")),
-            CustomFrequencies.parse(raw),
+            CustomFrequencies.parse(raw)
         )
     }
 
