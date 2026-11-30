@@ -67,8 +67,8 @@ class ListAdaptersTest {
         assertEquals(heard, clicked)
         assertTrue(r2.findViewById<View>(R.id.bubble_container).performLongClick())
         assertEquals(group, longClicked)
-        a.onItemLongClick = null
-        assertFalse(bindAll(a, listOf(heard)).single().findViewById<View>(R.id.bubble_container).performLongClick())
+        // No long-press handler: the press isn't taken.
+        assertFalse(bindAll(DecodeListAdapter(), listOf(heard)).single().findViewById<View>(R.id.bubble_container).performLongClick())
     }
 
     @Test fun conversationBubbles() {
