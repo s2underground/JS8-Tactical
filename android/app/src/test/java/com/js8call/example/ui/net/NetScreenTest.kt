@@ -68,7 +68,7 @@ class NetScreenTest {
     @Test fun whoCheckedInOnTheGroup() = net { _, v ->
         assertTrue(texts(v).contains("Net @TEAM"))
         val t = texts(v)
-        assertTrue(t.toString(), t.any { it.startsWith("Checked in (") })
+        assertTrue(t.toString(), t.any { it.startsWith("CHECKED IN (") })
         assertTrue(t.any { it.startsWith("KN4XYZ") } && t.any { it.startsWith("W4QRP") })
     }
 
@@ -77,7 +77,7 @@ class NetScreenTest {
         AppScreens.find<EditText>(AppScreens.dialog().window!!.decorView).single().setText("kn4xyz w4qrp kx9zzz ac4lt")
         AppScreens.press(AppScreens.dialog(), DialogInterface.BUTTON_POSITIVE)
         val t = texts(v)
-        assertTrue(t.toString(), t.any { it.startsWith("Not checked in (") })
+        assertTrue(t.toString(), t.any { it.startsWith("NOT CHECKED IN (") })
         assertTrue(t.contains("Not heard"))
         assertTrue("AC4LT was on the air, not on the group", t.any { it.startsWith("On the air, last heard") })
         tap(v, "Ping (SNR?)")
@@ -113,7 +113,7 @@ class NetScreenTest {
         tap(v, "Expected…")
         AppScreens.press(AppScreens.dialog(), DialogInterface.BUTTON_NEUTRAL)
         assertEquals("KX9ZZZ KN4XYZ", prefs.getString("net_expected_@TEAM", null))
-        assertTrue(texts(v).any { it.startsWith("Not checked in (1)") })
+        assertTrue(texts(v).any { it.startsWith("NOT CHECKED IN (1)") })
     }
 
     @Test fun startNowEmptiesTheWindow() = net { _, v ->
