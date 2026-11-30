@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.media.AudioDeviceInfo
+import android.media.AudioFormat
 import android.media.AudioManager
 import android.os.Looper
 import androidx.preference.PreferenceManager
@@ -60,7 +61,7 @@ class UsbAudioReconnectTest {
         File(app.filesDir, "usb-dropouts.txt").delete()
         shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO, Manifest.permission.POST_NOTIFICATIONS)
         prefs.edit().putString("callsign", "N0CALL").putString("grid", "EM96").commit()
-        AppBroadcasts.register(app, receiver, IntentFilter(JS8EngineService.ACTION_ENGINE_STATE))
+        AppBroadcasts.register(app, receiver, IntentFilter(JS8EngineService.ACTION_ENGINE_STATE).apply { addAction(JS8EngineService.ACTION_ERROR) })
         service = Robolectric.buildService(JS8EngineService::class.java).create()
         audio = shadowOf(service.get().getSystemService(Context.AUDIO_SERVICE) as AudioManager)
         audio.setInputDevices(listOf(radio))
@@ -89,7 +90,7 @@ class UsbAudioReconnectTest {
         return done()
     }
 
-    private fun states() = heard.map { it.getStringExtra(JS8EngineService.EXTRA_STATE) }
+    private fun states() = heard.map { it.getStringExtra(JS8EngineService.EXTRA_STATE) ?: "error: " + it.getStringExtra(JS8EngineService.EXTRA_ERROR_MESSAGE) }
     private fun log() = UsbDropouts.text(app)
 
     private fun startOnTheRadio() {
@@ -176,6 +177,11 @@ class UsbAudioReconnectTest {
             val port = ReflectionHelpers.getField<Any>(d, "mPort")
             ReflectionHelpers.setField(port, "mRole", 1) // AudioPort.ROLE_SOURCE
             ReflectionHelpers.setField(port, "mName", product)
+            // A mono 48 kHz input like the C-Media card; capture reads these.
+            ReflectionHelpers.setField(port, "mSamplingRates", intArrayOf(48000, 44100))
+            ReflectionHelpers.setField(port, "mChannelMasks", intArrayOf(AudioFormat.CHANNEL_IN_MONO))
+            ReflectionHelpers.setField(port, "mChannelIndexMasks", intArrayOf())
+            ReflectionHelpers.setField(port, "mFormats", intArrayOf(AudioFormat.ENCODING_PCM_16BIT))
             ReflectionHelpers.setField(ReflectionHelpers.getField<Any>(port, "mHandle"), "mId", id)
             return d
         }
