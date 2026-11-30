@@ -50,13 +50,27 @@ object DiagnosticsPrivacy {
      * log lines stay, so timing and flow can still be followed.
      */
     fun redactMessageText(report: String): String {
-        var t = QUOTED_TEXT.replace(report) { m -> "${m.groupValues[1]}='[${m.groupValues[2].length} chars]'" }
+        // The native decoder's debug lines quote raw frames (frame='VkPp3nQw27aK': 12 characters
+        // that decode straight back to callsigns and text) and what it unpacked from them
+        // ("unpack_fast_data returned: 'ALREADY GOT …'"). Every quoted value on those lines goes,
+        // whatever its label, so a new line format can't leak either.
+        var t = FRAME_DEBUG_LINE.replace(report) { line ->
+            ANY_QUOTED.replace(line.value) { m -> "'[${m.groupValues[1].length} chars]'" }
+        }
+        t = QUOTED_TEXT.replace(t) { m ->
+            if (MASKED.matches(m.groupValues[2])) m.value else "${m.groupValues[1]}='[${m.groupValues[2].length} chars]'"
+        }
         t = DECODED_LINE.replace(t) { m -> "${m.groupValues[1]}[${m.groupValues[2].length} chars]${m.groupValues[3]}" }
         return t
     }
 
     /** text='…', raw='…', payloadText='…' and similar in the app's and the engine's log lines. */
-    private val QUOTED_TEXT = Regex("\\b(text|raw|payload|reply|ack|message|body)='([^'\\n]*)'", RegexOption.IGNORE_CASE)
+    private val QUOTED_TEXT = Regex("\\b(text|raw|frame|payload|reply|ack|message|body)='([^'\\n]*)'", RegexOption.IGNORE_CASE)
+    /** A log line from the native decoder's frame debugging (tag JS8FrameDebug). */
+    private val FRAME_DEBUG_LINE = Regex("^.*JS8FrameDebug.*$", RegexOption.MULTILINE)
+    private val ANY_QUOTED = Regex("'([^'\\n]*)'")
+    /** A value already replaced by its length: left as it is, not measured again. */
+    private val MASKED = Regex("\\[[0-9]+ chars\\]")
     /** "Decoded: … (SNR: -12 dB)" and "Sending Heartbeat: … at 1500Hz" style lines. */
     private val DECODED_LINE = Regex("(Decoded: |Auto HB ACK: )([^\\n]*?)( \\(SNR: [^\\n]*\\)|$)", RegexOption.MULTILINE)
 
