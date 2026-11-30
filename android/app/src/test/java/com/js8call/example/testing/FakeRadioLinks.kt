@@ -4,6 +4,7 @@ import android.content.Context
 import android.hardware.usb.UsbDevice
 import android.hardware.usb.UsbManager
 import com.js8call.core.HamlibRigControl
+import com.js8call.core.QmxDirectSerial
 import com.js8call.core.TruSdxDirectSerial
 import com.js8call.core.UsbSerialBridge
 import org.robolectric.Shadows.shadowOf
@@ -43,6 +44,7 @@ object FakeUsbRadio {
         FakeUsbSerial.reset()
         FakeHamlib.reset()
         FakeDirectSerial.reset()
+        FakeQmxSerial.reset()
     }
 }
 
@@ -190,5 +192,36 @@ class FakeDirectSerial {
     @Implementation fun setRts(enabled: Boolean): Boolean = true
     @Implementation fun setDtr(enabled: Boolean): Boolean = true
     @Implementation fun purge(): Boolean = true
+    @Implementation fun close() { isOpen = false }
+}
+
+/** The QMX's own CAT port: recorded like [FakeDirectSerial], with replies the radio gives to commands. */
+@Implements(QmxDirectSerial::class)
+class FakeQmxSerial {
+    companion object {
+        @Volatile private var listener: QmxDirectSerial.Listener? = null
+        private val written = ByteArrayOutputStream()
+        @Volatile var isOpen = false
+        val autoReplies = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+        fun reset() { listener = null; synchronized(written) { written.reset() }; isOpen = false; autoReplies.clear() }
+        fun writtenText(): String = synchronized(written) { String(written.toByteArray(), Charsets.ISO_8859_1) }
+        fun radioSends(text: String) { checkNotNull(listener) { "port not open" }.onData(text.toByteArray(Charsets.ISO_8859_1)) }
+    }
+
+    @Implementation fun __constructor__(context: Context) = Unit
+    @Implementation fun setListener(l: QmxDirectSerial.Listener?) { listener = l }
+    @Implementation fun open(deviceId: Int, portIndex: Int, baudRate: Int): Boolean { isOpen = true; return true }
+
+    @Implementation
+    fun write(data: ByteArray, timeoutMs: Int): Boolean {
+        val text = String(data, Charsets.ISO_8859_1)
+        synchronized(written) { written.write(data) }
+        autoReplies.forEach { (cmd, reply) ->
+            if (cmd in text) kotlin.concurrent.thread(isDaemon = true) { runCatching { listener?.onData(reply.toByteArray(Charsets.ISO_8859_1)) } }
+        }
+        return true
+    }
+
     @Implementation fun close() { isOpen = false }
 }

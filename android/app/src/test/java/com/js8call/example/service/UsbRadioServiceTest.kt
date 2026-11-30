@@ -14,11 +14,11 @@ import com.js8call.example.testing.AppScreens
 import com.js8call.example.testing.FakeDirectSerial
 import com.js8call.example.testing.FakeHamlib
 import com.js8call.example.testing.FakeJS8Engine
+import com.js8call.example.testing.FakeQmxSerial
 import com.js8call.example.testing.FakeUsbRadio
 import com.js8call.example.testing.FakeUsbSerial
 import com.js8call.example.testing.ShadowJS8Native
 import org.junit.After
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -38,7 +38,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 @RunWith(RobolectricTestRunner::class)
 @Config(
     instrumentedPackages = ["com.js8call.core"],
-    shadows = [ShadowJS8Native::class, FakeJS8Engine::class, FakeUsbSerial::class, FakeHamlib::class, FakeDirectSerial::class],
+    shadows = [ShadowJS8Native::class, FakeJS8Engine::class, FakeUsbSerial::class, FakeHamlib::class, FakeDirectSerial::class, FakeQmxSerial::class],
 )
 class UsbRadioServiceTest {
     private val app get() = ApplicationProvider.getApplicationContext<Application>()
@@ -160,21 +160,20 @@ class UsbRadioServiceTest {
 
     @Test fun qmxIdentifiesTunesAndKeysOverCat() {
         radio("qmx_serial", 0x0483, 0xa34c)
-        FakeDirectSerial.autoReplies["ID;"] = "ID020;"
+        FakeQmxSerial.autoReplies["ID;"] = "ID020;"
         startRunning()
-        assertTrue("identify: ${FakeDirectSerial.writtenText()}", settle(5_000) { "ID;" in FakeDirectSerial.writtenText() })
+        assertTrue("identify: ${FakeQmxSerial.writtenText()}", settle(5_000) { "ID;" in FakeQmxSerial.writtenText() })
         tune(7_078_000)
-        assertTrue("tuned: ${FakeDirectSerial.writtenText()}", settle(5_000) { "FA00007078000;" in FakeDirectSerial.writtenText() })
+        assertTrue("tuned: ${FakeQmxSerial.writtenText()}", settle(5_000) { "FA00007078000;" in FakeQmxSerial.writtenText() })
         send("KN4XYZ HELLO")
-        assertTrue("TX: ${FakeDirectSerial.writtenText()}", settle(15_000) { "TX;" in FakeDirectSerial.writtenText() })
-        assertTrue("RX after", settle(15_000) { FakeDirectSerial.writtenText().lastIndexOf("RX;") > FakeDirectSerial.writtenText().indexOf("TX;") })
+        assertTrue("TX: ${FakeQmxSerial.writtenText()}", settle(15_000) { "TX;" in FakeQmxSerial.writtenText() })
+        assertTrue("RX after", settle(15_000) { FakeQmxSerial.writtenText().lastIndexOf("RX;") > FakeQmxSerial.writtenText().indexOf("TX;") })
     }
 
-    @Test fun qmxThatNeverAnswersIsReported() {
+    @Test fun qmxThatNeverAnswersDoesNotStart() {
         radio("qmx_serial", 0x0483, 0xa34c)
         command(JS8EngineService.ACTION_START)
-        settle(6_000) { errors().isNotEmpty() }
-        assertTrue("an error or a start without CAT: ${errors()} ${states()}", errors().isNotEmpty() || JS8EngineService.STATE_RUNNING in states())
-        assertEquals(0, FakeHamlib.opens.size)
+        assertTrue("error: ${errors()}", settle(6_000) { errors().any { "QMX" in it } })
+        assertTrue(JS8EngineService.STATE_RUNNING !in states())
     }
 }
