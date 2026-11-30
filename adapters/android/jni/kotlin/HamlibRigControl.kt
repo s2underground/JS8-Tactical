@@ -5,20 +5,25 @@ package com.js8call.core
  */
 class HamlibRigControl {
     companion object {
-        init {
-            System.loadLibrary("js8core-jni")
-        }
-
         /**
          * Waits up to [timeoutMs] for any rig open that timed out to finish in the background.
          * Such an open goes on using the USB serial bridge and closes it when it gives up, so the
          * bridge must not be reopened (another port, a new session) until it has. True when
          * none is left running. Blocks: call off the main thread.
          */
-        fun waitForPendingOpens(timeoutMs: Long): Boolean = nativeWaitForPendingOpens(timeoutMs)
+        fun waitForPendingOpens(timeoutMs: Long): Boolean {
+            JS8Native.load()
+            return nativeWaitForPendingOpens(timeoutMs)
+        }
 
         @JvmStatic
         private external fun nativeWaitForPendingOpens(timeoutMs: Long): Boolean
+    }
+
+    // The native library loads with the first instance (or waitForPendingOpens), not when the class
+    // is first touched: see JS8Native.
+    init {
+        JS8Native.load()
     }
 
     @Volatile

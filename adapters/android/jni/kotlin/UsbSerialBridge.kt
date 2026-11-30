@@ -14,11 +14,13 @@ import java.util.concurrent.locks.ReentrantReadWriteLock
  */
 class UsbSerialBridge(private val context: Context) {
     companion object {
-        init {
-            System.loadLibrary("js8core-jni")
-        }
-
         private const val TAG = "UsbSerialBridge"
+    }
+
+    // The native library loads with the first instance, not when the class is first touched: see
+    // JS8Native. Only registerNative/unregisterNative are native.
+    init {
+        JS8Native.load()
     }
 
     private val usbManager = context.getSystemService(Context.USB_SERVICE) as UsbManager

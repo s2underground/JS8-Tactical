@@ -466,10 +466,11 @@ fun rxMaskOf(submode: Int, vararg more: Int): Int = intArrayOf(submode, *more).f
 }
 
 /**
- * Loads the engine's native library, once, before [JS8Engine]'s first native call (rather than when
- * the class is first touched). Instance methods only exist after [JS8Engine.create], so the three
- * entry points that load it cover every native call. Being one plain static method, it is also the
- * single seam JVM tests replace to run the app's engine service without the native library.
+ * Loads the native library, once, before the first native call of a class here (rather than when
+ * the class is first touched). JS8Engine calls it from its three entry points (instance methods
+ * only exist after [JS8Engine.create]); HamlibRigControl and UsbSerialBridge when an instance is
+ * made. Being one plain static method, it is also the single seam JVM tests replace to run the
+ * app's engine service and radio links without the native library.
  */
 internal object JS8Native {
     @Volatile private var loaded = false
