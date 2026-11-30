@@ -32,7 +32,16 @@ class FakeJS8Engine {
         const val AUDIO_AFTER_MS = 300L
         private fun txElapsed() = if (txStartMs < 0) -1L else android.os.SystemClock.uptimeMillis() - txStartMs
 
-        fun reset() { handler = null; running = false; frequencyHz = 0L; sent.clear(); txStartMs = -1L; driftMs = 0L }
+        /**
+         * While set, stopping the engine waits on it (up to a minute), as stopping AAudio on a USB
+         * sound card that went away can.
+         */
+        @Volatile var stopHang: java.util.concurrent.CountDownLatch? = null
+
+        fun reset() {
+            stopHang?.countDown(); stopHang = null
+            handler = null; running = false; frequencyHz = 0L; sent.clear(); txStartMs = -1L; driftMs = 0L
+        }
 
         /** Reports [text] as decoded, as the native engine would from its decoder thread. */
         fun decode(text: String, snr: Int = -10, audioHz: Float = 1500f, mode: Int = 0, type: Int = 0, driftMs: Int = 0) {
@@ -58,7 +67,10 @@ class FakeJS8Engine {
     }
 
     @Implementation fun nativeStart(handle: Long): Boolean { running = true; return true }
-    @Implementation fun nativeStop(handle: Long) { running = false }
+    @Implementation fun nativeStop(handle: Long) {
+        running = false
+        stopHang?.await(60, java.util.concurrent.TimeUnit.SECONDS)
+    }
     @Implementation fun nativeDestroy(handle: Long) { running = false }
     @Implementation fun nativeIsRunning(handle: Long): Boolean = running
     @Implementation fun nativeSubmitAudio(handle: Long, samples: ShortArray, n: Int, ts: Long): Boolean = true

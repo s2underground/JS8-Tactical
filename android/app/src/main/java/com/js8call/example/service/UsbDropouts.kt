@@ -45,6 +45,15 @@ object UsbDropouts {
     }
 
     /**
+     * What happened while waiting for a lost device: seen again, restart failed, gave up, or the
+     * operator stepped in. So a dropout without a "came back" line says why.
+     */
+    @Synchronized
+    fun note(ctx: Context, nowMs: Long, text: String) {
+        append(ctx, "${stamp(nowMs)}  $text")
+    }
+
+    /**
      * A one-time hint (per 30 min) when the pattern says RF: three or more dropouts in
      * 30 minutes, most of them during or just after a send. A prompt only.
      */
