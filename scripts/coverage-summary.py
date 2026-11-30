@@ -85,9 +85,9 @@ def main(path):
     print()
     print("</details>")
     print()
-    print("<details><summary>Lines not covered in the top 12 files</summary>")
+    print("<details><summary>Lines not covered in the top 30 files</summary>")
     print()
-    for (n, src), _ in top[:12]:
+    for (n, src), _ in top[:30]:
         print(f"- {n}.{src}: {', '.join(missed_ranges(root, n, src))}")
     print()
     print("</details>")
