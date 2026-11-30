@@ -28,6 +28,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ServiceController
 import org.robolectric.annotation.Config
+import org.robolectric.util.ReflectionHelpers
 import java.time.Duration
 import java.util.concurrent.CopyOnWriteArrayList
 
@@ -59,7 +60,13 @@ class UsbRadioServiceTest {
             addAction(JS8EngineService.ACTION_ENGINE_STATE); addAction(JS8EngineService.ACTION_ERROR)
         })
         service = Robolectric.buildService(JS8EngineService::class.java).create()
+        // The rig teardown runs on its own thread and outlives the service of the test before.
+        // (A start goes ahead anyway once one has run for 20 s.)
+        val since = ReflectionHelpers.getStaticField<Long>(JS8EngineService::class.java, "rigTeardownSinceMs")
+        while (teardownPending() && System.currentTimeMillis() - since < 20_500) Thread.sleep(50)
     }
+
+    private fun teardownPending() = ReflectionHelpers.getStaticField<Boolean>(JS8EngineService::class.java, "rigTeardownPending")
 
     @After fun tearDown() {
         AppBroadcasts.unregister(receiver)
@@ -175,5 +182,17 @@ class UsbRadioServiceTest {
         command(JS8EngineService.ACTION_START)
         assertTrue("error: ${errors()}", settle(6_000) { errors().any { "QMX" in it } })
         assertTrue(JS8EngineService.STATE_RUNNING !in states())
+    }
+
+    @Test fun aStopAfterTheServiceIsGoneStillFinishesTheRigTeardown() {
+        radio("hamlib_usb") { putString("rig_hamlib_model", "3088") }
+        startRunning()
+        val gone = service.get()
+        service.destroy()
+        assertTrue("teardown after destroy", settle(10_000) { !teardownPending() })
+        // A worker finishing late calls stop on the destroyed service, with rig control still marked active.
+        ReflectionHelpers.setField(gone, "rigControlMode", "hamlib_usb")
+        ReflectionHelpers.callInstanceMethod<Unit>(gone, "stopEngine")
+        assertTrue("a late stop must not leave rig control marked as stopping", settle(10_000) { !teardownPending() })
     }
 }

@@ -244,7 +244,7 @@ class JS8EngineService : Service() {
      */
     private fun restartBlocked(): Boolean {
         val stoppingFor = engineStoppingSinceMs.let { if (it > 0) System.currentTimeMillis() - it else -1L }
-        return stoppingFor in 0..ENGINE_STOP_WAIT_MS || rigTeardownPending || trusdxStartupWorkerActive ||
+        return stoppingFor in 0..ENGINE_STOP_WAIT_MS || rigTeardownBlocks() || trusdxStartupWorkerActive ||
             qmxStartupWorkerActive || sdrWorkersActive.get() > 0 || uvproWorkersActive.get() > 0
     }
 
@@ -980,7 +980,7 @@ class JS8EngineService : Service() {
                 stopSelf()
                 return
             }
-            if (rigTeardownPending) {
+            if (rigTeardownBlocks()) {
                 Log.w(TAG, "Ignoring engine start while rig teardown is still active")
                 broadcastError("Rig control is still stopping. Please try again.")
                 broadcastEngineState(STATE_STOPPED)
@@ -2337,8 +2337,9 @@ class JS8EngineService : Service() {
                 )
             }
 
-            if (shutdownMode != "none") rigTeardownPending = true
-            txHandler.post {
+            if (shutdownMode != "none") { rigTeardownPending = true; rigTeardownSinceMs = System.currentTimeMillis() }
+            val teardown = Runnable {
+                rigTeardownStepName = "PTT release"
                 try {
                     if (shouldReleasePtt) {
                         // Captured references, not setRigPtt: the fields already
@@ -2410,6 +2411,13 @@ class JS8EngineService : Service() {
                     if (shutdownMode != "none") rigTeardownPending = false
                 }
             }
+            // A stop that comes after the service's send thread has quit (a worker finishing late,
+            // after onDestroy) can't queue there; the post would be dropped and the flag above
+            // would stay set, refusing every later start with "Rig control is still stopping".
+            if (!txHandler.post(teardown)) {
+                Log.w(TAG, "Send thread already stopped; tearing down rig control on its own thread")
+                Thread(teardown, "rig-teardown").start()
+            }
 
             pskReporterClient?.stop(flush = true)
             pskReporterEnabled = false
@@ -2441,6 +2449,7 @@ class JS8EngineService : Service() {
     }
 
     private inline fun rigTeardownStep(name: String, step: () -> Unit) {
+        rigTeardownStepName = name
         try {
             step()
         } catch (t: Throwable) {
@@ -4764,6 +4773,23 @@ class JS8EngineService : Service() {
         private const val TAG = "JS8EngineService"
         // The teardown outlives the service instance that posted it
         @Volatile private var rigTeardownPending = false
+        @Volatile private var rigTeardownSinceMs = 0L
+        @Volatile private var rigTeardownStepName = ""
+        /** How long a start waits for the last rig teardown before going ahead anyway. */
+        private const val RIG_TEARDOWN_WAIT_MS = 20_000L
+
+        /**
+         * The last rig teardown is still running and recent enough to wait for. One stuck for
+         * longer (a transport that never returns) no longer refuses every later start until the
+         * app is restarted: the start goes ahead, and the log says which step was stuck.
+         */
+        private fun rigTeardownBlocks(): Boolean {
+            if (!rigTeardownPending) return false
+            val forMs = System.currentTimeMillis() - rigTeardownSinceMs
+            if (forMs < RIG_TEARDOWN_WAIT_MS) return true
+            Log.w(TAG, "Rig teardown still running after ${forMs / 1000} s (at '$rigTeardownStepName'); starting anyway")
+            return false
+        }
         private const val PREF_AUTOREPLY_ENABLED = "autoreply_enabled"
         private const val PREF_RELAY_ENABLED = "relay_enabled"
         const val PREF_TX_SUBMODE = "tx_submode"

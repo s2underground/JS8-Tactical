@@ -14,7 +14,10 @@ import kotlin.random.Random
  * waiting spots are a [PskSpotQueue]; this class only owns the socket and the timers.
  */
 class PskReporterClient(
-    private val programId: String
+    private val programId: String,
+    // Tests point this at a local socket, never at the real service.
+    private val host: String = HOST,
+    private val port: Int = PORT,
 ) {
     private val queue = PskSpotQueue(CACHE_TIMEOUT_SECONDS)
 
@@ -104,10 +107,10 @@ class PskReporterClient(
         if (socket != null) return
         try {
             val udpSocket = DatagramSocket()
-            udpSocket.connect(InetSocketAddress(HOST, PORT))
+            udpSocket.connect(InetSocketAddress(host, port))
             socket = udpSocket
             sendDescriptors = 3
-            Log.d(TAG, "PSKReporter socket opened to $HOST:$PORT")
+            Log.d(TAG, "PSKReporter socket opened to $host:$port")
         } catch (e: Exception) {
             Log.w(TAG, "PSKReporter socket error", e)
             socket = null
