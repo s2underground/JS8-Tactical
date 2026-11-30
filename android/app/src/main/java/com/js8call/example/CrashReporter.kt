@@ -31,6 +31,26 @@ import java.util.TimeZone
  *  - errors the app caught and survived ([recordNonFatal]).
  */
 object CrashReporter {
+
+    /** Lines left out of a report's app log: frequent chatter that would push out what matters. */
+    internal val LOG_NOISE = Regex(
+        "Audio: \\d+ samples|Decode ready|Decode started|Decode finished|legacy_decode|Submode [A-Z]:|" +
+            "processNextTxIfIdle|ACTION_PROCESS_TX_QUEUE|BLASTBufferQueue|VRI\\[|InsetsController|Ring buffer aligned|spectrum|" +
+            // Twice-a-second engine status lines: idle TX audio, audio submits, empty decode passes.
+            "TX audio: .*active=0|Audio submit|DecodeStarted|DecodeFinished: count=0|Spectrum broadcasts|" +
+            "AutofillManager|SmartClip|ImeFocusController|ImeTracker|InputTransport|" +
+            // Hamlib's step-by-step trace (several lines per CAT command, and the radio is polled
+            // every 2 s). Kept: its warnings and errors, each command that changes something on
+            // the radio (frequency, mode, VFO, data mode, PTT: a payload, so not the polls; the
+            // subcmd says which VFO), which VFO Hamlib meant, and any command that failed.
+            " [VD]/HamlibDebug\\(\\s*\\d+\\): (?!.*(?:cmd=0x(?:05|06|07|25|26|1a|1c), subcmd=0x[0-9a-f]+, payload_len=[1-9]|" +
+            "icom_set_freq called|icom_set_mode\\w*: vfo=|returning\\(-\\d))|" +
+            // The service repeats every JS8Core TX audio line (kept once, from JS8Core).
+            "D/JS8EngineService.*\\[INFO] TX audio:|unpack_data returned: ''|" +
+            // Android's own drawing and touch chatter.
+            "I/SurfaceView|D/SurfaceView|I/SV\\[|I/GestureDetector|I/AdrenoGLES|I/InsetsSourceConsumer|" +
+            "Access denied finding property|W/qdgralloc|D/HWUI|I/WindowManager|D/ViewRootImpl|I/ViewRootImpl"
+    )
     private const val TAG = "CrashReporter"
     private const val FILE = "crash-report.txt"
 
@@ -364,20 +384,7 @@ object CrashReporter {
         val log = runCatching {
             // The engine logs several debug lines a second; drop those so the report reaches back
             // hours instead of two minutes.
-            val noise = Regex(
-                "Audio: \\d+ samples|Decode ready|Decode started|Decode finished|legacy_decode|Submode [A-Z]:|" +
-                    "processNextTxIfIdle|ACTION_PROCESS_TX_QUEUE|BLASTBufferQueue|VRI\\[|InsetsController|Ring buffer aligned|spectrum|" +
-                    // Twice-a-second engine status lines: idle TX audio, audio submits, empty decode passes.
-                    "TX audio: .*active=0|Audio submit|DecodeStarted|DecodeFinished: count=0|Spectrum broadcasts|" +
-                    "AutofillManager|SmartClip|ImeFocusController|ImeTracker|InputTransport|" +
-                    // Hamlib's step-by-step trace (several lines per CAT command); its warnings and errors stay.
-                    " [VD]/HamlibDebug|" +
-                    // The service repeats every JS8Core TX audio line (kept once, from JS8Core).
-                    "D/JS8EngineService.*\\[INFO] TX audio:|unpack_data returned: ''|" +
-                    // Android's own drawing and touch chatter.
-                    "I/SurfaceView|D/SurfaceView|I/SV\\[|I/GestureDetector|I/AdrenoGLES|I/InsetsSourceConsumer|" +
-                    "Access denied finding property|W/qdgralloc|D/HWUI|I/WindowManager|D/ViewRootImpl|I/ViewRootImpl"
-            )
+            val noise = LOG_NOISE
             val proc = Runtime.getRuntime().exec(arrayOf("logcat", "-d", "-v", "time", "-t", "60000"))
             proc.inputStream.bufferedReader().useLines { lines ->
                 lines.filterNot { noise.containsMatchIn(it) }.toList().takeLast(4000).joinToString("\n")

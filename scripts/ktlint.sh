@@ -26,5 +26,5 @@ if ! { [ -f "$JAR" ] && echo "$SHA256  $JAR" | sha256sum -c --quiet - >/dev/null
   mv "$JAR.tmp" "$JAR"
 fi
 
-mapfile -t files < <(git ls-files '*.kt' '*.kts' | grep -v '^core/')
+mapfile -t files < <(git ls-files --cached --others --exclude-standard '*.kt' '*.kts' | grep -v '^core/')
 java -jar "$JAR" --relative "$@" "${files[@]}"
