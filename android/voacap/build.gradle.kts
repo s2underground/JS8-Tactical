@@ -24,7 +24,7 @@ android {
                     "-DANDROID_STL=c++_shared",
                     "-DANDROID_PLATFORM=android-26",
                     "-DCMAKE_SHARED_LINKER_FLAGS=-Wl,-z,max-page-size=16384",
-                    "-DJS8_VOACAP_STUB=" + (if ((findProperty("js8.voacapStub") as String?) == "true") "ON" else "OFF"),
+                    "-DJS8_VOACAP_STUB=" + (if ((findProperty("js8.voacapStub") as String?) == "true") "ON" else "OFF")
                 )
                 targets += listOf("js8voacap")
             }

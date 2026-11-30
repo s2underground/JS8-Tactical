@@ -104,7 +104,8 @@ class StoreForwardUiTest {
         StoreForwardUi.askForMessages(screen(s))
         AppScreens.idle()
         AppScreens.press(latestDialog(), DialogInterface.BUTTON_POSITIVE)
-        Thread.sleep(200); AppScreens.idle()
+        Thread.sleep(200)
+        AppScreens.idle()
         assertTrue(TransmitViewModel.of(app).queue.value.orEmpty().isEmpty())
     }
 
@@ -137,8 +138,18 @@ class StoreForwardUiTest {
     @Test fun postedReportsShowWhoHadThemAndWhenTheyLapse() = AppScreens.withApp { s ->
         prefs.edit().putBoolean("autoreply_enabled", true).commit()
         val now = System.currentTimeMillis()
-        store.add(Held(id = 0, to = "@TEAM", from = "N0CALL", text = "#SITREP S:GREEN", receivedMs = now - 1000, kind = Held.Kind.POSTED,
-            expiresMs = now - 1, deliveredTo = setOf("KN4XYZ", "W1AW")))
+        store.add(
+            Held(
+                id = 0,
+                to = "@TEAM",
+                from = "N0CALL",
+                text = "#SITREP S:GREEN",
+                receivedMs = now - 1000,
+                kind = Held.Kind.POSTED,
+                expiresMs = now - 1,
+                deliveredTo = setOf("KN4XYZ", "W1AW")
+            )
+        )
         val b = box()
         StoreForwardUi.renderHeld(screen(s), b, Held.Kind.POSTED)
         assertFalse(texts(b).any { it.startsWith("Auto-reply is off") })
@@ -155,7 +166,9 @@ class StoreForwardUiTest {
     @Test fun aReportsPostedStatusLine() {
         assertNull(StoreForwardUi.postedStatus(app, "r1"))
         val now = System.currentTimeMillis()
-        val h = store.add(Held(id = 0, to = "@TEAM", from = "N0CALL", text = "#SITREP", receivedMs = now, kind = Held.Kind.POSTED, reportId = "r1"))
+        val h = store.add(
+            Held(id = 0, to = "@TEAM", from = "N0CALL", text = "#SITREP", receivedMs = now, kind = Held.Kind.POSTED, reportId = "r1")
+        )
         val line = StoreForwardUi.postedStatus(app, "r1")!!
         assertTrue(line, line.startsWith("Posted for @TEAM as message ${h.id}, until removed · "))
         store.update(h.copy(expiresMs = now + 3_600_000L, deliveredTo = setOf("KN4XYZ")))
@@ -208,7 +221,11 @@ class StoreForwardUiTest {
 
     @Test fun aReportToOneStationIsPostedForThatStation() = AppScreens.withApp { s ->
         store.postNoticeShown = true
-        StoreForwardUi.postDialog(screen(s), ReportDrafts.Draft(id = "r9", kind = "SITREP", to = "kn4xyz/p", values = mapOf("S" to "RED"))) {}
+        StoreForwardUi.postDialog(
+            screen(s),
+            ReportDrafts.Draft(id = "r9", kind = "SITREP", to = "kn4xyz/p", values = mapOf("S" to "RED"))
+        ) {
+        }
         AppScreens.idle()
         AppScreens.find<Chip>(latestDialog().window!!.decorView).first { it.text == "until removed" }.performClick()
         AppScreens.press(latestDialog(), DialogInterface.BUTTON_POSITIVE)

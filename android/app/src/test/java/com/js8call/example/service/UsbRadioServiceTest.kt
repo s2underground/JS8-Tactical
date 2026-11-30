@@ -18,6 +18,8 @@ import com.js8call.example.testing.FakeQmxSerial
 import com.js8call.example.testing.FakeUsbRadio
 import com.js8call.example.testing.FakeUsbSerial
 import com.js8call.example.testing.ShadowJS8Native
+import java.time.Duration
+import java.util.concurrent.CopyOnWriteArrayList
 import org.junit.After
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -29,8 +31,6 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ServiceController
 import org.robolectric.annotation.Config
 import org.robolectric.util.ReflectionHelpers
-import java.time.Duration
-import java.util.concurrent.CopyOnWriteArrayList
 
 /**
  * The engine service driving a USB radio: Hamlib CAT (a Xiegu G90 on a Digirig), RTS PTT alone,
@@ -39,14 +39,19 @@ import java.util.concurrent.CopyOnWriteArrayList
 @RunWith(RobolectricTestRunner::class)
 @Config(
     instrumentedPackages = ["com.js8call.core"],
-    shadows = [ShadowJS8Native::class, FakeJS8Engine::class, FakeUsbSerial::class, FakeHamlib::class, FakeDirectSerial::class, FakeQmxSerial::class],
+    shadows = [
+        ShadowJS8Native::class, FakeJS8Engine::class, FakeUsbSerial::class,
+        FakeHamlib::class, FakeDirectSerial::class, FakeQmxSerial::class
+    ]
 )
 class UsbRadioServiceTest {
     private val app get() = ApplicationProvider.getApplicationContext<Application>()
     private val prefs get() = PreferenceManager.getDefaultSharedPreferences(app)
     private val heard = CopyOnWriteArrayList<Intent>()
     private val receiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) { heard += intent }
+        override fun onReceive(context: Context, intent: Intent) {
+            heard += intent
+        }
     }
     private lateinit var service: ServiceController<JS8EngineService>
 
@@ -56,9 +61,14 @@ class UsbRadioServiceTest {
         FakeUsbRadio.reset()
         shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO, Manifest.permission.POST_NOTIFICATIONS)
         prefs.edit().putString("callsign", "N0CALL").putString("grid", "FN31").putBoolean("rig_control_enabled", true).commit()
-        AppBroadcasts.register(app, receiver, IntentFilter().apply {
-            addAction(JS8EngineService.ACTION_ENGINE_STATE); addAction(JS8EngineService.ACTION_ERROR)
-        })
+        AppBroadcasts.register(
+            app,
+            receiver,
+            IntentFilter().apply {
+                addAction(JS8EngineService.ACTION_ENGINE_STATE)
+                addAction(JS8EngineService.ACTION_ERROR)
+            }
+        )
         service = Robolectric.buildService(JS8EngineService::class.java).create()
         // The rig teardown runs on its own thread and outlives the service of the test before.
         // (A start goes ahead anyway once one has run for 20 s.)
@@ -89,10 +99,20 @@ class UsbRadioServiceTest {
         return done()
     }
 
-    private fun states() = heard.filter { it.action == JS8EngineService.ACTION_ENGINE_STATE }.map { it.getStringExtra(JS8EngineService.EXTRA_STATE) }
-    private fun errors() = heard.filter { it.action == JS8EngineService.ACTION_ERROR }.map { it.getStringExtra(JS8EngineService.EXTRA_ERROR_MESSAGE).orEmpty() }
+    private fun states() = heard.filter {
+        it.action == JS8EngineService.ACTION_ENGINE_STATE
+    }.map { it.getStringExtra(JS8EngineService.EXTRA_STATE) }
+    private fun errors() = heard.filter {
+        it.action == JS8EngineService.ACTION_ERROR
+    }.map { it.getStringExtra(JS8EngineService.EXTRA_ERROR_MESSAGE).orEmpty() }
 
-    private fun radio(type: String, vendorId: Int = 0x10c4, productId: Int = 0xea60, extra: android.content.SharedPreferences.Editor.() -> Unit = {}) {
+    private fun radio(
+        type: String,
+        vendorId: Int = 0x10c4,
+        productId: Int = 0xea60,
+        extra: android.content.SharedPreferences.Editor.() -> Unit = {
+        }
+    ) {
         val port = FakeUsbRadio.plugIn(app, vendorId, productId)
         prefs.edit().putString("rig_type", type).putString("rig_hamlib_usb_port", port).apply(extra).commit()
     }
@@ -119,6 +139,22 @@ class UsbRadioServiceTest {
         assertTrue(FakeJS8Engine.sent.any { "HELLO" in it.text })
     }
 
+    @Test fun aRadioSettingsChangeRestartsOnceTheOldRigLinkHasClosed() {
+        // 11-30: closing an X6200's link took a second; the restart came first, was refused
+        // ("Rig control is still stopping") and the receiver stayed off.
+        radio("hamlib_usb") { putString("rig_hamlib_model", "3091") }
+        startRunning()
+        assertTrue("opened: ${FakeHamlib.opens}", settle(5_000) { FakeHamlib.opens.isNotEmpty() })
+        FakeHamlib.closeDelayMs = 2_500
+        val opensBefore = FakeHamlib.opens.size
+        prefs.edit().putString("rig_serial_baud", "9600").commit()
+        assertTrue(
+            "reopened: ${FakeHamlib.opens} errors: ${errors()}",
+            settle(30_000) { FakeHamlib.opens.size > opensBefore }
+        )
+        assertTrue("errors: ${errors()}", errors().none { "still stopping" in it })
+    }
+
     @Test fun hamlibWithoutARigModelSaysSo() {
         radio("hamlib_usb") { putString("rig_hamlib_model", "0") }
         command(JS8EngineService.ACTION_START)
@@ -134,7 +170,13 @@ class UsbRadioServiceTest {
         assertTrue("port opened: ${FakeUsbSerial.opened}", settle(5_000) { FakeUsbSerial.opened.isNotEmpty() })
         send("KN4XYZ HELLO")
         assertTrue("RTS: ${FakeUsbSerial.rts}", settle(15_000) { true in FakeUsbSerial.rts })
-        assertTrue("RTS released: ${FakeUsbSerial.rts}", settle(15_000) { FakeUsbSerial.rts.lastIndexOf(false) > FakeUsbSerial.rts.indexOf(true) })
+        assertTrue(
+            "RTS released: ${FakeUsbSerial.rts}",
+            settle(15_000) {
+                FakeUsbSerial.rts.lastIndexOf(false) >
+                    FakeUsbSerial.rts.indexOf(true)
+            }
+        )
     }
 
     // ------------------------------------------------------------------ (tr)uSDX
@@ -143,17 +185,38 @@ class UsbRadioServiceTest {
         radio("trusdx_serial", 0x1a86, 0x7523)
         startRunning()
         assertTrue(settle(5_000) { FakeDirectSerial.isOpen })
-        assertTrue("audio streaming on: ${FakeDirectSerial.writtenText()}", settle(5_000) { Regex("UA[12];").containsMatchIn(FakeDirectSerial.writtenText()) })
+        assertTrue(
+            "audio streaming on: ${FakeDirectSerial.writtenText()}",
+            settle(5_000) {
+                Regex("UA[12];").containsMatchIn(FakeDirectSerial.writtenText())
+            }
+        )
 
         // The radio streams receive audio, with a CAT reply in the middle.
-        FakeDirectSerial.radioSends(byteArrayOf('U'.code.toByte(), 'S'.code.toByte()) + ByteArray(600) { 0x80.toByte() } + ";FA00007078000;".toByteArray())
+        FakeDirectSerial.radioSends(
+            byteArrayOf('U'.code.toByte(), 'S'.code.toByte()) + ByteArray(600) {
+                0x80.toByte()
+            } + ";FA00007078000;".toByteArray()
+        )
         settle(500)
 
         tune(14_078_000)
-        assertTrue("tuned: ${FakeDirectSerial.writtenText().takeLast(200)}", settle(5_000) { "FA00014078000;" in FakeDirectSerial.writtenText() })
+        assertTrue(
+            "tuned: ${FakeDirectSerial.writtenText().takeLast(200)}",
+            settle(5_000) {
+                "FA00014078000;" in
+                    FakeDirectSerial.writtenText()
+            }
+        )
         send("KN4XYZ HELLO")
         assertTrue("TX: ${FakeDirectSerial.writtenText().takeLast(200)}", settle(15_000) { "TX0;" in FakeDirectSerial.writtenText() })
-        assertTrue("back to RX", settle(15_000) { FakeDirectSerial.writtenText().lastIndexOf("RX;") > FakeDirectSerial.writtenText().indexOf("TX0;") })
+        assertTrue(
+            "back to RX",
+            settle(15_000) {
+                FakeDirectSerial.writtenText().lastIndexOf("RX;") >
+                    FakeDirectSerial.writtenText().indexOf("TX0;")
+            }
+        )
     }
 
     @Test fun truSdxWithoutADeviceDoesNotStart() {
@@ -174,7 +237,12 @@ class UsbRadioServiceTest {
         assertTrue("tuned: ${FakeQmxSerial.writtenText()}", settle(5_000) { "FA00007078000;" in FakeQmxSerial.writtenText() })
         send("KN4XYZ HELLO")
         assertTrue("TX: ${FakeQmxSerial.writtenText()}", settle(15_000) { "TX;" in FakeQmxSerial.writtenText() })
-        assertTrue("RX after", settle(15_000) { FakeQmxSerial.writtenText().lastIndexOf("RX;") > FakeQmxSerial.writtenText().indexOf("TX;") })
+        assertTrue(
+            "RX after",
+            settle(15_000) {
+                FakeQmxSerial.writtenText().lastIndexOf("RX;") > FakeQmxSerial.writtenText().indexOf("TX;")
+            }
+        )
     }
 
     @Test fun qmxThatNeverAnswersDoesNotStart() {

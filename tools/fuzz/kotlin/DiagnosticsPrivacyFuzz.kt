@@ -24,7 +24,8 @@ object DiagnosticsPrivacyFuzz {
 
     /** The grid as GPS fills it in: 8 characters (EM73tu45). */
     private fun fullGrid(d: FuzzedDataProvider, grid: String) =
-        grid + "abcdefghijklmnopqrstuvwx"[d.consumeInt(0, 23)] + "abcdefghijklmnopqrstuvwx"[d.consumeInt(0, 23)] + d.consumeInt(0, 9) + d.consumeInt(0, 9)
+        grid + "abcdefghijklmnopqrstuvwx"[d.consumeInt(0, 23)] + "abcdefghijklmnopqrstuvwx"[d.consumeInt(0, 23)] + d.consumeInt(0, 9) +
+            d.consumeInt(0, 9)
 
     /** An MGRS reference as the report forms write it (18S UJ 12345 67890). */
     private fun mgrs(d: FuzzedDataProvider): String {
@@ -38,11 +39,10 @@ object DiagnosticsPrivacyFuzz {
     private fun anyCase(d: FuzzedDataProvider, s: String) = s.map { if (d.consumeBoolean()) it.lowercaseChar() else it }.joinToString("")
 
     /** [needle] as a whole word (not inside a longer word) anywhere in [hay]; any case unless [exactCase]. */
-    private fun visible(hay: String, needle: String, exactCase: Boolean = false) =
-        Regex(
-            "(?<![A-Za-z0-9])" + Regex.escape(needle) + "(?![A-Za-z0-9])",
-            if (exactCase) emptySet() else setOf(RegexOption.IGNORE_CASE),
-        ).containsMatchIn(hay)
+    private fun visible(hay: String, needle: String, exactCase: Boolean = false) = Regex(
+        "(?<![A-Za-z0-9])" + Regex.escape(needle) + "(?![A-Za-z0-9])",
+        if (exactCase) emptySet() else setOf(RegexOption.IGNORE_CASE)
+    ).containsMatchIn(hay)
 
     @JvmStatic
     fun fuzzerTestOneInput(d: FuzzedDataProvider) {
@@ -52,17 +52,34 @@ object DiagnosticsPrivacyFuzz {
         val myFullGrid = fullGrid(d, myGrid)
         val position = mgrs(d)
         val ip = List(4) { d.consumeInt(1, 254) }.joinToString(".")
-        val sep = { if (d.consumeBoolean()) " " else d.pickValue(listOf("\n", "\t", ", ", "(", ")", "<", ">", "=", "\"", "'", "/", "-", "_", ":", ";", "[", "]")) }
+        val sep = {
+            if (d.consumeBoolean()) {
+                " "
+            } else {
+                d.pickValue(
+                    listOf("\n", "\t", ", ", "(", ")", "<", ">", "=", "\"", "'", "/", "-", "_", ":", ";", "[", "]")
+                )
+            }
+        }
         val report = buildString {
-            append(d.consumeString(40)); append(sep())
-            append(anyCase(d, myCall)); append(sep())
-            append(d.consumeString(40)); append(sep())
-            append(otherCall); append(sep())
-            append(d.consumeString(40)); append(sep())
-            append(anyCase(d, myFullGrid)); append(sep())
-            append(position); append(sep())
-            append(d.consumeString(40)); append(" ")
-            append(ip); append(" ")
+            append(d.consumeString(40))
+            append(sep())
+            append(anyCase(d, myCall))
+            append(sep())
+            append(d.consumeString(40))
+            append(sep())
+            append(otherCall)
+            append(sep())
+            append(d.consumeString(40))
+            append(sep())
+            append(anyCase(d, myFullGrid))
+            append(sep())
+            append(position)
+            append(sep())
+            append(d.consumeString(40))
+            append(" ")
+            append(ip)
+            append(" ")
             append(d.consumeRemainingAsString())
         }
         val out = DiagnosticsPrivacy.scrub(report, myCall)

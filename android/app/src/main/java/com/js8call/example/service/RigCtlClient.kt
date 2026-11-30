@@ -7,10 +7,7 @@ import java.io.OutputStreamWriter
 import java.net.InetSocketAddress
 import java.net.Socket
 
-class RigCtlClient(
-    val host: String,
-    val port: Int
-) {
+class RigCtlClient(val host: String, val port: Int) {
     private var socket: Socket? = null
     private var reader: BufferedReader? = null
     private var writer: BufferedWriter? = null

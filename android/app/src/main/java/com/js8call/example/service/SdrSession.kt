@@ -26,6 +26,7 @@ class SdrSession(private val context: Context, val kind: Kind, private val liste
     interface Listener {
         /** 12 kHz audio; the array is reused after the call returns. */
         fun onRxAudio(samples: ShortArray, count: Int, sampleRateHz: Int)
+
         /** The dongle stopped on its own (unplugged, USB error). */
         fun onLost(message: String)
     }
@@ -35,17 +36,19 @@ class SdrSession(private val context: Context, val kind: Kind, private val liste
         val directSampling: Int = RtlSdr.DS_AUTO,
         val ppm: Int = 0,
         /** Tuner gain in tenths of a dB, or -1 for automatic. */
-        val gainTenthsDb: Int = -1,
+        val gainTenthsDb: Int = -1
     )
 
     @Volatile var lastError: String? = null
         private set
+
     @Volatile var description: String = ""
         private set
 
     private var connection: UsbDeviceConnection? = null
     private var sdr: SdrReceiver? = null
     private var thread: Thread? = null
+
     @Volatile private var stopping = false
     private val lock = Any()
 
@@ -106,14 +109,25 @@ class SdrSession(private val context: Context, val kind: Kind, private val liste
     fun stop() {
         stopping = true
         val (s, t, c) = synchronized(lock) {
-            Triple(sdr, thread, connection).also { sdr = null; thread = null; connection = null }
+            Triple(sdr, thread, connection).also {
+                sdr = null
+                thread = null
+                connection = null
+            }
         }
         s?.cancel()
         t?.join(STOP_WAIT_MS)
         if (t?.isAlive == true) {
             // librtlsdr still inside its USB loop: closing now would free it under that loop.
             Log.w(TAG, "${kind.label} stream didn't stop in time; leaving it to finish")
-            Thread({ t.join(); s?.close(); c?.close() }, "sdr-close").apply { isDaemon = true; start() }
+            Thread({
+                t.join()
+                s?.close()
+                c?.close()
+            }, "sdr-close").apply {
+                isDaemon = true
+                start()
+            }
             return
         }
         s?.close()
@@ -149,7 +163,10 @@ class SdrSession(private val context: Context, val kind: Kind, private val liste
 
     private fun tuneError(code: Int, dialHz: Long) = when {
         code == -2 -> "The ${kind.label} couldn't switch sampling mode for ${dialHz / 1000} kHz."
-        code == -3 && kind == Kind.RTL_SDR -> "The RTL-SDR couldn't tune to ${dialHz / 1000} kHz. HF needs direct sampling (V3) or an upconverter (V4)."
+
+        code == -3 && kind == Kind.RTL_SDR ->
+            "The RTL-SDR couldn't tune to ${dialHz / 1000} kHz. HF needs direct sampling (V3) or an upconverter (V4)."
+
         else -> "The ${kind.label} can't tune to ${dialHz / 1000} kHz."
     }
 

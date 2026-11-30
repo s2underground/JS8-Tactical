@@ -17,7 +17,9 @@ class DriftEstimatorTest {
     fun aTalkativeStationCountsOnce() {
         val e = DriftEstimator()
         // Three stations agree on about +200 ms; a fourth sends 50 frames claiming +2000 ms.
-        e.record(800f, 190, 0); e.record(1200f, 210, 0); e.record(1900f, 200, 0)
+        e.record(800f, 190, 0)
+        e.record(1200f, 210, 0)
+        e.record(1900f, 200, 0)
         repeat(50) { e.record(2400f, 2000, it * 1000L) }
         assertEquals(205L, e.estimate(50_000))
         assertEquals(4, e.lanes(50_000))
@@ -52,7 +54,8 @@ class DriftEstimatorTest {
     @Test
     fun automaticSyncNeedsSeveralLanesAndMovesInSteps() {
         val e = DriftEstimator()
-        e.record(1500f, 4000, 0); e.record(1525f, 4000, 0)
+        e.record(1500f, 4000, 0)
+        e.record(1525f, 4000, 0)
         // Two lanes (perhaps one station on two offsets): not enough to move the clock.
         assertNull(e.estimate(0, DriftEstimator.MIN_LANES))
         e.record(1550f, 4000, 0)

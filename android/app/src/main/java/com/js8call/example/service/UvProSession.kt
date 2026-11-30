@@ -28,10 +28,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  * details come from HTCommander (https://github.com/Ylianst/HTCommander) and
  * benlink (https://github.com/khusmann/benlink).
  */
-class UvProSession(
-    private val context: Context,
-    private val listener: Listener
-) {
+class UvProSession(private val context: Context, private val listener: Listener) {
     interface Listener {
         fun onRxAudio(samples: ShortArray, sampleRateHz: Int)
         fun onTxTimeout()
@@ -42,16 +39,22 @@ class UvProSession(
     private val failed = AtomicBoolean(false)
     private val writeLock = Any()
     private val rxLock = Any()
+
     @Volatile private var connected = false
+
     @Volatile private var socket: BluetoothSocket? = null
+
     @Volatile private var controlSocket: BluetoothSocket? = null
+
     @Volatile private var output: OutputStream? = null
+
     @Volatile private var lastError: String? = null
     private var readerThread: Thread? = null
     private var controlThread: Thread? = null
     private var clock: ScheduledExecutorService? = null
 
     private val decoder = SbcDecoder()
+
     @Volatile private var lastRxAudioNs = 0L
     private var rxFilledUntilNs = 0L
     private val rxPending = ShortArray(RX_CHUNK_SAMPLES)
@@ -61,7 +64,9 @@ class UvProSession(
     private val encoder = SbcEncoder(bitpool = TX_BITPOOL, snrAllocation = true)
     private val txPending = ShortArray(encoder.samplesPerFrame)
     private var txPendingCount = 0
+
     @Volatile private var txArmed = false
+
     @Volatile private var txAudioStarted = false
     private var txArmedAtNs = 0L
     private var txSilenceUntilNs = 0L
@@ -421,11 +426,14 @@ class UvProSession(
                         current.reset()
                         escaped = false
                     }
+
                     b == ESCAPE -> escaped = true
+
                     escaped -> {
                         current.write(b xor 0x20)
                         escaped = false
                     }
+
                     else -> current.write(b)
                 }
             }

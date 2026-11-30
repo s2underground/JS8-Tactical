@@ -1,8 +1,9 @@
 package com.js8call.example.ui.library
 
+import androidx.core.content.edit
+import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.NavHostFragment
-import androidx.core.os.bundleOf
 import com.google.android.material.navigation.NavigationBarView
 import com.js8call.example.R
 
@@ -18,7 +19,7 @@ object AppLinks {
         "digest" to R.id.navigation_digest,
         "settings" to R.id.navigation_settings,
         "library" to R.id.navigation_library,
-        "reports" to R.id.navigation_reports,
+        "reports" to R.id.navigation_reports
     )
 
     /** Not a tab: opens the Sync clock from GPS dialog. */
@@ -34,17 +35,25 @@ object AppLinks {
         }
         val dest = TARGETS[target] ?: return
         // Propagation is a view on the Map tab now.
-        if (target == "prop") androidx.preference.PreferenceManager.getDefaultSharedPreferences(f.requireContext()).edit()
-            .putString(com.js8call.example.ui.map.MapHostFragment.PREF_MODE, com.js8call.example.ui.map.MapHostFragment.PROP).apply()
-        if (target == "map") androidx.preference.PreferenceManager.getDefaultSharedPreferences(f.requireContext()).edit()
-            .putString(com.js8call.example.ui.map.MapHostFragment.PREF_MODE, com.js8call.example.ui.map.MapHostFragment.STATIONS).apply()
+        val mapMode = when (target) {
+            "prop" -> com.js8call.example.ui.map.MapHostFragment.PROP
+            "map" -> com.js8call.example.ui.map.MapHostFragment.STATIONS
+            else -> null
+        }
+        if (mapMode != null) {
+            androidx.preference.PreferenceManager.getDefaultSharedPreferences(f.requireContext()).edit {
+                putString(com.js8call.example.ui.map.MapHostFragment.PREF_MODE, mapMode)
+            }
+        }
         val nav = NavHostFragment.findNavController(f)
         val bar = f.requireActivity().findViewById<NavigationBarView>(R.id.bottom_navigation)
         if (bar?.menu?.findItem(dest) != null) {
             bar.selectedItemId = dest
             // A tab reopens where it was left (perhaps on another guide); a link to it means the tab itself.
             if (nav.currentDestination?.id != dest) nav.popBackStack(dest, false)
-        } else nav.navigate(dest)
+        } else {
+            nav.navigate(dest)
+        }
     }
 
     fun openGuide(f: Fragment, guideId: String) {

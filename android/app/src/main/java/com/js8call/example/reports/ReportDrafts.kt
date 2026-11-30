@@ -35,7 +35,7 @@ object ReportDrafts {
          * Send as a JS8 message ("TO MSG text") so JS8Call stores it in the recipient's inbox
          * instead of only showing it in band activity. Needs a recipient.
          */
-        val asMessage: Boolean = false,
+        val asMessage: Boolean = false
     ) {
         val type: Reports.Type? get() = if (kind == FREE_TEXT) null else Reports.byTag(kind)
 
@@ -54,8 +54,7 @@ object ReportDrafts {
     }
 
     /** Free text as sent: line breaks and runs of spaces become one space; upper case; printable ASCII only. */
-    fun airText(text: String): String =
-        text.replace(Regex("[^ -~\\s]"), "").replace(Regex("\\s+"), " ").trim().uppercase()
+    fun airText(text: String): String = text.replace(Regex("[^ -~\\s]"), "").replace(Regex("\\s+"), " ").trim().uppercase()
 
     // ---------------------------------------------------------------- scheduling
 
@@ -100,24 +99,28 @@ object ReportDrafts {
             d.schedule?.atMs?.toString().orEmpty(), d.schedule?.repeatMin?.toString().orEmpty(),
             d.lastSentMs?.toString().orEmpty(), d.lastResult.orEmpty(),
             d.speed?.toString().orEmpty(),
-            if (d.asMessage) "1" else "",
+            if (d.asMessage) "1" else ""
         ).joinToString("\t") { esc(it) }
     }
 
     fun decode(text: String?): List<Draft> = text.orEmpty().lineSequence().mapNotNull { line ->
         val f = line.split('\t').map { unesc(it) }
         if (f.size < 13 || f[0] != VERSION || f[1].isBlank()) return@mapNotNull null
-        val values = if (f[6].isEmpty()) emptyMap() else f[6].split(VALUE_SEP).mapNotNull {
-            val kv = it.split(KV_SEP, limit = 2)
-            if (kv.size == 2) kv[0] to kv[1] else null
-        }.toMap(LinkedHashMap())
+        val values = if (f[6].isEmpty()) {
+            emptyMap()
+        } else {
+            f[6].split(VALUE_SEP).mapNotNull {
+                val kv = it.split(KV_SEP, limit = 2)
+                if (kv.size == 2) kv[0] to kv[1] else null
+            }.toMap(LinkedHashMap())
+        }
         Draft(
             id = f[1], title = f[2], kind = f[3].ifBlank { FREE_TEXT }, to = f[4], body = f[5], values = values,
             createdMs = f[7].toLongOrNull() ?: 0, updatedMs = f[8].toLongOrNull() ?: 0,
             schedule = f[9].toLongOrNull()?.let { Schedule(it, f[10].toIntOrNull() ?: 0) },
             lastSentMs = f[11].toLongOrNull(), lastResult = f[12].ifBlank { null },
             speed = f.getOrNull(13)?.toIntOrNull(),
-            asMessage = f.getOrNull(14) == "1",
+            asMessage = f.getOrNull(14) == "1"
         )
     }.toList()
 
@@ -140,7 +143,10 @@ object ReportDrafts {
                     else -> out.append(s[i + 1])
                 }
                 i += 2
-            } else { out.append(c); i++ }
+            } else {
+                out.append(c)
+                i++
+            }
         }
         return out.toString()
     }

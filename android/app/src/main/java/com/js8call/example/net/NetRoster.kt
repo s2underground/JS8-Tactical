@@ -34,7 +34,7 @@ object NetRoster {
         /** Every station heard, with its latest grid and SNR. */
         val stations: Map<String, Seen>,
         /** Callsigns expected on this net (may be empty). */
-        val expected: List<String>,
+        val expected: List<String>
     )
 
     data class CheckIn(
@@ -50,7 +50,7 @@ object NetRoster {
         /** We sent something to this station after its first check-in. */
         val answered: Boolean,
         val precedence: Precedence?,
-        val expected: Boolean,
+        val expected: Boolean
     )
 
     /** Expected but not checked in; [lastHeardMs] if heard on the air at all since the net started. */
@@ -75,15 +75,16 @@ object NetRoster {
             }
             if (missing.isNotEmpty()) {
                 appendLine("NOT CHECKED IN:")
-                missing.forEach { m -> appendLine("  ${m.call}" + (m.lastHeardMs?.let { "  (on the air, last heard ${hhmm(it)})" } ?: "  (not heard)")) }
+                missing.forEach { m ->
+                    appendLine("  ${m.call}" + (m.lastHeardMs?.let { "  (on the air, last heard ${hhmm(it)})" } ?: "  (not heard)"))
+                }
             }
         }.trimEnd()
     }
 
     private val precedenceWord = Regex("""^\s*(FLASH|IMMEDIATE|PRIORITY|ROUTINE)\b""")
 
-    fun precedenceOf(body: String): Precedence? =
-        precedenceWord.find(body.uppercase())?.groupValues?.get(1)?.let { Precedence.valueOf(it) }
+    fun precedenceOf(body: String): Precedence? = precedenceWord.find(body.uppercase())?.groupValues?.get(1)?.let { Precedence.valueOf(it) }
 
     fun build(input: Input): Roster {
         val group = input.group.uppercase()
@@ -97,7 +98,9 @@ object NetRoster {
             val sorted = msgs.sortedBy { it.timeMs }
             val latest = sorted.last()
             // The latest check-in or sitrep decides the status.
-            val report = sorted.mapNotNull { m -> Reports.parse(m.body)?.takeIf { it.type == Reports.CHECKIN || it.type == Reports.SITREP } }.lastOrNull()
+            val report = sorted.mapNotNull { m ->
+                Reports.parse(m.body)?.takeIf { it.type == Reports.CHECKIN || it.type == Reports.SITREP }
+            }.lastOrNull()
             val s = report?.values?.get("S")?.uppercase()
             val status = when {
                 s == null -> Status.NONE
@@ -119,12 +122,20 @@ object NetRoster {
                 snr = seen?.snr,
                 answered = input.sent.any { s -> s.timeMs >= sorted.first().timeMs && s.to?.uppercase() == call },
                 precedence = sorted.mapNotNull { precedenceOf(it.body) }.minByOrNull { it.ordinal },
-                expected = expected.any { base(it) == base(call) },
+                expected = expected.any { base(it) == base(call) }
             )
         }.sortedWith(
             compareBy<CheckIn> { it.precedence?.ordinal ?: Precedence.ROUTINE.ordinal }
-                .thenBy { if (it.status == Status.EMERGENCY) 0 else if (it.status == Status.NEED) 1 else 2 }
-                .thenBy { it.firstMs },
+                .thenBy {
+                    if (it.status == Status.EMERGENCY) {
+                        0
+                    } else if (it.status == Status.NEED) {
+                        1
+                    } else {
+                        2
+                    }
+                }
+                .thenBy { it.firstMs }
         )
         val inCalls = checkedIn.map { base(it.call) }.toSet()
         val missing = expected.filter { base(it) !in inCalls }.sorted().map { call ->
@@ -137,9 +148,9 @@ object NetRoster {
     private fun base(call: String) = call.trim().uppercase().split('/').maxByOrNull { it.length }.orEmpty()
 
     /** One message asking everyone missing to check in (one transmission instead of one per station). */
-    fun rollCallText(missing: List<Missing>): String =
-        missing.joinToString(" ") { it.call } + " PSE CHECK IN"
+    fun rollCallText(missing: List<Missing>): String = missing.joinToString(" ") { it.call } + " PSE CHECK IN"
 
     fun hhmm(ms: Long): String = SimpleDateFormat("HH:mm", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }.format(Date(ms))
-    private fun stamp(ms: Long): String = SimpleDateFormat("dd MMM HH:mm", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }.format(Date(ms))
+    private fun stamp(ms: Long): String =
+        SimpleDateFormat("dd MMM HH:mm", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }.format(Date(ms))
 }

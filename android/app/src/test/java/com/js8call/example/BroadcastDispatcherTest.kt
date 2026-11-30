@@ -16,7 +16,7 @@ class BroadcastDispatcherTest {
     private val dispatcher = BroadcastDispatcher<Receiver, Set<String>, String>(
         post = { pending.addLast(it) },
         matches = { filter, action -> action in filter },
-        deliver = { r, action -> delivered += "${r.name}:$action" },
+        deliver = { r, action -> delivered += "${r.name}:$action" }
     )
 
     private fun runPending() {

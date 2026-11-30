@@ -6,6 +6,10 @@ import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothSocket
 import androidx.test.core.app.ApplicationProvider
 import com.js8call.example.testing.FakeBluetoothDevice
+import java.io.ByteArrayOutputStream
+import java.util.UUID
+import java.util.concurrent.CopyOnWriteArrayList
+import kotlin.concurrent.thread
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -17,10 +21,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import java.io.ByteArrayOutputStream
-import java.util.UUID
-import java.util.concurrent.CopyOnWriteArrayList
-import kotlin.concurrent.thread
 
 /**
  * The UV-Pro's Bluetooth audio link against a fake radio: the control handshake, audio in (SBC),
@@ -35,9 +35,15 @@ class UvProSessionTest {
     private val errors = CopyOnWriteArrayList<String>()
     private var timeouts = 0
     private val listener = object : UvProSession.Listener {
-        override fun onRxAudio(samples: ShortArray, sampleRateHz: Int) { rx += samples.size to sampleRateHz }
-        override fun onTxTimeout() { timeouts++ }
-        override fun onIoError(message: String) { errors += message }
+        override fun onRxAudio(samples: ShortArray, sampleRateHz: Int) {
+            rx += samples.size to sampleRateHz
+        }
+        override fun onTxTimeout() {
+            timeouts++
+        }
+        override fun onIoError(message: String) {
+            errors += message
+        }
     }
     private lateinit var session: UvProSession
     private val drains = mutableListOf<Thread>()
@@ -48,7 +54,9 @@ class UvProSessionTest {
         session = UvProSession(app, listener)
     }
 
-    @After fun tearDown() { runCatching { session.stop() } }
+    @After fun tearDown() {
+        runCatching { session.stop() }
+    }
 
     private val adapter get() = app.getSystemService(BluetoothManager::class.java).adapter
 
@@ -65,14 +73,23 @@ class UvProSessionTest {
         val sink = shadowOf(sock).outputStreamSink
         drains += thread(isDaemon = true) {
             val buf = ByteArray(4096)
-            runCatching { while (true) { val n = sink.read(buf); if (n < 0) break; synchronized(out) { out.write(buf, 0, n) } } }
+            runCatching {
+                while (true) {
+                    val n = sink.read(buf)
+                    if (n < 0) break
+                    synchronized(out) { out.write(buf, 0, n) }
+                }
+            }
         }
         return out
     }
 
     private fun waitFor(ms: Long = 5_000, done: () -> Boolean): Boolean {
         val end = System.currentTimeMillis() + ms
-        while (System.currentTimeMillis() < end) { if (done()) return true; Thread.sleep(10) }
+        while (System.currentTimeMillis() < end) {
+            if (done()) return true
+            Thread.sleep(10)
+        }
         return done()
     }
 
@@ -84,7 +101,10 @@ class UvProSessionTest {
         val ctl = FakeBluetoothDevice.socketFor(control)!!
         val ctlOut = drain(ctl)
         assertTrue("asked for device info", waitFor { synchronized(ctlOut) { ctlOut.size() } > 0 })
-        shadowOf(ctl).inputStreamFeeder.apply { write(byteArrayOf(0xFF.toByte(), 0x01, 0x00)); flush() }
+        shadowOf(ctl).inputStreamFeeder.apply {
+            write(byteArrayOf(0xFF.toByte(), 0x01, 0x00))
+            flush()
+        }
         starter.join(10_000)
         assertEquals("started: ${session.getLastError()}", true, ok)
         val audio = FakeBluetoothDevice.socketFor(UvProSession.AUDIO_UUID)!!
@@ -140,7 +160,14 @@ class UvProSessionTest {
         assertTrue(session.sendTxAudio(ShortArray(4096) { (it % 64 * 100).toShort() }))
         assertTrue(session.setPtt(false))
         val bytes = synchronized(sent) { sent.toByteArray() }
-        assertTrue(waitFor { synchronized(sent) { sent.toByteArray() }.let { b -> b.size >= UvProSession.END_FRAME.size && b.takeLast(UvProSession.END_FRAME.size) == UvProSession.END_FRAME.toList() } })
+        assertTrue(
+            waitFor {
+                synchronized(sent) { sent.toByteArray() }.let { b ->
+                    b.size >= UvProSession.END_FRAME.size &&
+                        b.takeLast(UvProSession.END_FRAME.size) == UvProSession.END_FRAME.toList()
+                }
+            }
+        )
         assertTrue(bytes.size > 100)
         session.stop()
         assertFalse(session.sendTxAudio(ShortArray(128)))

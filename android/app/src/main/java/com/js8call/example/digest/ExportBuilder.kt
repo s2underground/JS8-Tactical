@@ -29,7 +29,7 @@ object ExportBuilder {
         val laneHz: Float? = null,
         val complete: Boolean = true,
         val missingFrames: Int = 0,
-        val copies: Int = 1,
+        val copies: Int = 1
     )
 
     data class Header(val myCall: String, val sinceMs: Long, val nowMs: Long, val periodLabel: String, val sanitized: Boolean = false)
@@ -61,8 +61,16 @@ object ExportBuilder {
             .map { base(it.uppercase()) }.filter { it.length >= 3 }.distinct().sortedByDescending { it.length }
         known.forEach { label(it) }
         // One pass for every call heard as a sender or recipient (longest first), then any other call-shaped word.
-        val knownRe = if (known.isEmpty()) null else Regex(
-            "(?<![A-Z0-9/])(" + known.joinToString("|") { Regex.escape(it) } + ")(?:/[A-Z0-9]{1,4})?(?![A-Z0-9])", RegexOption.IGNORE_CASE)
+        val knownRe = if (known.isEmpty()) {
+            null
+        } else {
+            Regex(
+                "(?<![A-Z0-9/])(" + known.joinToString("|") {
+                    Regex.escape(it)
+                } + ")(?:/[A-Z0-9]{1,4})?(?![A-Z0-9])",
+                RegexOption.IGNORE_CASE
+            )
+        }
         fun clean(text: String): String {
             val t = knownRe?.replace(text) { m -> label(m.groupValues[1].uppercase()) } ?: text
             return CALL.replace(t) { m -> if (m.value in labels.values) m.value else label(m.value) }
@@ -74,8 +82,15 @@ object ExportBuilder {
         return h.copy(myCall = "", sanitized = true) to out
     }
 
-    private fun base(call: String): String =
-        call.trim().uppercase().split('/').maxByOrNull { p -> if (p.any { it.isDigit() } && p.any { it.isLetter() }) p.length + 10 else p.length }.orEmpty()
+    private fun base(call: String): String = call.trim().uppercase().split('/').maxByOrNull { p ->
+        if (p.any { it.isDigit() } &&
+            p.any { it.isLetter() }
+        ) {
+            p.length + 10
+        } else {
+            p.length
+        }
+    }.orEmpty()
 
     /** Below this a complete message is short traffic, not a report (same line as the Digest's bulletins). */
     const val REPORT_CHARS = 80
@@ -86,10 +101,14 @@ object ExportBuilder {
     private fun short(ms: Long) = utc("dd MMM yyyy HH:mm'Z'").format(Date(ms))
     private fun hhmm(ms: Long) = utc("dd MMM HH:mm'Z'").format(Date(ms))
 
-    fun fileName(rollup: Boolean, nowMs: Long, myCall: String, sanitized: Boolean = false): String =
-        listOf("js8tactical", myCall.ifBlank { null }.takeUnless { sanitized }, if (rollup) "rollup" else "raw-log",
-            if (sanitized) "sanitized" else null, utc("yyyyMMdd-HHmm'Z'").format(Date(nowMs)))
-            .filterNotNull().joinToString("-") { it.replace(Regex("[^A-Za-z0-9-]"), "") } + ".txt"
+    fun fileName(rollup: Boolean, nowMs: Long, myCall: String, sanitized: Boolean = false): String = listOf(
+        "js8tactical",
+        myCall.ifBlank { null }.takeUnless { sanitized },
+        if (rollup) "rollup" else "raw-log",
+        if (sanitized) "sanitized" else null,
+        utc("yyyyMMdd-HHmm'Z'").format(Date(nowMs))
+    )
+        .filterNotNull().joinToString("-") { it.replace(Regex("[^A-Za-z0-9-]"), "") } + ".txt"
 
     private fun StringBuilder.title(name: String, h: Header) {
         appendLine("JS8-Tactical $name")
@@ -113,10 +132,24 @@ object ExportBuilder {
         appendLine("Count:     ${list.count { !it.tx }} received, ${list.count { it.tx }} sent")
         appendLine()
         list.forEach { e ->
-            val parts = mutableListOf(full(e.timeMs), if (e.tx) "TX" else "RX", "${e.sender ?: if (e.tx) h.myCall.ifBlank { if (h.sanitized) MY_LABEL else "me" } else "?"} > ${e.recipient ?: "(none)"}")
+            val parts =
+                mutableListOf(
+                    full(e.timeMs),
+                    if (e.tx) "TX" else "RX",
+                    "${e.sender ?: if (e.tx) {
+                        h.myCall.ifBlank {
+                            if (h.sanitized) MY_LABEL else "me"
+                        }
+                    } else {
+                        "?"
+                    }} > ${e.recipient ?: "(none)"}"
+                )
             e.snr?.let { parts += "SNR ${if (it > 0) "+" else ""}$it" }
             e.laneHz?.let { parts += "${it.toInt()} Hz" }
-            if (!e.tx) parts += if (e.complete) "complete" else "INCOMPLETE (${e.missingFrames} frame${if (e.missingFrames == 1) "" else "s"} missing)"
+            if (!e.tx) {
+                parts +=
+                    if (e.complete) "complete" else "INCOMPLETE (${e.missingFrames} frame${if (e.missingFrames == 1) "" else "s"} missing)"
+            }
             if (e.copies > 1) parts += "${e.copies} copies"
             appendLine(parts.joinToString("  "))
             appendLine("    ${e.body.trim().replace(Regex("\\s*\\n\\s*"), " ")}")
@@ -126,16 +159,15 @@ object ExportBuilder {
 
     // ------------------------------------------------------------------ roll-up
 
-    /** A longer report heard in full: what goes into the roll-up. */
     /** Most frames a long report may be missing and still go in the roll-up. */
     const val MAX_MISSING = 2
 
     private fun whole(e: Entry) = e.complete && e.missingFrames == 0 && !e.body.contains("[…]")
     private fun readable(body: String) = body.replace("[…]", " ").replace(Regex("\\s+"), " ").trim()
 
-    fun isReport(e: Entry): Boolean =
-        !e.tx && e.sender != null && (whole(e) || (!e.complete && e.missingFrames in 1..MAX_MISSING)) &&
-            (readable(e.body).length >= REPORT_CHARS || Reports.parse(e.body) != null)
+    /** A longer report heard in full: what goes into the roll-up. */
+    fun isReport(e: Entry): Boolean = !e.tx && e.sender != null && (whole(e) || (!e.complete && e.missingFrames in 1..MAX_MISSING)) &&
+        (readable(e.body).length >= REPORT_CHARS || Reports.parse(e.body) != null)
 
     private data class Item(val first: Entry, val all: List<Entry>)
 
@@ -165,8 +197,10 @@ object ExportBuilder {
 
         title("roll-up", h)
         appendLine("Contents:  longer reports, oldest first, as received.")
-        appendLine("           ${items.size} report${s(items.size)}" +
-            (if (merged > 0) " ($merged relayed or repeated cop${if (merged == 1) "y" else "ies"} merged)" else "") + ".")
+        appendLine(
+            "           ${items.size} report${s(items.size)}" +
+                (if (merged > 0) " ($merged relayed or repeated cop${if (merged == 1) "y" else "ies"} merged)" else "") + "."
+        )
         if (partial > 0) appendLine("           $partial with one or two frames missing, marked INCOMPLETE; [...] shows the gap.")
         appendLine("Left out:  $short short message${s(short)} (heartbeats, SNR requests, acks, short calls),")
         appendLine("           $garbled garbled message${s(garbled)} (more than $MAX_MISSING frames missing, or the start not heard).")
@@ -176,15 +210,34 @@ object ExportBuilder {
         items.forEachIndexed { i, it ->
             val e = it.first
             appendLine("=".repeat(WRAP))
-            appendLine("[${i + 1}]  ${short(e.timeMs)}   ${e.sender} > ${e.recipient ?: "(none)"}" +
-                (e.snr?.let { s -> "   SNR ${if (s > 0) "+" else ""}$s" } ?: ""))
+            appendLine(
+                "[${i + 1}]  ${short(e.timeMs)}   ${e.sender} > ${e.recipient ?: "(none)"}" +
+                    (e.snr?.let { s -> "   SNR ${if (s > 0) "+" else ""}$s" } ?: "")
+            )
             val others = it.all.drop(1)
             val relays = others.filter { o -> o.sender != e.sender }
             val repeats = others.size - relays.size + it.all.sumOf { o -> o.copies - 1 }
-            if (relays.isNotEmpty()) appendLine("     Also heard from: " +
-                relays.distinctBy { o -> o.sender }.joinToString(", ") { o -> "${o.sender} (${hhmm(o.timeMs)})" })
+            if (relays.isNotEmpty()) {
+                appendLine(
+                    "     Also heard from: " +
+                        relays.distinctBy { o -> o.sender }.joinToString(", ") { o -> "${o.sender} (${hhmm(o.timeMs)})" }
+                )
+            }
             if (repeats > 0) appendLine("     Heard $repeats more time${s(repeats)} from ${e.sender}")
-            if (!whole(e)) appendLine("     INCOMPLETE: ${if (e.missingFrames > 0) "${e.missingFrames} frame${s(e.missingFrames)} missing" else "part missing"}, marked [...] in the text")
+            if (!whole(
+                    e
+                )
+            ) {
+                appendLine(
+                    "     INCOMPLETE: ${if (e.missingFrames > 0) {
+                        "${e.missingFrames} frame${s(
+                            e.missingFrames
+                        )} missing"
+                    } else {
+                        "part missing"
+                    }}, marked [...] in the text"
+                )
+            }
             appendLine()
             wrap(e.body.trim().replace("[…]", "[...]")).forEach { line -> appendLine(line) }
             appendLine()
@@ -194,16 +247,18 @@ object ExportBuilder {
     private fun s(n: Int) = if (n == 1) "" else "s"
 
     /** Word-wrap for reading in any text editor; very long words are left whole. */
-    fun wrap(text: String, width: Int = WRAP): List<String> =
-        text.split('\n').flatMap { para ->
-            val out = ArrayList<String>()
-            var line = StringBuilder()
-            para.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }.forEach { w ->
-                if (line.isNotEmpty() && line.length + 1 + w.length > width) { out += line.toString(); line = StringBuilder() }
-                if (line.isNotEmpty()) line.append(' ')
-                line.append(w)
+    fun wrap(text: String, width: Int = WRAP): List<String> = text.split('\n').flatMap { para ->
+        val out = ArrayList<String>()
+        var line = StringBuilder()
+        para.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }.forEach { w ->
+            if (line.isNotEmpty() && line.length + 1 + w.length > width) {
+                out += line.toString()
+                line = StringBuilder()
             }
-            out += line.toString()
-            out
+            if (line.isNotEmpty()) line.append(' ')
+            line.append(w)
         }
+        out += line.toString()
+        out
+    }
 }

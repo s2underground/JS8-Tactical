@@ -38,15 +38,25 @@ object RelayAssemblerFuzz {
                         check(action.text.contains('>') && target.isNotBlank() && !target.contains('@') && !target.contains(' ')) {
                             "forward not to one station: '${action.text}'"
                         }
-                        if (relay.from.isNotBlank()) check(action.text.endsWith(" *DE* ${relay.from}")) { "forward lost its sender: '${action.text}'" }
+                        if (relay.from.isNotBlank()) {
+                            check(action.text.endsWith(" *DE* ${relay.from}")) {
+                                "forward lost its sender: '${action.text}'"
+                            }
+                        }
                         check(!CallsignValidator.matches(me, target)) { "forward to ourselves: '${action.text}'" }
                     }
+
                     is RelayAction.Deliver -> {
-                        check(action.path.split('>').all { CallsignValidator.isAmateurCallsign(it) && !CallsignValidator.matches(me, it) }) {
+                        check(
+                            action.path.split('>').all {
+                                CallsignValidator.isAmateurCallsign(it) && !CallsignValidator.matches(me, it)
+                            }
+                        ) {
                             "bad path '${action.path}' from='${relay.from}' payload='${action.payload}'"
                         }
                         check(action.payload.isNotBlank()) { "blank delivery" }
                     }
+
                     null -> Unit
                 }
             }

@@ -43,7 +43,12 @@ class ReportWriterSheetTest {
         prefs.edit().putString("callsign", "N0CALL").putString("grid", "FN31").commit()
     }
 
-    private fun open(s: ActivityScenario<MainActivity>, type: String, target: String? = null, prefill: Map<String, String> = emptyMap()): ReportWriterSheet? {
+    private fun open(
+        s: ActivityScenario<MainActivity>,
+        type: String,
+        target: String? = null,
+        prefill: Map<String, String> = emptyMap()
+    ): ReportWriterSheet? {
         var sheet: ReportWriterSheet? = null
         s.onActivity { a ->
             a.supportFragmentManager.setFragmentResultListener(ReportWriterSheet.RESULT_KEY, a) { _, b -> results += b }
@@ -61,7 +66,10 @@ class ReportWriterSheetTest {
         AppScreens.find<TextInputLayout>(root(sheet)).first { it.hint == label }.editText!!
     private fun chip(sheet: ReportWriterSheet, text: String) = AppScreens.find<Chip>(root(sheet)).first { it.text == text }
     private fun button(sheet: ReportWriterSheet, text: String) = AppScreens.find<MaterialButton>(root(sheet)).first { it.text == text }
-    private fun click(v: View) { v.performClick(); AppScreens.idle() }
+    private fun click(v: View) {
+        v.performClick()
+        AppScreens.idle()
+    }
 
     @Test fun aCheckInIsBuiltFromItsFieldsAndSent() = AppScreens.withApp { s ->
         val sheet = open(s, "CHECKIN", target = "KN4XYZ")!!
@@ -107,9 +115,13 @@ class ReportWriterSheetTest {
         shadowOf(app).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION)
         val lm = app.getSystemService(Context.LOCATION_SERVICE) as LocationManager
         shadowOf(lm).setProviderEnabled(LocationManager.GPS_PROVIDER, true)
-        shadowOf(lm).simulateLocation(Location(LocationManager.GPS_PROVIDER).apply {
-            latitude = 36.1627; longitude = -86.7816; time = System.currentTimeMillis()
-        })
+        shadowOf(lm).simulateLocation(
+            Location(LocationManager.GPS_PROVIDER).apply {
+                latitude = 36.1627
+                longitude = -86.7816
+                time = System.currentTimeMillis()
+            }
+        )
         val sheet = open(s, "POSREP")!!
         click(button(sheet, "My position"))
         val mgrs = field(sheet, "Location").text.toString()

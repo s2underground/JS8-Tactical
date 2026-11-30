@@ -30,12 +30,24 @@ object BaselineText {
                 "D" -> cur = values[0].toLongOrNull()?.takeIf { it in 100..1_000_000 }?.let { k ->
                     InterferenceDetector.DialBaseline().also { out[k] = it }
                 }
+
                 "F" -> cur?.let { fill(values, it.floorDb) }
+
                 "R" -> cur?.let { fill(values, it.decodesPerWindow) }
+
                 "S" -> cur?.let { fill(values, it.snrDb) }
+
                 "T" -> cur?.let { fill(values, it.toneOccupancy) }
+
                 "N" -> cur?.let { b ->
-                    if (values.size == b.floorN.size) values.forEachIndexed { i, v -> b.floorN[i] = v.toIntOrNull()?.coerceIn(0, InterferenceDetector.BASELINE_CAP) ?: 0 }
+                    if (values.size ==
+                        b.floorN.size
+                    ) {
+                        values.forEachIndexed { i, v ->
+                            b.floorN[i] =
+                                v.toIntOrNull()?.coerceIn(0, InterferenceDetector.BASELINE_CAP) ?: 0
+                        }
+                    }
                 }
             }
         }

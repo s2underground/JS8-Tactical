@@ -70,7 +70,10 @@ class RelayAssemblerTest {
         val a = RelayAssembler(maxChars = 20)
         a.onFrame("W1ABC: KN4CRD>", -10, 1500f, first, 0L, me, 0)
         var t = 0L
-        repeat(5) { t += 6_000; a.onFrame("ABCDEFGHIJ", -10, 1500f, data, t, me, 0) }
+        repeat(5) {
+            t += 6_000
+            a.onFrame("ABCDEFGHIJ", -10, 1500f, data, t, me, 0)
+        }
         assertEquals(0, a.pendingCount())
         assertNull(a.onFrame("END", -10, 1500f, dataLast, t + 6_000, me, 0))
     }

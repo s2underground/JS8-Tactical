@@ -14,8 +14,14 @@ class DecodeViewModelTest {
     val instantTaskExecutorRule = InstantTaskExecutorRule()
 
     private fun decode(text: String) = DecodedMessage(
-        utc = 0, snr = 0, dt = 0f, frequency = 0f, text = text,
-        type = 3, quality = 0f, mode = 0
+        utc = 0,
+        snr = 0,
+        dt = 0f,
+        frequency = 0f,
+        text = text,
+        type = 3,
+        quality = 0f,
+        mode = 0
     )
 
     private fun texts(viewModel: DecodeViewModel) = viewModel.decodes.value.orEmpty().map { it.text }

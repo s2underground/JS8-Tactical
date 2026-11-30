@@ -10,9 +10,14 @@ class CrashReportArchiveTest {
         val exitA = "===== Android exit record: Kotlin/Java crash\nWhen: 00:21Z"
         val crashB = "===== CRASH on thread 'main'\nWhen: 23:13Z\nboom B"
         val archive = listOf(
-            "##### Report shown 01:10Z\nJS8-Tactical 1.1 (4)\n", crashA, exitA,
-            "##### Report shown 01:11Z\nJS8-Tactical 1.1 (4)\n", crashA, exitA,
-            "##### Report shown 23:24Z\nJS8-Tactical 1.1 (4, x)\n", crashB,
+            "##### Report shown 01:10Z\nJS8-Tactical 1.1 (4)\n",
+            crashA,
+            exitA,
+            "##### Report shown 01:11Z\nJS8-Tactical 1.1 (4)\n",
+            crashA,
+            exitA,
+            "##### Report shown 23:24Z\nJS8-Tactical 1.1 (4, x)\n",
+            crashB
         ).joinToString("\n\n")
         val out = CrashReporter.distinctReports(archive)
         assertEquals(listOf(crashA, exitA, crashB).joinToString("\n\n", postfix = "\n"), out)

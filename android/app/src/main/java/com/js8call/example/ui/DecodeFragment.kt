@@ -34,13 +34,8 @@ open class DecodeFragment : Fragment() {
     private var followNewest = true
     private var userScrolling = false
 
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return inflater.inflate(layoutRes, container, false)
-    }
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? =
+        inflater.inflate(layoutRes, container, false)
 
     override fun onStart() {
         super.onStart()

@@ -12,6 +12,7 @@ class PskSpotQueue(private val cacheTimeoutSeconds: Long = 3600L) {
     private val lastQueued = HashMap<String, Long>()
 
     val size: Int @Synchronized get() = spots.size
+
     @Synchronized fun isEmpty() = spots.isEmpty()
 
     /** Queues a spot heard at [nowSeconds]. Blank callsigns are ignored. */
@@ -19,7 +20,14 @@ class PskSpotQueue(private val cacheTimeoutSeconds: Long = 3600L) {
     fun add(call: String, grid: String, snr: Int, frequencyHz: Long, mode: String, timestampSeconds: Long, nowSeconds: Long) {
         val c = call.trim().uppercase(Locale.US)
         if (c.isBlank()) return
-        val spot = PskReporterPacket.Spot(c, grid.trim().uppercase(Locale.US), snr, frequencyHz, mode.trim().uppercase(Locale.US), timestampSeconds)
+        val spot = PskReporterPacket.Spot(
+            c,
+            grid.trim().uppercase(Locale.US),
+            snr,
+            frequencyHz,
+            mode.trim().uppercase(Locale.US),
+            timestampSeconds
+        )
         val band = PskReporterPacket.bandKey(frequencyHz)
         val key = "${c}_$band"
         val previous = lastQueued[key]
@@ -37,6 +45,7 @@ class PskSpotQueue(private val cacheTimeoutSeconds: Long = 3600L) {
     }
 
     @Synchronized fun peek(): PskReporterPacket.Spot? = spots.firstOrNull()
+
     @Synchronized fun pop(): PskReporterPacket.Spot? = spots.removeFirstOrNull()
 
     /** Puts spots that were taken but not sent back at the front, in their order. */

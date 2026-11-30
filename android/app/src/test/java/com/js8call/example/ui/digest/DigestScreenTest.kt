@@ -38,14 +38,20 @@ import org.robolectric.shadows.ShadowDialog
 
 /** The Digest screen over the app's demo traffic (stations, team messages, reports, a relay request). */
 @RunWith(RobolectricTestRunner::class)
-@Config(instrumentedPackages = ["org.maplibre.android"], shadows = [ShadowMapLibre::class, ShadowMapView::class, ShadowOfflineManager::class])
+@Config(
+    instrumentedPackages = ["org.maplibre.android"],
+    shadows = [ShadowMapLibre::class, ShadowMapView::class, ShadowOfflineManager::class]
+)
 class DigestScreenTest {
     private val app get() = ApplicationProvider.getApplicationContext<Application>()
     private val demoCalls = listOf("KN4XYZ", "AC4LT", "N0DEF", "W4QRP", "KF4MNO")
 
     @Before fun clean() = AppScreens.resetSingletons()
 
-    private fun digest(aiOn: Boolean = false, block: (androidx.test.core.app.ActivityScenario<com.js8call.example.MainActivity>, View) -> Unit) {
+    private fun digest(
+        aiOn: Boolean = false,
+        block: (androidx.test.core.app.ActivityScenario<com.js8call.example.MainActivity>, View) -> Unit
+    ) {
         PreferenceManager.getDefaultSharedPreferences(app).edit().putBoolean(AiModels.PREF_ENABLED, aiOn).commit()
         AppScreens.withApp { s ->
             TrafficViewModel.of(app).loadDemo()
@@ -110,7 +116,9 @@ class DigestScreenTest {
         val uri = IntentCompat.getParcelableExtra(send, Intent.EXTRA_STREAM, Uri::class.java)
         return if (uri != null) {
             java.io.File(app.cacheDir, "exports").listFiles()!!.single().readText()
-        } else send.getStringExtra(Intent.EXTRA_TEXT)!!
+        } else {
+            send.getStringExtra(Intent.EXTRA_TEXT)!!
+        }
     }
 
     @Test fun exportKeepsCallsignsUnlessSanitized() = digest { _, v ->

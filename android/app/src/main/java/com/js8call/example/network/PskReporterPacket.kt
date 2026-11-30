@@ -10,14 +10,7 @@ import java.util.Locale
 object PskReporterPacket {
     data class Station(val call: String, val grid: String, val programId: String, val antenna: String)
 
-    data class Spot(
-        val call: String,
-        val grid: String,
-        val snr: Int,
-        val frequencyHz: Long,
-        val mode: String,
-        val timestampSeconds: Long,
-    )
+    data class Spot(val call: String, val grid: String, val snr: Int, val frequencyHz: Long, val mode: String, val timestampSeconds: Long)
 
     const val IPFIX_VERSION = 10
     const val TEMPLATE_ID_SENDER = 0x50e3
@@ -34,7 +27,7 @@ object PskReporterPacket {
         private val lengthOffset: Int,
         private val exportTimeOffset: Int,
         private val sequenceOffset: Int,
-        val includesDescriptors: Boolean,
+        val includesDescriptors: Boolean
     ) {
         private val spots = PacketWriter()
         private val spotsLengthOffset: Int
@@ -153,13 +146,13 @@ object PskReporterPacket {
         w.writeShort(0)
         w.writeShort(TEMPLATE_ID_SENDER)
         w.writeShort(7)
-        w.field(1, 0xFFFF)   // senderCallsign
-        w.field(5, 5)        // frequency
-        w.field(6, 1)        // sNR
-        w.field(10, 0xFFFF)  // mode
-        w.field(3, 0xFFFF)   // senderLocator
-        w.field(11, 1)       // informationSource
-        w.writeShort(150)    // flowStartSeconds (IANA)
+        w.field(1, 0xFFFF) // senderCallsign
+        w.field(5, 5) // frequency
+        w.field(6, 1) // sNR
+        w.field(10, 0xFFFF) // mode
+        w.field(3, 0xFFFF) // senderLocator
+        w.field(11, 1) // informationSource
+        w.writeShort(150) // flowStartSeconds (IANA)
         w.writeShort(4)
         w.padTo4()
         w.setShort(lengthOffset, w.size)
@@ -174,10 +167,10 @@ object PskReporterPacket {
         w.writeShort(TEMPLATE_ID_RECEIVER)
         w.writeShort(4)
         w.writeShort(0)
-        w.field(2, 0xFFFF)  // receiverCallsign
-        w.field(4, 0xFFFF)  // receiverLocator
-        w.field(8, 0xFFFF)  // decodingSoftware
-        w.field(9, 0xFFFF)  // antennaInformation
+        w.field(2, 0xFFFF) // receiverCallsign
+        w.field(4, 0xFFFF) // receiverLocator
+        w.field(8, 0xFFFF) // decodingSoftware
+        w.field(9, 0xFFFF) // antennaInformation
         w.padTo4()
         w.setShort(lengthOffset, w.size)
         return w.toByteArray()
@@ -200,8 +193,11 @@ object PskReporterPacket {
     private fun writeSpot(w: PacketWriter, spot: Spot) {
         w.string(spot.call)
         val f = spot.frequencyHz
-        w.writeByte((f shr 32).toInt()); w.writeByte((f shr 24).toInt()); w.writeByte((f shr 16).toInt())
-        w.writeByte((f shr 8).toInt()); w.writeByte(f.toInt())
+        w.writeByte((f shr 32).toInt())
+        w.writeByte((f shr 24).toInt())
+        w.writeByte((f shr 16).toInt())
+        w.writeByte((f shr 8).toInt())
+        w.writeByte(f.toInt())
         w.writeByte(spot.snr)
         w.string(spot.mode)
         w.string(spot.grid)
@@ -226,19 +222,34 @@ object PskReporterPacket {
         var position: Int = 0
         val size: Int get() = position
 
-        fun writeByte(value: Int) { ensure(1); buffer[position++] = value.toByte() }
-        fun writeShort(value: Int) { writeByte(value shr 8); writeByte(value) }
-        fun writeInt(value: Int) { writeShort(value shr 16); writeShort(value) }
+        fun writeByte(value: Int) {
+            ensure(1)
+            buffer[position++] = value.toByte()
+        }
+        fun writeShort(value: Int) {
+            writeByte(value shr 8)
+            writeByte(value)
+        }
+        fun writeInt(value: Int) {
+            writeShort(value shr 16)
+            writeShort(value)
+        }
         fun writeBytes(data: ByteArray) {
             ensure(data.size)
             data.copyInto(buffer, position, 0, data.size)
             position += data.size
         }
-        fun padTo4() { repeat((4 - (position % 4)) % 4) { writeByte(0) } }
-        fun setShort(offset: Int, value: Int) {
-            buffer[offset] = (value shr 8).toByte(); buffer[offset + 1] = value.toByte()
+        fun padTo4() {
+            repeat((4 - (position % 4)) % 4) { writeByte(0) }
         }
-        fun setInt(offset: Int, value: Int) { setShort(offset, value shr 16); setShort(offset + 2, value) }
+        fun setShort(offset: Int, value: Int) {
+            buffer[offset] = (value shr 8).toByte()
+            buffer[offset + 1] = value.toByte()
+        }
+        fun setInt(offset: Int, value: Int) {
+            setShort(offset, value shr 16)
+            setShort(offset + 2, value)
+        }
         fun toByteArray(): ByteArray = buffer.copyOf(position)
 
         private fun ensure(extra: Int) {

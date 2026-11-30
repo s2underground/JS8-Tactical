@@ -36,7 +36,10 @@ import org.robolectric.annotation.Config
 
 /** The Nets tab: the Net Switcher's schedule of nets, its between-nets setting and its on/off. */
 @RunWith(RobolectricTestRunner::class)
-@Config(instrumentedPackages = ["org.maplibre.android"], shadows = [ShadowMapLibre::class, ShadowMapView::class, ShadowOfflineManager::class])
+@Config(
+    instrumentedPackages = ["org.maplibre.android"],
+    shadows = [ShadowMapLibre::class, ShadowMapView::class, ShadowOfflineManager::class]
+)
 class NetsScreenTest {
     private val app get() = ApplicationProvider.getApplicationContext<Application>()
     private val store get() = NetStore.of(app)

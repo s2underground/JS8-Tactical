@@ -27,7 +27,7 @@ object GuideText {
     /** What guides may embed; the test checks every bundled guide against these. */
     val DIAGRAMS = setOf(
         "wave", "dipole-current", "nvis", "skywave", "dipole-pattern", "inverted-v", "efhw", "vertical", "choke", "throw-line",
-        "passband", "waterfall", "timeslots", "frames", "line-of-sight",
+        "passband", "waterfall", "timeslots", "frames", "line-of-sight"
     )
     val CALCS = setOf("dipole", "efhw", "vertical", "nvis", "wavelength", "feedline", "swr", "airtime", "rf")
     val APP_TARGETS = setOf("traffic", "team", "map", "prop", "radio", "digest", "settings", "library", "reports", "gps-time")
@@ -51,17 +51,19 @@ object GuideText {
     data class Guide(val meta: Meta, val blocks: List<Block>) {
         /** Lower-case plain text for search. */
         val searchText: String by lazy {
-            (listOf(meta.title, meta.summary) + blocks.map {
-                when (it) {
-                    is Block.Heading -> it.text
-                    is Block.Paragraph -> it.text
-                    is Block.Bullets -> it.items.joinToString(" ")
-                    is Block.Steps -> it.items.joinToString(" ")
-                    is Block.Callout -> it.text
-                    is Block.Diagram -> it.caption
-                    else -> ""
+            (
+                listOf(meta.title, meta.summary) + blocks.map {
+                    when (it) {
+                        is Block.Heading -> it.text
+                        is Block.Paragraph -> it.text
+                        is Block.Bullets -> it.items.joinToString(" ")
+                        is Block.Steps -> it.items.joinToString(" ")
+                        is Block.Callout -> it.text
+                        is Block.Diagram -> it.caption
+                        else -> ""
+                    }
                 }
-            }).joinToString(" ").replace("**", "").lowercase()
+                ).joinToString(" ").replace("**", "").lowercase()
         }
     }
 
@@ -87,9 +89,14 @@ object GuideText {
         var steps: MutableList<String>? = null
 
         fun flush() {
-            if (para.isNotEmpty()) { blocks += Block.Paragraph(para.toString().trim()); para.clear() }
-            bullets?.let { blocks += Block.Bullets(it) }; bullets = null
-            steps?.let { blocks += Block.Steps(it) }; steps = null
+            if (para.isNotEmpty()) {
+                blocks += Block.Paragraph(para.toString().trim())
+                para.clear()
+            }
+            bullets?.let { blocks += Block.Bullets(it) }
+            bullets = null
+            steps?.let { blocks += Block.Steps(it) }
+            steps = null
         }
 
         while (i < lines.size) {
@@ -97,19 +104,23 @@ object GuideText {
             val line = raw.trim()
             when {
                 line.isEmpty() -> flush()
+
                 line.startsWith("#") -> {
                     flush()
                     val level = line.takeWhile { it == '#' }.length.coerceIn(1, 3)
                     blocks += Block.Heading(level, line.drop(level).trim())
                 }
+
                 line.startsWith("- ") || line.startsWith("* ") -> {
                     if (bullets == null) flush()
                     bullets = (bullets ?: mutableListOf()).also { it += line.drop(2).trim() }
                 }
+
                 Regex("""^\d+[.)]\s+""").containsMatchIn(line) -> {
                     if (steps == null) flush()
                     steps = (steps ?: mutableListOf()).also { it += line.replace(Regex("""^\d+[.)]\s+"""), "") }
                 }
+
                 line.startsWith(">") -> {
                     flush()
                     var body = line.drop(1).trim()
@@ -119,6 +130,7 @@ object GuideText {
                     while (i < lines.size && lines[i].trim().startsWith(">")) body += " " + lines[i++].trim().drop(1).trim()
                     blocks += Block.Callout(kind ?: Kind.NOTE, body)
                 }
+
                 embed.matches(line) -> {
                     flush()
                     val (type, target, label) = embed.find(line)!!.destructured
@@ -129,12 +141,16 @@ object GuideText {
                         else -> Block.GuideLink(target, label.ifEmpty { target })
                     }
                 }
+
                 else -> {
                     // A continuation line of a list item, or paragraph text.
-                    val b = bullets; val s = steps
-                    if (raw.startsWith("  ") && b != null) b[b.size - 1] = b.last() + " " + line
-                    else if (raw.startsWith("  ") && s != null) s[s.size - 1] = s.last() + " " + line
-                    else {
+                    val b = bullets
+                    val s = steps
+                    if (raw.startsWith("  ") && b != null) {
+                        b[b.size - 1] = b.last() + " " + line
+                    } else if (raw.startsWith("  ") && s != null) {
+                        s[s.size - 1] = s.last() + " " + line
+                    } else {
                         if (b != null || s != null) flush()
                         if (para.isNotEmpty()) para.append(' ')
                         para.append(line)
@@ -148,7 +164,7 @@ object GuideText {
             title = meta["title"] ?: id,
             summary = meta["summary"].orEmpty(),
             section = meta["section"] ?: "Guides",
-            order = meta["order"]?.toIntOrNull() ?: 100,
+            order = meta["order"]?.toIntOrNull() ?: 100
         )
         return Guide(m, blocks)
     }

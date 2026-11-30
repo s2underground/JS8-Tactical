@@ -119,8 +119,11 @@ class SettingsFragment : PreferenceFragmentCompat() {
         findPreference<Preference>("custom_frequencies_manage")?.let { pref ->
             fun summarize() {
                 val list = CustomFrequencies.load(requireContext())
-                pref.summary = if (list.isEmpty()) getString(R.string.settings_custom_frequency_summary)
-                else list.joinToString(", ") { CustomFrequencies.bandLabel(it).removeSuffix(" MHz").replace(" - ", " ") }
+                pref.summary = if (list.isEmpty()) {
+                    getString(R.string.settings_custom_frequency_summary)
+                } else {
+                    list.joinToString(", ") { CustomFrequencies.bandLabel(it).removeSuffix(" MHz").replace(" - ", " ") }
+                }
             }
             summarize()
             pref.setOnPreferenceClickListener {
@@ -296,7 +299,10 @@ class SettingsFragment : PreferenceFragmentCompat() {
             it.inputType = InputType.TYPE_CLASS_NUMBER
         }
         listOf(AtakBridge.KEY_HOST, AtakBridge.KEY_PORT, AtakBridge.KEY_ENABLED).forEach { key ->
-            findPreference<Preference>(key)?.setOnPreferenceChangeListener { _, _ -> AtakBridge.resendAll(); true }
+            findPreference<Preference>(key)?.setOnPreferenceChangeListener { _, _ ->
+                AtakBridge.resendAll()
+                true
+            }
         }
         findPreference<Preference>("atak_legend")?.summary = atakLegend()
         findPreference<Preference>("atak_help")?.setOnPreferenceClickListener {
@@ -313,18 +319,28 @@ class SettingsFragment : PreferenceFragmentCompat() {
                 val grid = preferenceManager.sharedPreferences?.getString("grid", "").orEmpty()
                 val where = Geo.maidenheadToLatLon(grid.trim())
                 if (where == null) {
-                    view?.let { v -> Snackbar.make(v, "Set your grid square first (General → Grid), so the test point lands near you.", Snackbar.LENGTH_LONG).show() }
+                    view?.let { v ->
+                        Snackbar.make(
+                            v,
+                            "Set your grid square first (General → Grid), so the test point lands near you.",
+                            Snackbar.LENGTH_LONG
+                        ).show()
+                    }
                     return@setOnPreferenceClickListener true
                 }
                 val label = AtakBridge.target(requireContext()).label
-                AtakBridge.sendTest(requireContext(), where) { err -> postAtakResult(err?.let { "Couldn't send: $it" } ?: "Test point sent to $label. Look for a cyan dot in ATAK.") }
+                AtakBridge.sendTest(requireContext(), where) { err ->
+                    postAtakResult(err?.let { "Couldn't send: $it" } ?: "Test point sent to $label. Look for a cyan dot in ATAK.")
+                }
                 true
             }
         }
         findPreference<Preference>("atak_remove")?.setOnPreferenceClickListener {
             MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.settings_atak_remove)
-                .setMessage("Every point JS8-Tactical has sent will be deleted from ATAK, and from any other TAK device that received them. New reports will still be sent while \"Show reports in ATAK\" is on.")
+                .setMessage(
+                    "Every point JS8-Tactical has sent will be deleted from ATAK, and from any other TAK device that received them. New reports will still be sent while \"Show reports in ATAK\" is on."
+                )
                 .setPositiveButton("Remove") { _, _ ->
                     AtakBridge.removeAll(requireContext()) { n, err ->
                         postAtakResult(err?.let { "Couldn't send: $it" } ?: "Sent delete for $n point${if (n == 1) "" else "s"}.")
@@ -372,8 +388,10 @@ class SettingsFragment : PreferenceFragmentCompat() {
                         type = "text/plain"
                         // Pre-addressed for email apps (others ignore it); the subject says which build.
                         putExtra(android.content.Intent.EXTRA_EMAIL, arrayOf(getString(R.string.bug_report_email)))
-                        putExtra(android.content.Intent.EXTRA_SUBJECT,
-                            "JS8-Tactical bug report, ${BuildConfig.VERSION_NAME} (${BuildConfig.GIT_SHA})")
+                        putExtra(
+                            android.content.Intent.EXTRA_SUBJECT,
+                            "JS8-Tactical bug report, ${BuildConfig.VERSION_NAME} (${BuildConfig.GIT_SHA})"
+                        )
                         runCatching {
                             val uri = androidx.core.content.FileProvider.getUriForFile(ctx, "${ctx.packageName}.diagnostics", file)
                             putExtra(android.content.Intent.EXTRA_STREAM, uri)
@@ -389,9 +407,15 @@ class SettingsFragment : PreferenceFragmentCompat() {
 
     private fun setUpHistory() {
         val traffic = com.js8call.example.ui.traffic.TrafficViewModel.of(requireContext())
-        findPreference<ListPreference>(com.js8call.example.ui.traffic.TrafficHistory.KEY_KEEP_HOURS)?.setOnPreferenceChangeListener { _, _ ->
+        findPreference<ListPreference>(com.js8call.example.ui.traffic.TrafficHistory.KEY_KEEP_HOURS)?.setOnPreferenceChangeListener {
+                _,
+                _
+            ->
             // Applied after the value is saved.
-            Handler(Looper.getMainLooper()).post { if (isAdded) traffic.historySettingChanged(); updateHistorySummary() }
+            Handler(Looper.getMainLooper()).post {
+                if (isAdded) traffic.historySettingChanged()
+                updateHistorySummary()
+            }
             true
         }
         findPreference<Preference>("history_clear")?.setOnPreferenceClickListener {
@@ -428,7 +452,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
             0xFF00FF00.toInt() to "good or GREEN",
             0xFFFF00FF.toInt() to "SPOT and SALUTE reports",
             0xFF00FFFF.toInt() to "other reports, test point",
-            0xFFFFFFFF.toInt() to "heard stations (grid-square centre)",
+            0xFFFFFFFF.toInt() to "heard stations (grid-square centre)"
         )
         val sb = android.text.SpannableStringBuilder()
         items.forEachIndexed { i, (color, label) ->
@@ -469,8 +493,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
         audioManager().registerAudioDeviceCallback(audioDeviceCallback, null)
     }
 
-    private fun audioManager(): AudioManager =
-        requireContext().getSystemService(Context.AUDIO_SERVICE) as AudioManager
+    private fun audioManager(): AudioManager = requireContext().getSystemService(Context.AUDIO_SERVICE) as AudioManager
 
     private fun updateAudioDeviceSummary() {
         audioDevicePreference?.summary = AudioDevices.selectedName(requireContext())
@@ -516,8 +539,10 @@ class SettingsFragment : PreferenceFragmentCompat() {
         val provider = when {
             locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER) ->
                 LocationManager.GPS_PROVIDER
+
             locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER) ->
                 LocationManager.NETWORK_PROVIDER
+
             else -> null
         }
         if (provider == null) {
@@ -561,11 +586,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
         locationHandler.postDelayed(timeout, LOCATION_TIMEOUT_MS)
     }
 
-    private fun findRecentLocation(
-        locationManager: LocationManager,
-        nowMs: Long,
-        maxAgeMs: Long
-    ): Location? {
+    private fun findRecentLocation(locationManager: LocationManager, nowMs: Long, maxAgeMs: Long): Location? {
         val gps = getLastKnownIfFresh(
             locationManager,
             LocationManager.GPS_PROVIDER,
@@ -582,12 +603,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
         )
     }
 
-    private fun getLastKnownIfFresh(
-        locationManager: LocationManager,
-        provider: String,
-        nowMs: Long,
-        maxAgeMs: Long
-    ): Location? {
+    private fun getLastKnownIfFresh(locationManager: LocationManager, provider: String, nowMs: Long, maxAgeMs: Long): Location? {
         if (!locationManager.isProviderEnabled(provider)) return null
         val location = try {
             locationManager.getLastKnownLocation(provider)
@@ -661,11 +677,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
         }.uppercase(Locale.US)
     }
 
-    private fun normalizeSerialSelection(
-        selection: String,
-        prefs: android.content.SharedPreferences?,
-        useLegacyFallback: Boolean
-    ): String {
+    private fun normalizeSerialSelection(selection: String, prefs: android.content.SharedPreferences?, useLegacyFallback: Boolean): String {
         val trimmed = selection.trim()
         if (trimmed.startsWith("android-usb:") || trimmed.startsWith("android-bt:")) {
             return trimmed
@@ -692,10 +704,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
         }
     }
 
-    private fun updateLegacyUsbPrefs(
-        prefs: android.content.SharedPreferences?,
-        selection: String
-    ) {
+    private fun updateLegacyUsbPrefs(prefs: android.content.SharedPreferences?, selection: String) {
         val editor = prefs?.edit() ?: return
         if (selection.startsWith("android-usb:")) {
             val remainder = selection.removePrefix("android-usb:")

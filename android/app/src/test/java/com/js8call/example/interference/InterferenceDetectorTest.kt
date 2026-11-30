@@ -2,13 +2,13 @@ package com.js8call.example.interference
 
 import com.js8call.example.interference.InterferenceDetector.Kind
 import com.js8call.example.interference.InterferenceDetector.Level
+import java.util.Random
+import kotlin.math.abs
+import kotlin.math.ln
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.util.Random
-import kotlin.math.abs
-import kotlin.math.ln
 
 /**
  * Synthetic spectra shaped like JS8Core's (6827 linear-power bins from 0 to 6 kHz, 10 per
@@ -37,8 +37,11 @@ class InterferenceDetectorTest {
 
     /** [seconds] of spectrum at 10 frames a second; decodes at [snr] every [decodeEvery] s (0 = none). */
     private fun InterferenceDetector.run(
-        seconds: Int, level: Float = 1f, decodeEvery: Int = 0, snr: Int = -12,
-        extra: (FloatArray, Long) -> Unit = { _, _ -> },
+        seconds: Int,
+        level: Float = 1f,
+        decodeEvery: Int = 0,
+        snr: Int = -12,
+        extra: (FloatArray, Long) -> Unit = { _, _ -> }
     ) {
         repeat(seconds * 10) { i ->
             onSpectrum(now, dial, frame(level, extra), binHz)
@@ -117,7 +120,11 @@ class InterferenceDetectorTest {
     fun severalNewCarriersAtOnceAreInterference() {
         val d = InterferenceDetector()
         d.learnNormal()
-        d.run(2 * 60, decodeEvery = 15) { b, _ -> addTone(b, 700f, 200f); addTone(b, 1450f, 200f); addTone(b, 2210f, 200f) }
+        d.run(2 * 60, decodeEvery = 15) { b, _ ->
+            addTone(b, 700f, 200f)
+            addTone(b, 1450f, 200f)
+            addTone(b, 2210f, 200f)
+        }
         assertEquals(Level.LIKELY, d.assessment().level)
     }
 
@@ -168,7 +175,11 @@ class InterferenceDetectorTest {
     @Test
     fun busyJs8TrafficIsNotACarrier() {
         val d = InterferenceDetector()
-        d.run(10 * 60, decodeEvery = 15) { b, t -> js8(900f, 400f)(b, t); js8(1500f, 400f)(b, t); js8(2100f, 80f)(b, t) }
+        d.run(10 * 60, decodeEvery = 15) { b, t ->
+            js8(900f, 400f)(b, t)
+            js8(1500f, 400f)(b, t)
+            js8(2100f, 80f)(b, t)
+        }
         assertEquals(Level.NONE, d.assessment().level)
     }
 
@@ -180,21 +191,21 @@ class InterferenceDetectorTest {
         // as a signal sliding across the band.
         val offsets = floatArrayOf(540f, 640f, 690f, 790f, 890f, 935f, 1080f, 1190f, 1240f, 1295f, 1657f, 2090f, 2300f)
         for (seed in 1L..4L) {
-        val slotRnd = Random(seed)
-        var slot = -1L
-        var active = emptyList<Pair<Float, Float>>()
-        val d = InterferenceDetector()
-        d.run(15 * 60, decodeEvery = 5) { b, t ->
-            val s = t / 15_000
-            if (s != slot) {
-                slot = s
-                active = offsets.filter { slotRnd.nextInt(3) == 0 }.map { it to (200f + slotRnd.nextInt(800)) }
+            val slotRnd = Random(seed)
+            var slot = -1L
+            var active = emptyList<Pair<Float, Float>>()
+            val d = InterferenceDetector()
+            d.run(15 * 60, decodeEvery = 5) { b, t ->
+                val s = t / 15_000
+                if (s != slot) {
+                    slot = s
+                    active = offsets.filter { slotRnd.nextInt(3) == 0 }.map { it to (200f + slotRnd.nextInt(800)) }
+                }
+                active.forEach { (hz, p) -> js8(hz, p * (0.5f + rnd.nextFloat()))(b, t) }
             }
-            active.forEach { (hz, p) -> js8(hz, p * (0.5f + rnd.nextFloat()))(b, t) }
-        }
-        val a = d.assessment()
-        assertFalse("seed $seed: ${a.kinds}", Kind.SWEEP in a.kinds)
-        assertEquals("seed $seed", Level.NONE, a.level)
+            val a = d.assessment()
+            assertFalse("seed $seed: ${a.kinds}", Kind.SWEEP in a.kinds)
+            assertEquals("seed $seed", Level.NONE, a.level)
         }
     }
 
@@ -215,7 +226,11 @@ class InterferenceDetectorTest {
         val d2 = InterferenceDetector()
         d2.learnNormal()
         val t1 = now
-        d2.run(40, decodeEvery = 15) { b, t -> val r = t - t1; if (r in 12_000L until 18_000L) addTone(b, 400f + 2200f * ((r % 1000) / 1000f), 300f) }
+        d2.run(40, decodeEvery = 15) { b, t ->
+            val r =
+                t - t1
+            if (r in 12_000L until 18_000L) addTone(b, 400f + 2200f * ((r % 1000) / 1000f), 300f)
+        }
         assertFalse(d2.assessment().kinds.toString(), Kind.SWEEP in d2.assessment().kinds)
     }
 

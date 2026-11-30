@@ -16,8 +16,11 @@ class QmxDirectSerial(context: Context) {
 
     private val usbManager = context.getSystemService(Context.USB_SERVICE) as UsbManager
     private val lock = Any()
+
     @Volatile private var port: UsbSerialPort? = null
+
     @Volatile private var ioManager: SerialInputOutputManager? = null
+
     @Volatile private var listener: Listener? = null
 
     fun setListener(listener: Listener?) {
@@ -38,20 +41,27 @@ class QmxDirectSerial(context: Context) {
         try {
             selectedPort.open(connection)
             selectedPort.setParameters(baudRate, 8, 1, UsbSerialPort.PARITY_NONE)
-            val manager = SerialInputOutputManager(selectedPort, object : SerialInputOutputManager.Listener {
-                override fun onNewData(data: ByteArray) = listener?.onData(data) ?: Unit
-                override fun onRunError(e: Exception) {
-                    listener?.onRunError(e.message ?: "QMX CAT serial I/O error")
+            val manager = SerialInputOutputManager(
+                selectedPort,
+                object : SerialInputOutputManager.Listener {
+                    override fun onNewData(data: ByteArray) = listener?.onData(data) ?: Unit
+                    override fun onRunError(e: Exception) {
+                        listener?.onRunError(e.message ?: "QMX CAT serial I/O error")
+                    }
                 }
-            })
+            )
             manager.start()
             ioManager = manager
             port = selectedPort
             true
         } catch (error: Throwable) {
             Log.w(TAG, "QMX USB serial open failed: ${error.message}")
-            try { selectedPort.close() } catch (_: Throwable) {}
-            try { connection.close() } catch (_: Throwable) {}
+            try {
+                selectedPort.close()
+            } catch (_: Throwable) {}
+            try {
+                connection.close()
+            } catch (_: Throwable) {}
             false
         }
     }
@@ -74,7 +84,9 @@ class QmxDirectSerial(context: Context) {
         ioManager = null
         val activePort = port
         port = null
-        try { activePort?.close() } catch (_: Throwable) {}
+        try {
+            activePort?.close()
+        } catch (_: Throwable) {}
     }
 
     private companion object {

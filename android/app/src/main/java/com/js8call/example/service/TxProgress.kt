@@ -9,11 +9,7 @@ package com.js8call.example.service
  * the engine transmits). [started] counts frames whose audio has begun and
  * [onAir] says one is going out right now.
  */
-data class TxProgress(
-    val frames: List<String>,
-    val started: Int,
-    val onAir: Boolean,
-) {
+data class TxProgress(val frames: List<String>, val started: Int, val onAir: Boolean) {
     val total: Int get() = frames.size
 
     /** Frames that have gone out in full. */

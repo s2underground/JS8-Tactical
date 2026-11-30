@@ -44,8 +44,13 @@ class JS8EngineReferenceDecodeTest {
         // Every submode A recording in media/tests. The engine decodes at a
         // fixed depth, so files that differ only in that digit come back the same.
         val REFERENCES = listOf(
-            "A_1_4.wav", "A_2_1.wav", "A_2_3.wav", "A_2_5.wav",
-            "A_2_6.wav", "A_2_9.wav", "A_3_3.wav",
+            "A_1_4.wav",
+            "A_2_1.wav",
+            "A_2_3.wav",
+            "A_2_5.wav",
+            "A_2_6.wav",
+            "A_2_9.wav",
+            "A_3_3.wav"
         )
 
         const val MIN_DECODES = 20

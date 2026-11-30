@@ -13,13 +13,15 @@ class ExportBuilderTest {
     private val longText = "SUBSEA CABLE FAULT OFF PAKISTAN. ABOUT HALF OF AFFECTED TRAFFIC REROUTED VIA THE GULF. EXPECT DELAYS."
     private val entries = listOf(
         Entry(t0 + 1000, false, "N0AAA", "@GHOSTNET", longText, -12, 1520f),
-        Entry(t0 + 2000, false, "N0BBB", "@GHOSTNET", longText, -5, 1600f),               // relay: same text
-        Entry(t0 + 3000, false, "N0CCC", "KF4ABC", "SNR?", -8, 1500f),                     // short traffic
-        Entry(t0 + 4000, false, "N0DDD", "@ALLCALL", "HEARTBEAT EN52", -20, 1700f),         // short traffic
-        Entry(t0 + 5000, false, null, null, "[…] LONG REPORT WITH THE START MISSING AND QUITE A LOT OF TEXT AFTER IT TO PASS 80", -15, 1800f,
-            complete = false, missingFrames = 1),                                            // garbled
-        Entry(t0 + 6000, true, null, "N0AAA", "QSL THANKS", laneHz = 1520f),                 // sent
-        Entry(t0 - 99_000_000, false, "N0OLD", "@GHOSTNET", longText + " OLD", -1, 1500f),   // outside period
+        Entry(t0 + 2000, false, "N0BBB", "@GHOSTNET", longText, -5, 1600f), // relay: same text
+        Entry(t0 + 3000, false, "N0CCC", "KF4ABC", "SNR?", -8, 1500f), // short traffic
+        Entry(t0 + 4000, false, "N0DDD", "@ALLCALL", "HEARTBEAT EN52", -20, 1700f), // short traffic
+        Entry(
+            t0 + 5000, false, null, null, "[…] LONG REPORT WITH THE START MISSING AND QUITE A LOT OF TEXT AFTER IT TO PASS 80", -15, 1800f,
+            complete = false, missingFrames = 1
+        ), // garbled
+        Entry(t0 + 6000, true, null, "N0AAA", "QSL THANKS", laneHz = 1520f), // sent
+        Entry(t0 - 99_000_000, false, "N0OLD", "@GHOSTNET", longText + " OLD", -1, 1500f) // outside period
     )
 
     @Test fun rollupKeepsLongReportsOnceAndCountsTheRest() {
@@ -57,10 +59,17 @@ class ExportSanitizeTest {
 
     @Test fun everyCallsignBecomesAStableLabel() {
         val entries = listOf(
-            Entry(t0 + 1000, false, "N0AAA", "@GHOSTNET", "N0AAA: GRID DOWN IN EN52. RELAY VIA W1XYZ/P AND KF4ABC. H5N1 IN 3 COUNTIES ON 40M", -12),
+            Entry(
+                t0 + 1000,
+                false,
+                "N0AAA",
+                "@GHOSTNET",
+                "N0AAA: GRID DOWN IN EN52. RELAY VIA W1XYZ/P AND KF4ABC. H5N1 IN 3 COUNTIES ON 40M",
+                -12
+            ),
             Entry(t0 + 2000, false, "W1XYZ/P", "KF4ABC", "SNR? DE W1XYZ", -5),
             Entry(t0 + 3000, true, null, "N0AAA", "QSL N0AAA DE KF4ABC/M"),
-            Entry(t0 + 4000, false, "VK2ZZ", "n0aaa", "HELLO", -1),
+            Entry(t0 + 4000, false, "VK2ZZ", "n0aaa", "HELLO", -1)
         )
         val (sh, se) = ExportBuilder.sanitize(h, entries)
         val text = ExportBuilder.rawLog(sh, se) + ExportBuilder.rollup(sh, se)
@@ -85,7 +94,16 @@ class ExportPartialTest {
     @Test fun oneOrTwoMissingFramesAreKeptAndMarked() {
         val e = listOf(
             Entry(t0 + 1000, false, "W9NWS", "@GHOSTNET", "$start [\u2026] $end", -12, complete = false, missingFrames = 1),
-            Entry(t0 + 2000, false, "N0AAA", "@GHOSTNET", "$start [\u2026] [\u2026] [\u2026] $end", -12, complete = false, missingFrames = 3),
+            Entry(
+                t0 + 2000,
+                false,
+                "N0AAA",
+                "@GHOSTNET",
+                "$start [\u2026] [\u2026] [\u2026] $end",
+                -12,
+                complete = false,
+                missingFrames = 3
+            )
         )
         val out = ExportBuilder.rollup(h, e)
         assertEquals(1, Regex("^\\[\\d+]", RegexOption.MULTILINE).findAll(out).count())
@@ -97,7 +115,7 @@ class ExportPartialTest {
     @Test fun partialCopyFoldsIntoAWholeOne() {
         val e = listOf(
             Entry(t0 + 1000, false, "W9NWS", "@GHOSTNET", "$start [\u2026] $end", -12, complete = false, missingFrames = 1),
-            Entry(t0 + 9000, false, "N0XYZ", "@GHOSTNET", "$start WARNING THAT $end", -9),
+            Entry(t0 + 9000, false, "N0XYZ", "@GHOSTNET", "$start WARNING THAT $end", -9)
         )
         val out = ExportBuilder.rollup(h, e)
         assertEquals(1, Regex("^\\[\\d+]", RegexOption.MULTILINE).findAll(out).count())

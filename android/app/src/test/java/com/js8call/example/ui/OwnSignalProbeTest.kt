@@ -1,23 +1,22 @@
 package com.js8call.example.ui
 
+import kotlin.random.Random
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import kotlin.random.Random
 
 class OwnSignalProbeTest {
     private val binHz = 6000f / 6827
     private val r = Random(3)
 
     /** A noisy band (linear power), with an optional extra signal from [fromHz] for [widthHz]. */
-    private fun frame(fromHz: Float? = null, widthHz: Float = 50f, gain: Float = 30f): FloatArray =
-        FloatArray(6827) { i ->
-            val hz = i * binHz
-            val noise = 1f + r.nextFloat()
-            if (fromHz != null && hz >= fromHz && hz < fromHz + widthHz) noise * gain else noise
-        }
+    private fun frame(fromHz: Float? = null, widthHz: Float = 50f, gain: Float = 30f): FloatArray = FloatArray(6827) { i ->
+        val hz = i * binHz
+        val noise = 1f + r.nextFloat()
+        if (fromHz != null && hz >= fromHz && hz < fromHz + widthHz) noise * gain else noise
+    }
 
     private fun run(probe: OwnSignalProbe, sentHz: Float, seenAtHz: Float?): OwnSignalProbe.Reading? {
         repeat(40) { probe.feed(frame(), binHz, null, 50f) }

@@ -21,22 +21,18 @@ abstract class MessageDatabase : RoomDatabase() {
         private const val DATABASE_NAME = "js8_messages.db"
 
         @Volatile
-        private var INSTANCE: MessageDatabase? = null
+        private var instance: MessageDatabase? = null
 
-        fun getInstance(context: Context): MessageDatabase {
-            return INSTANCE ?: synchronized(this) {
-                INSTANCE ?: buildDatabase(context).also { INSTANCE = it }
-            }
+        fun getInstance(context: Context): MessageDatabase = instance ?: synchronized(this) {
+            instance ?: buildDatabase(context).also { instance = it }
         }
 
-        private fun buildDatabase(context: Context): MessageDatabase {
-            return Room.databaseBuilder(
-                context.applicationContext,
-                MessageDatabase::class.java,
-                DATABASE_NAME
-            )
-                .fallbackToDestructiveMigration(dropAllTables = false)
-                .build()
-        }
+        private fun buildDatabase(context: Context): MessageDatabase = Room.databaseBuilder(
+            context.applicationContext,
+            MessageDatabase::class.java,
+            DATABASE_NAME
+        )
+            .fallbackToDestructiveMigration(dropAllTables = false)
+            .build()
     }
 }

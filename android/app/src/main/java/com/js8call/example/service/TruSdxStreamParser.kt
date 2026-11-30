@@ -15,8 +15,10 @@ class TruSdxStreamParser(private val sink: Sink) {
     interface Sink {
         /** A CAT reply, including its ';'. */
         fun onCatMessage(message: String)
+
         /** A batch of 8-bit receive audio. */
         fun onAudioFrame(samplesU8: ByteArray)
+
         /** Buffered bytes were dropped to resynchronise (for example a runaway frame). */
         fun onResync(reason: String)
     }
@@ -28,11 +30,16 @@ class TruSdxStreamParser(private val sink: Sink) {
     var streaming = false
         private set
 
-    var totalBytes = 0L; private set
-    var audioBytes = 0L; private set
-    var catBytes = 0L; private set
-    var catMessages = 0L; private set
-    var resyncs = 0L; private set
+    var totalBytes = 0L
+        private set
+    var audioBytes = 0L
+        private set
+    var catBytes = 0L
+        private set
+    var catMessages = 0L
+        private set
+    var resyncs = 0L
+        private set
 
     /** Bytes held while waiting for the rest of a CAT reply. */
     val pendingBytes: Int get() = pending.size()
@@ -79,10 +86,12 @@ class TruSdxStreamParser(private val sink: Sink) {
             val remain = data.copyOfRange(start, data.size)
             when {
                 streaming -> appendAudio(remain, force = false)
+
                 remain.size >= 2 && remain[0] == U && remain[1] == S -> {
                     streaming = true
                     appendAudio(remain.copyOfRange(2, remain.size), force = false)
                 }
+
                 // A runaway reply is dropped on the next call (frame-overflow) rather than here,
                 // so a long reply split across reads still arrives whole.
                 else -> pending.write(remain)

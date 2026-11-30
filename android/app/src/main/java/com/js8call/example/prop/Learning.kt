@@ -50,7 +50,8 @@ class ListeningLog(private val file: File, private val keepMs: Long = 30 * Obser
 
     @Synchronized
     fun clear() {
-        minutes.clear(); pending.clear()
+        minutes.clear()
+        pending.clear()
         runCatching { file.delete() }
     }
 
@@ -70,7 +71,11 @@ class ListeningLog(private val file: File, private val keepMs: Long = 30 * Obser
         }
         // Compact: one line per hour and band.
         runCatching {
-            file.writeText(minutes.entries.joinToString("") { (k, v) -> "${k.first},${k.second.name},${"%.2f".format(java.util.Locale.US, v)}\n" })
+            file.writeText(
+                minutes.entries.joinToString("") { (k, v) ->
+                    "${k.first},${k.second.name},${"%.2f".format(java.util.Locale.US, v)}\n"
+                }
+            )
         }
     }
 
@@ -92,7 +97,7 @@ class StationCorrection(
     val heard: Int,
     val days: Double,
     /** How often stations that were around were actually decoded (log-odds); used by the tune-up, not shown. */
-    val global: Double = 0.0,
+    val global: Double = 0.0
 ) {
     /** Log-odds correction, capped so no single cell can flip a prediction wholesale. */
     fun offset(band: Band, km: Double): Double {
@@ -134,7 +139,7 @@ object Learner {
         listening: Map<Pair<Long, Band>, Double>,
         gridFor: (String) -> String?,
         me: LatLon,
-        sinceMs: Long = 0L,
+        sinceMs: Long = 0L
     ): List<LearningPair> {
         val out = ArrayList<LearningPair>()
         val byBand = obs.groupBy { it.band }
@@ -151,6 +156,7 @@ object Learner {
                         if (dt >= -2 * ObservationStore.HOUR_MS && dt < 3 * ObservationStore.HOUR_MS) active += o.call
                         if (dt >= 0 && dt < ObservationStore.HOUR_MS) heardThisHour += o.call
                     }
+
                     Observation.Kind.PATH, Observation.Kind.HEARD_ME -> {
                         if (dt >= -ObservationStore.HOUR_MS && dt < 2 * ObservationStore.HOUR_MS) {
                             active += o.call
@@ -196,14 +202,17 @@ object Learner {
         val hess = DoubleArray(nCells)
         repeat(25) {
             // global offset
-            var r = 0.0; var h = 0.0
+            var r = 0.0
+            var h = 0.0
             for (i in 0 until n) {
                 val p = sigmoid(z0[i] + g + off[cell[i]])
-                r += y[i] - p; h += p * (1 - p)
+                r += y[i] - p
+                h += p * (1 - p)
             }
             g += (r - g / (GLOBAL_SD * GLOBAL_SD)) / (h + 1 / (GLOBAL_SD * GLOBAL_SD))
             // per-cell offsets
-            grad.fill(0.0); hess.fill(0.0)
+            grad.fill(0.0)
+            hess.fill(0.0)
             for (i in 0 until n) {
                 val p = sigmoid(z0[i] + g + off[cell[i]])
                 grad[cell[i]] += y[i] - p
@@ -234,7 +243,7 @@ object Learner {
         netTimes: List<Long>,
         global: Double,
         /** Predicted score; [from] null means this station (profile and learned correction applied). */
-        scoreAt: (from: LatLon?, to: LatLon, band: Band, timeMs: Long, phi: Double) -> Double,
+        scoreAt: (from: LatLon?, to: LatLon, band: Band, timeMs: Long, phi: Double) -> Double
     ): Nowcast {
         val evidence = own.size + netPaths.size
         if (evidence < 15) return Nowcast(1.0, evidence)
@@ -254,7 +263,10 @@ object Learner {
             // Prior worth about five observations (validated on WSPR data at this strength).
             val prior = 0.5 * (ln(phi) / 0.08) * (ln(phi) / 0.08) * 5
             val total = ll - prior
-            if (total > bestScore) { bestScore = total; best = phi }
+            if (total > bestScore) {
+                bestScore = total
+                best = phi
+            }
             phi += 0.05
         }
         return Nowcast(best, evidence)

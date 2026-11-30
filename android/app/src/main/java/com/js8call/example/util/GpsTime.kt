@@ -17,12 +17,16 @@ import kotlin.math.abs
 object GpsTime {
     /** Fixes taken before deciding (one a second): their median steadies delivery jitter. */
     const val SAMPLES = 3
+
     /** Fixes whose offsets differ by more than this disagree: something is wrong. */
     const val DISAGREE_MS = 500L
+
     /** A horizontal accuracy worse than this is a weak fix. */
     const val POOR_ACCURACY_M = 100f
+
     /** A fix older than this when read is suspect (fresh fixes are asked for). */
     const val STALE_MS = 10_000L
+
     /** A change of the correction larger than this gets a plain note before it is applied. */
     const val LARGE_CHANGE_MS = 3_000L
 
@@ -35,7 +39,7 @@ object GpsTime {
         val samples: Int,
         val bestAccuracyM: Float?,
         val maxFixAgeMs: Long,
-        val mock: Boolean,
+        val mock: Boolean
     )
 
     enum class Concern { MOCK, POOR_ACCURACY, DISAGREE, STALE, LARGE_CHANGE }
@@ -56,15 +60,18 @@ object GpsTime {
     fun combine(samples: List<Sample>): Result? {
         if (samples.isEmpty()) return null
         val offsets = samples.map { it.offsetMs }.sorted()
-        val median = if (offsets.size % 2 == 1) offsets[offsets.size / 2]
-        else (offsets[offsets.size / 2 - 1] + offsets[offsets.size / 2]) / 2
+        val median = if (offsets.size % 2 == 1) {
+            offsets[offsets.size / 2]
+        } else {
+            (offsets[offsets.size / 2 - 1] + offsets[offsets.size / 2]) / 2
+        }
         return Result(
             offsetMs = median,
             spreadMs = offsets.last() - offsets.first(),
             samples = samples.size,
             bestAccuracyM = samples.mapNotNull { it.accuracyM }.minOrNull(),
             maxFixAgeMs = samples.maxOf { it.fixAgeMs },
-            mock = samples.any { it.mock },
+            mock = samples.any { it.mock }
         )
     }
 

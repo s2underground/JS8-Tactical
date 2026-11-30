@@ -15,14 +15,16 @@ object MapGlyphs {
     fun safe(text: String): String {
         if (text.all { it.code <= MAX_CHAR }) return text
         return buildString(text.length) {
-            for (c in text) append(
-                when {
-                    c.code <= MAX_CHAR -> c
-                    c == '−' || c == '–' || c == '—' -> '-'
-                    c == '≈' -> '~'
-                    else -> '?'
-                }
-            )
+            for (c in text) {
+                append(
+                    when {
+                        c.code <= MAX_CHAR -> c
+                        c == '−' || c == '–' || c == '—' -> '-'
+                        c == '≈' -> '~'
+                        else -> '?'
+                    }
+                )
+            }
         }
     }
 }

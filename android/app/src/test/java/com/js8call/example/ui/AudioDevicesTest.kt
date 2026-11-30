@@ -31,8 +31,14 @@ class AudioDevicesTest {
     private val prefs get() = PreferenceManager.getDefaultSharedPreferences(app)
     private val audio get() = shadowOf(app.getSystemService(Context.AUDIO_SERVICE) as AudioManager)
 
-    @Before fun setUp() { AppScreens.resetSingletons(); FakeUsbRadio.reset() }
-    @After fun tearDown() { FakeUsbRadio.reset() }
+    @Before fun setUp() {
+        AppScreens.resetSingletons()
+        FakeUsbRadio.reset()
+    }
+
+    @After fun tearDown() {
+        FakeUsbRadio.reset()
+    }
 
     private fun input(id: Int, type: Int, product: String, source: Boolean = true): AudioDeviceInfo {
         val d = AudioDeviceInfoBuilder.newBuilder().setType(type).build()
@@ -52,13 +58,15 @@ class AudioDevicesTest {
     private val tablet = listOf(
         input(19, AudioDeviceInfo.TYPE_WIRED_HEADSET, "SM-X356B"),
         input(20, AudioDeviceInfo.TYPE_TELEPHONY, "SM-X356B"),
-        input(21, AudioDeviceInfo.TYPE_WIRED_HEADSET, "SM-X356B"),
+        input(21, AudioDeviceInfo.TYPE_WIRED_HEADSET, "SM-X356B")
     )
     private val radio = input(1258, AudioDeviceInfo.TYPE_USB_HEADSET, "USB-Audio - USB PnP Sound Device")
 
     @Test fun theInputsOfferedAndTheirNames() {
-        audio.setInputDevices(tablet + radio + input(30, AudioDeviceInfo.TYPE_USB_DEVICE, "Sink only", source = false) +
-            input(31, AudioDeviceInfo.TYPE_HDMI, "Odd card"))
+        audio.setInputDevices(
+            tablet + radio + input(30, AudioDeviceInfo.TYPE_USB_DEVICE, "Sink only", source = false) +
+                input(31, AudioDeviceInfo.TYPE_HDMI, "Odd card")
+        )
         val names = AudioDevices.list(app).map { it.name }
         assertEquals(listOf("Wired Headset (1)", "Wired Headset (2)", "USB Headset", "Odd card (type 9)"), names)
     }
@@ -123,7 +131,10 @@ class AudioDevicesTest {
     @Test fun theDiagnosticsListEverything() {
         audio.setInputDevices(tablet + radio)
         val d = AudioDevices.diagnostics(app)
-        assertTrue(d, d.contains("id 1258 USB_HEADSET \"USB-Audio - USB PnP Sound Device\" offered as: USB Headset · rates 48000 · channels 1"))
+        assertTrue(
+            d,
+            d.contains("id 1258 USB_HEADSET \"USB-Audio - USB PnP Sound Device\" offered as: USB Headset · rates 48000 · channels 1")
+        )
         assertTrue(d, d.contains("offered as: (not offered)"))
         assertTrue(d, d.contains("USB devices:\n  (none attached)"))
         assertTrue(d, d.contains("USB serial ports found:"))

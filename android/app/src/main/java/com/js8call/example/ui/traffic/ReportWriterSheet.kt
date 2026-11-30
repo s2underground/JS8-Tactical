@@ -65,7 +65,10 @@ class ReportWriterSheet : BottomSheetDialogFragment() {
         inflater.inflate(R.layout.sheet_report_writer, container, false)
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        type = Reports.byTag(requireArguments().getString(ARG_TYPE).orEmpty()) ?: run { dismiss(); return }
+        type = Reports.byTag(requireArguments().getString(ARG_TYPE).orEmpty()) ?: run {
+            dismiss()
+            return
+        }
         target = requireArguments().getString(ARG_TARGET)
         precision = prefs().getInt(PREF_PRECISION, 2)
 
@@ -123,73 +126,107 @@ class ReportWriterSheet : BottomSheetDialogFragment() {
         when (field.kind) {
             Reports.Kind.CHOICE -> {
                 column.addView(label(field.label))
-                val group = ChipGroup(ctx).apply { isSingleSelection = true; isSelectionRequired = false }
+                val group = ChipGroup(ctx).apply {
+                    isSingleSelection = true
+                    isSelectionRequired = false
+                }
                 field.options.forEach { option ->
-                    group.addView(Chip(ctx, null, com.google.android.material.R.attr.chipStyle).apply {
-                        text = option
-                        isCheckable = true
-                        textSize = 16f
-                        minHeight = dp(48)
-                        setOnCheckedChangeListener { _, checked ->
-                            if (checked) values[field.key] = option
-                            else if (values[field.key] == option) values.remove(field.key)
-                            updatePreview()
+                    group.addView(
+                        Chip(ctx, null, com.google.android.material.R.attr.chipStyle).apply {
+                            text = option
+                            isCheckable = true
+                            textSize = 16f
+                            minHeight = dp(48)
+                            setOnCheckedChangeListener { _, checked ->
+                                if (checked) {
+                                    values[field.key] = option
+                                } else if (values[field.key] == option) {
+                                    values.remove(field.key)
+                                }
+                                updatePreview()
+                            }
                         }
-                    })
+                    )
                 }
                 choiceGroups[field.key] = group
                 column.addView(group)
             }
+
             Reports.Kind.LOCATION -> {
                 val input = textInput(field, field.label, getString(R.string.report_location_hint))
                 column.addView(input.first)
-                val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL }
-                row.addView(MaterialButton(ctx, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
-                    text = getString(R.string.report_my_position)
-                    minHeight = dp(48)
-                    setOnClickListener { useMyPosition(field.key) }
-                })
+                val row = LinearLayout(ctx).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = android.view.Gravity.CENTER_VERTICAL
+                }
+                row.addView(
+                    MaterialButton(ctx, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+                        text = getString(R.string.report_my_position)
+                        minHeight = dp(48)
+                        setOnClickListener { useMyPosition(field.key) }
+                    }
+                )
                 val precisionGroup = ChipGroup(ctx).apply {
-                    isSingleSelection = true; isSelectionRequired = true
+                    isSingleSelection = true
+                    isSelectionRequired = true
                     setPadding(dp(12), 0, 0, 0)
                 }
-                listOf(1 to "10 km", 2 to "1 km", 3 to "100 m", 4 to "10 m", 0 to getString(R.string.report_grid)).forEach { (p, labelText) ->
-                    precisionGroup.addView(Chip(ctx, null, com.google.android.material.R.attr.chipStyle).apply {
-                        text = labelText
-                        isCheckable = true
-                        isChecked = p == precision
-                        setOnCheckedChangeListener { _, checked ->
-                            if (checked) {
-                                precision = p
-                                prefs().edit().putInt(PREF_PRECISION, p).apply()
+                listOf(
+                    1 to "10 km",
+                    2 to "1 km",
+                    3 to "100 m",
+                    4 to "10 m",
+                    0 to getString(R.string.report_grid)
+                ).forEach { (p, labelText) ->
+                    precisionGroup.addView(
+                        Chip(ctx, null, com.google.android.material.R.attr.chipStyle).apply {
+                            text = labelText
+                            isCheckable = true
+                            isChecked = p == precision
+                            setOnCheckedChangeListener { _, checked ->
+                                if (checked) {
+                                    precision = p
+                                    prefs().edit().putInt(PREF_PRECISION, p).apply()
+                                }
                             }
                         }
-                    })
+                    )
                 }
                 row.addView(precisionGroup)
                 column.addView(row)
             }
+
             Reports.Kind.TIME -> {
                 val input = textInput(field, field.label, "DDHHMMZ")
                 input.second.setText(Reports.dtg())
                 column.addView(input.first)
-                column.addView(MaterialButton(ctx, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
-                    text = getString(R.string.report_now)
-                    minHeight = dp(48)
-                    setOnClickListener { input.second.setText(Reports.dtg()) }
-                })
+                column.addView(
+                    MaterialButton(ctx, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+                        text = getString(R.string.report_now)
+                        minHeight = dp(48)
+                        setOnClickListener { input.second.setText(Reports.dtg()) }
+                    }
+                )
             }
+
             Reports.Kind.FREQUENCY -> {
                 val input = textInput(field, field.label, field.hint)
                 val dial = com.js8call.example.ui.reports.ReportUi.dialKhz(ctx)
                 dial?.let { input.second.setText(it) }
                 column.addView(input.first)
-                if (dial != null) column.addView(MaterialButton(ctx, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
-                    text = getString(R.string.reports_this_dial, dial)
-                    minHeight = dp(48)
-                    setOnClickListener { input.second.setText(dial) }
-                })
+                if (dial !=
+                    null
+                ) {
+                    column.addView(
+                        MaterialButton(ctx, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+                            text = getString(R.string.reports_this_dial, dial)
+                            minHeight = dp(48)
+                            setOnClickListener { input.second.setText(dial) }
+                        }
+                    )
+                }
             }
+
             Reports.Kind.TEXT -> column.addView(textInput(field, field.label, field.hint).first)
         }
         return column
@@ -205,7 +242,11 @@ class ReportWriterSheet : BottomSheetDialogFragment() {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
             filters = arrayOf(InputFilter.AllCaps(), InputFilter.LengthFilter(80))
             textSize = 17f
-            if (field.kind == Reports.Kind.LOCATION || field.kind == Reports.Kind.TIME || field.kind == Reports.Kind.FREQUENCY) typeface = android.graphics.Typeface.MONOSPACE
+            if (field.kind == Reports.Kind.LOCATION || field.kind == Reports.Kind.TIME ||
+                field.kind == Reports.Kind.FREQUENCY
+            ) {
+                typeface = android.graphics.Typeface.MONOSPACE
+            }
             addTextChangedListener(object : TextWatcher {
                 override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
                 override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
@@ -247,7 +288,9 @@ class ReportWriterSheet : BottomSheetDialogFragment() {
                 else -> 15
             }
             getString(R.string.report_airtime, frames, seconds / 60, seconds % 60)
-        } else getString(R.string.report_airtime_unknown)
+        } else {
+            getString(R.string.report_airtime_unknown)
+        }
     }
 
     // ---------------------------------------------------------------- location
@@ -256,8 +299,11 @@ class ReportWriterSheet : BottomSheetDialogFragment() {
         pendingLocationKey = key
         if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) ==
             PackageManager.PERMISSION_GRANTED
-        ) fillMyPosition(key)
-        else locationPermission.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+        ) {
+            fillMyPosition(key)
+        } else {
+            locationPermission.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+        }
     }
 
     @SuppressLint("MissingPermission")

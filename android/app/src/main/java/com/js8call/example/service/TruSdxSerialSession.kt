@@ -7,10 +7,7 @@ import java.nio.charset.StandardCharsets
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
 
-class TruSdxSerialSession(
-    private val directSerial: TruSdxDirectSerial,
-    private val listener: Listener
-) {
+class TruSdxSerialSession(private val directSerial: TruSdxDirectSerial, private val listener: Listener) {
     interface Listener {
         fun onCatMessage(message: String)
         fun onAudioFrame(samplesU8: ByteArray)
@@ -21,12 +18,15 @@ class TruSdxSerialSession(
     @Volatile private var connected = false
     private val running = AtomicBoolean(false)
     private val writeLock = Any()
+
     @Volatile private var txActive = false
+
     @Volatile private var speakerEnabled = false
     private var txRateWindowStartNs = 0L
     private var txRateWindowSamples = 0L
     private var txRateWindowWrites = 0L
     private var txRateWindowMaxWriteNs = 0L
+
     // CAT replies and receive audio share the serial stream; TruSdxStreamParser separates them.
     private val parser = TruSdxStreamParser(object : TruSdxStreamParser.Sink {
         override fun onCatMessage(message: String) = listener.onCatMessage(message)
@@ -312,6 +312,6 @@ class TruSdxSerialSession(
         private const val TRUSDX_PARITY = 0
 
         /** Byte value of ';' -- the CAT protocol delimiter, forbidden in audio data. */
-        private const val SEMICOLON_BYTE = ';'.code  // 59
+        private const val SEMICOLON_BYTE = ';'.code // 59
     }
 }

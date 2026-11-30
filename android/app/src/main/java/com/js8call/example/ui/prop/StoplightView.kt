@@ -16,21 +16,29 @@ import com.js8call.example.prop.Band
  * that range (green/amber/red/closed); a number in the cell counts stations
  * actually heard there near the selected time. Tap a row to pick that band.
  */
-class StoplightView @JvmOverloads constructor(
-    context: Context, attrs: AttributeSet? = null,
-) : View(context, attrs) {
+class StoplightView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
 
     data class Row(val band: Band, val predicted: List<Double>?, val heard: List<Int>)
 
     var rows: List<Row> = emptyList()
-        set(value) { field = value; requestLayout(); invalidate() }
+        set(value) {
+            field = value
+            requestLayout()
+            invalidate()
+        }
     var selected: Band? = null
-        set(value) { field = value; invalidate() }
+        set(value) {
+            field = value
+            invalidate()
+        }
     var onBandTapped: ((Band) -> Unit)? = null
 
     private val headers = listOf(
-        R.string.prop_bucket_nvis, R.string.prop_bucket_regional, R.string.prop_bucket_mid,
-        R.string.prop_bucket_long, R.string.prop_bucket_dx,
+        R.string.prop_bucket_nvis,
+        R.string.prop_bucket_regional,
+        R.string.prop_bucket_mid,
+        R.string.prop_bucket_long,
+        R.string.prop_bucket_dx
     ).map { context.getString(it) }
 
     private val d = resources.displayMetrics.density
@@ -41,17 +49,25 @@ class StoplightView @JvmOverloads constructor(
     private val gap = 2 * d
 
     private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = context.getColor(R.color.tac_text); textSize = 13 * d; typeface = Typeface.MONOSPACE
+        color = context.getColor(R.color.tac_text)
+        textSize = 13 * d
+        typeface = Typeface.MONOSPACE
     }
     private val dim = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = context.getColor(R.color.tac_text_quiet); textSize = 10.5f * d
+        color = context.getColor(R.color.tac_text_quiet)
+        textSize = 10.5f * d
     }
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE; strokeWidth = 2 * d; color = context.getColor(R.color.tac_accent)
+        style = Paint.Style.STROKE
+        strokeWidth = 2 * d
+        color = context.getColor(R.color.tac_accent)
     }
     private val count = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = 0xFF0B0E12.toInt(); textSize = 12 * d; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER
+        color = 0xFF0B0E12.toInt()
+        textSize = 12 * d
+        typeface = Typeface.DEFAULT_BOLD
+        textAlign = Paint.Align.CENTER
     }
     private val rect = RectF()
 
@@ -91,7 +107,10 @@ class StoplightView @JvmOverloads constructor(
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (event.action == MotionEvent.ACTION_UP) {
             val r = ((event.y - headH) / rowH).toInt()
-            rows.getOrNull(r)?.let { onBandTapped?.invoke(it.band); performClick() }
+            rows.getOrNull(r)?.let {
+                onBandTapped?.invoke(it.band)
+                performClick()
+            }
         }
         return true
     }

@@ -23,10 +23,10 @@ class VoacapCoverage {
         val ssn: Double,
         val watts: Double,
         val thresholdDb: Double,
-        val noise: Voacap.Noise,
+        val noise: Voacap.Noise
     ) {
         val key: String = String.format(
-            Locale.US, "%.2f|%.2f|%d|%d|%.0f|%.2f|%.1f|%s", me.lat, me.lon, month, year, ssn, watts, thresholdDb, noise.name,
+            Locale.US, "%.2f|%.2f|%d|%d|%.0f|%.2f|%.1f|%s", me.lat, me.lon, month, year, ssn, watts, thresholdDb, noise.name
         )
     }
 
@@ -77,19 +77,22 @@ class VoacapCoverage {
     private fun request(inputs: Inputs, hourUtc: Int, step: Double, box: DoubleArray?) = Voacap.AreaRequest(
         txLat = inputs.me.lat, txLon = inputs.me.lon, month = inputs.month, year = inputs.year,
         ssn = inputs.ssn, watts = inputs.watts, bandsMhz = Band.entries.map { it.mhz },
-        js8ThresholdDb = inputs.thresholdDb, noise = inputs.noise, hourUtc = hourUtc, stepDeg = step, box = box,
+        js8ThresholdDb = inputs.thresholdDb, noise = inputs.noise, hourUtc = hourUtc, stepDeg = step, box = box
     )
 
     companion object {
         const val WORLD_STEP_DEG = 3.0
         const val NEAR_STEP_DEG = 0.5
         const val NEAR_SPAN_DEG = 12.0
+
         /** Hours kept (each about 100 KB). */
         const val MAX_HOURS = 8
 
         fun nearBox(me: LatLon) = doubleArrayOf(
-            (me.lat - NEAR_SPAN_DEG).coerceAtLeast(-89.0), (me.lat + NEAR_SPAN_DEG).coerceAtMost(89.0),
-            (me.lon - NEAR_SPAN_DEG).coerceAtLeast(-180.0), (me.lon + NEAR_SPAN_DEG).coerceAtMost(180.0),
+            (me.lat - NEAR_SPAN_DEG).coerceAtLeast(-89.0),
+            (me.lat + NEAR_SPAN_DEG).coerceAtMost(89.0),
+            (me.lon - NEAR_SPAN_DEG).coerceAtLeast(-180.0),
+            (me.lon + NEAR_SPAN_DEG).coerceAtMost(180.0)
         )
     }
 }

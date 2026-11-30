@@ -139,9 +139,7 @@ class WaterfallRenderer {
 
     fun getDisplayEndBin(): Int = displayEndBin
 
-    private fun canDraw(): Boolean {
-        return width > 0 && height > 0 && waterfallBitmap != null && tempBitmap != null && waterfallCanvas != null
-    }
+    private fun canDraw(): Boolean = width > 0 && height > 0 && waterfallBitmap != null && tempBitmap != null && waterfallCanvas != null
 
     private fun initColorPalette() {
         for (i in 0 until 256) {
@@ -153,31 +151,37 @@ class WaterfallRenderer {
                     val b = (t * 128).toInt()
                     Color.rgb(0, 0, b)
                 }
+
                 normalized < 0.30f -> {
                     val t = (normalized - 0.15f) / 0.15f
                     val b = (128 + t * 127).toInt()
                     Color.rgb(0, 0, b)
                 }
+
                 normalized < 0.45f -> {
                     val t = (normalized - 0.30f) / 0.15f
                     val g = (t * 255).toInt()
                     Color.rgb(0, g, 255)
                 }
+
                 normalized < 0.60f -> {
                     val t = (normalized - 0.45f) / 0.15f
                     val b = ((1 - t) * 255).toInt()
                     Color.rgb(0, 255, b)
                 }
+
                 normalized < 0.75f -> {
                     val t = (normalized - 0.60f) / 0.15f
                     val r = (t * 255).toInt()
                     Color.rgb(r, 255, 0)
                 }
+
                 normalized < 0.85f -> {
                     val t = (normalized - 0.75f) / 0.10f
                     val g = ((1 - t * 0.5) * 255).toInt()
                     Color.rgb(255, g, 0)
                 }
+
                 else -> {
                     val t = (normalized - 0.85f) / 0.15f
                     val g = ((1 - t) * 128).toInt()

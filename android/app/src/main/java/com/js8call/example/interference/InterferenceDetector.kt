@@ -31,17 +31,19 @@ import kotlin.math.max
  */
 class InterferenceDetector(
     /** Learned "normal" per dial (kHz). The owner persists it. */
-    val baselines: MutableMap<Long, DialBaseline> = HashMap(),
+    val baselines: MutableMap<Long, DialBaseline> = HashMap()
 ) {
     enum class Kind { NOISE, CARRIER, SWEEP, PULSE }
 
     enum class Level {
         /** Nothing unusual (or not enough data yet). */
         NONE,
+
         /** Something is off but nothing confirms it hurts traffic (e.g. floor up, no decodes to compare). */
         POSSIBLE,
+
         /** Interference that is affecting, or very likely affecting, reception. */
-        LIKELY,
+        LIKELY
     }
 
     data class Assessment(
@@ -63,7 +65,7 @@ class InterferenceDetector(
         /** When the current finding started (wall clock ms), or null. */
         val sinceMs: Long?,
         /** Enough history on this dial and hour to judge the noise floor. */
-        val baselineReady: Boolean,
+        val baselineReady: Boolean
     ) {
         /** Worth warning about before transmitting: traffic here is affected, not just a stray tone. */
         val affectsTraffic: Boolean
@@ -82,12 +84,16 @@ class InterferenceDetector(
     class DialBaseline {
         /** Noise floor (dB, receiver-relative) per UTC hour; NaN = never seen. */
         val floorDb = FloatArray(24) { Float.NaN }
+
         /** Windows that went into [floorDb], per hour (capped). */
         val floorN = IntArray(24)
+
         /** Decodes per 15 s window, per hour (average). */
         val decodesPerWindow = FloatArray(24)
+
         /** Median SNR of decodes, per hour; NaN = none yet. */
         val snrDb = FloatArray(24) { Float.NaN }
+
         /** How often each 25 Hz cell carries a steady tone (0..1, slow average). */
         val toneOccupancy = FloatArray(CELLS)
 
@@ -100,6 +106,7 @@ class InterferenceDetector(
     private class Window(val index: Long) {
         val frameFloors = ArrayList<Float>(160)
         val toneFrames = IntArray(CELLS)
+
         /** Measured frequency of each cell's tone (sum and count over the frames it was there). */
         val toneHzSum = DoubleArray(CELLS)
         val toneHzN = IntArray(CELLS)
@@ -118,7 +125,7 @@ class InterferenceDetector(
         val sweeps: Int,
         val pulsed: Boolean,
         val decodes: Int,
-        val snrs: List<Int>,
+        val snrs: List<Int>
     )
 
     /**
@@ -165,7 +172,11 @@ class InterferenceDetector(
         if (dialHz <= 0 || binHz <= 0f) return
         if (dialHz != this.dialHz) switchDial(dialHz)
         // A long gap (receiver stopped, app asleep): earlier windows no longer describe "now".
-        if (lastFrameMs != 0L && nowMs - lastFrameMs > 60_000) { recent.clear(); current = null; findingSinceMs = null }
+        if (lastFrameMs != 0L && nowMs - lastFrameMs > 60_000) {
+            recent.clear()
+            current = null
+            findingSinceMs = null
+        }
         lastFrameMs = nowMs
         if (nowMs < muteUntilMs) return
         if (!cells(bins, binHz)) return
@@ -180,9 +191,15 @@ class InterferenceDetector(
         for (c in 0 until CELLS) {
             if (cellDb[c] >= floor + TONE_DB) {
                 w.toneFrames[c]++
-                toneHz(bins, binHz, c)?.let { w.toneHzSum[c] += it; w.toneHzN[c]++ }
+                toneHz(bins, binHz, c)?.let {
+                    w.toneHzSum[c] += it
+                    w.toneHzN[c]++
+                }
             }
-            if (cellDb[c] >= peakDb) { peakDb = cellDb[c]; peakCell = c }
+            if (cellDb[c] >= peakDb) {
+                peakDb = cellDb[c]
+                peakCell = c
+            }
         }
         w.peaks += peakCell
         w.frames++
@@ -215,7 +232,10 @@ class InterferenceDetector(
         for (i in cellFirstBin[c] until cellEndBin[c]) if (bins[i] > bins[peak]) peak = i
         var p = 0.0
         var pf = 0.0
-        for (i in max(0, peak - 2)..minOf(bins.size - 1, peak + 2)) { p += bins[i]; pf += bins[i].toDouble() * i }
+        for (i in max(0, peak - 2)..minOf(bins.size - 1, peak + 2)) {
+            p += bins[i]
+            pf += bins[i].toDouble() * i
+        }
         return if (p > 0) pf / p * binHz else null
     }
 
@@ -249,7 +269,13 @@ class InterferenceDetector(
         if (hi - lo >= 8f) {
             val mid = (hi + lo) / 2
             var above = w.frameFloors.first() > mid
-            for (f in w.frameFloors) { val a = f > mid; if (a != above) { transitions++; above = a } }
+            for (f in w.frameFloors) {
+                val a = f > mid
+                if (a != above) {
+                    transitions++
+                    above = a
+                }
+            }
         }
         val summary = Summary(w.index, floor, occ, toneHz, countSweeps(w.peaks), transitions >= 6, w.decodes, w.snrs.toList())
         recent.addLast(summary)
@@ -273,18 +299,41 @@ class InterferenceDetector(
         var still = 0
         fun close() {
             if (start >= 0 && abs(prev - start) >= SWEEP_CELLS && moves >= SWEEP_MIN_MOVES) sweeps++
-            start = -1; dir = 0; moves = 0; still = 0
+            start = -1
+            dir = 0
+            moves = 0
+            still = 0
         }
         for (p in peaks) {
-            if (p < 0) { close(); prev = -1; continue }
-            if (start < 0) { start = p; prev = p; continue }
+            if (p < 0) {
+                close()
+                prev = -1
+                continue
+            }
+            if (start < 0) {
+                start = p
+                prev = p
+                continue
+            }
             val step = p - prev
             val forward = dir == 0 || (step > 0) == (dir > 0)
             when {
                 // Standing still (or a one-cell wobble at a cell edge): fine for a moment.
-                step == 0 || (!forward && abs(step) <= 1) -> if (++still > SWEEP_MAX_STILL) { close(); start = p }
-                abs(step) > SWEEP_MAX_STEP || !forward -> { close(); start = p }
-                else -> { dir = if (step > 0) 1 else -1; moves++; still = 0 }
+                step == 0 || (!forward && abs(step) <= 1) -> if (++still > SWEEP_MAX_STILL) {
+                    close()
+                    start = p
+                }
+
+                abs(step) > SWEEP_MAX_STEP || !forward -> {
+                    close()
+                    start = p
+                }
+
+                else -> {
+                    dir = if (step > 0) 1 else -1
+                    moves++
+                    still = 0
+                }
             }
             prev = p
         }
@@ -327,17 +376,23 @@ class InterferenceDetector(
                     val known = (c..end).any { (base?.toneOccupancy?.get(it) ?: 0f) >= RESIDENT_OCC }
                     when {
                         measured != null && isPowerLineHarmonic(measured) -> hum += hz
+
                         known -> resident += hz
+
                         else -> {
                             newCarriers += hz
                             // There for five minutes, not just one?
                             if (last.size >= CARRIER_LONG_WINDOWS &&
                                 last.takeLast(CARRIER_LONG_WINDOWS).all { w -> (c..end).any { w.toneOcc[it] >= CARRIER_OCC } }
-                            ) longCarrier = true
+                            ) {
+                                longCarrier = true
+                            }
                         }
                     }
                     c = end + 1
-                } else c++
+                } else {
+                    c++
+                }
             }
         }
         if (newCarriers.isNotEmpty()) kinds += Kind.CARRIER
@@ -366,13 +421,18 @@ class InterferenceDetector(
         val confirmed = quiet || snrDrop != null
         val level = when {
             Kind.SWEEP in kinds || Kind.PULSE in kinds -> Level.LIKELY
+
             // One steady tone for a minute is often a station tuning up, CW, or a birdie in the
             // radio itself: shown, but only called interference once it has stayed five minutes
             // (or comes with other signs).
             Kind.CARRIER in kinds && (longCarrier || newCarriers.size >= 3 || Kind.NOISE in kinds) -> Level.LIKELY
+
             Kind.CARRIER in kinds -> Level.POSSIBLE
+
             Kind.NOISE in kinds && confirmed -> Level.LIKELY
+
             Kind.NOISE in kinds -> Level.POSSIBLE
+
             else -> Level.NONE
         }
         val since = if (level == Level.NONE) null else (findingSinceMs ?: (last[last.size - 3].index * WINDOW_MS))
@@ -406,26 +466,33 @@ class InterferenceDetector(
         const val LOW_HZ = 300f
         const val CELL_HZ = 25f
         const val CELLS = 96 // 300–2700 Hz
+
         /** A cell this far over the frame floor counts as carrying a tone. */
         const val TONE_DB = 12f
+
         /** The strongest cell must be this far over the floor to count as a peak (sweeps). */
         const val PEAK_DB = 15f
         const val NOISE_DB = 10f
         const val SNR_DROP_DB = 6f
         const val CARRIER_OCC = 0.95f
         const val CARRIER_WINDOWS = 4
+
         /** A carrier there this long (5 min) counts as interference on its own. */
         const val CARRIER_LONG_WINDOWS = 20
         const val RESIDENT_OCC = 0.6f
         const val SWEEP_CELLS = 40 // 1000 Hz
+
         /** Largest move between frames (0.1 s) that still counts as sliding: 400 Hz. */
         const val SWEEP_MAX_STEP = 16
+
         /** A slide moves at least this many times... */
         const val SWEEP_MIN_MOVES = 6
+
         /** ...and stands still for no more than this many frames in a row. */
         const val SWEEP_MAX_STILL = 5
         const val QUIET_WINDOWS = 20 // 5 minutes
         const val HISTORY_WINDOWS = 24
+
         /** Sweeps/pulses must show in [PERSIST_NEED] of the last [PERSIST_OF] windows (15 s each). */
         const val PERSIST_OF = 6
         const val PERSIST_NEED = 3
@@ -433,6 +500,7 @@ class InterferenceDetector(
         const val MIN_BASELINE_WINDOWS = 40 // 10 minutes of normal reception at this hour
         const val BASELINE_MEMORY = 200
         const val BASELINE_CAP = 10_000
+
         /** Tone learning time constant, in windows (1 hour). */
         const val TONE_TIME_WINDOWS = 240f
 

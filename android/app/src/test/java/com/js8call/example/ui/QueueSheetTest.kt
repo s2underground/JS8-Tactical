@@ -24,7 +24,9 @@ class QueueSheetTest {
     private val app get() = ApplicationProvider.getApplicationContext<Application>()
     private val tx get() = TransmitViewModel.of(app)
 
-    @Before fun setUp() { AppScreens.resetSingletons() }
+    @Before fun setUp() {
+        AppScreens.resetSingletons()
+    }
 
     private fun open(s: ActivityScenario<MainActivity>): View {
         var root: View? = null
@@ -38,6 +40,7 @@ class QueueSheetTest {
     private fun rows(root: View): List<Triple<String, String, View>> {
         AppScreens.idle()
         val rv = root.findViewById<RecyclerView>(R.id.queue_list)
+
         @Suppress("UNCHECKED_CAST")
         val adapter = rv.adapter as RecyclerView.Adapter<RecyclerView.ViewHolder>
         // The list works out changes on a background thread: wait until it shows the queue.
@@ -46,7 +49,11 @@ class QueueSheetTest {
             val h = adapter.createViewHolder(FrameLayout(root.context), adapter.getItemViewType(i))
             adapter.bindViewHolder(h, i)
             val v = h.itemView
-            Triple(v.findViewById<TextView>(R.id.queue_text).text.toString(), v.findViewById<TextView>(R.id.queue_detail).text.toString(), v.findViewById(R.id.queue_cancel))
+            Triple(
+                v.findViewById<TextView>(R.id.queue_text).text.toString(),
+                v.findViewById<TextView>(R.id.queue_detail).text.toString(),
+                v.findViewById(R.id.queue_cancel)
+            )
         }
     }
 

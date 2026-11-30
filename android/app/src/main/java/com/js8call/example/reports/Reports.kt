@@ -18,7 +18,7 @@ object Reports {
         val label: String,
         val kind: Kind = Kind.TEXT,
         val hint: String = "",
-        val options: List<String> = emptyList(),
+        val options: List<String> = emptyList()
     )
 
     data class Type(val tag: String, val title: String, val fields: List<Field>) {
@@ -34,58 +34,72 @@ object Reports {
     }
 
     val CHECKIN = Type(
-        "CHECKIN", "Check-in", listOf(
+        "CHECKIN",
+        "Check-in",
+        listOf(
             Field("S", "Status", Kind.CHOICE, options = listOf("GOOD", "NEED", "EMERG")),
             Field("L", "Location", Kind.LOCATION),
-            Field("N", "Note", hint = "Optional"),
+            Field("N", "Note", hint = "Optional")
         )
     )
     val SPOT = Type(
-        "SPOT", "SPOT report", listOf(
+        "SPOT",
+        "SPOT report",
+        listOf(
             Field("S", "Size", hint = "How many / how big"),
             Field("A", "Activity", hint = "What they are doing"),
             Field("L", "Location", Kind.LOCATION),
-            Field("T", "Time", Kind.TIME),
+            Field("T", "Time", Kind.TIME)
         )
     )
     val SALUTE = Type(
-        "SALUTE", "SALUTE report", listOf(
+        "SALUTE",
+        "SALUTE report",
+        listOf(
             Field("S", "Size", hint = "Number of people or vehicles"),
             Field("A", "Activity", hint = "What they are doing"),
             Field("L", "Location", Kind.LOCATION),
             Field("U", "Unit", hint = "Who: uniforms, markings, civilians"),
             Field("T", "Time", Kind.TIME),
-            Field("E", "Equipment", hint = "Vehicles, gear"),
+            Field("E", "Equipment", hint = "Vehicles, gear")
         )
     )
     val SITREP = Type(
-        "SITREP", "Situation report", listOf(
+        "SITREP",
+        "Situation report",
+        listOf(
             Field("S", "Status", Kind.CHOICE, options = listOf("GREEN", "AMBER", "RED")),
             Field("L", "Location", Kind.LOCATION),
             Field("R", "Needs", hint = "Water, fuel, medical…"),
-            Field("N", "Notes"),
+            Field("N", "Notes")
         )
     )
     val POSREP = Type(
-        "POSREP", "Position report", listOf(
+        "POSREP",
+        "Position report",
+        listOf(
             Field("L", "Location", Kind.LOCATION),
             Field("S", "Status", hint = "Moving, holding, arrived…"),
-            Field("T", "Time", Kind.TIME),
+            Field("T", "Time", Kind.TIME)
         )
     )
 
     /** Solar numbers passed station to station so off-grid stations can keep predictions current. */
     val SWX = Type(
-        "SWX", "Solar data", listOf(
+        "SWX",
+        "Solar data",
+        listOf(
             Field("F", "Solar flux (SFI)"),
             Field("K", "K index"),
-            Field("T", "Observed", Kind.TIME),
+            Field("T", "Observed", Kind.TIME)
         )
     )
 
     /** Local weather observation (later filled from the Anemos plugin). */
     val WX = Type(
-        "WX", "Weather", listOf(
+        "WX",
+        "Weather",
+        listOf(
             Field("L", "Location", Kind.LOCATION),
             Field("T", "Observed", Kind.TIME),
             Field("C", "Conditions", hint = "Clear, overcast, rain, fog, snow…"),
@@ -93,7 +107,7 @@ object Reports {
             Field("W", "Wind", hint = "e.g. NW 15G25 MPH"),
             Field("P", "Pressure", hint = "e.g. 1013 MB falling"),
             Field("R", "Precipitation", hint = "e.g. 0.4 IN last 24 h"),
-            Field("V", "Visibility", hint = "e.g. 2 MI"),
+            Field("V", "Visibility", hint = "e.g. 2 MI")
         )
     )
 
@@ -105,14 +119,16 @@ object Reports {
      * sender's grid (where it was heard).
      */
     val JAM = Type(
-        "JAM", "Interference / jamming", listOf(
+        "JAM",
+        "Interference / jamming",
+        listOf(
             Field("F", "Frequency", Kind.FREQUENCY, hint = "Dial in kHz, e.g. 7078"),
             Field("Y", "Type", Kind.CHOICE, options = listOf("NOISE", "CARRIER", "SWEEP", "PULSE", "VOICE", "OTHER")),
             Field("S", "Strength", hint = "e.g. S9, or 15DB over normal"),
             Field("E", "Effect", Kind.CHOICE, options = listOf("DEGRADED", "DENIED")),
             Field("L", "Location", Kind.LOCATION),
             Field("T", "Time", Kind.TIME),
-            Field("N", "Note", hint = "Optional: since when, pattern, other bands"),
+            Field("N", "Note", hint = "Optional: since when, pattern, other bands")
         )
     )
 
@@ -158,7 +174,6 @@ object Reports {
         return Report(type, values)
     }
 
-    /** Date-time group for now, e.g. "181342Z". */
     /** "181900Z" → the most recent moment (not in the future) with that day, hour and minute; null if malformed. */
     fun dtgToMs(dtg: String, nowMs: Long = System.currentTimeMillis()): Long? {
         val m = Regex("""^(\d{2})(\d{2})(\d{2})Z?$""").find(dtg.trim().uppercase()) ?: return null
@@ -169,8 +184,11 @@ object Reports {
         repeat(2) {
             val t = (c.clone() as java.util.Calendar).apply {
                 if (d.toInt() > getActualMaximum(java.util.Calendar.DAY_OF_MONTH)) return@repeat
-                set(java.util.Calendar.DAY_OF_MONTH, d.toInt()); set(java.util.Calendar.HOUR_OF_DAY, h.toInt())
-                set(java.util.Calendar.MINUTE, mi.toInt()); set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0)
+                set(java.util.Calendar.DAY_OF_MONTH, d.toInt())
+                set(java.util.Calendar.HOUR_OF_DAY, h.toInt())
+                set(java.util.Calendar.MINUTE, mi.toInt())
+                set(java.util.Calendar.SECOND, 0)
+                set(java.util.Calendar.MILLISECOND, 0)
             }.timeInMillis
             if (t <= nowMs + 5 * 60_000L) return t
             c.add(java.util.Calendar.MONTH, -1)
@@ -178,9 +196,15 @@ object Reports {
         return null
     }
 
+    /** Date-time group for now, e.g. "181342Z". */
     fun dtg(nowMs: Long = System.currentTimeMillis()): String {
         val c = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).apply { timeInMillis = nowMs }
         // Locale.ROOT: sent on the air; some locales would write the digits in another script.
-        return "%02d%02d%02dZ".format(java.util.Locale.ROOT, c.get(java.util.Calendar.DAY_OF_MONTH), c.get(java.util.Calendar.HOUR_OF_DAY), c.get(java.util.Calendar.MINUTE))
+        return "%02d%02d%02dZ".format(
+            java.util.Locale.ROOT,
+            c.get(java.util.Calendar.DAY_OF_MONTH),
+            c.get(java.util.Calendar.HOUR_OF_DAY),
+            c.get(java.util.Calendar.MINUTE)
+        )
     }
 }

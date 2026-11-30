@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.preference.PreferenceManager
 import androidx.test.core.app.ApplicationProvider
 import com.js8call.example.model.DecodedMessage
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -12,7 +13,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.util.ReflectionHelpers
-import java.io.File
 
 /** Frame assembly and the saved decode list, through the view model the Monitor screen uses. */
 @RunWith(RobolectricTestRunner::class)
@@ -21,7 +21,9 @@ class DecodeViewModelRobolectricTest {
     private val prefs get() = PreferenceManager.getDefaultSharedPreferences(app)
     private lateinit var vm: DecodeViewModel
 
-    @Before fun setUp() { vm = DecodeViewModel(app) }
+    @Before fun setUp() {
+        vm = DecodeViewModel(app)
+    }
 
     private fun texts(v: DecodeViewModel = vm) = v.decodes.value.orEmpty().map { it.text }
     private fun frame(text: String, type: Int, freq: Float = 1500f, snr: Int = -10) =
@@ -173,9 +175,15 @@ class DecodeViewModelRobolectricTest {
         vm.loadPersistedDecodesIfEnabled()
         assertEquals(emptyList<String>(), texts())
         f.writeText("   ")
-        DecodeViewModel(app).apply { loadPersistedDecodesIfEnabled(); assertEquals(emptyList<String>(), texts(this)) }
+        DecodeViewModel(app).apply {
+            loadPersistedDecodesIfEnabled()
+            assertEquals(emptyList<String>(), texts(this))
+        }
         f.writeText("[]")
-        DecodeViewModel(app).apply { loadPersistedDecodesIfEnabled(); assertEquals(emptyList<String>(), texts(this)) }
+        DecodeViewModel(app).apply {
+            loadPersistedDecodesIfEnabled()
+            assertEquals(emptyList<String>(), texts(this))
+        }
     }
 
     @Test fun withTheSettingOffNothingIsSavedAndAnOldFileIsDeleted() {

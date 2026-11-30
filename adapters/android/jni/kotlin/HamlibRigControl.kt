@@ -28,19 +28,12 @@ class HamlibRigControl {
 
     @Volatile
     private var handle: Long = 0
+
     @Volatile
     private var closedForGood = false
 
     @Synchronized
-    fun open(
-        rigModel: Int,
-        deviceId: Int,
-        portIndex: Int,
-        baudRate: Int,
-        dataBits: Int,
-        stopBits: Int,
-        parity: String
-    ): Boolean {
+    fun open(rigModel: Int, deviceId: Int, portIndex: Int, baudRate: Int, dataBits: Int, stopBits: Int, parity: String): Boolean {
         if (closedForGood) return false
         close()
         val nativeHandle = nativeOpen(
@@ -60,14 +53,7 @@ class HamlibRigControl {
     }
 
     @Synchronized
-    fun openSerialPath(
-        rigModel: Int,
-        serialPath: String,
-        baudRate: Int,
-        dataBits: Int,
-        stopBits: Int,
-        parity: String
-    ): Boolean {
+    fun openSerialPath(rigModel: Int, serialPath: String, baudRate: Int, dataBits: Int, stopBits: Int, parity: String): Boolean {
         if (closedForGood) return false
         close()
         val nativeHandle = nativeOpenWithPath(
@@ -123,9 +109,7 @@ class HamlibRigControl {
 
     fun isOpen(): Boolean = handle != 0L
 
-    fun getLastError(): String {
-        return nativeGetLastError()
-    }
+    fun getLastError(): String = nativeGetLastError()
 
     private external fun nativeOpen(
         rigModel: Int,

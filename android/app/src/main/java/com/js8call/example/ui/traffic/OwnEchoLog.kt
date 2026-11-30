@@ -19,6 +19,5 @@ object OwnEchoLog {
         }
     }
 
-    fun text(ctx: Context): String =
-        runCatching { File(ctx.filesDir, FILE).takeIf { it.exists() }?.readText().orEmpty() }.getOrDefault("")
+    fun text(ctx: Context): String = runCatching { File(ctx.filesDir, FILE).takeIf { it.exists() }?.readText().orEmpty() }.getOrDefault("")
 }

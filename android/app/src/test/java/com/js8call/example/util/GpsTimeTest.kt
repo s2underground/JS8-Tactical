@@ -60,6 +60,5 @@ class GpsTimeTest {
         assertFalse(GpsTime.needsCare(c))
     }
 
-    private fun s(offset: Long, acc: Float? = 10f, mock: Boolean = false, age: Long = 300) =
-        GpsTime.Sample(offset, age, acc, mock)
+    private fun s(offset: Long, acc: Float? = 10f, mock: Boolean = false, age: Long = 300) = GpsTime.Sample(offset, age, acc, mock)
 }

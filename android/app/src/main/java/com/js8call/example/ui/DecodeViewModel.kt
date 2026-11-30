@@ -113,17 +113,7 @@ class DecodeViewModel(application: Application) : AndroidViewModel(application) 
     /**
      * Add a decoded message from engine callback.
      */
-    fun addDecode(
-        utc: Int,
-        snr: Int,
-        dt: Float,
-        freq: Float,
-        text: String,
-        type: Int,
-        quality: Float,
-        mode: Int,
-        driftMs: Int = 0
-    ) {
+    fun addDecode(utc: Int, snr: Int, dt: Float, freq: Float, text: String, type: Int, quality: Float, mode: Int, driftMs: Int = 0) {
         val message = DecodedMessage(utc, snr, dt, freq, text, type, quality, mode, driftMs)
 
         // Clean up stale buffers before processing new message
@@ -396,12 +386,10 @@ class DecodeViewModel(application: Application) : AndroidViewModel(application) 
     /**
      * Sender callsigns from the in-memory decode list, newest first.
      */
-    fun heardCallsigns(): List<String> {
-        return allDecodes.asReversed()
-            .filterNot { it.outgoing }
-            .mapNotNull { senderCallsign(it.text) }
-            .distinct()
-    }
+    fun heardCallsigns(): List<String> = allDecodes.asReversed()
+        .filterNot { it.outgoing }
+        .mapNotNull { senderCallsign(it.text) }
+        .distinct()
 
     fun senderCallsign(text: String): String? {
         val firstToken = text.trim().split(whitespaceRegex, limit = 2).firstOrNull() ?: return null
@@ -441,9 +429,7 @@ class DecodeViewModel(application: Application) : AndroidViewModel(application) 
     /**
      * Export decodes as text.
      */
-    fun exportDecodes(): String {
-        return allDecodes.joinToString("\n") { it.toDisplayString() }
-    }
+    fun exportDecodes(): String = allDecodes.joinToString("\n") { it.toDisplayString() }
 
     companion object {
         private const val TAG = "DecodeViewModel"

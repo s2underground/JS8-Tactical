@@ -24,8 +24,10 @@ object LlamaBridge {
 
     private const val TAG = "LlamaBridge"
     private const val BIND_TIMEOUT_S = 15L
+
     /** Longest text accepted back from the engine (a summary is a few hundred characters). */
     const val MAX_TEXT = 32 * 1024
+
     /** Longest single piece accepted from the engine while it writes. */
     const val MAX_PIECE = 4 * 1024
 
@@ -51,7 +53,7 @@ object LlamaBridge {
         private val app: Context,
         private val conn: ServiceConnection,
         private val engine: ILlmEngine,
-        private var handle: Long,
+        private var handle: Long
     ) : AutoCloseable {
         /** Set when the engine's process died; later calls give empty results. */
         @Volatile private var dead: String? = null
@@ -75,8 +77,7 @@ object LlamaBridge {
             val remote = listener?.let { l ->
                 object : ITokenListener.Stub() {
                     // Runs on a Binder thread of this process; the listener may block (RadioGate).
-                    override fun onToken(piece: String?): Boolean =
-                        l.onToken(clean(piece.orEmpty(), MAX_PIECE))
+                    override fun onToken(piece: String?): Boolean = l.onToken(clean(piece.orEmpty(), MAX_PIECE))
                 }
             }
             return clean(call("") { engine.generate(handle, system, user, maxTokens, temperature, remote) }, MAX_TEXT)
@@ -100,18 +101,31 @@ object LlamaBridge {
      */
     fun load(context: Context, model: File, contextTokens: Int = 4096, threads: Int = 4): Session? {
         check(Looper.myLooper() != Looper.getMainLooper()) { "LlamaBridge.load blocks: call it off the main thread" }
-        if (!available) { loadError = "needs a 64-bit ARM device"; return null }
+        if (!available) {
+            loadError = "needs a 64-bit ARM device"
+            return null
+        }
         val app = context.applicationContext
         val ready = CountDownLatch(1)
         var binder: IBinder? = null
         val conn = object : ServiceConnection {
-            override fun onServiceConnected(name: ComponentName?, service: IBinder?) { binder = service; ready.countDown() }
+            override fun onServiceConnected(name: ComponentName?, service: IBinder?) {
+                binder = service
+                ready.countDown()
+            }
             override fun onServiceDisconnected(name: ComponentName?) {}
-            override fun onBindingDied(name: ComponentName?) { ready.countDown() }
-            override fun onNullBinding(name: ComponentName?) { ready.countDown() }
+            override fun onBindingDied(name: ComponentName?) {
+                ready.countDown()
+            }
+            override fun onNullBinding(name: ComponentName?) {
+                ready.countDown()
+            }
         }
         val bound = runCatching { app.bindService(Intent(app, LlmService::class.java), conn, Context.BIND_AUTO_CREATE) }.getOrDefault(false)
-        if (!bound) { loadError = "could not start the isolated AI process"; return null }
+        if (!bound) {
+            loadError = "could not start the isolated AI process"
+            return null
+        }
         if (!ready.await(BIND_TIMEOUT_S, TimeUnit.SECONDS) || binder == null) {
             loadError = "the isolated AI process did not answer"
             runCatching { app.unbindService(conn) }
@@ -146,7 +160,10 @@ object LlamaBridge {
     /** Text from the engine, capped, without control characters other than newline and tab. */
     internal fun clean(text: String, max: Int): String {
         val capped = if (text.length > max) text.substring(0, max) else text
-        return if (capped.none { it.isISOControl() && it != '\n' && it != '\t' }) capped
-        else capped.filter { !it.isISOControl() || it == '\n' || it == '\t' }
+        return if (capped.none { it.isISOControl() && it != '\n' && it != '\t' }) {
+            capped
+        } else {
+            capped.filter { !it.isISOControl() || it == '\n' || it == '\t' }
+        }
     }
 }

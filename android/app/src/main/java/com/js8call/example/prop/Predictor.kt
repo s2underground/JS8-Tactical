@@ -13,7 +13,7 @@ class Predictor(
     val wx: SpaceWeather,
     val profile: StationProfile = StationProfile(),
     val correction: StationCorrection = StationCorrection.NONE,
-    val nowcast: Nowcast = Nowcast(1.0, 0),
+    val nowcast: Nowcast = Nowcast(1.0, 0)
 ) {
     /** Chance (0..1, chart thresholds 0.10/0.33/0.66) that this station works [to] on [band]. */
     fun score(to: LatLon, sky: PropagationModel.Sky, band: Band, phi: Double = nowcast.phi): Double {
@@ -63,7 +63,7 @@ class Predictor(
             obs: List<Observation>,
             listening: Map<Pair<Long, Band>, Double>,
             gridFor: (String) -> String?,
-            nowMs: Long,
+            nowMs: Long
         ): Predictor {
             if (me == null) return Predictor(null, wx, profile)
             val skies = HashMap<Long, PropagationModel.Sky>()
@@ -72,7 +72,9 @@ class Predictor(
             val pairs = Learner.pairs(obs, listening, gridFor, me)
             val correction = if (profile.learn) {
                 Learner.fit(pairs) { p -> base.score(p.position, sky(p.timeMs), p.band, 1.0) }
-            } else StationCorrection.NONE
+            } else {
+                StationCorrection.NONE
+            }
             val learned = Predictor(me, wx, profile, correction)
 
             // Live tune-up from the last three hours.
@@ -88,7 +90,7 @@ class Predictor(
                 netPaths = net.map { it.first },
                 netBands = net.map { it.second },
                 netTimes = net.map { it.third },
-                global = correction.global,
+                global = correction.global
             ) { from, to, band, t, phi ->
                 if (from == null) learned.score(to, sky(t), band, phi) else learned.between(from, to, sky(t), band, phi)
             }

@@ -49,7 +49,9 @@ class TeamFragment : Fragment() {
     private lateinit var cache: PropCache
     private lateinit var body: LinearLayout
     private val worker = Executors.newSingleThreadExecutor()
+
     @Volatile private var predictor: Predictor? = null
+
     @Volatile private var predictorAtMs = 0L
     private var building = false
     private var lastRows: List<TeamBoard.Row> = emptyList()
@@ -70,20 +72,27 @@ class TeamFragment : Fragment() {
             setBackgroundColor(color(R.color.tac_panel))
             setPadding(dp(16), dp(6), dp(8), dp(6))
         }
-        header.addView(TextView(ctx).apply {
-            text = getString(R.string.nav_team)
-            setTextColor(color(R.color.tac_text))
-            textSize = 17f
-            setTypeface(typeface, Typeface.BOLD)
-        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        header.addView(MaterialButton(ctx, null, androidx.appcompat.R.attr.borderlessButtonStyle).apply {
-            text = "Share"
-            setOnClickListener { share() }
-        })
-        header.addView(MaterialButton(ctx).apply {
-            text = "Add"
-            setOnClickListener { editMember(null) }
-        })
+        header.addView(
+            TextView(ctx).apply {
+                text = getString(R.string.nav_team)
+                setTextColor(color(R.color.tac_text))
+                textSize = 17f
+                setTypeface(typeface, Typeface.BOLD)
+            },
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        )
+        header.addView(
+            MaterialButton(ctx, null, androidx.appcompat.R.attr.borderlessButtonStyle).apply {
+                text = "Share"
+                setOnClickListener { share() }
+            }
+        )
+        header.addView(
+            MaterialButton(ctx).apply {
+                text = "Add"
+                setOnClickListener { editMember(null) }
+            }
+        )
         root.addView(header)
 
         body = LinearLayout(ctx).apply {
@@ -182,34 +191,63 @@ class TeamFragment : Fragment() {
         body.removeAllViews()
 
         if (rows.isEmpty()) {
-            body.addView(card().apply {
-                addView(text("Your team", 16f, color(R.color.tac_text), bold = true))
-                addView(text("Add the callsigns of the people you work with. They are listed here apart from everyone else on the net, with when each was last heard, their latest check-in, and whether you can likely reach them now on each band.", 14f, color(R.color.tac_text_dim)).apply { setPadding(0, dp(6), 0, dp(10)) })
-                addView(MaterialButton(ctx).apply { text = "Add a team member"; setOnClickListener { editMember(null) } })
-            })
+            body.addView(
+                card().apply {
+                    addView(text("Your team", 16f, color(R.color.tac_text), bold = true))
+                    addView(
+                        text(
+                            "Add the callsigns of the people you work with. They are listed here apart from everyone else on the net, with when each was last heard, their latest check-in, and whether you can likely reach them now on each band.",
+                            14f,
+                            color(R.color.tac_text_dim)
+                        ).apply {
+                            setPadding(0, dp(6), 0, dp(10))
+                        }
+                    )
+                    addView(
+                        MaterialButton(ctx).apply {
+                            text = "Add a team member"
+                            setOnClickListener { editMember(null) }
+                        }
+                    )
+                }
+            )
             return
         }
 
         val currentBand = traffic.currentBand()
         val heardNow = rows.count { it.heard != null && now - it.heard.lastHeardMs < 3_600_000L }
         val open = rows.count { it.status?.tone == TeamBoard.Tone.RED || it.status?.tone == TeamBoard.Tone.AMBER }
-        body.addView(text(buildString {
-            append("$heardNow of ${rows.size} heard in the last hour")
-            if (open > 0) append(" · $open with needs or emergencies")
-            if (!haveOwnPosition) append(" · set your grid in Settings to see reach")
-        }, 13f, color(R.color.tac_text_dim)).apply { setPadding(dp(4), 0, dp(4), dp(8)) })
+        body.addView(
+            text(
+                buildString {
+                    append("$heardNow of ${rows.size} heard in the last hour")
+                    if (open > 0) append(" · $open with needs or emergencies")
+                    if (!haveOwnPosition) append(" · set your grid in Settings to see reach")
+                },
+                13f,
+                color(R.color.tac_text_dim)
+            ).apply { setPadding(dp(4), 0, dp(4), dp(8)) }
+        )
 
         rows.groupBy { it.member.section.ifBlank { "Team" } }.forEach { (section, list) ->
-            body.addView(text(section.uppercase(), 12f, color(R.color.tac_text_dim), bold = true).apply {
-                letterSpacing = 0.08f
-                setPadding(dp(4), dp(8), 0, dp(6))
-            })
+            body.addView(
+                text(section.uppercase(), 12f, color(R.color.tac_text_dim), bold = true).apply {
+                    letterSpacing = 0.08f
+                    setPadding(dp(4), dp(8), 0, dp(6))
+                }
+            )
             list.forEach { body.addView(memberCard(it, now, currentBand)) }
         }
 
-        body.addView(text("Reach = predicted chance of a JS8 contact now with your station settings (Prop tab), from the member's last heard grid or the one you entered. Green good, amber possible, red poor, dark unlikely. Tap a member for their traffic; long-press to edit.", 12f, color(R.color.tac_text_quiet)).apply {
-            setPadding(dp(4), dp(12), dp(4), 0)
-        })
+        body.addView(
+            text(
+                "Reach = predicted chance of a JS8 contact now with your station settings (Prop tab), from the member's last heard grid or the one you entered. Green good, amber possible, red poor, dark unlikely. Tap a member for their traffic; long-press to edit.",
+                12f,
+                color(R.color.tac_text_quiet)
+            ).apply {
+                setPadding(dp(4), dp(12), dp(4), 0)
+            }
+        )
     }
 
     private fun memberCard(r: TeamBoard.Row, now: Long, currentBand: Band?): View {
@@ -217,64 +255,99 @@ class TeamFragment : Fragment() {
         val tone = r.status?.tone
         return card(tone).apply {
             // Line 1: status dot, callsign, name.
-            addView(LinearLayout(ctx).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                addView(View(ctx).apply {
-                    background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(dotColor(r, now)) }
-                }, LinearLayout.LayoutParams(dp(10), dp(10)).apply { marginEnd = dp(8) })
-                addView(text(r.member.call, 16f, color(R.color.tac_text), bold = true))
-                if (r.member.name.isNotBlank()) addView(text("  ${r.member.name}", 14f, color(R.color.tac_text_dim)))
-            })
+            addView(
+                LinearLayout(ctx).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    addView(
+                        View(ctx).apply {
+                            background = GradientDrawable().apply {
+                                shape = GradientDrawable.OVAL
+                                setColor(dotColor(r, now))
+                            }
+                        },
+                        LinearLayout.LayoutParams(dp(10), dp(10)).apply { marginEnd = dp(8) }
+                    )
+                    addView(text(r.member.call, 16f, color(R.color.tac_text), bold = true))
+                    if (r.member.name.isNotBlank()) addView(text("  ${r.member.name}", 14f, color(R.color.tac_text_dim)))
+                }
+            )
             // Line 2: heard.
-            addView(text(listOfNotNull(TeamBoard.heardText(r.heard, now), r.heard?.grid).joinToString(" · "), 13f, color(R.color.tac_text_dim)).apply {
-                setPadding(dp(18), dp(2), 0, 0)
-            })
+            addView(
+                text(
+                    listOfNotNull(TeamBoard.heardText(r.heard, now), r.heard?.grid).joinToString(" · "),
+                    13f,
+                    color(R.color.tac_text_dim)
+                ).apply {
+                    setPadding(dp(18), dp(2), 0, 0)
+                }
+            )
             // Line 3: latest status.
             r.status?.let { st ->
-                addView(text("${st.label}${if (st.detail.isNotBlank()) ": ${st.detail}" else ""} · ${TeamBoard.ago(st.timeMs, now)}", 13f, toneText(st.tone)).apply {
-                    setPadding(dp(18), dp(2), 0, 0)
-                })
+                addView(
+                    text(
+                        "${st.label}${if (st.detail.isNotBlank()) ": ${st.detail}" else ""} · ${TeamBoard.ago(st.timeMs, now)}",
+                        13f,
+                        toneText(st.tone)
+                    ).apply {
+                        setPadding(dp(18), dp(2), 0, 0)
+                    }
+                )
             }
             // Line 4: reach per band.
-            addView(LinearLayout(ctx).apply {
-                orientation = LinearLayout.HORIZONTAL
-                setPadding(dp(18), dp(8), 0, 0)
-                TeamBoard.BANDS.forEach { band ->
-                    val score = r.reach[band]
-                    addView(TextView(ctx).apply {
-                        text = band.label.removeSuffix("m")
-                        textSize = 11f
-                        gravity = Gravity.CENTER
-                        setTextColor(if (score == null) color(R.color.tac_text_quiet) else 0xFFE6EAF0.toInt())
-                        setTypeface(typeface, if (band == currentBand) Typeface.BOLD else Typeface.NORMAL)
-                        background = GradientDrawable().apply {
-                            cornerRadius = dp(4).toFloat()
-                            setColor(cellColor(score))
-                            if (band == currentBand) setStroke(dp(2), color(R.color.tac_accent))
-                        }
-                        contentDescription = "${band.label}: ${lightWord(score)}"
-                    }, LinearLayout.LayoutParams(dp(34), dp(24)).apply { marginEnd = dp(4) })
+            addView(
+                LinearLayout(ctx).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    setPadding(dp(18), dp(8), 0, 0)
+                    TeamBoard.BANDS.forEach { band ->
+                        val score = r.reach[band]
+                        addView(
+                            TextView(ctx).apply {
+                                text = band.label.removeSuffix("m")
+                                textSize = 11f
+                                gravity = Gravity.CENTER
+                                setTextColor(if (score == null) color(R.color.tac_text_quiet) else 0xFFE6EAF0.toInt())
+                                setTypeface(typeface, if (band == currentBand) Typeface.BOLD else Typeface.NORMAL)
+                                background = GradientDrawable().apply {
+                                    cornerRadius = dp(4).toFloat()
+                                    setColor(cellColor(score))
+                                    if (band == currentBand) setStroke(dp(2), color(R.color.tac_accent))
+                                }
+                                contentDescription = "${band.label}: ${lightWord(score)}"
+                            },
+                            LinearLayout.LayoutParams(dp(34), dp(24)).apply { marginEnd = dp(4) }
+                        )
+                    }
                 }
-            })
-            addView(text(
-                if (r.reach.isEmpty()) r.positionNote.replaceFirstChar { it.uppercase() } + " · reach unknown"
-                else "Best now: ${r.bestBand?.label ?: "none likely"} · ${r.positionNote}",
-                12f, color(R.color.tac_text_quiet),
-            ).apply { setPadding(dp(18), dp(4), 0, 0) })
+            )
+            addView(
+                text(
+                    if (r.reach.isEmpty()) {
+                        r.positionNote.replaceFirstChar { it.uppercase() } + " · reach unknown"
+                    } else {
+                        "Best now: ${r.bestBand?.label ?: "none likely"} · ${r.positionNote}"
+                    },
+                    12f,
+                    color(R.color.tac_text_quiet)
+                ).apply { setPadding(dp(18), dp(4), 0, 0) }
+            )
 
             val tv = TypedValue()
             ctx.theme.resolveAttribute(android.R.attr.selectableItemBackground, tv, true)
             foreground = ContextCompat.getDrawable(ctx, tv.resourceId)
             setOnClickListener { openTraffic(r.member.call) }
-            setOnLongClickListener { editMember(r.member); true }
+            setOnLongClickListener {
+                editMember(r.member)
+                true
+            }
             contentDescription = "${r.member.call}. ${TeamBoard.heardText(r.heard, now)}. Tap for traffic, long-press to edit."
         }
     }
 
     private fun openTraffic(call: String) {
         // Use the callsign as heard (it may carry a /P suffix).
-        val heardCall = traffic.stations.value?.firstOrNull { !it.isGroup && TeamMember.baseOf(it.key) == TeamMember.baseOf(call) }?.key ?: call
+        val heardCall =
+            traffic.stations.value?.firstOrNull { !it.isGroup && TeamMember.baseOf(it.key) == TeamMember.baseOf(call) }?.key ?: call
         traffic.select(heardCall)
         val nav = findNavController()
         if (!nav.popBackStack(R.id.navigation_traffic, false)) nav.navigate(R.id.navigation_traffic)
@@ -286,7 +359,10 @@ class TeamFragment : Fragment() {
         val ctx = requireContext()
         val heardCalls = traffic.stations.value.orEmpty().filter { !it.isGroup }.map { it.key }
         val sections = roster().map { it.section }.filter { it.isNotBlank() }.distinct()
-        val form = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(8), dp(20), 0) }
+        val form = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(8), dp(20), 0)
+        }
         val call = AutoCompleteTextView(ctx).apply {
             hint = "Callsign"
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
@@ -294,7 +370,10 @@ class TeamFragment : Fragment() {
             threshold = 1
             setText(existing?.call.orEmpty())
         }
-        val name = EditText(ctx).apply { hint = "Name or role (optional)"; setText(existing?.name.orEmpty()) }
+        val name = EditText(ctx).apply {
+            hint = "Name or role (optional)"
+            setText(existing?.name.orEmpty())
+        }
         val section = AutoCompleteTextView(ctx).apply {
             hint = "Section, e.g. Alpha (optional)"
             setAdapter(ArrayAdapter(ctx, android.R.layout.simple_dropdown_item_1line, sections))
@@ -314,8 +393,10 @@ class TeamFragment : Fragment() {
             .setPositiveButton("Save", null)
             .setNegativeButton(android.R.string.cancel, null)
             .apply {
-                if (existing != null) setNeutralButton("Remove") { _, _ ->
-                    saveRoster(TeamRoster.remove(roster(), existing.call))
+                if (existing != null) {
+                    setNeutralButton("Remove") { _, _ ->
+                        saveRoster(TeamRoster.remove(roster(), existing.call))
+                    }
                 }
             }
             .show()
@@ -333,11 +414,16 @@ class TeamFragment : Fragment() {
 
     private fun share() {
         if (lastRows.isEmpty()) return
-        startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
-            type = "text/plain"
-            putExtra(Intent.EXTRA_SUBJECT, "Team status")
-            putExtra(Intent.EXTRA_TEXT, TeamBoard.toText(lastRows, System.currentTimeMillis()))
-        }, "Share team status"))
+        startActivity(
+            Intent.createChooser(
+                Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_SUBJECT, "Team status")
+                    putExtra(Intent.EXTRA_TEXT, TeamBoard.toText(lastRows, System.currentTimeMillis()))
+                },
+                "Share team status"
+            )
+        )
     }
 
     // ------------------------------------------------------------- styling
@@ -369,16 +455,21 @@ class TeamFragment : Fragment() {
         setPadding(dp(14), dp(12), dp(14), dp(12))
         background = GradientDrawable().apply {
             cornerRadius = dp(10).toFloat()
-            setColor(when (tone) {
-                TeamBoard.Tone.RED -> 0x29FF5A5A
-                TeamBoard.Tone.AMBER -> color(R.color.tac_warn_tint)
-                else -> color(R.color.tac_card)
-            })
-            setStroke(dp(1), when (tone) {
-                TeamBoard.Tone.RED -> 0xFF7A2A2A.toInt()
-                TeamBoard.Tone.AMBER -> color(R.color.tac_warn_border)
-                else -> color(R.color.tac_border)
-            })
+            setColor(
+                when (tone) {
+                    TeamBoard.Tone.RED -> 0x29FF5A5A
+                    TeamBoard.Tone.AMBER -> color(R.color.tac_warn_tint)
+                    else -> color(R.color.tac_card)
+                }
+            )
+            setStroke(
+                dp(1),
+                when (tone) {
+                    TeamBoard.Tone.RED -> 0xFF7A2A2A.toInt()
+                    TeamBoard.Tone.AMBER -> color(R.color.tac_warn_border)
+                    else -> color(R.color.tac_border)
+                }
+            )
         }
         layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             .apply { bottomMargin = dp(8) }

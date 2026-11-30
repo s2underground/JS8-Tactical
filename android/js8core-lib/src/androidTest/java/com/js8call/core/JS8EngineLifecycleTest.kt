@@ -103,12 +103,7 @@ class JS8EngineLifecycleTest {
                     driftMs: Int
                 ) = Unit
 
-                override fun onSpectrum(
-                    bins: FloatArray,
-                    binHz: Float,
-                    powerDb: Float,
-                    peakDb: Float
-                ) {
+                override fun onSpectrum(bins: FloatArray, binHz: Float, powerDb: Float, peakDb: Float) {
                     callbackEntered.countDown()
                     releaseCallback.await(5, TimeUnit.SECONDS)
                 }
@@ -162,12 +157,7 @@ class JS8EngineLifecycleTest {
             driftMs: Int
         ) = Unit
 
-        override fun onSpectrum(
-            bins: FloatArray,
-            binHz: Float,
-            powerDb: Float,
-            peakDb: Float
-        ) = Unit
+        override fun onSpectrum(bins: FloatArray, binHz: Float, powerDb: Float, peakDb: Float) = Unit
 
         override fun onDecodeStarted(submodes: Int) = Unit
 

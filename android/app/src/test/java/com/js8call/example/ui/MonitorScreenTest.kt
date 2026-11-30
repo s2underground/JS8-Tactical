@@ -38,15 +38,21 @@ import org.robolectric.shadows.ShadowPopupMenu
 
 /** The Monitor (radio) screen: what each control asks the engine service to do. */
 @RunWith(RobolectricTestRunner::class)
-@Config(instrumentedPackages = ["org.maplibre.android"], shadows = [ShadowMapLibre::class, ShadowMapView::class, ShadowOfflineManager::class])
+@Config(
+    instrumentedPackages = ["org.maplibre.android"],
+    shadows = [ShadowMapLibre::class, ShadowMapView::class, ShadowOfflineManager::class]
+)
 class MonitorScreenTest {
     private val app get() = ApplicationProvider.getApplicationContext<Application>()
 
     @Before fun clean() = AppScreens.resetSingletons()
 
     private fun monitor(micAllowed: Boolean = true, block: (ActivityScenario<MainActivity>, View) -> Unit) {
-        if (micAllowed) shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO)
-        else shadowOf(app).denyPermissions(Manifest.permission.RECORD_AUDIO)
+        if (micAllowed) {
+            shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO)
+        } else {
+            shadowOf(app).denyPermissions(Manifest.permission.RECORD_AUDIO)
+        }
         AppScreens.withApp { s ->
             val v = AppScreens.open(s, R.id.navigation_monitor).requireView()
             drainServices()
@@ -54,7 +60,9 @@ class MonitorScreenTest {
         }
     }
 
-    private fun drainServices() { while (shadowOf(app).nextStartedService != null) Unit }
+    private fun drainServices() {
+        while (shadowOf(app).nextStartedService != null) Unit
+    }
 
     /** The next request to the engine service with [action], skipping any others. */
     private fun serviceCall(action: String): Intent? {
@@ -106,7 +114,13 @@ class MonitorScreenTest {
     @Test fun timeDriftNudgesAndSets() = monitor { _, v ->
         val (input, d) = driftDialog(v)
         input.setText("0")
-        for ((id, ms) in listOf(R.id.nudge_plus_second to 1000L, R.id.nudge_plus_fine to 100L, R.id.nudge_minus_fine to -100L, R.id.nudge_minus_second to -1000L, R.id.nudge_plus_fine to 100L)) {
+        for ((id, ms) in listOf(
+            R.id.nudge_plus_second to 1000L,
+            R.id.nudge_plus_fine to 100L,
+            R.id.nudge_minus_fine to -100L,
+            R.id.nudge_minus_second to -1000L,
+            R.id.nudge_plus_fine to 100L
+        )) {
             val now = input.text.toString().toLong()
             d.findViewById<MaterialButton>(id)!!.performClick()
             assertEquals(now + ms, input.text.toString().toLong())

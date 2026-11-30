@@ -4,6 +4,12 @@ import android.app.Application
 import androidx.preference.PreferenceManager
 import androidx.test.core.app.ApplicationProvider
 import com.js8call.example.reports.LatLon
+import java.net.DatagramPacket
+import java.net.DatagramSocket
+import java.net.InetAddress
+import java.net.SocketTimeoutException
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -13,12 +19,6 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import java.net.DatagramPacket
-import java.net.DatagramSocket
-import java.net.InetAddress
-import java.net.SocketTimeoutException
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
 
 /** CoT out to ATAK, against a local UDP socket standing in for ATAK. */
 @RunWith(RobolectricTestRunner::class)
@@ -34,17 +34,30 @@ class AtakBridgeTest {
         AtakBridge.resendAll()
     }
 
-    @After fun tearDown() { atak.close() }
+    @After fun tearDown() {
+        atak.close()
+    }
 
     private fun receive(ms: Int = 3_000): String? {
         atak.soTimeout = ms
         val buf = ByteArray(16_384)
         val p = DatagramPacket(buf, buf.size)
-        return try { atak.receive(p); String(buf, 0, p.length, Charsets.UTF_8) } catch (_: SocketTimeoutException) { null }
+        return try {
+            atak.receive(p)
+            String(buf, 0, p.length, Charsets.UTF_8)
+        } catch (_: SocketTimeoutException) {
+            null
+        }
     }
 
-    private fun point(uid: String, remarks: String = "SITREP GREEN", staleMs: Long = System.currentTimeMillis() + 3_600_000L) =
-        Cot.Point(uid, "a-f-G", "KN4XYZ", LatLon(36.16, -86.78), 9999999.0, System.currentTimeMillis(), staleMs, 0xFF00FF00.toInt(), remarks)
+    private fun point(uid: String, remarks: String = "SITREP GREEN", staleMs: Long = System.currentTimeMillis() + 3_600_000L) = Cot.Point(
+        uid, "a-f-G", "KN4XYZ",
+        LatLon(
+            36.16,
+            -86.78
+        ),
+        9999999.0, System.currentTimeMillis(), staleMs, 0xFF00FF00.toInt(), remarks
+    )
 
     @Test fun targets() {
         assertEquals(atak.localPort, AtakBridge.target(app).port)
@@ -89,7 +102,10 @@ class AtakBridgeTest {
     @Test fun aTestPointAndRemovingEverythingSent() {
         val done = CountDownLatch(1)
         var err: String? = "unset"
-        AtakBridge.sendTest(app, LatLon(36.16, -86.78)) { err = it; done.countDown() }
+        AtakBridge.sendTest(app, LatLon(36.16, -86.78)) {
+            err = it
+            done.countDown()
+        }
         assertTrue(done.await(5, TimeUnit.SECONDS))
         assertNull(err)
         assertTrue(receive()!!.contains("JS8-Tactical.test"))
@@ -98,7 +114,10 @@ class AtakBridgeTest {
         receive()
         val removed = CountDownLatch(1)
         var count = -1
-        AtakBridge.removeAll(app) { n, _ -> count = n; removed.countDown() }
+        AtakBridge.removeAll(app) { n, _ ->
+            count = n
+            removed.countDown()
+        }
         assertTrue(removed.await(5, TimeUnit.SECONDS))
         assertTrue("$count", count >= 1)
         val deletes = generateSequence { receive(1_000) }.toList()
@@ -109,7 +128,10 @@ class AtakBridgeTest {
         prefs.edit().putString(AtakBridge.KEY_HOST, "no such host.invalid").commit()
         val done = CountDownLatch(1)
         var err: String? = null
-        AtakBridge.sendTest(app, LatLon(0.0, 0.0)) { err = it; done.countDown() }
+        AtakBridge.sendTest(app, LatLon(0.0, 0.0)) {
+            err = it
+            done.countDown()
+        }
         assertTrue(done.await(10, TimeUnit.SECONDS))
         assertNotNull(err)
         assertNotNull(AtakBridge.status.lastError)

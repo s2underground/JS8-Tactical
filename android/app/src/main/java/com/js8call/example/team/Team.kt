@@ -11,7 +11,7 @@ data class TeamMember(
     val name: String = "",
     val section: String = "",
     /** Grid square typed in by the user; used when we have not heard their grid. */
-    val grid: String = "",
+    val grid: String = ""
 ) {
     /** Callsign without portable/mobile suffixes, for matching what we hear. */
     val baseCall: String get() = baseOf(call)
@@ -32,8 +32,16 @@ object TeamRoster {
     fun decode(text: String?): List<TeamMember> = text.orEmpty().lines().mapNotNull { line ->
         val p = line.split('|')
         val call = p.getOrNull(0)?.trim()?.uppercase().orEmpty()
-        if (call.isEmpty()) null
-        else TeamMember(call, p.getOrNull(1)?.trim().orEmpty(), p.getOrNull(2)?.trim().orEmpty(), p.getOrNull(3)?.trim()?.uppercase().orEmpty())
+        if (call.isEmpty()) {
+            null
+        } else {
+            TeamMember(
+                call,
+                p.getOrNull(1)?.trim().orEmpty(),
+                p.getOrNull(2)?.trim().orEmpty(),
+                p.getOrNull(3)?.trim()?.uppercase().orEmpty()
+            )
+        }
     }.distinctBy { it.baseCall }
 
     /** Add or replace (matched by base callsign, or by [replacing]'s call when editing). */
@@ -72,7 +80,7 @@ object TeamBoard {
         val positionNote: String,
         /** Score per band (0..1, chart thresholds), null when no position or no own position. */
         val reach: Map<Band, Double>,
-        val bestBand: Band?,
+        val bestBand: Band?
     )
 
     /** Bands shown on the board, low to high. */
@@ -114,7 +122,7 @@ object TeamBoard {
         members: List<TeamMember>,
         heard: Map<String, Heard>,
         statuses: Map<String, Status>,
-        scorer: ((LatLon, Band) -> Double)?,
+        scorer: ((LatLon, Band) -> Double)?
     ): List<Row> = members.map { m ->
         val h = heard[m.baseCall]
         val heardPos = h?.grid?.let { Geo.maidenheadToLatLon(it) }
@@ -155,7 +163,10 @@ object TeamBoard {
                 append("  ").append(r.member.call)
                 if (r.member.name.isNotBlank()) append(" (").append(r.member.name).append(")")
                 append(": ").append(heardText(r.heard, nowMs))
-                r.status?.let { append("; ").append(it.label); if (it.detail.isNotBlank()) append(" ").append(it.detail) }
+                r.status?.let {
+                    append("; ").append(it.label)
+                    if (it.detail.isNotBlank()) append(" ").append(it.detail)
+                }
                 r.bestBand?.let { append("; best band ").append(it.label) }
                 appendLine()
             }

@@ -6,10 +6,10 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
-import androidx.annotation.RequiresApi
 import android.os.Environment
 import android.provider.MediaStore
 import android.util.Log
+import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
 import java.io.File
 import java.io.FileOutputStream
@@ -147,11 +147,9 @@ class MessageLogWriter(private val context: Context) {
         return ensureLogTarget()
     }
 
-    private fun getSize(target: LogTarget): Long {
-        return when (target) {
-            is LogTarget.MediaStoreTarget -> queryMediaStoreSize(target.uri)
-            is LogTarget.FileTarget -> target.file.length()
-        }
+    private fun getSize(target: LogTarget): Long = when (target) {
+        is LogTarget.MediaStoreTarget -> queryMediaStoreSize(target.uri)
+        is LogTarget.FileTarget -> target.file.length()
     }
 
     private fun writeToMediaStore(uri: Uri, bytes: ByteArray) {
@@ -203,35 +201,29 @@ class MessageLogWriter(private val context: Context) {
     }
 
     @RequiresApi(Build.VERSION_CODES.Q)
-    private fun createMediaStoreEntry(displayName: String): Uri? {
-        return try {
-            val values = ContentValues().apply {
-                put(MediaStore.MediaColumns.DISPLAY_NAME, displayName)
-                put(MediaStore.MediaColumns.MIME_TYPE, "text/plain")
-                put(MediaStore.MediaColumns.RELATIVE_PATH, RELATIVE_PATH)
-            }
-            resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
-        } catch (e: Exception) {
-            Log.w(TAG, "Failed creating log entry", e)
-            null
+    private fun createMediaStoreEntry(displayName: String): Uri? = try {
+        val values = ContentValues().apply {
+            put(MediaStore.MediaColumns.DISPLAY_NAME, displayName)
+            put(MediaStore.MediaColumns.MIME_TYPE, "text/plain")
+            put(MediaStore.MediaColumns.RELATIVE_PATH, RELATIVE_PATH)
         }
+        resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+    } catch (e: Exception) {
+        Log.w(TAG, "Failed creating log entry", e)
+        null
     }
 
-    private fun queryMediaStoreSize(uri: Uri): Long {
-        return resolver.query(
-            uri,
-            arrayOf(MediaStore.MediaColumns.SIZE),
-            null,
-            null,
-            null
-        )?.use { cursor -> if (cursor.moveToFirst()) cursor.getLong(0) else null } ?: 0L
-    }
+    private fun queryMediaStoreSize(uri: Uri): Long = resolver.query(
+        uri,
+        arrayOf(MediaStore.MediaColumns.SIZE),
+        null,
+        null,
+        null
+    )?.use { cursor -> if (cursor.moveToFirst()) cursor.getLong(0) else null } ?: 0L
 
     private fun formatTimestamp(): String = timeFormatter.format(Date())
 
-    private fun formatFrequency(freqHz: Double): String {
-        return String.format(Locale.US, "%.1f", freqHz)
-    }
+    private fun formatFrequency(freqHz: Double): String = String.format(Locale.US, "%.1f", freqHz)
 
     private fun sanitizeText(text: String): String {
         val normalized = text.replace(Regex("\\s+"), " ").trim()

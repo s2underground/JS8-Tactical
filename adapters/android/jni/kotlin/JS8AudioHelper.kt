@@ -1,19 +1,19 @@
 package com.js8call.core
 
+import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
+import android.media.AudioDeviceInfo
 import android.media.AudioFormat
 import android.media.AudioManager
-import android.media.AudioDeviceInfo
 import android.media.AudioRecord
 import android.media.MediaRecorder
-import android.os.Process
 import android.media.audiofx.AcousticEchoCanceler
 import android.media.audiofx.AutomaticGainControl
 import android.media.audiofx.NoiseSuppressor
 import android.os.Handler
 import android.os.HandlerThread
-import android.Manifest
+import android.os.Process
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
@@ -24,8 +24,8 @@ import java.nio.ByteOrder
  */
 class JS8AudioHelper(
     private val engine: JS8Engine,
-    private val targetSampleRate: Int = 12000,  // Target rate for engine
-    private var preferredDeviceId: Int = -1,  // -1 means use default
+    private val targetSampleRate: Int = 12000, // Target rate for engine
+    private var preferredDeviceId: Int = -1, // -1 means use default
     private var context: Context? = null,
     private var audioSourceOverride: Int = -1
 ) : AutoCloseable {
@@ -48,6 +48,7 @@ class JS8AudioHelper(
     private var echoCanceler: AcousticEchoCanceler? = null
     private var preferredDeviceType: Int = AudioDeviceInfo.TYPE_UNKNOWN
     private var inputChannelCount = 1
+
     @Volatile private var lastAbsMax = 0
 
     /**
@@ -68,14 +69,20 @@ class JS8AudioHelper(
                     val device = devices.find { it.id == deviceId }
                     if (device != null) {
                         val success = record.setPreferredDevice(device)
-                        android.util.Log.i("JS8AudioHelper",
-                            "Set preferred device: ${device.productName} (ID: $deviceId, type=${deviceTypeName(device.type)}), success=$success")
+                        android.util.Log.i(
+                            "JS8AudioHelper",
+                            "Set preferred device: ${device.productName} (ID: $deviceId, type=${deviceTypeName(
+                                device.type
+                            )}), success=$success"
+                        )
                     } else {
-                        android.util.Log.w("JS8AudioHelper",
-                            "Device ID $deviceId not found")
+                        android.util.Log.w(
+                            "JS8AudioHelper",
+                            "Device ID $deviceId not found"
+                        )
                     }
                 } else {
-                    record.setPreferredDevice(null)  // Use default
+                    record.setPreferredDevice(null) // Use default
                 }
             }
         }
@@ -151,11 +158,17 @@ class JS8AudioHelper(
                 val device = devices.find { it.id == preferredDeviceId }
                 if (device != null) {
                     val success = audioRecord?.setPreferredDevice(device) ?: false
-                    android.util.Log.i("JS8AudioHelper",
-                        "Set preferred device on startup: ${device.productName} (ID: $preferredDeviceId, type=${deviceTypeName(device.type)}), success=$success")
+                    android.util.Log.i(
+                        "JS8AudioHelper",
+                        "Set preferred device on startup: ${device.productName} (ID: $preferredDeviceId, type=${deviceTypeName(
+                            device.type
+                        )}), success=$success"
+                    )
                 } else {
-                    android.util.Log.w("JS8AudioHelper",
-                        "Preferred device ID $preferredDeviceId not found, using default")
+                    android.util.Log.w(
+                        "JS8AudioHelper",
+                        "Preferred device ID $preferredDeviceId not found, using default"
+                    )
                 }
             } else {
                 android.util.Log.i("JS8AudioHelper", "Using default input device (no preferred device set)")
@@ -180,13 +193,15 @@ class JS8AudioHelper(
             actualSampleRate = audioRecord?.sampleRate ?: captureSampleRate
             val resampleRatio = actualSampleRate.toDouble() / targetSampleRate.toDouble()
 
-            android.util.Log.i("JS8AudioHelper",
+            android.util.Log.i(
+                "JS8AudioHelper",
                 "Audio capture started: requested $captureSampleRate Hz, actual $actualSampleRate Hz, " +
-                "target $targetSampleRate Hz, source=${audioSourceName(audioSource)}, " +
-                "deviceType=${deviceTypeName(preferredDeviceType)}, " +
-                "handing raw audio to native downsampler " +
-                "(resample ratio: ${"%.3f".format(resampleRatio)}), " +
-                "channels=$inputChannelCount, buffer size: $bufferSizeBytes bytes")
+                    "target $targetSampleRate Hz, source=${audioSourceName(audioSource)}, " +
+                    "deviceType=${deviceTypeName(preferredDeviceType)}, " +
+                    "handing raw audio to native downsampler " +
+                    "(resample ratio: ${"%.3f".format(resampleRatio)}), " +
+                    "channels=$inputChannelCount, buffer size: $bufferSizeBytes bytes"
+            )
 
             if (actualSampleRate % targetSampleRate != 0) {
                 android.util.Log.i(
@@ -305,10 +320,12 @@ class JS8AudioHelper(
                 val now = System.currentTimeMillis()
                 if (now - lastLogTime >= 1000) {
                     val sampleRate = totalSamples / ((now - lastLogTime) / 1000f)
-                    android.util.Log.d("JS8AudioHelper",
+                    android.util.Log.d(
+                        "JS8AudioHelper",
                         "Audio: $samplesRead samples @ ${captureSampleRate}Hz (raw), " +
-                        "success=$success, rate=${sampleRate.toInt()} samples/sec, " +
-                        "channels=$channels, first3=[${buffer[0]}, ${buffer[1]}, ${buffer[2]}]")
+                            "success=$success, rate=${sampleRate.toInt()} samples/sec, " +
+                            "channels=$channels, first3=[${buffer[0]}, ${buffer[1]}, ${buffer[2]}]"
+                    )
                     lastLogTime = now
                     totalSamples = 0
                 }
@@ -333,11 +350,9 @@ class JS8AudioHelper(
             .firstOrNull { it.id == preferredDeviceId }
     }
 
-    private fun pickAudioSource(deviceType: Int): Int {
-        return when (deviceType) {
-            AudioDeviceInfo.TYPE_BLUETOOTH_SCO -> MediaRecorder.AudioSource.VOICE_RECOGNITION
-            else -> MediaRecorder.AudioSource.MIC
-        }
+    private fun pickAudioSource(deviceType: Int): Int = when (deviceType) {
+        AudioDeviceInfo.TYPE_BLUETOOTH_SCO -> MediaRecorder.AudioSource.VOICE_RECOGNITION
+        else -> MediaRecorder.AudioSource.MIC
     }
 
     private fun buildAudioSourceCandidates(deviceType: Int, overrideSource: Int): List<Int> {
@@ -347,6 +362,7 @@ class JS8AudioHelper(
                 MediaRecorder.AudioSource.VOICE_COMMUNICATION,
                 MediaRecorder.AudioSource.MIC
             )
+
             else -> listOf(MediaRecorder.AudioSource.MIC)
         }
         if (overrideSource <= 0) return base
@@ -360,10 +376,7 @@ class JS8AudioHelper(
         return candidates
     }
 
-    private fun buildSampleRateCandidates(
-        deviceType: Int,
-        device: AudioDeviceInfo?
-    ): List<Int> {
+    private fun buildSampleRateCandidates(deviceType: Int, device: AudioDeviceInfo?): List<Int> {
         val candidates = LinkedHashSet<Int>()
         if (deviceType == AudioDeviceInfo.TYPE_BLUETOOTH_SCO) {
             candidates.add(16000)
@@ -393,33 +406,32 @@ class JS8AudioHelper(
         return candidates.toList()
     }
 
-    fun getLastAbsMax(): Int {
-        return lastAbsMax
+    fun getLastAbsMax(): Int = lastAbsMax
+
+    private fun audioSourceName(source: Int): String = when (source) {
+        MediaRecorder.AudioSource.MIC -> "MIC"
+        MediaRecorder.AudioSource.UNPROCESSED -> "UNPROCESSED"
+        MediaRecorder.AudioSource.VOICE_RECOGNITION -> "VOICE_RECOGNITION"
+        MediaRecorder.AudioSource.VOICE_COMMUNICATION -> "VOICE_COMMUNICATION"
+        else -> "source=$source"
     }
 
-    private fun audioSourceName(source: Int): String {
-        return when (source) {
-            MediaRecorder.AudioSource.MIC -> "MIC"
-            MediaRecorder.AudioSource.UNPROCESSED -> "UNPROCESSED"
-            MediaRecorder.AudioSource.VOICE_RECOGNITION -> "VOICE_RECOGNITION"
-            MediaRecorder.AudioSource.VOICE_COMMUNICATION -> "VOICE_COMMUNICATION"
-            else -> "source=$source"
-        }
-    }
+    private fun deviceTypeName(type: Int): String = when (type) {
+        AudioDeviceInfo.TYPE_BUILTIN_MIC -> "builtin"
 
-    private fun deviceTypeName(type: Int): String {
-        return when (type) {
-            AudioDeviceInfo.TYPE_BUILTIN_MIC -> "builtin"
-            AudioDeviceInfo.TYPE_WIRED_HEADSET -> "wired"
-            AudioDeviceInfo.TYPE_USB_DEVICE,
-            AudioDeviceInfo.TYPE_USB_ACCESSORY,
-            AudioDeviceInfo.TYPE_USB_HEADSET -> "usb"
-            AudioDeviceInfo.TYPE_BLUETOOTH_SCO,
-            AudioDeviceInfo.TYPE_BLUETOOTH_A2DP -> "bluetooth"
-            AudioDeviceInfo.TYPE_LINE_ANALOG,
-            AudioDeviceInfo.TYPE_LINE_DIGITAL -> "line"
-            else -> "type=$type"
-        }
+        AudioDeviceInfo.TYPE_WIRED_HEADSET -> "wired"
+
+        AudioDeviceInfo.TYPE_USB_DEVICE,
+        AudioDeviceInfo.TYPE_USB_ACCESSORY,
+        AudioDeviceInfo.TYPE_USB_HEADSET -> "usb"
+
+        AudioDeviceInfo.TYPE_BLUETOOTH_SCO,
+        AudioDeviceInfo.TYPE_BLUETOOTH_A2DP -> "bluetooth"
+
+        AudioDeviceInfo.TYPE_LINE_ANALOG,
+        AudioDeviceInfo.TYPE_LINE_DIGITAL -> "line"
+
+        else -> "type=$type"
     }
 
     private fun configureAudioEffects(record: AudioRecord) {
@@ -509,15 +521,9 @@ class JS8AudioHelper(
 /**
  * Helper to marshal native callbacks to Android UI thread.
  */
-class UIThreadCallbackAdapter(
-    private val handler: Handler,
-    private val delegate: JS8Engine.CallbackHandler
-) : JS8Engine.CallbackHandler {
+class UIThreadCallbackAdapter(private val handler: Handler, private val delegate: JS8Engine.CallbackHandler) : JS8Engine.CallbackHandler {
 
-    override fun onDecoded(
-        utc: Int, snr: Int, dt: Float, freq: Float,
-        text: String, type: Int, quality: Float, mode: Int, driftMs: Int
-    ) {
+    override fun onDecoded(utc: Int, snr: Int, dt: Float, freq: Float, text: String, type: Int, quality: Float, mode: Int, driftMs: Int) {
         handler.post {
             delegate.onDecoded(utc, snr, dt, freq, text, type, quality, mode, driftMs)
         }

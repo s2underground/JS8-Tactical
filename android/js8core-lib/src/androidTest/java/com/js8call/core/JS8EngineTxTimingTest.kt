@@ -89,12 +89,7 @@ class JS8EngineTxTimingTest {
             driftMs: Int
         ) = Unit
 
-        override fun onSpectrum(
-            bins: FloatArray,
-            binHz: Float,
-            powerDb: Float,
-            peakDb: Float
-        ) = Unit
+        override fun onSpectrum(bins: FloatArray, binHz: Float, powerDb: Float, peakDb: Float) = Unit
 
         override fun onDecodeStarted(submodes: Int) = Unit
 

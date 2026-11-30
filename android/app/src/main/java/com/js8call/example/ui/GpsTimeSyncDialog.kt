@@ -98,9 +98,12 @@ class GpsTimeSyncDialog : DialogFragment() {
             orientation = LinearLayout.VERTICAL
             setPadding(pad, pad / 3, pad, 0)
             addView(body)
-            addView(progress, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-                topMargin = pad / 2
-            })
+            addView(
+                progress,
+                LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                    topMargin = pad / 2
+                }
+            )
         }
         val dialog = MaterialAlertDialogBuilder(ctx)
             .setTitle(R.string.gps_time_title)
@@ -186,13 +189,14 @@ class GpsTimeSyncDialog : DialogFragment() {
         if (loc.elapsedRealtimeNanos < startElapsedNanos) return
         val nowElapsed = SystemClock.elapsedRealtimeNanos()
         val nowWall = System.currentTimeMillis()
+
         @Suppress("DEPRECATION")
         val mock = if (Build.VERSION.SDK_INT >= 31) loc.isMock else loc.isFromMockProvider
         samples += GpsTime.Sample(
             offsetMs = GpsTime.offsetMs(loc.time, loc.elapsedRealtimeNanos, nowElapsed, nowWall),
             fixAgeMs = GpsTime.ageMs(loc.elapsedRealtimeNanos, nowElapsed),
             accuracyM = if (loc.hasAccuracy()) loc.accuracy else null,
-            mock = mock,
+            mock = mock
         )
         if (samples.size < GpsTime.SAMPLES) {
             renderWaiting((nowElapsed - startElapsedNanos) / 1_000_000_000L)
@@ -207,21 +211,33 @@ class GpsTimeSyncDialog : DialogFragment() {
         val ctx = context ?: return
         when (stage) {
             Stage.PERMISSION -> askPermission.launch(Manifest.permission.ACCESS_FINE_LOCATION)
-            Stage.DENIED -> startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", ctx.packageName, null)))
+
+            Stage.DENIED -> startActivity(
+                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", ctx.packageName, null))
+            )
+
             Stage.GPS_OFF -> startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
+
             Stage.TIMED_OUT -> begin()
+
             Stage.RESULT -> {
                 val r = result ?: return
-                ctx.startService(Intent(ctx, JS8EngineService::class.java).apply {
-                    action = JS8EngineService.ACTION_SET_TIME_DRIFT
-                    putExtra(JS8EngineService.EXTRA_TIME_DRIFT_MS, r.offsetMs)
-                })
+                ctx.startService(
+                    Intent(ctx, JS8EngineService::class.java).apply {
+                        action = JS8EngineService.ACTION_SET_TIME_DRIFT
+                        putExtra(JS8EngineService.EXTRA_TIME_DRIFT_MS, r.offsetMs)
+                    }
+                )
                 // Fix quality only: the position is never logged.
-                Log.i(TAG, "Clock correction set from GPS: ${r.offsetMs} ms (spread ${r.spreadMs} ms, " +
-                    "best accuracy ${r.bestAccuracyM} m, satellites $satellitesUsed, mock ${r.mock})")
+                Log.i(
+                    TAG,
+                    "Clock correction set from GPS: ${r.offsetMs} ms (spread ${r.spreadMs} ms, " +
+                        "best accuracy ${r.bestAccuracyM} m, satellites $satellitesUsed, mock ${r.mock})"
+                )
                 Toast.makeText(ctx, getString(R.string.gps_time_applied, signedSeconds(r.offsetMs)), Toast.LENGTH_SHORT).show()
                 dismissAllowingStateLoss()
             }
+
             Stage.WAITING -> Unit
         }
     }
@@ -238,11 +254,28 @@ class GpsTimeSyncDialog : DialogFragment() {
         positive?.visibility = if (next == Stage.WAITING) View.GONE else View.VISIBLE
         negative?.setText(if (next == Stage.RESULT) R.string.gps_time_cancel else R.string.gps_time_close)
         when (next) {
-            Stage.PERMISSION -> { body.setText(R.string.gps_time_need_permission); positive?.setText(R.string.gps_time_allow) }
-            Stage.DENIED -> { body.setText(R.string.gps_time_denied); positive?.setText(R.string.gps_time_app_settings) }
-            Stage.GPS_OFF -> { body.setText(R.string.gps_time_gps_off); positive?.setText(R.string.gps_time_location_settings) }
-            Stage.TIMED_OUT -> { body.text = getString(R.string.gps_time_timed_out, "${TIMEOUT_SEC}s"); positive?.setText(R.string.gps_time_try_again) }
+            Stage.PERMISSION -> {
+                body.setText(R.string.gps_time_need_permission)
+                positive?.setText(R.string.gps_time_allow)
+            }
+
+            Stage.DENIED -> {
+                body.setText(R.string.gps_time_denied)
+                positive?.setText(R.string.gps_time_app_settings)
+            }
+
+            Stage.GPS_OFF -> {
+                body.setText(R.string.gps_time_gps_off)
+                positive?.setText(R.string.gps_time_location_settings)
+            }
+
+            Stage.TIMED_OUT -> {
+                body.text = getString(R.string.gps_time_timed_out, "${TIMEOUT_SEC}s")
+                positive?.setText(R.string.gps_time_try_again)
+            }
+
             Stage.WAITING -> renderWaiting(0)
+
             Stage.RESULT -> renderResult(positive)
         }
     }
@@ -276,7 +309,7 @@ class GpsTimeSyncDialog : DialogFragment() {
                     GpsTime.Concern.DISAGREE -> R.string.gps_time_concern_disagree
                     GpsTime.Concern.STALE -> R.string.gps_time_concern_stale
                     GpsTime.Concern.LARGE_CHANGE -> R.string.gps_time_concern_large
-                },
+                }
             )
         }
         lines += getString(R.string.gps_time_note)
@@ -294,6 +327,7 @@ class GpsTimeSyncDialog : DialogFragment() {
 
     companion object {
         const val TAG = "GpsTimeSync"
+
         /** A cold start outdoors can take a minute or two; past this, say so and offer a retry. */
         private const val TIMEOUT_SEC = 180L
 

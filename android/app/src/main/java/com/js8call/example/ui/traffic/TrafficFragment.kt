@@ -12,6 +12,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -25,14 +26,13 @@ import com.js8call.example.ui.ComposeBarController
 import com.js8call.example.ui.MonitorViewModel
 import com.js8call.example.ui.TransmitViewModel
 import com.js8call.example.ui.WaterfallView
-import com.js8call.example.ui.readyToSend
 import com.js8call.example.ui.queueBroadcast
+import com.js8call.example.ui.readyToSend
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 import kotlinx.coroutines.launch
-import androidx.lifecycle.lifecycleScope
 
 /**
  * The main operating screen: waterfall strip with station markers, stations
@@ -45,12 +45,15 @@ class TrafficFragment : Fragment() {
         /** Sent text kept in the "Sending" bar ahead of the frame on air. */
         const val SENT_TAIL_CHARS = 120
         const val ECHO_SHOW_MS = 3 * 60_000L
+
         /** How long a message opened from the Digest stays outlined. */
         const val FOCUS_HIGHLIGHT_MS = 4_000L
+
         /** The mismatch dialog is shown once per app session. */
         var echoMismatchShown = false
         const val KEY_AUTOREPLY = "autoreply_enabled"
         const val KEY_SCREEN_ON = "keep_screen_on"
+
         /** JS8 queries that only mean something when addressed. */
         val ALLCALL_QUERY = Regex("""^(?:SNR|GRID|INFO|STATUS|HEARING)\?$|^QUERY MSGS\??$""")
     }
@@ -117,10 +120,15 @@ class TrafficFragment : Fragment() {
                 setOnClickListener {
                     MaterialAlertDialogBuilder(requireContext())
                         .setTitle("Show send controls?")
-                        .setMessage("You chose \"listen\" at first start. Switching to Operator shows the message box and report buttons. Only transmit with a transmitter you're allowed to use.")
+                        .setMessage(
+                            "You chose \"listen\" at first start. Switching to Operator shows the message box and report buttons. Only transmit with a transmitter you're allowed to use."
+                        )
                         .setPositiveButton("Switch to Operator") { _, _ ->
                             PreferenceManager.getDefaultSharedPreferences(requireContext()).edit()
-                                .putString(com.js8call.example.ui.onboarding.RoleChooser.KEY, com.js8call.example.ui.onboarding.RoleChooser.OPERATOR).apply()
+                                .putString(
+                                    com.js8call.example.ui.onboarding.RoleChooser.KEY,
+                                    com.js8call.example.ui.onboarding.RoleChooser.OPERATOR
+                                ).apply()
                             applyRole()
                         }
                         .setNegativeButton(android.R.string.cancel, null)
@@ -160,7 +168,9 @@ class TrafficFragment : Fragment() {
             freq.text = when {
                 dial != null && dial > 0 && (preset == null || kotlin.math.abs(dial - preset.hz) > 1_000) ->
                     String.format(Locale.US, "%.3f", dial / 1_000_000.0)
+
                 preset != null -> com.js8call.example.ui.RadioControls.shortLabel(preset.label)
+
                 else -> getString(R.string.traffic_no_rig)
             }
         }
@@ -180,7 +190,7 @@ class TrafficFragment : Fragment() {
                         com.google.android.material.snackbar.Snackbar.make(
                             requireView(),
                             getString(R.string.band_pick_set_radio, com.js8call.example.ui.RadioControls.shortLabel(bands[which].label)),
-                            com.google.android.material.snackbar.Snackbar.LENGTH_LONG,
+                            com.google.android.material.snackbar.Snackbar.LENGTH_LONG
                         ).setDuration(8_000).show()
                     }
                 }
@@ -251,13 +261,25 @@ class TrafficFragment : Fragment() {
         // Interference watch: a pill while something is flagged, and a warning over the compose bar.
         com.js8call.example.ui.InterferenceUi.bindPill(this, view.findViewById(R.id.toggle_interference)) { openJamReport() }
         com.js8call.example.ui.InterferenceUi.bindBanner(this, view) { openJamReport() }
-        autoPill.setOnClickListener { setAutoReply(!prefs.getBoolean(KEY_AUTOREPLY, false)); renderToggles() }
-        screenPill.setOnClickListener { setScreenOn(!prefs.getBoolean(KEY_SCREEN_ON, false)); renderToggles() }
+        autoPill.setOnClickListener {
+            setAutoReply(!prefs.getBoolean(KEY_AUTOREPLY, false))
+            renderToggles()
+        }
+        screenPill.setOnClickListener {
+            setScreenOn(!prefs.getBoolean(KEY_SCREEN_ON, false))
+            renderToggles()
+        }
         view.findViewById<View>(R.id.status_more).setOnClickListener { anchor ->
             val popup = android.widget.PopupMenu(requireContext(), anchor)
             val m = popup.menu
-            m.add(0, 1, 0, "Auto-reply").apply { isCheckable = true; isChecked = prefs.getBoolean(KEY_AUTOREPLY, false) }
-            m.add(0, 2, 1, "Keep screen on").apply { isCheckable = true; isChecked = prefs.getBoolean(KEY_SCREEN_ON, false) }
+            m.add(0, 1, 0, "Auto-reply").apply {
+                isCheckable = true
+                isChecked = prefs.getBoolean(KEY_AUTOREPLY, false)
+            }
+            m.add(0, 2, 1, "Keep screen on").apply {
+                isCheckable = true
+                isChecked = prefs.getBoolean(KEY_SCREEN_ON, false)
+            }
             m.add(0, 3, 2, "Audio input…")
             m.add(0, 6, 2, "Heartbeat offset… (${com.js8call.example.ui.HeartbeatOffsetDialog.summary(requireContext())})")
             m.add(0, 4, 3, "Raw decodes, clock and audio details")
@@ -272,19 +294,31 @@ class TrafficFragment : Fragment() {
             popup.setOnMenuItemClickListener { item ->
                 when (item.itemId) {
                     1 -> setAutoReply(!prefs.getBoolean(KEY_AUTOREPLY, false))
+
                     2 -> setScreenOn(!prefs.getBoolean(KEY_SCREEN_ON, false))
+
                     3 -> com.js8call.example.ui.AudioDevices.showPicker(requireContext(), monitor.isRunning.value == true) { d ->
                         Snackbar.make(requireView(), "Audio input: ${d.name}", Snackbar.LENGTH_SHORT).show()
                     }
+
                     4 -> androidx.navigation.fragment.NavHostFragment.findNavController(this).navigate(R.id.navigation_monitor)
+
                     5 -> traffic.select(TrafficViewModel.INBOX)
+
                     6 -> com.js8call.example.ui.HeartbeatOffsetDialog.show(requireContext())
+
                     7 -> androidx.navigation.fragment.NavHostFragment.findNavController(this).navigate(R.id.navigation_reports)
+
                     8 -> (activity as? com.js8call.example.MainActivity)?.confirmExit()
+
                     9 -> com.js8call.example.ui.library.AppLinks.open(this, "library")
+
                     10 -> com.js8call.example.ui.library.AppLinks.open(this, "nets")
+
                     11 -> traffic.select(TrafficViewModel.OUTBOX)
+
                     12 -> markAllRead()
+
                     13 -> com.js8call.example.ui.GpsTimeSyncDialog.show(childFragmentManager)
                 }
                 renderToggles()
@@ -314,7 +348,7 @@ class TrafficFragment : Fragment() {
                 transmit.cancelAll()
                 requireContext().startService(
                     android.content.Intent(requireContext(), com.js8call.example.service.JS8EngineService::class.java)
-                        .setAction(com.js8call.example.service.JS8EngineService.ACTION_HALT_TX),
+                        .setAction(com.js8call.example.service.JS8EngineService.ACTION_HALT_TX)
                 )
                 Snackbar.make(requireView(), "Transmit stopped", Snackbar.LENGTH_SHORT).show()
                 return@setOnClickListener
@@ -328,14 +362,19 @@ class TrafficFragment : Fragment() {
         val digest: TextView = view.findViewById(R.id.status_digest)
         digest.setOnClickListener {
             val bar = requireActivity().findViewById<NavigationBarView>(R.id.bottom_navigation)
-            if (bar?.menu?.findItem(R.id.navigation_digest) != null) bar.selectedItemId = R.id.navigation_digest
-            else androidx.navigation.fragment.NavHostFragment.findNavController(this).navigate(R.id.navigation_digest)
+            if (bar?.menu?.findItem(R.id.navigation_digest) != null) {
+                bar.selectedItemId = R.id.navigation_digest
+            } else {
+                androidx.navigation.fragment.NavHostFragment.findNavController(this).navigate(R.id.navigation_digest)
+            }
         }
         traffic.digestAlerts.observe(viewLifecycleOwner) { a ->
             val (label, textColor, bg) = when {
                 a.count > 0 && a.tone == com.js8call.example.digest.DigestBuilder.Tone.RED ->
                     Triple("⚠ ${a.count}", R.color.tac_text, R.drawable.bg_pill_alert)
+
                 a.count > 0 -> Triple("⚠ ${a.count}", R.color.tac_warn_text, R.drawable.bg_pill_off)
+
                 else -> Triple(getString(R.string.nav_digest), R.color.tac_text_dim, R.drawable.bg_pill_off)
             }
             digest.text = label
@@ -346,10 +385,24 @@ class TrafficFragment : Fragment() {
             digest.isVisible = a.count > 0
             requireActivity().findViewById<NavigationBarView>(R.id.bottom_navigation)?.let { bar ->
                 if (bar.menu.findItem(R.id.navigation_digest) == null) return@let
-                if (a.count > 0) bar.getOrCreateBadge(R.id.navigation_digest).apply {
-                    number = a.count
-                    backgroundColor = ContextCompat.getColor(requireContext(), if (a.tone == com.js8call.example.digest.DigestBuilder.Tone.RED) R.color.tac_alert else R.color.tac_warn)
-                } else bar.removeBadge(R.id.navigation_digest)
+                if (a.count > 0) {
+                    bar.getOrCreateBadge(R.id.navigation_digest).apply {
+                        number = a.count
+                        backgroundColor =
+                            ContextCompat.getColor(
+                                requireContext(),
+                                if (a.tone ==
+                                    com.js8call.example.digest.DigestBuilder.Tone.RED
+                                ) {
+                                    R.color.tac_alert
+                                } else {
+                                    R.color.tac_warn
+                                }
+                            )
+                    }
+                } else {
+                    bar.removeBadge(R.id.navigation_digest)
+                }
             }
         }
     }
@@ -357,8 +410,11 @@ class TrafficFragment : Fragment() {
     /** Team: a tab on the side rail; on phones (five tabs max) the "My team" row is the way in. */
     private fun openTeam() {
         val bar = requireActivity().findViewById<NavigationBarView>(R.id.bottom_navigation)
-        if (bar?.menu?.findItem(R.id.navigation_team) != null) bar.selectedItemId = R.id.navigation_team
-        else androidx.navigation.fragment.NavHostFragment.findNavController(this).navigate(R.id.navigation_team)
+        if (bar?.menu?.findItem(R.id.navigation_team) != null) {
+            bar.selectedItemId = R.id.navigation_team
+        } else {
+            androidx.navigation.fragment.NavHostFragment.findNavController(this).navigate(R.id.navigation_team)
+        }
     }
 
     // ------------------------------------------------------------- waterfall
@@ -377,7 +433,7 @@ class TrafficFragment : Fragment() {
             requireContext().startService(
                 android.content.Intent(requireContext(), com.js8call.example.service.JS8EngineService::class.java)
                     .setAction(com.js8call.example.service.JS8EngineService.ACTION_SET_TX_OFFSET)
-                    .putExtra(com.js8call.example.service.JS8EngineService.EXTRA_TX_OFFSET_HZ, hz),
+                    .putExtra(com.js8call.example.service.JS8EngineService.EXTRA_TX_OFFSET_HZ, hz)
             )
         }
         monitor.status.observe(viewLifecycleOwner) { status ->
@@ -411,7 +467,7 @@ class TrafficFragment : Fragment() {
                             "but it was sent at ${echo.sentHz.toInt()} Hz " +
                             "(${if (echo.offByHz > 0) "+" else ""}${echo.offByHz.toInt()} Hz).\n\n" +
                             "The waterfall now marks where it was heard in blue. Each reading is saved in " +
-                            "Settings → Diagnostics → Share diagnostic report, so the cause can be pinned down.",
+                            "Settings → Diagnostics → Share diagnostic report, so the cause can be pinned down."
                     )
                     .setPositiveButton(android.R.string.ok, null)
                     .show()
@@ -437,9 +493,12 @@ class TrafficFragment : Fragment() {
         val stations = StationAdapter(onLongClick = { stationLongPress(it) }) { row ->
             when {
                 row.key == TrafficViewModel.TEAM -> openTeam()
+
                 row.key == TrafficViewModel.WATCH -> askWatch()
+
                 // Tapping the selected station again goes back to everyone.
                 row.selected && row.key != TrafficViewModel.ALL -> traffic.select(TrafficViewModel.ALL)
+
                 else -> traffic.select(row.key)
             }
         }
@@ -459,7 +518,9 @@ class TrafficFragment : Fragment() {
                     .setNegativeButton(android.R.string.cancel, null)
                     .show()
                 true
-            } else false
+            } else {
+                false
+            }
         }
         traffic.safeStart.observe(viewLifecycleOwner) { msg ->
             if (msg == null) return@observe
@@ -474,9 +535,16 @@ class TrafficFragment : Fragment() {
         view.findViewById<com.google.android.material.button.MaterialButton>(R.id.thread_relay).setOnClickListener {
             val sel = traffic.selected.value
             when {
-                sel != null && sel.startsWith("@") -> androidx.navigation.fragment.NavHostFragment.findNavController(this).navigate(R.id.navigation_net,
-                    android.os.Bundle().apply { putString(com.js8call.example.ui.net.NetFragment.ARG_GROUP, sel) })
-                relayVia != null -> { relayVia = null; renderRelay() }
+                sel != null && sel.startsWith("@") -> androidx.navigation.fragment.NavHostFragment.findNavController(this).navigate(
+                    R.id.navigation_net,
+                    android.os.Bundle().apply { putString(com.js8call.example.ui.net.NetFragment.ARG_GROUP, sel) }
+                )
+
+                relayVia != null -> {
+                    relayVia = null
+                    renderRelay()
+                }
+
                 else -> showRelayFinder()
             }
         }
@@ -488,7 +556,7 @@ class TrafficFragment : Fragment() {
             showSender = { traffic.selected.value.let { it == TrafficViewModel.ALL || it?.startsWith("@") == true } },
             onRequestResend = { sender -> requestResend(sender) },
             onShowRaw = { item -> showRaw(item) },
-            onOutgoing = { item -> showSentActions(item) },
+            onOutgoing = { item -> showSentActions(item) }
         )
         threadList.layoutManager = LinearLayoutManager(requireContext()).apply { stackFromEnd = true }
         threadList.adapter = thread
@@ -576,14 +644,20 @@ class TrafficFragment : Fragment() {
             latest.isVisible = false
             thread.notifyDataSetChanged()
             view.findViewById<View>(R.id.thread_clear).isVisible = it != TrafficViewModel.ALL
-            if (relayFor != it) { relayVia = null; relayFor = null }
+            if (relayFor != it) {
+                relayVia = null
+                relayFor = null
+            }
             renderRelay()
         }
         traffic.live.observe(viewLifecycleOwner) { live ->
             liveBar.isVisible = live != null
             if (live != null) {
-                liveFrom.text = if (live.sender != null) getString(R.string.traffic_receiving_from, live.sender)
-                else getString(R.string.traffic_receiving_at, live.laneHz.toInt())
+                liveFrom.text = if (live.sender != null) {
+                    getString(R.string.traffic_receiving_from, live.sender)
+                } else {
+                    getString(R.string.traffic_receiving_at, live.laneHz.toInt())
+                }
                 liveFrom.setTextColor(live.color)
                 liveText.text = getString(R.string.traffic_live_text, live.frames, live.text)
             }
@@ -616,18 +690,36 @@ class TrafficFragment : Fragment() {
         if (p.onAirText.isNotEmpty()) {
             val start = sb.length
             sb.append(p.onAirText)
-            sb.setSpan(android.text.style.ForegroundColorSpan(ContextCompat.getColor(ctx, R.color.tac_alert)), start, sb.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            sb.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), start, sb.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            sb.setSpan(
+                android.text.style.ForegroundColorSpan(ContextCompat.getColor(ctx, R.color.tac_alert)),
+                start,
+                sb.length,
+                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+            sb.setSpan(
+                android.text.style.StyleSpan(android.graphics.Typeface.BOLD),
+                start,
+                sb.length,
+                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
         }
         if (p.queuedText.isNotEmpty()) {
             val start = sb.length
             sb.append(p.queuedText)
-            sb.setSpan(android.text.style.ForegroundColorSpan(ContextCompat.getColor(ctx, R.color.tac_text_quiet)), start, sb.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            sb.setSpan(
+                android.text.style.ForegroundColorSpan(ContextCompat.getColor(ctx, R.color.tac_text_quiet)),
+                start,
+                sb.length,
+                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
         }
         body.text = sb
         bar.contentDescription = getString(
-            R.string.traffic_tx_desc, head.text,
-            p.sentText.trim().ifEmpty { "-" }, p.onAirText.trim().ifEmpty { "-" }, p.queuedText.trim().ifEmpty { "-" },
+            R.string.traffic_tx_desc,
+            head.text,
+            p.sentText.trim().ifEmpty { "-" },
+            p.onAirText.trim().ifEmpty { "-" },
+            p.queuedText.trim().ifEmpty { "-" }
         )
     }
 
@@ -672,7 +764,11 @@ class TrafficFragment : Fragment() {
                 val cm = requireContext().getSystemService(android.content.ClipboardManager::class.java)
                 cm?.setPrimaryClip(android.content.ClipData.newPlainText("JS8 message", text))
                 // Android 13+ shows its own copy confirmation.
-                if (android.os.Build.VERSION.SDK_INT < 33) Snackbar.make(requireView(), R.string.traffic_outbox_copied, Snackbar.LENGTH_SHORT).show()
+                if (android.os.Build.VERSION.SDK_INT <
+                    33
+                ) {
+                    Snackbar.make(requireView(), R.string.traffic_outbox_copied, Snackbar.LENGTH_SHORT).show()
+                }
             }
             .setNegativeButton(R.string.traffic_outbox_edit) { _, _ ->
                 // Edit in All traffic, where the text keeps its own address instead of gaining another.
@@ -684,8 +780,11 @@ class TrafficFragment : Fragment() {
 
     private fun showRaw(item: TrafficViewModel.ThreadItem.Incoming) {
         val lines = item.message.frames.mapIndexed { i, f ->
-            if (f == null) "${i + 1}.  —  missing"
-            else "${i + 1}.  ${zuluTime(f.slotStartEpochSec * 1000)}  +${f.frequencyHz.toInt()} Hz  ${f.snr} dB  ${f.text}"
+            if (f == null) {
+                "${i + 1}.  —  missing"
+            } else {
+                "${i + 1}.  ${zuluTime(f.slotStartEpochSec * 1000)}  +${f.frequencyHz.toInt()} Hz  ${f.snr} dB  ${f.text}"
+            }
         }
         MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.traffic_raw_title)
@@ -732,7 +831,7 @@ class TrafficFragment : Fragment() {
             fragment = this,
             root = view,
             commandMenuRes = R.menu.directed_command_menu,
-            onSend = { text -> send(text, if (repeat.isChecked) 3 else 1) },
+            onSend = { text -> send(text, if (repeat.isChecked) 3 else 1) }
         )
     }
 
@@ -756,7 +855,10 @@ class TrafficFragment : Fragment() {
 
     private fun showInbox(show: Boolean) {
         val v = view ?: return
-        if (show != inboxOpen) { inboxOpen = show; applyRole() }
+        if (show != inboxOpen) {
+            inboxOpen = show
+            applyRole()
+        }
         val box = v.findViewById<View>(R.id.inbox_container)
         box.isVisible = show
         v.findViewById<View>(R.id.thread_list).isVisible = !show
@@ -767,9 +869,12 @@ class TrafficFragment : Fragment() {
         val existing = childFragmentManager.findFragmentById(R.id.inbox_container)
         if (show && existing == null) {
             childFragmentManager.beginTransaction()
-                .replace(R.id.inbox_container, com.js8call.example.ui.MessagesFragment().apply {
-                    arguments = android.os.Bundle().apply { putBoolean(com.js8call.example.ui.MessagesFragment.ARG_EMBEDDED, true) }
-                })
+                .replace(
+                    R.id.inbox_container,
+                    com.js8call.example.ui.MessagesFragment().apply {
+                        arguments = android.os.Bundle().apply { putBoolean(com.js8call.example.ui.MessagesFragment.ARG_EMBEDDED, true) }
+                    }
+                )
                 .commitAllowingStateLoss()
         }
     }
@@ -792,7 +897,9 @@ class TrafficFragment : Fragment() {
         v.findViewById<EditText>(R.id.compose_input).hint = when {
             // The Inbox (and other § rows) aren't an address: Send goes to everyone there.
             sel == TrafficViewModel.ALL || sel.startsWith("§") -> getString(R.string.traffic_hint_all)
+
             relayVia != null && station != null -> getString(R.string.relay_hint, station, relayVia)
+
             else -> getString(R.string.traffic_hint_to, sel)
         }
     }
@@ -815,11 +922,15 @@ class TrafficFragment : Fragment() {
             orientation = android.widget.LinearLayout.VERTICAL
             setPadding(pad, pad / 2, pad, 0)
         }
-        box.addView(line(when {
-            plan.targetHeardUs != null -> getString(R.string.relay_direct_ok, target, legWhen(plan.targetHeardUs))
-            plan.weHearTarget != null -> getString(R.string.relay_direct_oneway, target, legWhen(plan.weHearTarget))
-            else -> getString(R.string.relay_direct_none, target)
-        }))
+        box.addView(
+            line(
+                when {
+                    plan.targetHeardUs != null -> getString(R.string.relay_direct_ok, target, legWhen(plan.targetHeardUs))
+                    plan.weHearTarget != null -> getString(R.string.relay_direct_oneway, target, legWhen(plan.weHearTarget))
+                    else -> getString(R.string.relay_direct_none, target)
+                }
+            )
+        )
         var dialog: androidx.appcompat.app.AlertDialog? = null
         if (plan.options.isEmpty()) {
             box.addView(line(getString(R.string.relay_none, target), dim, 14f))
@@ -834,7 +945,9 @@ class TrafficFragment : Fragment() {
                         append("\n").append(legText("You ↔ ${o.relay}", o.relay, o.toRelay))
                         append("\n").append(legText("${o.relay} ↔ $target", o.relay, o.relayToTarget, target))
                     },
-                    text, 14.5f, pad / 2,
+                    text,
+                    14.5f,
+                    pad / 2
                 ).apply {
                     val tv = android.util.TypedValue()
                     ctx.theme.resolveAttribute(android.R.attr.selectableItemBackground, tv, true)
@@ -882,13 +995,17 @@ class TrafficFragment : Fragment() {
         val snr = snrText(leg.snr)
         val what = when (leg.kind) {
             RelayFinder.Leg.Kind.HEARD_US -> "$relay heard you" + (snr?.let { " at $it" } ?: "")
+
             RelayFinder.Leg.Kind.WE_HEAR -> "you hear $relay" + (snr?.let { " at $it" } ?: "") + " (no report of it hearing you)"
+
             RelayFinder.Leg.Kind.REPORTED -> {
                 val heardBy = leg.reporter ?: relay
                 val heard = if (heardBy == relay) target ?: "" else relay
                 "$heardBy heard $heard" + (snr?.let { " at $it" } ?: "")
             }
+
             RelayFinder.Leg.Kind.WORKED -> "heard working each other"
+
             RelayFinder.Leg.Kind.CALLED -> "one called the other, no reply heard"
         }
         return "$label: $what, ${ago(leg.ageMs)}"
@@ -911,23 +1028,32 @@ class TrafficFragment : Fragment() {
             .setPositiveButton(R.string.audio_missing_retry) { _, _ -> startReceiverChecked() }
             .setNeutralButton(R.string.audio_missing_use_mic) { _, _ -> com.js8call.example.ui.RadioControls.start(ctx, monitor) }
             .setNegativeButton(android.R.string.cancel, null)
-            .setOnDismissListener { view?.findViewById<View>(R.id.receiver_switch)?.post { monitor.status.value?.let { monitor.updateState(it.state) } } }
+            .setOnDismissListener {
+                view?.findViewById<View>(R.id.receiver_switch)?.post { monitor.status.value?.let { monitor.updateState(it.state) } }
+            }
             .show()
     }
 
     /** Microphone permission for the receiver switch; starts the receiver once granted. */
-    private val micPermission = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) startReceiverChecked()
-        else Snackbar.make(requireView(), R.string.permission_audio_denied, Snackbar.LENGTH_LONG).show()
-    }
+    private val micPermission =
+        registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) {
+                startReceiverChecked()
+            } else {
+                Snackbar.make(requireView(), R.string.permission_audio_denied, Snackbar.LENGTH_LONG).show()
+            }
+        }
 
     private fun setAutoReply(on: Boolean) {
         PreferenceManager.getDefaultSharedPreferences(requireContext()).edit().putBoolean(KEY_AUTOREPLY, on).apply()
         Snackbar.make(
             requireView(),
-            if (on) "Auto-reply on: your station answers SNR?, GRID?, heartbeats and stored-message queries while the app is open."
-            else "Auto-reply off",
-            Snackbar.LENGTH_LONG,
+            if (on) {
+                "Auto-reply on: your station answers SNR?, GRID?, heartbeats and stored-message queries while the app is open."
+            } else {
+                "Auto-reply off"
+            },
+            Snackbar.LENGTH_LONG
         ).show()
     }
 
@@ -945,14 +1071,23 @@ class TrafficFragment : Fragment() {
             inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
         }
         val pad = (20 * resources.displayMetrics.density).toInt()
-        val box = android.widget.FrameLayout(requireContext()).apply { setPadding(pad, pad / 2, pad, 0); addView(input) }
+        val box = android.widget.FrameLayout(requireContext()).apply {
+            setPadding(pad, pad / 2, pad, 0)
+            addView(input)
+        }
         MaterialAlertDialogBuilder(requireContext())
             .setTitle("Watch a group or tag")
-            .setMessage("@NAME shows traffic sent to that group. #TAG shows every message that contains the tag. Long-press it later to stop watching.")
+            .setMessage(
+                "@NAME shows traffic sent to that group. #TAG shows every message that contains the tag. Long-press it later to stop watching."
+            )
             .setView(box)
             .setPositiveButton("Watch") { _, _ ->
                 val added = traffic.watch(input.text.toString())
-                if (added == null) Snackbar.make(requireView(), "Type a group like @GHOSTNET or a tag like #SITREP", Snackbar.LENGTH_LONG).show()
+                if (added ==
+                    null
+                ) {
+                    Snackbar.make(requireView(), "Type a group like @GHOSTNET or a tag like #SITREP", Snackbar.LENGTH_LONG).show()
+                }
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
@@ -979,7 +1114,11 @@ class TrafficFragment : Fragment() {
             return true
         }
         if (target == null && text.trim().uppercase().startsWith("MSG ")) {
-            Snackbar.make(requireView(), "A stored message (MSG) goes to one station: pick it in the list first.", Snackbar.LENGTH_LONG).show()
+            Snackbar.make(
+                requireView(),
+                "A stored message (MSG) goes to one station: pick it in the list first.",
+                Snackbar.LENGTH_LONG
+            ).show()
             return false
         }
         // A query typed to everyone ("STATUS?", "GRID?") needs an address or no one's software
