@@ -149,7 +149,7 @@ android {
 // Robolectric offline. The version is the one Robolectric 4.18.1 uses for SDK 34 (targetSdk).
 val robolectricAndroidAll: Configuration by configurations.creating { isTransitive = false }
 dependencies {
-    robolectricAndroidAll("org.robolectric:android-all-instrumented:14-robolectric-10818077-i7")
+    robolectricAndroidAll("org.robolectric:android-all-instrumented:17-robolectric-16653203-i7")
 }
 val robolectricJars = tasks.register<Sync>("robolectricJars") {
     from(robolectricAndroidAll)
@@ -201,7 +201,7 @@ dependencies {
 
     // Map tab: MapLibre Native (BSD-2), vector maps, works offline with local tiles
     // OpenGL ES backend (13.x defaults to Vulkan); 13.1+ fixes the HeatmapLayer crash (#4217).
-    implementation("org.maplibre.gl:android-sdk-opengl:13.7.1")
+    implementation("org.maplibre.gl:android-sdk-opengl:13.8.0")
 
     // Material Design
     implementation("com.google.android.material:material:1.14.0")
