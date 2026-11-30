@@ -2338,7 +2338,7 @@ class JS8EngineService : Service() {
             }
 
             if (shutdownMode != "none") rigTeardownPending = true
-            txHandler.post {
+            val teardown = Runnable {
                 try {
                     if (shouldReleasePtt) {
                         // Captured references, not setRigPtt: the fields already
@@ -2409,6 +2409,13 @@ class JS8EngineService : Service() {
                     if (shutdownSdr != null) sdrWorkersActive.decrementAndGet()
                     if (shutdownMode != "none") rigTeardownPending = false
                 }
+            }
+            // A stop that comes after the service's send thread has quit (a worker finishing late,
+            // after onDestroy) can't queue there; the post would be dropped and the flag above
+            // would stay set, refusing every later start with "Rig control is still stopping".
+            if (!txHandler.post(teardown)) {
+                Log.w(TAG, "Send thread already stopped; tearing down rig control on its own thread")
+                Thread(teardown, "rig-teardown").start()
             }
 
             pskReporterClient?.stop(flush = true)

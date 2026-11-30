@@ -65,15 +65,16 @@ class AtakBridgeTest {
     }
 
     @Test fun pointsAreSentOnceUntilTheyChange() {
-        AtakBridge.sync(app, listOf(point("js8-a"), point("js8-gone", staleMs = 1)))
+        val a = point("js8-a")
+        AtakBridge.sync(app, listOf(a, point("js8-gone", staleMs = 1)))
         val first = receive()!!
         assertTrue(first, "js8-a" in first && "KN4XYZ" in first)
         assertNull("stale points are not sent", receive(500))
 
-        AtakBridge.sync(app, listOf(point("js8-a")))
+        AtakBridge.sync(app, listOf(a))
         assertNull("unchanged: not sent again", receive(500))
 
-        AtakBridge.sync(app, listOf(point("js8-a", remarks = "SITREP RED")))
+        AtakBridge.sync(app, listOf(a.copy(remarks = "SITREP RED")))
         assertTrue(receive()!!.contains("SITREP RED"))
         assertTrue(AtakBridge.status.sentPackets >= 2)
         assertNull(AtakBridge.status.lastError)
