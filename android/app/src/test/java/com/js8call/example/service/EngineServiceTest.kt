@@ -357,7 +357,10 @@ class EngineServiceTest {
         val store = com.js8call.example.nets.NetStore.of(app)
         store.save(listOf(net), com.js8call.example.nets.NetSchedule.Home(dialHz = 14_078_000L))
         store.enabled = true
+        java.io.File(app.filesDir, "net_switch_log.txt").delete()
+        // On home (20 m), put there by the switcher: not a change made by hand.
         prefs.edit().putString("last_frequency", "14078000").commit()
+        store.lastSetDialHz = 14_078_000L
     }
 
     private fun netLog() = com.js8call.example.nets.NetStore.of(app).readLog().map { it.text }
