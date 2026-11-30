@@ -13,9 +13,11 @@ object RigPortHint {
      */
     fun noAnswer(chosen: Int, portsOnChip: Int, answeredBefore: Int?): String? = when {
         portsOnChip < 2 -> null
+
         answeredBefore != null && answeredBefore != chosen ->
             "The radio didn't answer on port $chosen. Its USB connection has $portsOnChip serial ports, and it " +
                 "answered on port $answeredBefore before: pick port $answeredBefore, or Auto, in Settings → Radio."
+
         else ->
             "The radio didn't answer on port $chosen. Its USB connection has $portsOnChip serial ports: " +
                 "try another, or Auto (it tries each and remembers the one that answers), in Settings → Radio."
