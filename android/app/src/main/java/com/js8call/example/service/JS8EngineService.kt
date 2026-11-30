@@ -3857,6 +3857,8 @@ class JS8EngineService : Service() {
         val modeSet = setTransmitMode()
         if (!modeSet) {
             Log.w(TAG, "Failed to set transmit mode (rig control might not be connected)")
+        } else {
+            Log.i(TAG, "Transmit mode set; the radio accepted it")
         }
 
         Log.i(
