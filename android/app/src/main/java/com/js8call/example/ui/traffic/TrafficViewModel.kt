@@ -838,7 +838,17 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
         if (!replaying) requestPublish()
     }
 
-    fun select(key: String) {
+    /**
+     * A message to bring into view when Traffic next shows the thread (from the Digest), by
+     * message id; taken (and cleared) by the screen.
+     */
+    @Volatile var focusMessageId: Long? = null
+        private set
+
+    fun takeFocus(): Long? = focusMessageId.also { focusMessageId = null }
+
+    fun select(key: String, focusMessage: Long? = null) {
+        focusMessageId = focusMessage
         selectedKey = key
         lastViewedMs[key] = System.currentTimeMillis()
         _selected.value = key

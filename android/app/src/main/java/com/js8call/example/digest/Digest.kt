@@ -64,7 +64,11 @@ object DigestBuilder {
 
     /** One line of the digest. [call] makes it tappable (opens that station's traffic). */
     /** [full]: the whole message, for bulletins (the AI one-line summary is keyed on it). */
-    data class Line(val text: String, val detail: String = "", val tone: Tone = Tone.NEUTRAL, val call: String? = null, val full: String? = null)
+    /** [msgId]: the message the line is about, so tapping it can open Traffic right at that message. */
+    data class Line(
+        val text: String, val detail: String = "", val tone: Tone = Tone.NEUTRAL, val call: String? = null,
+        val full: String? = null, val msgId: Long? = null,
+    )
 
     data class Section(val title: String, val lines: List<Line>, val tone: Tone = Tone.NEUTRAL, val empty: String = "Nothing")
 
@@ -80,6 +84,21 @@ object DigestBuilder {
                 s.lines.forEach { l -> appendLine("  - ${l.text}${if (l.detail.isNotEmpty()) " (${l.detail})" else ""}") }
             }
         }.trimEnd()
+    }
+
+    /**
+     * Distress words in free text. A long bulletin (news, QST) uses them in passing ("property and
+     * casualty insurer", "emergency managers said"), so there they count only when the message
+     * opens with one, after its addressing ("@ALLCALL MAYDAY …", "@GHOSTNET MSG SOS …").
+     */
+    fun distressWords(m: Msg): Boolean {
+        val text = m.body.uppercase()
+        if (!emergencyWords.containsMatchIn(text)) return false
+        if (!isBulletin(m)) return true
+        val opening = text.split(Regex("\\s+")).filter { it.isNotBlank() }
+            .dropWhile { it.startsWith("@") || it == "MSG" || it.endsWith(":") }
+            .take(6).joinToString(" ")
+        return emergencyWords.containsMatchIn(opening)
     }
 
     private val emergencyWords = Regex("""\b(MAYDAY|SOS|EMERGENCY|EMERG|INJURED|CASUALTY|MEDEVAC)\b""")
@@ -114,14 +133,14 @@ object DigestBuilder {
             val status = sr.report.values["S"].orEmpty()
             val what = listOfNotNull(sr.report.values["R"], sr.report.values["N"]).joinToString("; ").ifEmpty { "no details" }
             val where = sr.report.type.locationField?.let { sr.report.values[it.key] }
-            Line("${sr.msg.sender} $status: $what", listOfNotNull(where, ago(sr.msg.timeMs, input.nowMs)).joinToString(" · "), sr.level, sr.msg.sender)
+            Line("${sr.msg.sender} $status: $what", listOfNotNull(where, ago(sr.msg.timeMs, input.nowMs)).joinToString(" · "), sr.level, sr.msg.sender, msgId = sr.msg.id)
         }.toMutableList()
         // Free-text distress words from stations without an open status report.
         inWindow.filter { m ->
-            Reports.parse(m.body) == null && emergencyWords.containsMatchIn(m.body.uppercase()) && m.sender !in latestBySender.keys
+            Reports.parse(m.body) == null && distressWords(m) && m.sender !in latestBySender.keys
         }.groupBy { it.sender }.forEach { (sender, msgs) ->
             val m = msgs.maxByOrNull { it.timeMs }!!
-            alertLines += Line("${sender ?: "Unknown"}: ${m.body.trim().take(80)}", "keyword · ${ago(m.timeMs, input.nowMs)}", Tone.AMBER, sender)
+            alertLines += Line("${sender ?: "Unknown"}: ${m.body.trim().take(80)}", "keyword · ${ago(m.timeMs, input.nowMs)}", Tone.AMBER, sender, msgId = m.id)
         }
         if (resolved.isNotEmpty()) alertLines += Line("Now reporting OK: ${resolved.sorted().joinToString(", ")}", tone = Tone.GREEN)
 
@@ -135,7 +154,7 @@ object DigestBuilder {
         val forYou = unanswered.sortedByDescending { it.timeMs }.take(8).map { m ->
             val partial = if (!m.complete) " [incomplete]" else ""
             Line("${m.sender} → ${m.recipient}: ${m.body.trim().take(70)}$partial", "unanswered · ${ago(m.timeMs, input.nowMs)}",
-                if (m.recipient?.uppercase() == me) Tone.AMBER else Tone.NEUTRAL, m.sender)
+                if (m.recipient?.uppercase() == me) Tone.AMBER else Tone.NEUTRAL, m.sender, msgId = m.id)
         }.toMutableList()
         val incompleteToMe = toMe.count { !it.complete }
         if (incompleteToMe > 0) forYou += Line(
@@ -154,7 +173,7 @@ object DigestBuilder {
             .sortedByDescending { it.first.timeMs }.take(5).forEach { (m, r) ->
                 val loc = r.type.locationField?.let { r.values[it.key] }
                 Line("${r.type.tag} from ${m.sender ?: "unknown"}: ${r.summary.take(70)}",
-                    listOfNotNull(loc, ago(m.timeMs, input.nowMs)).joinToString(" · "), Tone.NEUTRAL, m.sender).let(reportLines::add)
+                    listOfNotNull(loc, ago(m.timeMs, input.nowMs)).joinToString(" · "), Tone.NEUTRAL, m.sender, msgId = m.id).let(reportLines::add)
             }
 
         // ---- Stations.
@@ -184,7 +203,7 @@ object DigestBuilder {
                 val body = m.body.trim().replace(Regex("\\s+"), " ")
                 Line("${m.sender}${m.recipient?.let { " → $it" }.orEmpty()}: ${body.take(140)}${if (body.length > 140) "…" else ""}",
                     listOfNotNull("${body.length} chars", incompleteText(m), ago(m.timeMs, input.nowMs)).joinToString(" · "),
-                    if (m.complete) Tone.NEUTRAL else Tone.AMBER, m.sender, full = body)
+                    if (m.complete) Tone.NEUTRAL else Tone.AMBER, m.sender, full = body, msgId = m.id)
             }
 
         // ---- Nets and groups: who sent to each group (check-ins included), and how much.
@@ -210,7 +229,7 @@ object DigestBuilder {
             .entries.sortedByDescending { it.value.size }.take(5)
             .map { (pair, msgs) ->
                 val last = msgs.maxByOrNull { it.timeMs }!!
-                Line("${pair.first} ↔ ${pair.second}", "${msgs.size} messages · last ${ago(last.timeMs, input.nowMs)}", call = last.sender)
+                Line("${pair.first} ↔ ${pair.second}", "${msgs.size} messages · last ${ago(last.timeMs, input.nowMs)}", call = last.sender, msgId = last.id)
             }
 
         // ---- Gone quiet: regulars in this window not heard for a while (3x their usual gap, at least an hour).
@@ -290,7 +309,6 @@ object DigestBuilder {
     /** A complete message at least this long counts as a bulletin. */
     private const val BULLETIN_CHARS = 80
 
-    /** Complete, substantial traffic worth reading in full (not a structured report). */
     /**
      * A substantial message worth reading in full. A copy with a few frames missing still counts
      * (marked incomplete, gaps shown as […]): 26 of 27 frames of a report is worth having, and

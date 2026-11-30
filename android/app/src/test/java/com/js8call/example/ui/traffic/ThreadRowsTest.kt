@@ -84,6 +84,28 @@ class ThreadRowsTest {
         assertTrue(cards.any { it.textOf(R.id.card_copies)?.isNotBlank() == true && it.shows(R.id.card_copies) })
     }
 
+    @Test fun aMessageOpenedFromTheDigestIsBroughtIntoViewAndOutlined() = screen { _, v ->
+        // 11-30: tapping a Digest line opened the station's thread at its newest message.
+        val list = v.findViewById<RecyclerView>(R.id.thread_list)
+        val adapter = list.adapter as ThreadAdapter
+        val lm = list.layoutManager as androidx.recyclerview.widget.LinearLayoutManager
+        traffic.select(TrafficViewModel.ALL)
+        AppScreens.idleUntil(3_000) { adapter.currentList == traffic.thread.value }
+        // The oldest message: the thread opens at the newest, so it starts out of view.
+        val target = adapter.currentList.filterIsInstance<TrafficViewModel.ThreadItem.Incoming>().first()
+        traffic.select(TrafficViewModel.ALL, target.message.id)
+        AppScreens.idleUntil(3_000) { adapter.highlightId == target.message.id }
+        assertEquals(target.message.id, adapter.highlightId)
+        assertEquals("the focus is used once", null, traffic.focusMessageId)
+        idle()
+        val idx = adapter.currentList.indexOf(target)
+        assertTrue("$idx in ${lm.findFirstVisibleItemPosition()}..${lm.findLastVisibleItemPosition()}",
+            idx in lm.findFirstVisibleItemPosition()..lm.findLastVisibleItemPosition())
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(4_500))
+        idle()
+        assertEquals("the outline clears after a few seconds", null, adapter.highlightId)
+    }
+
     @Test fun ourOwnSendsShowWhoTheyWentTo() = screen { _, v ->
         val out = outgoing(v)
         assertTrue(out.map { it.textOf(R.id.out_to) }.toString(), out.any { it.textOf(R.id.out_to) == "You → KN4XYZ" })

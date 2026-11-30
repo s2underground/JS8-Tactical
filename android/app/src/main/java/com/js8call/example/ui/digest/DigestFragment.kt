@@ -197,7 +197,7 @@ class DigestFragment : Fragment() {
                 setBackgroundResource(tv.resourceId)
                 contentDescription = "${l.text}. Open $call traffic"
                 setOnClickListener {
-                    traffic.select(call)
+                    traffic.select(call, l.msgId)
                     val nav = findNavController()
                     // Traffic is the start screen, so it is always underneath; go back to it.
                     if (!nav.popBackStack(R.id.navigation_traffic, false)) nav.navigate(R.id.navigation_traffic)
@@ -443,7 +443,7 @@ class DigestFragment : Fragment() {
                     text = getString(R.string.ai_open_in_traffic, call)
                     setOnClickListener {
                         sourcesDialog?.dismiss()
-                        traffic.select(call)
+                        traffic.select(call, m.id)
                         val nav = findNavController()
                         if (!nav.popBackStack(R.id.navigation_traffic, false)) nav.navigate(R.id.navigation_traffic)
                     }

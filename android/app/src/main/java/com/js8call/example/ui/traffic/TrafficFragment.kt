@@ -45,6 +45,8 @@ class TrafficFragment : Fragment() {
         /** Sent text kept in the "Sending" bar ahead of the frame on air. */
         const val SENT_TAIL_CHARS = 120
         const val ECHO_SHOW_MS = 3 * 60_000L
+        /** How long a message opened from the Digest stays outlined. */
+        const val FOCUS_HIGHLIGHT_MS = 4_000L
         /** The mismatch dialog is shown once per app session. */
         var echoMismatchShown = false
         const val KEY_AUTOREPLY = "autoreply_enabled"
@@ -544,7 +546,18 @@ class TrafficFragment : Fragment() {
             }
             thread.submitList(items) {
                 if (items.isEmpty() || this@TrafficFragment.view == null) return@submitList
-                if (followLatest) {
+                // Opened from the Digest at a particular message: bring it into view, outline it
+                // for a few seconds, and hold the place there (the Latest button jumps back).
+                val focusIdx = traffic.focusMessageId?.let { id ->
+                    items.indexOfFirst { it is TrafficViewModel.ThreadItem.Incoming && it.message.id == id }
+                } ?: -1
+                if (focusIdx >= 0) {
+                    val id = traffic.takeFocus()
+                    followLatest = false
+                    threadLm.scrollToPositionWithOffset(focusIdx, resources.getDimensionPixelSize(R.dimen.thread_focus_offset))
+                    thread.highlightId = id
+                    threadList.postDelayed({ if (thread.highlightId == id) thread.highlightId = null }, FOCUS_HIGHLIGHT_MS)
+                } else if (followLatest) {
                     threadList.scrollToPosition(items.size - 1)
                 } else {
                     val idx = anchorKey?.let { key -> items.indexOfFirst { threadKey(it) == key } } ?: -1

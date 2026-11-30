@@ -50,6 +50,31 @@ class DigestTest {
     }
 
     @Test
+    fun aDistressLineOpensItsOwnMessage() {
+        val m = msg("W4DDD", "@ALLCALL", "MAYDAY VEHICLE ROLLOVER HWY 9", 0.5)
+        val line = DigestBuilder.build(input(listOf(m))).sections[0].lines.single()
+        assertEquals(m.id, line.msgId)
+    }
+
+    @Test
+    fun aNewsBulletinMentioningCasualtyInPassingIsNotDistress() {
+        // 11-30: K9DGY's news roll-up was flagged for "property and casualty insurer".
+        val news = "NEWS: STATE FARM, THE LARGEST PERSONAL PROPERTY AND CASUALTY INSURER IN THE US, " +
+            "SAYS IT WILL RAISE HOMEOWNER RATES AGAIN NEXT YEAR ACROSS MOST STATES"
+        val d = DigestBuilder.build(input(listOf(msg("K9DGY", "@ALLCALL", news, 0.5))))
+        assertTrue(d.sections[0].lines.toString(), d.sections[0].lines.isEmpty())
+    }
+
+    @Test
+    fun aLongMessageThatOpensWithDistressIsStillFlagged() {
+        val long = "MSG MAYDAY TWO HIKERS INJURED AT THE NORTH TRAILHEAD, ONE CANNOT WALK, " +
+            "WE ARE STAYING WITH THEM AND NEED A CARRY TEAM, MONITORING THIS FREQUENCY"
+        val d = DigestBuilder.build(input(listOf(msg("W5EEE", "@ALLCALL", long, 0.5))))
+        assertEquals(Tone.AMBER, d.tone)
+        assertTrue(d.sections[0].lines.single().text.startsWith("W5EEE: MSG MAYDAY"))
+    }
+
+    @Test
     fun ordinaryTextIsNotDistress() {
         val d = DigestBuilder.build(input(listOf(msg("W4DDD", "KX4ME", "CAN YOU HELP WITH MY ANTENNA", 0.5))))
         assertTrue(d.sections[0].lines.isEmpty())
