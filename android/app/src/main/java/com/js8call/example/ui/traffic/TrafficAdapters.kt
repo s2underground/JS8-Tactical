@@ -90,6 +90,16 @@ class ThreadAdapter(
     private val onOutgoing: (TrafficViewModel.ThreadItem.Outgoing) -> Unit = {},
 ) : ListAdapter<TrafficViewModel.ThreadItem, RecyclerView.ViewHolder>(Diff) {
 
+    /** A message brought into view from the Digest, outlined until the screen clears it. */
+    var highlightId: Long? = null
+        set(value) {
+            val old = field
+            field = value
+            currentList.forEachIndexed { i, item ->
+                if (item is TrafficViewModel.ThreadItem.Incoming && (item.message.id == old || item.message.id == value)) notifyItemChanged(i)
+            }
+        }
+
     class InHolder(view: View) : RecyclerView.ViewHolder(view) {
         val from: TextView = view.findViewById(R.id.card_from)
         val to: TextView = view.findViewById(R.id.card_to)
@@ -183,7 +193,13 @@ class ThreadAdapter(
         h.meta.text = if (m.copies > 1)
             ctx.getString(R.string.traffic_meta_multi, zuluTime(m.firstHeardMs), zuluTime(m.lastHeardMs), m.laneHz.toInt(), snr)
         else ctx.getString(R.string.traffic_meta_single, m.laneHz.toInt(), snr)
-        h.itemView.setBackgroundResource(if (m.isComplete) R.drawable.bg_card else R.drawable.bg_card_warn)
+        h.itemView.setBackgroundResource(
+            when {
+                m.id == highlightId -> R.drawable.bg_card_focus
+                m.isComplete -> R.drawable.bg_card
+                else -> R.drawable.bg_card_warn
+            },
+        )
         h.actions.isVisible = !m.isComplete && sender != null
         h.resend.setOnClickListener { sender?.let(onRequestResend) }
         h.itemView.setOnLongClickListener { onShowRaw(item); true }

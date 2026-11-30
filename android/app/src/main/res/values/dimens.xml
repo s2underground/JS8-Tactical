@@ -4,4 +4,6 @@
     <item name="monitor_waterfall_weight" format="float" type="dimen">1.1</item>
     <item name="monitor_decodes_weight" format="float" type="dimen">1</item>
     <dimen name="traffic_waterfall_height">88dp</dimen>
+    <!-- Space left above a message brought into view from the Digest -->
+    <dimen name="thread_focus_offset">16dp</dimen>
 </resources>
