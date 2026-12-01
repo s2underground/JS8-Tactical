@@ -1,0 +1,132 @@
+name: Reproducible build check
+
+# Builds the release APK twice from the same commit, in two different directories, with a
+# different time zone, locale and umask, and compares the two entry by entry
+# (scripts/compare-apks.py). Anything that differs (a build path baked into a native library,
+# a timestamp, an unordered list) shows up in the run summary. This is the groundwork for
+# reproducible builds (OpenSSF Silver build_repeatable) and F-Droid, which ships a developer-signed
+# APK only when its own build from source matches it.
+#
+# Two full native builds take a while, so it runs weekly, by hand, and on changes to itself.
+on:
+  schedule:
+    - cron: '23 6 * * 3'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/reproducible.yml'
+      - 'scripts/compare-apks.py'
+
+permissions:
+  contents: read
+
+env:
+  HAMLIB_VERSION: 1b2461aba99f0dde0531e1732c00e60aeee40657
+  ANDROID_NDK_VERSION: 28.2.13676358
+
+jobs:
+  twice:
+    name: Build twice and compare
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout (build A)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: a
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Checkout (build B, another directory)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: elsewhere/b
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Validate Gradle wrapper
+        uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Install Android SDK packages
+        run: |
+          SDKMANAGER=""
+          for candidate in "${ANDROID_HOME}"/cmdline-tools/*/bin/sdkmanager; do
+            if [ -x "${candidate}" ]; then
+              SDKMANAGER="${candidate}"
+              break
+            fi
+          done
+          test -n "${SDKMANAGER}"
+          yes | "${SDKMANAGER}" --licenses > /dev/null
+          "${SDKMANAGER}" --install \
+            "platforms;android-34" "platforms;android-36" \
+            "build-tools;34.0.0" "build-tools;35.0.0" \
+            "ndk;${ANDROID_NDK_VERSION}" \
+            "cmake;3.22.1"
+          echo "ANDROID_NDK_HOME=${ANDROID_HOME}/ndk/${ANDROID_NDK_VERSION}" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_ROOT=${ANDROID_HOME}/ndk/${ANDROID_NDK_VERSION}" >> "$GITHUB_ENV"
+
+      - name: Install pinned Rust toolchain
+        working-directory: a
+        run: ./scripts/install-rust.sh
+
+      - name: Install Hamlib build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y autoconf automake libtool pkg-config
+
+      # Read-only: this job never saves the shared dependency cache.
+      - name: Restore Gradle dependencies
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('a/**/*.gradle*', 'a/**/gradle-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
+
+      # Each build makes everything itself, Hamlib included (no build cache), then keeps only its
+      # APK so the runner's disk holds one build at a time.
+      - name: Build A
+        working-directory: a
+        run: |
+          ./android/hamlib/build-hamlib-android.sh
+          cd android
+          ./gradlew --no-daemon --no-build-cache assembleRelease
+          cp app/build/outputs/apk/release/*-unsigned.apk "$RUNNER_TEMP/a.apk"
+          cd .. && rm -rf android/build android/*/build android/hamlib/hamlib-src android/libs/hamlib
+          df -h . | tail -1
+
+      - name: Build B
+        working-directory: elsewhere/b
+        env:
+          TZ: Pacific/Auckland
+          LANG: de_DE.UTF-8
+          LC_ALL: C.UTF-8
+        run: |
+          umask 0077
+          ./android/hamlib/build-hamlib-android.sh
+          cd android
+          ./gradlew --no-daemon --no-build-cache assembleRelease
+          cp app/build/outputs/apk/release/*-unsigned.apk "$RUNNER_TEMP/b.apk"
+
+      - name: Compare
+        run: python3 a/scripts/compare-apks.py "$RUNNER_TEMP/a.apk" "$RUNNER_TEMP/b.apk" --summary "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep both APKs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reproducible-check-apks
+          path: |
+            ${{ runner.temp }}/a.apk
+            ${{ runner.temp }}/b.apk
+          retention-days: 7
+          if-no-files-found: ignore
