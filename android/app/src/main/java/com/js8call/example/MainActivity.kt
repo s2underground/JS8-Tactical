@@ -28,6 +28,7 @@ import com.google.android.material.navigation.NavigationBarView
 import com.google.android.material.snackbar.Snackbar
 import com.js8call.example.model.EngineState
 import com.js8call.example.service.JS8EngineService
+import com.js8call.example.service.TxVolume
 import com.js8call.example.ui.DecodeViewModel
 import com.js8call.example.ui.MessagesViewModel
 import com.js8call.example.ui.MonitorViewModel
@@ -133,6 +134,11 @@ class MainActivity : AppCompatActivity() {
                         .show()
                 }
 
+                JS8EngineService.ACTION_TX_VOLUME_LOW -> showTxVolumeReminder(
+                    intent.getIntExtra(JS8EngineService.EXTRA_VOLUME_INDEX, 0),
+                    intent.getIntExtra(JS8EngineService.EXTRA_VOLUME_MAX, 0)
+                )
+
                 JS8EngineService.ACTION_ERROR -> {
                     val message = intent.getStringExtra(JS8EngineService.EXTRA_ERROR_MESSAGE) ?: "Unknown error"
                     monitorViewModel.onError(message)
@@ -165,7 +171,45 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private var txVolumeDialog: androidx.appcompat.app.AlertDialog? = null
+
+    /**
+     * The media volume sets how loud the app's audio reaches the radio (TxVolume). The send goes on
+     * either way; this asks once, then rests for [TX_VOLUME_REMINDER_REST_MS] so a run of sends
+     * doesn't stack dialogs. The volume can be raised while the send is waiting for its slot.
+     */
+    private fun showTxVolumeReminder(index: Int, max: Int) {
+        if (txVolumeDialog?.isShowing == true) return
+        val now = System.currentTimeMillis()
+        if (now - lastTxVolumeReminderMs < TX_VOLUME_REMINDER_REST_MS) return
+        lastTxVolumeReminderMs = now
+        val muted = index <= 0
+        txVolumeDialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setTitle(if (muted) R.string.tx_volume_muted_title else R.string.tx_volume_low_title)
+            .setMessage(getString(R.string.tx_volume_message, index, max))
+            .setPositiveButton(R.string.tx_volume_adjust) { _, _ ->
+                // Brings up Android's own volume slider for media, so the level stays the operator's
+                val am = getSystemService(AUDIO_SERVICE) as android.media.AudioManager
+                am.adjustStreamVolume(
+                    android.media.AudioManager.STREAM_MUSIC,
+                    android.media.AudioManager.ADJUST_SAME,
+                    android.media.AudioManager.FLAG_SHOW_UI
+                )
+            }
+            .setNegativeButton(R.string.tx_volume_not_now, null)
+            .setNeutralButton(R.string.tx_volume_stop_reminding) { _, _ ->
+                PreferenceManager.getDefaultSharedPreferences(this).edit { putBoolean(TxVolume.PREF_REMINDER, false) }
+            }
+            .show()
+    }
+
     companion object {
+        /** After a volume reminder, the next one waits this long */
+        private const val TX_VOLUME_REMINDER_REST_MS = 15 * 60_000L
+
+        /** Across activity restarts within the process */
+        private var lastTxVolumeReminderMs = 0L
+
         /** When Exit was last used (ms); a USB-triggered reopen right after it closes itself. */
         const val PREF_EXITED_AT = "exited_at_ms"
         private const val REQUEST_RECORD_AUDIO = 1
@@ -386,6 +430,7 @@ class MainActivity : AppCompatActivity() {
             addAction(JS8EngineService.ACTION_AUDIO_DEVICE)
             addAction(JS8EngineService.ACTION_ERROR)
             addAction(JS8EngineService.ACTION_WARNING)
+            addAction(JS8EngineService.ACTION_TX_VOLUME_LOW)
             addAction(JS8EngineService.ACTION_AUDIO_DEVICE_LOST)
             addAction(JS8EngineService.ACTION_RADIO_FREQUENCY)
             addAction(JS8EngineService.ACTION_TIME_DRIFT)

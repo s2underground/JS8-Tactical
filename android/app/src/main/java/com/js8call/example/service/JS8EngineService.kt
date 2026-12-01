@@ -4921,9 +4921,29 @@ class JS8EngineService : Service() {
 
     private fun prepareEngineForTransmit(activeEngine: JS8Engine) {
         val prefs = PreferenceManager.getDefaultSharedPreferences(this)
+        checkTxVolume(prefs)
         val seconds = prefs.getString("vox_lead_seconds", "0")?.toIntOrNull() ?: 0
         activeEngine.setVoxLeadMs(voxPreambleDurationMs(rigControlMode, seconds, prefs.getBoolean("rig_control_enabled", false)))
         activeEngine.setTransmitReady(!isRigPttRequired())
+    }
+
+    /** Logs the media volume each send goes out at, and asks the screen to remind the operator if it is low */
+    private fun checkTxVolume(prefs: android.content.SharedPreferences) {
+        val reading = TxVolume.read(this)
+        val output = if (selectedOutputDeviceId > 0) {
+            "${getOutputDeviceName(selectedOutputDeviceId)} (ID: $selectedOutputDeviceId)"
+        } else {
+            "the default output"
+        }
+        Log.i(TAG, TxVolume.logLine(reading, output))
+        if (reading != null && TxVolume.remind(reading, prefs.getBoolean(TxVolume.PREF_REMINDER, true))) {
+            AppBroadcasts.send(
+                this,
+                Intent(ACTION_TX_VOLUME_LOW)
+                    .putExtra(EXTRA_VOLUME_INDEX, reading.index)
+                    .putExtra(EXTRA_VOLUME_MAX, reading.max)
+            )
+        }
     }
 
     private fun setRigPtt(enabled: Boolean): Boolean {
@@ -5122,6 +5142,11 @@ class JS8EngineService : Service() {
 
         /** Something the operator must know while the engine keeps running. */
         const val ACTION_WARNING = "com.js8call.example.ACTION_WARNING"
+
+        /** A send began with the media volume muted or low (TxVolume): the reminder, never a block */
+        const val ACTION_TX_VOLUME_LOW = "com.js8call.example.ACTION_TX_VOLUME_LOW"
+        const val EXTRA_VOLUME_INDEX = "volume_index"
+        const val EXTRA_VOLUME_MAX = "volume_max"
         const val ACTION_TRANSMIT_MESSAGE = "com.js8call.example.ACTION_TRANSMIT_MESSAGE"
         const val ACTION_TX_STATE = "com.js8call.example.ACTION_TX_STATE"
         const val ACTION_TX_SENT = "com.js8call.example.ACTION_TX_SENT"
