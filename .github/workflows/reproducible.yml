@@ -107,6 +107,8 @@ jobs:
           cd android
           ./gradlew --no-daemon --no-build-cache assembleRelease
           cp app/build/outputs/apk/release/*-unsigned.apk "$RUNNER_TEMP/a.apk"
+          # The libraries before stripping: what made a build ID differ is in there
+          cp -r app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib "$RUNNER_TEMP/a-lib"
           cd .. && rm -rf android/build android/*/build android/hamlib/hamlib-src android/libs/hamlib
           df -h . | tail -1
 
@@ -122,9 +124,12 @@ jobs:
           cd android
           ./gradlew --no-daemon --no-build-cache assembleRelease
           cp app/build/outputs/apk/release/*-unsigned.apk "$RUNNER_TEMP/b.apk"
+          cp -r app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib "$RUNNER_TEMP/b-lib"
 
       - name: Compare
-        run: python3 a/scripts/compare-apks.py "$RUNNER_TEMP/a.apk" "$RUNNER_TEMP/b.apk" --summary "$GITHUB_STEP_SUMMARY"
+        run: |
+          python3 a/scripts/compare-apks.py "$RUNNER_TEMP/a.apk" "$RUNNER_TEMP/b.apk" \
+            --summary "$GITHUB_STEP_SUMMARY" --unstripped "$RUNNER_TEMP/a-lib" "$RUNNER_TEMP/b-lib"
 
       - name: Keep both APKs
         if: always()
