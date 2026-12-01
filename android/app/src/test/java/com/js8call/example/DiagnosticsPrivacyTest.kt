@@ -14,6 +14,10 @@ class DiagnosticsPrivacyTest {
         assertEquals(2, Regex("\\[IP\\]").findAll(out).count())
     }
 
+    @Test fun aLabelNeverCompletesAnAddress() {
+        assertEquals("STATION-[IP] and STATION-1", scrub("Q1ABC.1.1.1 and Q1ABC"))
+    }
+
     @Test fun clockTimesAndScopesAreNotAddresses() {
         val line = "01-01 12:34:56.789 I/JS8: js8::decode took 12:30 and ::1 stays"
         assertEquals(line, scrub(line))

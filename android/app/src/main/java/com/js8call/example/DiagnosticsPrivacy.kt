@@ -126,6 +126,9 @@ object DiagnosticsPrivacy {
                     .replace(t, MY_LABEL)
         }
         t = CALL.replace(t) { m -> if (m.groupValues[1] in NOT_CALLS) m.value else label(m.groupValues[1]) }
+        // A label ends in a digit, so a call followed by ".1.1.1" becomes "STATION-1.1.1.1", which
+        // reads as an address (found by the fuzzer). Mask addresses once more on the finished text.
+        t = IPV4.replace(t) { m -> if (m.value == "127.0.0.1" || m.value == "0.0.0.0") m.value else "[IP]" }
         return t
     }
 
