@@ -128,7 +128,7 @@ class TransmitViewModel internal constructor(application: Application) : Android
         val stale = txQueue.filter { it.priority > 0 && now - it.timestamp > AUTO_STALE_MS && it !== activeMessage }
         if (stale.isNotEmpty()) {
             txQueue.removeAll(stale.toSet())
-            stale.forEach { Log.i(TAG, "Dropped stale automatic reply: '${it.text}'") }
+            stale.forEach { Log.i(TAG, "Dropped stale automatic reply: text='${it.text}'") }
             publishQueue()
         }
         val receiving = txQueue.any { it.priority > 0 } && runCatching {
@@ -146,7 +146,7 @@ class TransmitViewModel internal constructor(application: Application) : Android
             // (an answer minutes late is no answer), and the operator is told once per window.
             txQueue.remove(next)
             publishQueue()
-            Log.i(TAG, "Auto-reply safeguard: dropped '${next.text}'")
+            Log.i(TAG, "Auto-reply safeguard: dropped text='${next.text}'")
             if (now - lastSafeguardNoticeMs >= AutoReplyBudget.DEFAULT_WINDOW_MS) {
                 lastSafeguardNoticeMs = now
                 AppBroadcasts.send(
@@ -261,7 +261,7 @@ class TransmitViewModel internal constructor(application: Application) : Android
         if (message.priority > 0 && autoReplySafeguard() &&
             TxQueueRules.isDuplicateAuto(txQueue.filter { it !== activeMessage }, message)
         ) {
-            Log.i(TAG, "Dropped a duplicate automatic reply: '${message.text}'")
+            Log.i(TAG, "Dropped a duplicate automatic reply: text='${message.text}'")
             return
         }
         txQueue.add(message)

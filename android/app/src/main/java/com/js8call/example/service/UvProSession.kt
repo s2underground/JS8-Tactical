@@ -124,7 +124,8 @@ class UvProSession(private val context: Context, private val listener: Listener)
         clock = Executors.newSingleThreadScheduledExecutor { Thread(it, "UvProClock") }.also {
             it.scheduleAtFixedRate({ tick() }, CLOCK_MS, CLOCK_MS, TimeUnit.MILLISECONDS)
         }
-        Log.i(TAG, "Connected to ${device.name ?: device.address}")
+        // Not the device's name: a Bluetooth name can hold its owner's name (audit P8)
+        Log.i(TAG, "Connected to the radio over Bluetooth")
         return true
     }
 

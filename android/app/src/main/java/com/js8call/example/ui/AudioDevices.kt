@@ -89,6 +89,16 @@ object AudioDevices {
     }
 
     /**
+     * The device's name for the diagnostics report. A Bluetooth device carries the name its owner
+     * gave it, often a person's name, so it isn't shown (audit P8, Dec 1).
+     */
+    private fun reportName(d: AudioDeviceInfo): String =
+        if (d.type in BLUETOOTH_TYPES) "[Bluetooth name hidden]" else d.productName?.toString().orEmpty()
+
+    /** AudioDeviceInfo types: Bluetooth headset (SCO) 7, Bluetooth audio 8, hearing aid 23, LE headset 26, LE speaker 27, LE broadcast 30 */
+    private val BLUETOOTH_TYPES = setOf(7, 8, 23, 26, 27, 30)
+
+    /**
      * Every audio device and USB device Android reports, for the diagnostics report: what a
      * radio's sound card or serial chip looks like on this phone, and whether the app offers it.
      */
@@ -96,7 +106,7 @@ object AudioDevices {
         val am = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         append("Inputs:\n")
         for (d in am.getDevices(AudioManager.GET_DEVICES_INPUTS)) {
-            append("  id ${d.id} ${typeName(d.type)} \"${d.productName}\" offered as: ${nameFor(d) ?: "(not offered)"}")
+            append("  id ${d.id} ${typeName(d.type)} \"${reportName(d)}\" offered as: ${nameFor(d) ?: "(not offered)"}")
             append(
                 " · rates ${d.sampleRates.joinToString(",").ifEmpty {
                     "any"
@@ -105,7 +115,7 @@ object AudioDevices {
         }
         append("Outputs:\n")
         for (d in am.getDevices(AudioManager.GET_DEVICES_OUTPUTS)) {
-            append("  id ${d.id} ${typeName(d.type)} \"${d.productName}\"\n")
+            append("  id ${d.id} ${typeName(d.type)} \"${reportName(d)}\"\n")
         }
         // The level of the audio going to the radio: muted or low and it keys up at next to 0 W
         val volume = com.js8call.example.service.TxVolume.read(context)

@@ -385,7 +385,7 @@ object CrashReporter {
             // The engine logs several debug lines a second; drop those so the report reaches back
             // hours instead of two minutes.
             val noise = LOG_NOISE
-            val proc = Runtime.getRuntime().exec(arrayOf("logcat", "-d", "-v", "time", "-t", "60000"))
+            val proc = Runtime.getRuntime().exec(arrayOf("logcat", "-d", "-v", "time", "-v", "UTC", "-t", "60000"))
             proc.inputStream.bufferedReader().useLines { lines ->
                 lines.filterNot { noise.containsMatchIn(it) }.toList().takeLast(4000).joinToString("\n")
             }

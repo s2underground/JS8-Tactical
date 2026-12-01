@@ -99,8 +99,9 @@ out, later updates can't be swapped.
 
 Open an [issue](../../issues/new/choose), or send a diagnostic report from the app
 (Settings → Diagnostics → Share diagnostic report), which is pre-addressed to
-js8tactical@proton.me. A diagnostic report helps most: it has the app version, your settings (without your callsign;
-grid squares cut to 4 characters) and the recent log, which includes traffic heard on the air.
+js8tactical@proton.me. A diagnostic report helps most: it has the app version, your settings and the recent log,
+with callsigns, positions and message text hidden and grid squares cut to 4 characters. Email it rather than
+attaching it to a public issue: its times and frequencies could still be matched against public spot maps.
 
 ## What it does
 
