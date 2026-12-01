@@ -8,6 +8,29 @@ import org.junit.Test
 class DiagnosticsPrivacyTest {
     private fun scrub(s: String) = DiagnosticsPrivacy.scrub(s, "KX4ME")
 
+    @Test fun ipv6Masked() {
+        val out = scrub("rigctld at 2001:db8:85a3::8a2e:370:7334 port 4532 and fe80::1c2b:3cff:fe4d:5e6f%wlan0")
+        assertFalse(out, out.contains("2001:db8") || out.contains("fe80"))
+        assertEquals(2, Regex("\\[IP\\]").findAll(out).count())
+    }
+
+    @Test fun clockTimesAndScopesAreNotAddresses() {
+        val line = "01-01 12:34:56.789 I/JS8: js8::decode took 12:30 and ::1 stays"
+        assertEquals(line, scrub(line))
+    }
+
+    @Test fun droppedAutomaticRepliesLoseTheirText() {
+        for (line in listOf(
+            "I/TransmitViewModel: Dropped stale automatic reply: text='W9NWS: K2ABC MEET AT THE CHURCH'",
+            "I/TransmitViewModel: Auto-reply safeguard: dropped text='HELD MSG FROM N0XYZ'",
+            "I/TransmitViewModel: Dropped a duplicate automatic reply: text='MY STATUS: SAFE AT HOME'"
+        )) {
+            val out = scrub(line)
+            assertFalse(out, out.contains("CHURCH") || out.contains("HELD MSG") || out.contains("SAFE AT HOME"))
+            assertTrue(out, out.contains("chars]"))
+        }
+    }
+
     @Test fun ownCallAnyCaseOrSuffix() {
         val out = scrub("KX4ME: @HB HEARTBEAT FN31\nkx4me/p sent; grid fn31pr; VE3/KX4ME")
         assertFalse(out.contains("KX4ME", ignoreCase = true))

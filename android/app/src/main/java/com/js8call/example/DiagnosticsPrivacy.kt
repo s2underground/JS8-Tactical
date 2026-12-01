@@ -48,6 +48,16 @@ object DiagnosticsPrivacy {
     private val MAC = Regex("(?<![0-9A-Fa-f:])(?:[0-9A-Fa-f]{2}(?::|-)){5}([0-9A-Fa-f]{2})(?![0-9A-Fa-f:])")
     private val MAC_PLAIN = Regex("(?<![0-9A-Fa-f])[0-9A-F]{12}(?![0-9A-Fa-f])")
     private val IPV4 = Regex("(?<![0-9A-Za-z.])(?:[0-9]{1,3}\\.){3}[0-9]{1,3}(?![0-9.])")
+
+    /**
+     * IPv6 (audit P8): four or more groups, or "::" with at least three groups around it, so a
+     * clock time (12:34:56) or a C++ scope (js8::decode) isn't taken for one.
+     */
+    private val IPV6 = Regex(
+        "(?<![0-9A-Fa-f:.])(?:(?:[0-9A-Fa-f]{1,4}:){3,7}[0-9A-Fa-f]{1,4}" +
+            "|(?:[0-9A-Fa-f]{1,4}:){2,6}(?::[0-9A-Fa-f]{1,4}){1,6}" +
+            "|(?:[0-9A-Fa-f]{1,4}:){1,6}(?::[0-9A-Fa-f]{1,4}){2,6})(?:%[0-9A-Za-z]+)?(?![0-9A-Fa-f:])"
+    )
     private val EMAIL = Regex("[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}")
 
     /**
@@ -98,6 +108,7 @@ object DiagnosticsPrivacy {
         t = MAC.replace(t) { m -> "XX:XX:XX:XX:XX:${m.groupValues[1].uppercase()}" }
         t = MAC_PLAIN.replace(t) { m -> "XXXXXXXXXX" + m.value.takeLast(2) }
         t = IPV4.replace(t) { m -> if (m.value == "127.0.0.1" || m.value == "0.0.0.0") m.value else "[IP]" }
+        t = IPV6.replace(t, "[IP]")
         // Positions before grids and calls: an MGRS reference holds letter pairs a later pattern would split.
         t = COORD.replace(t) { m -> m.groupValues[1] + "[COORD]" }
         t = LAT_LON.replace(t, "[LATLON]")

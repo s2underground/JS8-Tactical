@@ -256,13 +256,13 @@ object AiPrompt {
             Msg(t0 + 15 * min, "AB1CD", "@ALLCALL", "CQ CQ"),
             Msg(t0 + 18 * min, "K4ABC", "W5XYZ", "CAN BRING 20 GAL WATER TOMORROW 0900 LOCAL"),
             Msg(t0 + 21 * min, "N0ABC", "@GHOSTNET", "#WX C:HEAVY RAIN TEMP:48F W:NE 20G35 MPH P:998 MB FALLING"),
-            Msg(t0 + 24 * min, "KC2ABC", "@GHOSTNET", "#CHECKIN S:EMERG L:FN31 N:MEDICAL NEED INSULIN, PHONE AND POWER OUT"),
+            Msg(t0 + 24 * min, "Q2ABC", "@GHOSTNET", "#CHECKIN S:EMERG L:FN31 N:MEDICAL NEED INSULIN, PHONE AND POWER OUT"),
             Msg(t0 + 27 * min, "KD9XYZ", "@GHOSTNET", "SOLAR FLUX 140 K INDEX 4. 40M FADING AFTER DARK"),
             Msg(t0 + 30 * min, "W5XYZ", "K4ABC", "THANK YOU. WILL MEET AT FIRE STATION 2"),
-            Msg(t0 + 33 * min, "N0ABC", "KC2ABC", "COPY YOUR EMERGENCY. NOTIFYING COUNTY EOC VIA PHONE PATCH")
+            Msg(t0 + 33 * min, "N0ABC", "Q2ABC", "COPY YOUR EMERGENCY. NOTIFYING COUNTY EOC VIA PHONE PATCH")
         )
         val digest = "1 emergency, 1 need. 5 stations active in the last hour.\n" +
-            "Needs and emergencies: KC2ABC EMERG medical (FN31); W5XYZ NEED water (EM40).\n" +
+            "Needs and emergencies: Q2ABC EMERG medical (FN31); W5XYZ NEED water (EM40).\n" +
             "For you: KD9XYZ asks for a relay to W5XYZ.\n" +
             "Reports: WX from N0ABC heavy rain, wind NE 20G35, pressure falling."
         digest to msgs

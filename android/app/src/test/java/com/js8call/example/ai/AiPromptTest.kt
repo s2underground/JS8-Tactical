@@ -24,7 +24,7 @@ class AiPromptTest {
     fun sampleFitsComfortably() {
         val (digest, msgs) = AiPrompt.SAMPLE
         val p = AiPrompt.user(digest, msgs)
-        assertTrue(p.contains("KC2ABC") && p.contains("to @GHOSTNET"))
+        assertTrue(p.contains("Q2ABC") && p.contains("to @GHOSTNET"))
         assertFalse(p.contains("left out"))
     }
 }

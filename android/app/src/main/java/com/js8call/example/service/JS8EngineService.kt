@@ -1794,9 +1794,9 @@ class JS8EngineService : Service() {
 
                 mainHandler.post {
                     if (rigCtlConnected) {
-                        Log.i(TAG, "Connected to rigctld at $host:$port")
+                        Log.i(TAG, "Connected to rigctld at ${hostForLog(host)}:$port")
                     } else {
-                        Log.w(TAG, "Failed to connect to rigctld at $host:$port")
+                        Log.w(TAG, "Failed to connect to rigctld at ${hostForLog(host)}:$port")
                         broadcastError("Failed to connect to rigctld. Rig control unavailable.")
                         rigCtlErrorShown = true
                     }
@@ -4754,6 +4754,10 @@ class JS8EngineService : Service() {
         updatePskReporterState()
     }
 
+    /** A rigctld host for the log: this device by name, anything else only as "a network host" (audit P8) */
+    private fun hostForLog(host: String): String =
+        if (host.trim().lowercase() in setOf("localhost", "127.0.0.1", "::1")) host.trim() else "a network host"
+
     private fun updatePskReporterState() {
         val prefs = PreferenceManager.getDefaultSharedPreferences(this)
         val enabled = prefs.getBoolean(PREF_PSK_REPORTER, false)
@@ -4768,7 +4772,15 @@ class JS8EngineService : Service() {
             return
         }
         pskReporterClient?.start()
-        pskReporterClient?.setLocalStation(callsign, grid, "")
+        // PSK Reporter publishes the receiver's locator on its public map: only the 4-character
+        // square leaves the device, as on the air (audit S4/P6, Dec 1; GPS fills 8 characters)
+        val square = OnAirText.grid4(grid)
+        if (square.isEmpty()) {
+            pskReporterClient?.stop(flush = false, discardPending = true)
+            pskReporterEnabled = false
+            return
+        }
+        pskReporterClient?.setLocalStation(callsign, square, "")
         pskReporterEnabled = true
     }
 

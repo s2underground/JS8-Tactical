@@ -5,8 +5,13 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for testing JS8-Tactical. The most useful thing you can attach is a diagnostic report:
-        in the app, Settings → Diagnostics → Share diagnostic report, save it, and drag the file into the box below.
+        Thanks for testing JS8-Tactical. The most useful thing you can send is a diagnostic report:
+        in the app, Settings → Diagnostics → Share diagnostic report.
+
+        **Please email the report to js8tactical@proton.me rather than attaching it here.** Issues are
+        public. The report hides callsigns, grids finer than 4 characters, positions and message text,
+        but its times and frequencies could still let someone match your station against public spot
+        maps. Say in the issue that you emailed it.
   - type: input
     id: version
     attributes:
@@ -34,5 +39,5 @@ body:
   - type: textarea
     id: diagnostics
     attributes:
-      label: Diagnostic report and screenshots
-      description: Drag files here. The report's log includes traffic heard on the air, with callsigns (yours too). If you'd rather not post that publicly, email it instead (link on the previous page).
+      label: Screenshots (and whether you emailed a report)
+      description: Drag screenshots here. Crop out your callsign, grid and position first, and anyone else's callsign.
