@@ -28,6 +28,10 @@ updates:
         update-types: [ "version-update:semver-major", "version-update:semver-minor" ]
       - dependency-name: "com.google.devtools.ksp"
         update-types: [ "version-update:semver-major", "version-update:semver-minor" ]
+      # Robolectric's Android framework jar must be the one its library version expects for the
+      # target SDK (app/build.gradle.kts, robolectricAndroidAll): tests run offline on that exact
+      # file. It moves by hand together with org.robolectric:robolectric.
+      - dependency-name: "org.robolectric:android-all-instrumented"
     groups:
       androidx:
         patterns: [ 'androidx.*', 'com.google.android.material*' ]
