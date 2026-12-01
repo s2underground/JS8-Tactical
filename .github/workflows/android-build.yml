@@ -254,6 +254,7 @@ jobs:
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: coverage-report
+        retention-days: 14
         path: android/app/build/reports/coverage/test/debug/
         if-no-files-found: ignore
 
@@ -272,6 +273,7 @@ jobs:
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: lint-report
+        retention-days: 14
         path: android/app/build/reports/lint-results-debug.*
         if-no-files-found: ignore
 
@@ -279,6 +281,7 @@ jobs:
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: js8-baseline-${{ matrix.build-type }}-apk
+        retention-days: 14
         path: android/app/build/outputs/apk/${{ matrix.build-type }}/*.apk
 
     # The files to publish are prepared here (this job has the Android tools) and uploaded as
@@ -316,6 +319,7 @@ jobs:
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: publish-test-build
+        retention-days: 3
         path: publish/
         if-no-files-found: error
 
@@ -351,6 +355,7 @@ jobs:
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: publish-release
+        retention-days: 3
         path: publish/
         if-no-files-found: error
 
@@ -359,6 +364,7 @@ jobs:
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: js8call-core-aar
+        retention-days: 14
         path: android/js8core-lib/build/outputs/aar/*.aar
 
     - name: Upload AAB (Release only)
@@ -366,6 +372,7 @@ jobs:
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: js8call-release-aab
+        retention-days: 14
         path: android/app/build/outputs/bundle/release/*.aab
 
     - name: Fail if lint failed
