@@ -368,7 +368,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun offerSdr(intent: Intent) {
-        val found = com.js8call.example.ui.SdrOffer.fromIntent(intent) ?: return
+        val found = com.js8call.example.ui.SdrOffer.fromIntent(this, intent) ?: return
         if (!com.js8call.example.ui.SdrOffer.inUse(this, found)) com.js8call.example.ui.SdrOffer.confirm(this, found)
     }
 
