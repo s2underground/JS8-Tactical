@@ -39,12 +39,18 @@ project, and its changes pass the same review and required checks as anyone's.
 
 ## Continuity
 
-The project currently depends on one person. What exists today: the release signing key is
-kept by the maintainer outside GitHub as well as in its secrets (encrypted offline backups are
-being made), the source and full history are public under the
-GPL (anyone may fork and carry on), and every build step runs in public CI. A named successor with
-access to the repository, the key backups and the project email is planned; until then the
-OpenSSF "access continuity" and "bus factor" criteria are not met, and this section says so.
+JS8-Tactical is maintained by S2 Underground, a registered company. The company's board of
+directors has the authority and arrangements to take over the project, including the repository,
+the release signing key and the project's name, if the maintainer is unable or unwilling to
+continue. The project can keep handling issues, accepting changes and publishing signed releases
+within a week of such a loss. The details are kept private for operational security.
+
+Apart from that, the source and full history are public under the GPL (anyone may fork and carry
+on), and every build step runs in public CI, so a release can be rebuilt from this repository
+alone.
+
+Day to day, one person develops and reviews the project, so its "bus factor" is still one. A
+second active maintainer would change that and is welcome when a contributor has earned the role.
 
 ## Changing this document
 
