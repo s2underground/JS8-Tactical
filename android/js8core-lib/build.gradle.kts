@@ -128,7 +128,7 @@ android {
 
 dependencies {
     // Oboe for audio
-    implementation("com.google.oboe:oboe:1.9.3") // 1.9.3: prebuilt library is 16 KB aligned
+    implementation("com.google.oboe:oboe:1.11.2") // 1.11.2: prebuilt library is 16 KB aligned
 
     // AndroidX core
     implementation("androidx.core:core-ktx:1.12.0")
