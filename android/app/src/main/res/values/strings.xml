@@ -142,6 +142,14 @@
     <string name="settings_audio_source_summary">Microphone or line input</string>
     <string name="settings_tx_boost">TX Output Boost</string>
     <string name="settings_tx_boost_summary">Increase transmit output level by +10 dB (may cause distortion on loud signals)</string>
+    <string name="settings_tx_volume_reminder">Low volume reminder</string>
+    <string name="settings_tx_volume_reminder_summary">When a send starts with the tablet\'s media volume muted or low, say so. The media volume sets how loud the app\'s audio reaches the radio.</string>
+    <string name="tx_volume_muted_title">Media volume is muted</string>
+    <string name="tx_volume_low_title">Media volume is low</string>
+    <string name="tx_volume_message">The radio keys up, but the media volume (%1$d of %2$d) sets how loud the app\'s audio reaches it. Too low and the radio sends little or no power. Turn it up until the radio reaches its power setting. The send goes ahead either way.</string>
+    <string name="tx_volume_adjust">Adjust volume</string>
+    <string name="tx_volume_not_now">Not now</string>
+    <string name="tx_volume_stop_reminding">Don\'t remind me</string>
     <string name="settings_vox_lead">VOX Preamble</string>
 
     <string name="settings_rig_control">Rig Control</string>

@@ -107,6 +107,16 @@ object AudioDevices {
         for (d in am.getDevices(AudioManager.GET_DEVICES_OUTPUTS)) {
             append("  id ${d.id} ${typeName(d.type)} \"${d.productName}\"\n")
         }
+        // The level of the audio going to the radio: muted or low and it keys up at next to 0 W
+        val volume = com.js8call.example.service.TxVolume.read(context)
+        append(
+            "Media volume (sets the level into the radio): ${volume?.describe() ?: "unknown"}" +
+                when (volume?.level) {
+                    com.js8call.example.service.TxVolume.Level.MUTED -> " · muted\n"
+                    com.js8call.example.service.TxVolume.Level.LOW -> " · low\n"
+                    else -> "\n"
+                }
+        )
         append("USB devices:\n")
         val usb = context.getSystemService(Context.USB_SERVICE) as? android.hardware.usb.UsbManager
         val list = usb?.deviceList?.values.orEmpty()

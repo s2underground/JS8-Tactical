@@ -84,6 +84,13 @@
             app:defaultValue="false"
             app:iconSpaceReserved="false" />
 
+        <SwitchPreferenceCompat
+            app:key="tx_volume_reminder"
+            app:title="@string/settings_tx_volume_reminder"
+            app:summary="@string/settings_tx_volume_reminder_summary"
+            app:defaultValue="true"
+            app:iconSpaceReserved="false" />
+
         <ListPreference
             app:key="vox_lead_seconds"
             app:title="@string/settings_vox_lead"

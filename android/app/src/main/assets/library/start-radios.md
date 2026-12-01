@@ -31,8 +31,8 @@ A tablet only powers and talks to a USB device when it acts as the "host". That 
 
 # No power on transmit
 If the radio switches to transmit but shows no power, the app's sound isn't reaching it, or is too quiet:
+- Press **volume up** on the tablet while the radio is connected. Android keeps a separate media volume for a USB audio device, and it sets how loud the app's sound reaches the radio: one step can be the difference between 0 W and full power. The app reminds you when a send starts with this volume muted or low (**Settings, Audio, Low volume reminder**).
 - Check that the audio device in the app is the radio's USB audio.
-- Press **volume up** on the tablet while the radio is connected. Android keeps a separate volume for a USB audio device.
 - Raise the radio's **USB or line input level** (the name depends on the radio).
 - Turn the radio's **VOX** off. The app keys the radio over CAT, and with VOX on, any sound the tablet makes (a notification, say) can key the transmitter.
 
