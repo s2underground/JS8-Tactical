@@ -200,7 +200,7 @@ dependencies {
 
     // Map tab: MapLibre Native (BSD-2), vector maps, works offline with local tiles
     // OpenGL ES backend (13.x defaults to Vulkan); 13.1+ fixes the HeatmapLayer crash (#4217).
-    implementation("org.maplibre.gl:android-sdk-opengl:13.7.1")
+    implementation("org.maplibre.gl:android-sdk-opengl:13.8.0")
 
     // Material Design
     implementation("com.google.android.material:material:1.14.0")
