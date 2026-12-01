@@ -19,6 +19,10 @@ android {
         }
         externalNativeBuild {
             cmake {
+                // No build path inside the libraries, so the same source builds the same bytes in
+                // any folder (.github/workflows/reproducible.yml)
+                cFlags += "-ffile-prefix-map=${rootDir.parentFile.absolutePath}=."
+                cppFlags += "-ffile-prefix-map=${rootDir.parentFile.absolutePath}=."
                 arguments += listOf(
                     "-DCMAKE_BUILD_TYPE=Release",
                     "-DANDROID_STL=c++_shared",

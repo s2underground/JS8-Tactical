@@ -7,7 +7,8 @@ name: Reproducible build check
 # reproducible builds (OpenSSF Silver build_repeatable) and F-Droid, which ships a developer-signed
 # APK only when its own build from source matches it.
 #
-# Two full native builds take a while, so it runs weekly, by hand, and on changes to itself.
+# Two full native builds take a while, so it runs weekly, by hand, and on changes to itself or
+# to how the native libraries are built.
 on:
   schedule:
     - cron: '23 6 * * 3'
@@ -16,6 +17,11 @@ on:
     paths:
       - '.github/workflows/reproducible.yml'
       - 'scripts/compare-apks.py'
+      - 'android/hamlib/**'
+      - 'android/**/build.gradle.kts'
+      - 'android/**/CMakeLists.txt'
+      - 'android/CMakeLists.txt'
+      - 'android/voacap/rust/**'
 
 permissions:
   contents: read

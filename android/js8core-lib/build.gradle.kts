@@ -23,6 +23,10 @@ android {
         // Native build configuration
         externalNativeBuild {
             cmake {
+                // No build path inside the libraries, so the same source builds the same bytes in
+                // any folder (.github/workflows/reproducible.yml)
+                cFlags += "-ffile-prefix-map=${rootDir.parentFile.absolutePath}=."
+                cppFlags += "-ffile-prefix-map=${rootDir.parentFile.absolutePath}=."
                 targets += listOf("js8core", "js8core-android", "js8core-jni")
                 cppFlags += listOf(
                     "-std=c++20",

@@ -98,8 +98,10 @@ build_abi() {
   export AR="${TOOLCHAIN}/bin/llvm-ar"
   export RANLIB="${TOOLCHAIN}/bin/llvm-ranlib"
   export STRIP="${TOOLCHAIN}/bin/llvm-strip"
-  export CFLAGS="-fPIC"
-  export CXXFLAGS="-fPIC"
+  # No build path in the library (its __FILE__ debug lines): the same source, the same bytes in
+  # any folder (.github/workflows/reproducible.yml)
+  export CFLAGS="-fPIC -ffile-prefix-map=${ROOT_DIR}=."
+  export CXXFLAGS="-fPIC -ffile-prefix-map=${ROOT_DIR}=."
 
   pushd "${build_dir}" >/dev/null
   "${HAMLIB_SRC}/configure" \
