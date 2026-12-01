@@ -6,7 +6,7 @@ package com.js8call.sdr
  * airspyhf_open_fd(). 192 kS/s IQ in, the shared SSB receiver, 12 kHz audio out. Receive only.
  * Its HF AGC and IQ correction run in the device and library; no settings are needed.
  */
-class AirspyHf private constructor(private var handle: Long) : SdrReceiver {
+class AirspyHf private constructor(@Volatile private var handle: Long) : SdrReceiver {
 
     override fun describe(): String = if (handle != 0L) nativeDescribe(handle) else ""
 
