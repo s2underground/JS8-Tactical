@@ -164,20 +164,40 @@ class MainActivityEventsTest {
         }
     }
 
-    @Test fun pluggingInAnSdrOffersIt() {
+    private fun airspy(): UsbDevice {
         val device = Shadow.newInstanceOf(UsbDevice::class.java)
         ReflectionHelpers.setField(device, "mName", "/dev/bus/usb/001/009")
         ReflectionHelpers.setField(device, "mVendorId", 0x03EB)
         ReflectionHelpers.setField(device, "mProductId", 0x800C)
         ReflectionHelpers.setField(device, "mConfigurations", arrayOf<android.hardware.usb.UsbConfiguration>())
         ReflectionHelpers.setField(device, "mInterfaces", arrayOf<android.hardware.usb.UsbInterface>())
+        return device
+    }
+
+    private fun shownTexts() = ShadowDialog.getShownDialogs().flatMap { d -> d.window?.decorView?.let { AppScreens.texts(it) }.orEmpty() }
+
+    @Test fun pluggingInAnSdrOffersIt() {
+        val device = airspy()
+        shadowOf(app.getSystemService(UsbManager::class.java)).addOrUpdateUsbDevice(device, true)
         val i = Intent(
             UsbManager.ACTION_USB_DEVICE_ATTACHED
         ).setClass(app, MainActivity::class.java).putExtra(UsbManager.EXTRA_DEVICE, device)
         ActivityScenario.launch<MainActivity>(i).use {
             AppScreens.idle()
-            val texts = ShadowDialog.getShownDialogs().flatMap { d -> d.window?.decorView?.let { AppScreens.texts(it) }.orEmpty() }
+            val texts = shownTexts()
             assertTrue(texts.toString(), texts.any { "Airspy HF+" in it })
+        }
+    }
+
+    @Test fun anIntentNamingAnSdrThatIsNotPluggedInOffersNothing() {
+        // Another app can send the activity this intent; only Android's own device list counts.
+        val i = Intent(
+            UsbManager.ACTION_USB_DEVICE_ATTACHED
+        ).setClass(app, MainActivity::class.java).putExtra(UsbManager.EXTRA_DEVICE, airspy())
+        ActivityScenario.launch<MainActivity>(i).use {
+            AppScreens.idle()
+            val texts = shownTexts()
+            assertFalse(texts.toString(), texts.any { "Airspy HF+" in it })
         }
     }
 
