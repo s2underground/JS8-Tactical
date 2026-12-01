@@ -23,6 +23,12 @@ set(GGML_CPU_KLEIDIAI     OFF CACHE BOOL "" FORCE)
 # Every Snapdragon/Exynos/Dimensity of the last ~6 years: dot-product and fp16 instructions.
 set(GGML_CPU_ARM_ARCH     "armv8.2-a+dotprod+fp16" CACHE STRING "" FORCE)
 
+# The build folder's name carries a hash that differs with the checkout's folder: one fixed name
+# in its place. After the repo-wide map in the Gradle flags, so this one wins for the build folder
+# (clang uses the last map that fits). Keeps release libraries byte-identical across folders
+# (.github/workflows/reproducible.yml).
+add_compile_options(-ffile-prefix-map=${CMAKE_BINARY_DIR}=build)
+
 add_subdirectory(${LLAMA_SRC} llama-build)
 
 add_library(js8llm SHARED js8llm_jni.cpp)

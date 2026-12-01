@@ -1,10 +1,17 @@
 cmake_minimum_required(VERSION 3.22)
 project(js8voacap LANGUAGES C CXX)
 
+# The build folder's name carries a hash that differs with the checkout's folder: one fixed name
+# in its place. After the repo-wide map in the Gradle flags, so this one wins for the build folder
+# (clang uses the last map that fits). Keeps release libraries byte-identical across folders
+# (.github/workflows/reproducible.yml).
+add_compile_options(-ffile-prefix-map=${CMAKE_BINARY_DIR}=build)
+
 # VOACAP for the Prop tab (issue #57): the hfcast Rust port (Apache-2.0, vendored at
 # <repo>/vendor/hfcast-engine), behind the small C ABI in ../../../rust, built here as a static
 # library with the toolchain pinned in rust/rust-toolchain.toml and linked into one JNI library.
 set(RUST_DIR ${CMAKE_CURRENT_LIST_DIR}/../../../rust)
+get_filename_component(REPO_ROOT ${CMAKE_CURRENT_LIST_DIR}/../../../../.. ABSOLUTE)
 
 if(ANDROID_ABI STREQUAL "arm64-v8a")
     set(RUST_TARGET aarch64-linux-android)
@@ -36,7 +43,10 @@ set(RUST_LIB ${CARGO_TARGET_DIR}/${RUST_TARGET}/release/libjs8voacap.a)
 # reads nothing from the network and the lock file can't move.
 add_custom_command(
     OUTPUT ${RUST_LIB}
+    # --remap-path-prefix: no build path in the library (its panic locations), so the same source
+    # builds the same bytes in any folder (.github/workflows/reproducible.yml)
     COMMAND ${CMAKE_COMMAND} -E env CARGO_TARGET_DIR=${CARGO_TARGET_DIR}
+            "RUSTFLAGS=--remap-path-prefix=${REPO_ROOT}=."
             ${CARGO} build --release --locked --offline --target ${RUST_TARGET}
             --manifest-path ${RUST_DIR}/Cargo.toml
     WORKING_DIRECTORY ${RUST_DIR}

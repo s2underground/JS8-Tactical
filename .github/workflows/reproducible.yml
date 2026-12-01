@@ -7,7 +7,8 @@ name: Reproducible build check
 # reproducible builds (OpenSSF Silver build_repeatable) and F-Droid, which ships a developer-signed
 # APK only when its own build from source matches it.
 #
-# Two full native builds take a while, so it runs weekly, by hand, and on changes to itself.
+# Two full native builds take a while, so it runs weekly, by hand, and on changes to itself or
+# to how the native libraries are built.
 on:
   schedule:
     - cron: '23 6 * * 3'
@@ -16,6 +17,11 @@ on:
     paths:
       - '.github/workflows/reproducible.yml'
       - 'scripts/compare-apks.py'
+      - 'android/hamlib/**'
+      - 'android/**/build.gradle.kts'
+      - 'android/**/CMakeLists.txt'
+      - 'android/CMakeLists.txt'
+      - 'android/voacap/rust/**'
 
 permissions:
   contents: read
@@ -101,6 +107,8 @@ jobs:
           cd android
           ./gradlew --no-daemon --no-build-cache assembleRelease
           cp app/build/outputs/apk/release/*-unsigned.apk "$RUNNER_TEMP/a.apk"
+          # The libraries before stripping: what made a build ID differ is in there
+          cp -r app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib "$RUNNER_TEMP/a-lib"
           cd .. && rm -rf android/build android/*/build android/hamlib/hamlib-src android/libs/hamlib
           df -h . | tail -1
 
@@ -116,9 +124,12 @@ jobs:
           cd android
           ./gradlew --no-daemon --no-build-cache assembleRelease
           cp app/build/outputs/apk/release/*-unsigned.apk "$RUNNER_TEMP/b.apk"
+          cp -r app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib "$RUNNER_TEMP/b-lib"
 
       - name: Compare
-        run: python3 a/scripts/compare-apks.py "$RUNNER_TEMP/a.apk" "$RUNNER_TEMP/b.apk" --summary "$GITHUB_STEP_SUMMARY"
+        run: |
+          python3 a/scripts/compare-apks.py "$RUNNER_TEMP/a.apk" "$RUNNER_TEMP/b.apk" \
+            --summary "$GITHUB_STEP_SUMMARY" --unstripped "$RUNNER_TEMP/a-lib" "$RUNNER_TEMP/b-lib"
 
       - name: Keep both APKs
         if: always()

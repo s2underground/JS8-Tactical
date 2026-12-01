@@ -1,6 +1,12 @@
 cmake_minimum_required(VERSION 3.22)
 project(js8sdr LANGUAGES C CXX)
 
+# The build folder's name carries a hash that differs with the checkout's folder: one fixed name
+# in its place. After the repo-wide map in the Gradle flags, so this one wins for the build folder
+# (clang uses the last map that fits). Keeps release libraries byte-identical across folders
+# (.github/workflows/reproducible.yml).
+add_compile_options(-ffile-prefix-map=${CMAKE_BINARY_DIR}=build)
+
 # SDR receive (issue #54). libusb (LGPL-2.1+), librtlsdr (osmocom, GPL-2.0+) and libairspyhf
 # (Airspy, BSD-3-Clause) are vendored as submodules under <repo>/vendor and built static, here.
 set(REPO ${CMAKE_CURRENT_LIST_DIR}/../../../../..)
