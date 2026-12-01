@@ -21,7 +21,7 @@ object RadioProfilesDialog {
         val active = RadioProfiles.active(prefs)
         return when {
             list.isEmpty() -> context.getString(R.string.radio_profiles_summary_none)
-            active == null -> context.getString(R.string.radio_profiles_summary_count, list.size)
+            active == null -> context.resources.getQuantityString(R.plurals.radio_profiles_summary_count, list.size, list.size)
             RadioProfiles.changedSince(prefs, active) -> context.getString(R.string.radio_profiles_summary_changed, active.name)
             else -> context.getString(R.string.radio_profiles_summary_active, active.name)
         }

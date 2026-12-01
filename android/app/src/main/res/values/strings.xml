@@ -144,7 +144,10 @@
     <string name="settings_tx_boost_summary">Increase transmit output level by +10 dB (may cause distortion on loud signals)</string>
     <string name="radio_profiles_title">Radio profiles</string>
     <string name="radio_profiles_summary_none">Save this radio\'s setup to switch between radios in one step</string>
-    <string name="radio_profiles_summary_count">%1$d saved. None in use</string>
+    <plurals name="radio_profiles_summary_count">
+        <item quantity="one">%1$d profile saved, none in use</item>
+        <item quantity="other">%1$d profiles saved, none in use</item>
+    </plurals>
     <string name="radio_profiles_summary_active">In use: %1$s</string>
     <string name="radio_profiles_summary_changed">In use: %1$s (settings changed since saved)</string>
     <string name="radio_profiles_empty">A profile keeps one radio\'s setup: rig control, port and baud rate, transmit mode, audio device, TX boost, VOX lead, power, and the tablet\'s media volume for it. Set the app up for a radio, then save it here. When that radio is plugged in again, the app offers its profile.</string>
