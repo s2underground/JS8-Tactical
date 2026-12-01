@@ -29,7 +29,7 @@ def api(path):
     return [json.loads(line) for line in out.splitlines() if line.strip()]
 
 
-# Dependabot's pull requests quote other projects' release notes (version numbers like 18.0.1.1).
+# Dependabot's pull requests quote other projects' release notes (four-part version numbers).
 THIRD_PARTY_AUTHORS = {"dependabot[bot]"}
 
 

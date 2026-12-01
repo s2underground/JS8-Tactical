@@ -185,7 +185,8 @@ def text_of(data):
 def check_tree(ok):
     listed = read_words(THIRD_PARTY_LIST)
     problems = []
-    for f in git("ls-files").splitlines():
+    # Tracked files and new ones not yet added (so a local run sees them too), minus ignored ones.
+    for f in git("ls-files", "--cached", "--others", "--exclude-standard").splitlines():
         path = ROOT / f
         if third_party(f, listed) or skipped(f) or not path.is_file() or path.is_symlink():
             continue

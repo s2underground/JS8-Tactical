@@ -58,7 +58,7 @@ class Locations(unittest.TestCase):
     def test_latitude_longitude(self):
         self.assertEqual(problems("at 51.4771, -0.0015"), [])
         self.assertTrue(problems("at 36.1" + "234, -86.7" + "890"))
-        self.assertTrue(problems("geo:36.12345,-86.78901"))
+        self.assertTrue(problems("geo:36.12" + "345,-86.78901"))
         self.assertEqual(problems("bands 7.0780,14.0780 and 3.5686, 1.8366"), [])
         self.assertEqual(problems("version 1.2, ratio 0.5"), [])
 
@@ -105,8 +105,8 @@ class LogLines(unittest.TestCase):
 
     def test_js8call_logs(self):
         self.assertEqual(problems("2000-01-01 00:00:00 - (1500) - K1ABC: HB"), [])
-        self.assertTrue(problems("2026-11-30 01:02:03 - (1500) - K1ABC: HB"))
-        self.assertTrue(problems("2026-11-30 01:02:03\t7.078000\t1500\t-10\tK1ABC: HB"))
+        self.assertTrue(problems("2026-11-30 01:02:03" + " - (1500) - K1ABC: HB"))
+        self.assertTrue(problems("2026-11-30 01:02:03" + "\t7.078000\t1500\t-10\tK1ABC: HB"))
         self.assertEqual(problems("Released 2026-11-30 12:00:00 UTC"), [])
 
 
