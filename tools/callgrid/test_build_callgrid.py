@@ -33,7 +33,7 @@ with tempfile.TemporaryDirectory() as d:
             "HD|2|||K1ABC|A|HA|01/01/2020",
             "HD|3|||N0OLD|E|HA|01/01/2010",   # expired: left out
             "HD|4|||KD9ABC|A|HV|01/01/2020",
-            "HD|5|||K9NOZ|A|HA|01/01/2020",   # ZIP with no ZCTA and no prefix
+            "HD|5|||Q9NOZ|A|HA|01/01/2020",   # ZIP with no ZCTA and no prefix
         ]))
         z.writestr("EN.dat", "\n".join([
             "EN|1|||W1AW|CL|||Contact||||||||||Somewhere|CT|99999|",
@@ -41,7 +41,7 @@ with tempfile.TemporaryDirectory() as d:
             "EN|2|||K1ABC|L||Name|First||Last|||||Street|Town|TN|37027|",
             "EN|3|||N0OLD|L||Old||||||||Street|Town|MN|55401|",
             "EN|4|||KD9ABC|L||Name||||||||Street|Town|TN|37099-1234|",
-            "EN|5|||K9NOZ|L||Name||||||||Street|Town|XX|00001|",
+            "EN|5|||Q9NOZ|L||Name||||||||Street|Town|XX|00001|",
         ]))
     zcta = os.path.join(d, "zcta.zip")
     with zipfile.ZipFile(zcta, "w") as z:
@@ -62,7 +62,7 @@ with tempfile.TemporaryDirectory() as d:
     check(b.grid_text(records[b.encode_call("W1AW")]) == "FN31", "W1AW uses the licensee row, not the contact")
     check(b.grid_text(records[b.encode_call("K1ABC")]) == "EM66", "K1ABC exact ZCTA")
     check(stats["prefix"] == 1 and records.get(b.encode_call("KD9ABC")) is not None, "KD9ABC via 3-digit prefix")
-    check(stats["unplaced"] == 1, "K9NOZ unplaced")
+    check(stats["unplaced"] == 1, "Q9NOZ unplaced")
     out = os.path.join(d, "callgrid.bin")
     b.write(records, out, 20261126)
     data = open(out, "rb").read()

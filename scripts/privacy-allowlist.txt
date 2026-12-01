@@ -1,7 +1,11 @@
-# Callsigns the project's code, tests, docs and pull requests may use (scripts/privacy-check.py).
-# Every one here is made up, belongs to an institution (W1AW, the ARRL's station), or credits the
-# upstream authors. Never add a callsign copied from a real report, log or screenshot: use one of
-# these, or make one up that looks made up (K1ABC, N0XYZ, W2BBB).
+# Placeholders the project's code, tests, docs and pull requests may use (scripts/privacy-check.py):
+# callsigns, fine grid locators, coordinates and MGRS references. Every one here is made up, belongs
+# to an institution or a public landmark (W1AW, the ARRL's station), or credits the upstream
+# authors. Never add one copied from a real report, log or screenshot.
+#
+# For a new callsign, use the Q prefix (Q1ABC, Q2XYZ): no country is issued one, so it can never be
+# a real station, and the check accepts it without being listed here. Adding anything else to this
+# file needs a maintainer's review (the privacy-reviewed label on the pull request).
 
 # Standard placeholders
 N0CALL K1ABC W1ABC W2XYZ K2XYZ N0XYZ N0ABC W1XYZ N0ME N0NE N0OLD AB1CD
@@ -13,8 +17,31 @@ KN4XYZ AC4LT N0DEF W4QRP KF4MNO KX4ME KX4ABC N3QRS KF4ABC KF4XYZ KE5XYZ W5XYZ W4
 K2ABC KC2ABC KD2XYZ KD8ABC KD9ABC KD9XYZ W8ABC AB8CD N0QRS W9NWS NC1S W2AB K3CD W4EF
 HB9ABC HB3XYZ VE3XYZ VE3ABCD VK2XX VK2ZZ A61AB E51ABC V73XX
 
+# Placeholders no country can issue (the Q prefix is reserved for Q-codes): preferred for new examples
+Q1ABC Q2ABC Q3XYZ Q4QRP
+
 # Institutions and upstream credits (WSJT-X, JS8Call, JS8Android and its tests)
 W1AW K1JT KN4CRD KN4CRDX K0OG N5EKS NT5DF 2W0OXE
 
 # Not callsigns: names, cable types, frame fragments and checksums in tests
 JS8CALL JS8CORE JS8LIB JS8G FT8CN RG8X V4L A1A B1B B2B C1C C3C D4D K1A K1B K2X K3J E9W Z5B
+
+# Not callsigns: protocol and code names that have a callsign's shape
+A2DP C2C R2C D2R JS8A JS8B JS8C JS8E JS8I
+
+# Grid locators finer than 4 characters used in tests and the in-app guide. Upstream's examples
+# (EM73TU, EM13TE), a contributor's (EM10AB), city-centre conversions (EM66OD, EM12KX), the ARRL's
+# square (FN31PR) and made-up ones. New examples: use FN31PR or a 4-character grid.
+EM10AB EM12KX EM13TE EM66OD EM73TU EM73TU45 EM74TU EM75AB EM83KX FN31AB12 FN31PR FN31PR12
+FN31PR45 FN42AB12 FN42KJ
+
+# Coordinates of public landmarks used in conversion tests (Greenwich Observatory, Big Ben, the
+# Washington Monument, the White House, New York and Nashville and Dallas city centres, the Sydney
+# Opera House, Reykjavik, Ushuaia). Both numbers of a pair must be listed.
+51.4771 -0.0015 51.47712 -0.00148 51.5007 -0.1246 38.8895 -77.0353 38.8977 -77.0365 40.7128
+-74.0060 36.1627 -86.7816 32.7767 -96.7970 -33.8568 151.2153 64.1466 -21.9426 -54.8019 -68.3030
+
+# MGRS references in tests (written without spaces): made-up digits, the MGRS standard's own
+# example (4QFJ...), and the landmarks above converted
+18SUJ12345678 18SUJ1234567890 18SUJ23470648 18SUJ2347806483 18SUJ23480648 4QFJ12345678
+27WVM5413813689 32VKN9723000510 56HLH3490052288

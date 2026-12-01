@@ -78,12 +78,15 @@ Summarised from [SECURITY_MODEL.md](SECURITY_MODEL.md), which has the full table
 
 - *Argument:* the app keeps data on the device, sends nothing without an operator action, limits
   what goes on the air to what the operator types plus the 4-character square, and scrubs anything
-  meant for the project.
+  meant for the project; the project keeps personal data out of what it publishes.
 - *Evidence:* no backups or device transfers (PR #41); no analytics or trackers (MobSF: 0 of 432);
   `DiagnosticsPrivacy` scrub with unit tests and a fuzz property (no callsign, finer grid
   characters or IP address survives), applied to diagnostics reports and the error-report dialog,
   and the report is withheld if the scrub fails (PRs #11, #19, #20, #37, #48, #74, #81); log lines
-  carry message text as a length only; CodeQL `java/sensitive-log` findings fixed (PR #78).
+  carry message text as a length only; CodeQL `java/sensitive-log` findings fixed (PR #78); the
+  Privacy check fails a change, issue, comment or release that carries a real callsign, a location
+  finer than the 4-character square, a public IP address, a home path, a real log line or an AI
+  chat link, with a weekly sweep of the project's conversation on GitHub (PRs #103, #119).
 
 ### R4: releases are genuine
 

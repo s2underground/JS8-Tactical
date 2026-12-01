@@ -1,14 +1,29 @@
 name: Privacy check
 
-# Fails a pull request that would publish personal data: a real callsign (anything not on the
-# reviewed placeholder list), a device log line from a real report, or a link to an AI chat
-# session, in the project's own files, the pull request's title and description, or its commit
-# messages. See scripts/privacy-check.py. The output names only the file and line, never the data.
+# Fails when the project would publish personal data: a real callsign (anything not on the reviewed
+# placeholder list or Q-prefix), a location finer than the 4-character grid, a public IP address, a
+# home-directory path, a log line from a real report, or a link to an AI chat session. Checked:
+# every file the project writes itself, each pull request's title, description and commit
+# messages, lines a pull request adds to upstream files, and issues, comments, reviews and release
+# notes as they're posted, with a weekly sweep of all of them. See scripts/privacy-check.py. The
+# output names only where a problem is, never the data.
 on:
   pull_request:
-    types: [opened, edited, synchronize, reopened]
+    types: [opened, edited, synchronize, reopened, labeled, unlabeled]
   push:
     branches: [ master ]
+  issues:
+    types: [opened, edited]
+  issue_comment:
+    types: [created, edited]
+  pull_request_review:
+    types: [submitted, edited]
+  pull_request_review_comment:
+    types: [created, edited]
+  release:
+    types: [published, edited]
+  schedule:
+    - cron: '41 5 * * 1'
   workflow_dispatch:
 
 permissions:
@@ -17,6 +32,7 @@ permissions:
 jobs:
   privacy:
     name: Privacy check
+    if: github.event_name == 'pull_request' || github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -26,12 +42,16 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
+      - name: Check's own tests
+        run: python3 scripts/test_privacy_check.py
+
       - name: Project files
         run: python3 scripts/privacy-check.py
 
       # The title and description come in through the environment, never pasted into the script.
+      # Dependabot's pull requests quote other projects' release notes, so they're left out.
       - name: Pull request text and commit messages
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_BODY: ${{ github.event.pull_request.body }}
@@ -41,3 +61,69 @@ jobs:
           printf '%s\n\n%s\n' "$PR_TITLE" "$PR_BODY" > "$RUNNER_TEMP/pr.txt"
           git log --format=%B "$BASE_SHA..$HEAD_SHA" > "$RUNNER_TEMP/commits.txt"
           python3 scripts/privacy-check.py --text "$RUNNER_TEMP/pr.txt" "$RUNNER_TEMP/commits.txt"
+
+      # Upstream files are skipped by the file check, so the lines a pull request adds to them are
+      # checked here. Adding to the placeholder list (anything but a Q-prefix callsign) or to the
+      # upstream file list needs a maintainer's review: the privacy-reviewed label, which only
+      # people with triage access can set. Re-check the change before labelling it again after
+      # new commits.
+      - name: Upstream files and the placeholder lists
+        if: github.event_name == 'pull_request'
+        env:
+          REVIEWED: ${{ contains(github.event.pull_request.labels.*.name, 'privacy-reviewed') }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ "$REVIEWED" = "true" ]; then
+            echo "::notice::Labelled privacy-reviewed: upstream-file and placeholder-list changes accepted by a maintainer."
+            exit 0
+          fi
+          base=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
+          status=0
+          python3 scripts/privacy-check.py --lists "$base" || status=1
+          python3 scripts/privacy-check.py --diff "$base" "$HEAD_SHA" || status=1
+          exit $status
+
+  conversation:
+    name: Privacy check (conversation)
+    if: >-
+      contains(fromJSON('["issues", "issue_comment", "pull_request_review", "pull_request_review_comment", "release"]'), github.event_name)
+      && github.event.sender.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # The check from the default branch, never from a pull request under review.
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Check the text just posted
+        env:
+          TITLE: ${{ github.event_name == 'issues' && github.event.issue.title || github.event.release.name || '' }}
+          BODY: ${{ github.event.comment.body || github.event.review.body || github.event.issue.body || github.event.release.body || '' }}
+          KIND: ${{ github.event_name }}
+        run: |
+          printf '%s\n\n%s\n' "$TITLE" "$BODY" > "$RUNNER_TEMP/$KIND"
+          python3 scripts/privacy-check.py --text "$RUNNER_TEMP/$KIND"
+
+  sweep:
+    name: Privacy sweep
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Issues, pull requests, comments, reviews and releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/privacy-sweep.py --days 8
