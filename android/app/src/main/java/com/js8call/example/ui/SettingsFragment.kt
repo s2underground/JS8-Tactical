@@ -115,6 +115,20 @@ class SettingsFragment : PreferenceFragmentCompat() {
             false
         }
 
+        // Radio profiles: one radio's setup saved, switched in one step
+        findPreference<Preference>("radio_profiles_manage")?.let { pref ->
+            pref.summary = RadioProfilesDialog.summary(requireContext())
+            pref.setOnPreferenceClickListener {
+                RadioProfilesDialog.manage(requireContext()) {
+                    if (isAdded) {
+                        refreshFromPrefs(preferenceScreen)
+                        pref.summary = RadioProfilesDialog.summary(requireContext())
+                    }
+                }
+                true
+            }
+        }
+
         // My frequencies (issue #65): any number, each with a name, listed after the presets.
         findPreference<Preference>("custom_frequencies_manage")?.let { pref ->
             fun summarize() {
@@ -485,6 +499,34 @@ class SettingsFragment : PreferenceFragmentCompat() {
     private val audioDeviceCallback = object : AudioDeviceCallback() {
         override fun onAudioDevicesAdded(added: Array<out AudioDeviceInfo>) = updateAudioDeviceSummary()
         override fun onAudioDevicesRemoved(removed: Array<out AudioDeviceInfo>) = updateAudioDeviceSummary()
+    }
+
+    /**
+     * After a radio profile is applied: the screen shows what the settings hold now. Setting a
+     * value already stored changes nothing and notifies no one.
+     */
+    private fun refreshFromPrefs(group: androidx.preference.PreferenceGroup?) {
+        group ?: return
+        val prefs = preferenceManager.sharedPreferences ?: return
+        for (i in 0 until group.preferenceCount) {
+            val p = group.getPreference(i)
+            val key = p.key
+            when {
+                p is androidx.preference.PreferenceGroup -> refreshFromPrefs(p)
+
+                key == null || !p.isPersistent -> Unit
+
+                // A value stored under another type than the widget's is left as shown
+                else -> runCatching {
+                    when (p) {
+                        is androidx.preference.TwoStatePreference -> p.isChecked = prefs.getBoolean(key, p.isChecked)
+                        is ListPreference -> prefs.getString(key, null)?.let { p.value = it }
+                        is EditTextPreference -> p.text = prefs.getString(key, null)
+                    }
+                }
+            }
+        }
+        updateAudioDeviceSummary()
     }
 
     override fun onStart() {

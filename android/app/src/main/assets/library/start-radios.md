@@ -29,6 +29,9 @@ A tablet only powers and talks to a USB device when it acts as the "host". That 
 - **Receive:** the waterfall should change when you tune the radio or change the band. If it looks the same as the room's sound, the app is still listening to the tablet's microphone.
 - **Transmit:** send a short heartbeat with the radio into a dummy load or a tuned antenna, and watch its power meter.
 
+# More than one radio
+Save each radio's setup as a profile: **Settings, Radio, Radio profiles, Save current as…**. A profile keeps the rig control, port and baud rate, transmit mode, audio device, TX boost, VOX lead, power and the tablet's media volume for that radio. Switch from the same screen, or plug the radio in: when its USB devices match a saved profile, the app offers to switch. Radios built on the same USB chips (an X6100 and an X6200, say) can't be told apart, so the app asks which one it is. Nothing changes until you say so.
+
 # No power on transmit
 If the radio switches to transmit but shows no power, the app's sound isn't reaching it, or is too quiet:
 - Press **volume up** on the tablet while the radio is connected. Android keeps a separate media volume for a USB audio device, and it sets how loud the app's sound reaches the radio: one step can be the difference between 0 W and full power. The app reminds you when a send starts with this volume muted or low (**Settings, Audio, Low volume reminder**).

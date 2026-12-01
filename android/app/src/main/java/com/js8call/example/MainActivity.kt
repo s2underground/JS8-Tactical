@@ -367,15 +367,19 @@ class MainActivity : AppCompatActivity() {
         handleLaunchIntent(intent)
     }
 
-    /** Notification taps (restart the receiver, open a message thread) and a plugged-in SDR. */
+    private fun offerSdr(intent: Intent) {
+        val found = com.js8call.example.ui.SdrOffer.fromIntent(intent) ?: return
+        if (!com.js8call.example.ui.SdrOffer.inUse(this, found)) com.js8call.example.ui.SdrOffer.confirm(this, found)
+    }
+
+    /** Notification taps (restart the receiver, open a message thread) and a plugged-in radio or SDR. */
     private fun handleLaunchIntent(intent: Intent?) {
         intent ?: return
-        // Opened because an SDR dongle was plugged in: offer to make it the receiver.
-        com.js8call.example.ui.SdrOffer.fromIntent(intent)?.let { found ->
-            if (!com.js8call.example.ui.SdrOffer.inUse(this, found)) {
-                window.decorView.post {
-                    if (!isFinishing) com.js8call.example.ui.SdrOffer.confirm(this, found)
-                }
+        // Opened because something was plugged in: a saved radio profile that fits it is offered
+        // first, otherwise an SDR dongle is offered as the receiver.
+        if (intent.action == android.hardware.usb.UsbManager.ACTION_USB_DEVICE_ATTACHED) {
+            window.decorView.post {
+                if (!isFinishing && !com.js8call.example.ui.RadioProfilesDialog.offerOnAttach(this)) offerSdr(intent)
             }
         }
         if (intent.getBooleanExtra(EXTRA_RESTART_RECEIVER, false)) {
