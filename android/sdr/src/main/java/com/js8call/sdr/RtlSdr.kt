@@ -8,7 +8,7 @@ package com.js8call.sdr
  * Threading: [run] blocks its thread while streaming; [tune] and [cancel] may be called from
  * other threads meanwhile; [close] only once [run] has returned.
  */
-class RtlSdr private constructor(private var handle: Long) : SdrReceiver {
+class RtlSdr private constructor(@Volatile private var handle: Long) : SdrReceiver {
 
     /** "RTLSDRBlog Blog V4, tuner R828D", from the dongle itself. */
     override fun describe(): String = if (handle != 0L) nativeDescribe(handle) else ""

@@ -52,6 +52,12 @@ class SdrSession(private val context: Context, val kind: Kind, private val liste
     @Volatile private var stopping = false
     private val lock = Any()
 
+    /**
+     * Held across a retune and across the close that frees the dongle's native session, so a
+     * close never frees it under a tune still talking to the tuner (audit S3, Dec 1).
+     */
+    private val tuneLock = Any()
+
     /** Finds, opens and tunes the dongle, then starts streaming. False with [lastError] set on failure. */
     fun start(dialHz: Long, settings: Settings): Boolean {
         stopping = false
@@ -97,11 +103,24 @@ class SdrSession(private val context: Context, val kind: Kind, private val liste
     }
 
     /** Retunes while streaming. False if the dongle can't be tuned there. */
-    fun tune(dialHz: Long, settings: Settings): Boolean {
+    fun tune(dialHz: Long, settings: Settings): Boolean = synchronized(tuneLock) {
+        // Read inside tuneLock: once stop() has taken the receiver, a later tune finds none
         val s = synchronized(lock) { sdr } ?: return false
         val r = s.tune(dialHz, settings.directSampling, settings.ppm, settings.gainTenthsDb)
         if (r < 0) Log.w(TAG, tuneError(r, dialHz))
-        return r >= 0
+        r >= 0
+    }
+
+    /** Waits for a tune in progress, then frees the dongle */
+    private fun closeReceiver(s: SdrReceiver?, c: UsbDeviceConnection?) {
+        synchronized(tuneLock) { s?.close() }
+        c?.close()
+    }
+
+    /** For tests: a receiver as if [start] had opened it, with no stream thread or USB connection */
+    @androidx.annotation.VisibleForTesting
+    internal fun adoptForTest(receiver: SdrReceiver) {
+        synchronized(lock) { sdr = receiver }
     }
 
     fun isRunning(): Boolean = synchronized(lock) { thread?.isAlive == true }
@@ -122,16 +141,14 @@ class SdrSession(private val context: Context, val kind: Kind, private val liste
             Log.w(TAG, "${kind.label} stream didn't stop in time; leaving it to finish")
             Thread({
                 t.join()
-                s?.close()
-                c?.close()
+                closeReceiver(s, c)
             }, "sdr-close").apply {
                 isDaemon = true
                 start()
             }
             return
         }
-        s?.close()
-        c?.close()
+        closeReceiver(s, c)
     }
 
     private fun stream(s: SdrReceiver) {

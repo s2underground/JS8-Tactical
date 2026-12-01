@@ -2539,6 +2539,7 @@ class JS8EngineService : Service() {
                 rigTeardownPending = true
                 rigTeardownSinceMs = System.currentTimeMillis()
             }
+            val teardownGen = rigTeardowns.begin()
             val teardown = Runnable {
                 rigTeardownStepName = "PTT release"
                 try {
@@ -2582,6 +2583,11 @@ class JS8EngineService : Service() {
                         var released = if (linkGone) false else releaseOnce()
                         for (waitMs in longArrayOf(250, 500, 1_000, 2_000, 3_000)) {
                             if (released || !couldBeKeyed) break
+                            if (rigTeardowns.isRetired(teardownGen)) {
+                                // A new session owns the serial bridge and the radio's PTT now
+                                Log.w(TAG, "PTT release retries stopped: a new session has started")
+                                break
+                            }
                             Log.w(TAG, "PTT release failed during shutdown; trying again in $waitMs ms")
                             Thread.sleep(waitMs)
                             released = releaseOnce()
@@ -2602,7 +2608,14 @@ class JS8EngineService : Service() {
                             mainHandler.post { showPttStuckWarning(PTT_RELEASE_WARN_AFTER, stillTrying = false) }
                         }
                     }
-                    rigTeardownStep("Hamlib close") { shutdownHamlib?.shutdown() }
+                    // Hamlib reaches the port through the process-wide serial bridge, which a session
+                    // started past a stuck teardown has taken over: closing here would close the new
+                    // session's port, maybe mid-transmission (audit S1, Dec 1). The old handle is left.
+                    if (shutdownHamlib != null && rigTeardowns.isRetired(teardownGen)) {
+                        Log.w(TAG, "Hamlib close skipped: a new session has the serial port")
+                    } else {
+                        rigTeardownStep("Hamlib close") { shutdownHamlib?.shutdown() }
+                    }
                     rigTeardownStep("TruSDX stop") { shutdownTruSdx?.stop() }
                     rigTeardownStep("QMX stop") { shutdownQmx?.stop() }
                     rigTeardownStep("UV-Pro stop") { shutdownUvPro?.stop() }
@@ -5083,8 +5096,12 @@ class JS8EngineService : Service() {
             val forMs = System.currentTimeMillis() - rigTeardownSinceMs
             if (forMs < RIG_TEARDOWN_WAIT_MS) return true
             Log.w(TAG, "Rig teardown still running after ${forMs / 1000} s (at '$rigTeardownStepName'); starting anyway")
+            // Every teardown begun so far now yields the shared serial bridge to the new session
+            rigTeardowns.retireAll()
             return false
         }
+
+        private val rigTeardowns = RigTeardownGenerations()
         private const val PREF_AUTOREPLY_ENABLED = "autoreply_enabled"
         private const val PREF_RELAY_ENABLED = "relay_enabled"
         const val PREF_TX_SUBMODE = "tx_submode"
