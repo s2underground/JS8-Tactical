@@ -128,10 +128,12 @@ Summarised from [SECURITY_MODEL.md](SECURITY_MODEL.md), which has the full table
 
 ## Known gaps
 
-- Single maintainer: no second reviewer and no named successor yet ([GOVERNANCE.md](../GOVERNANCE.md)).
+- Single maintainer: no second reviewer. Continuity is arranged through the company's board
+  ([GOVERNANCE.md](../GOVERNANCE.md#continuity)).
 - No independent audit yet (planned once the project is more mature).
-- Statement coverage of the Kotlin code is about 38% of app logic; the riskiest parsers are
-  covered and fuzzed, much of the UI and the service is not.
+- Unit tests cover about 80% of the Kotlin code's lines (78% of app logic, 82% of the screens),
+  measured on every build; the riskiest parsers are also fuzzed. The rest is mostly the service's
+  radio and audio paths, which are tested on the air.
 - rigctld has no authentication (a protocol limit); use it on a trusted network.
 - Builds are not yet reproducible bit for bit.
 
