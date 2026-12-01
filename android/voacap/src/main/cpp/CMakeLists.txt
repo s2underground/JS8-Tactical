@@ -1,6 +1,12 @@
 cmake_minimum_required(VERSION 3.22)
 project(js8voacap LANGUAGES C CXX)
 
+# The build folder's name carries a hash that differs with the checkout's folder: one fixed name
+# in its place. After the repo-wide map in the Gradle flags, so this one wins for the build folder
+# (clang uses the last map that fits). Keeps release libraries byte-identical across folders
+# (.github/workflows/reproducible.yml).
+add_compile_options(-ffile-prefix-map=${CMAKE_BINARY_DIR}=build)
+
 # VOACAP for the Prop tab (issue #57): the hfcast Rust port (Apache-2.0, vendored at
 # <repo>/vendor/hfcast-engine), behind the small C ABI in ../../../rust, built here as a static
 # library with the toolchain pinned in rust/rust-toolchain.toml and linked into one JNI library.

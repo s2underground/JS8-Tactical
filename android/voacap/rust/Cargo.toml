@@ -15,7 +15,11 @@ path = "src/lib.rs"
 # The coefficients are compiled in (a phone has no itshfbc tree). See vendor/hfcast-engine/NOTICE
 # and docs/licence.md there for what they are and why they may be carried.
 [dependencies]
-hfcast = { path = "../../../vendor/hfcast-engine", default-features = false, features = ["embedded-coefficients"] }
+# Through the hfcast link here (to ../../../vendor/hfcast-engine) so the crate sits inside this
+# workspace's folder: Cargo hashes a path dependency's location into its symbol names, relative to
+# the workspace when it is inside, absolute when outside. Absolute, the release library differed
+# with the checkout's folder (.github/workflows/reproducible.yml).
+hfcast = { path = "hfcast", default-features = false, features = ["embedded-coefficients"] }
 
 [profile.release]
 debug = false
