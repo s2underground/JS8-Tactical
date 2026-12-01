@@ -2,9 +2,7 @@ package com.js8call.example.ui
 
 import android.content.Context
 import android.content.Intent
-import android.hardware.usb.UsbDevice
 import android.hardware.usb.UsbManager
-import android.os.Build
 import androidx.core.content.edit
 import androidx.preference.PreferenceManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -43,18 +41,14 @@ object SdrOffer {
             .firstNotNullOfOrNull { classify(it.vendorId, it.productId) }
     }
 
-    /** The SDR named by a USB-attached intent, if it is one. */
-    fun fromIntent(intent: Intent?): Found? {
+    /**
+     * The SDR behind a USB-attached intent, read from Android's own list of plugged-in devices.
+     * The intent's device extra isn't trusted: the activity is exported, so any app can send it
+     * one naming an SDR that isn't there (audit S6, Dec 1).
+     */
+    fun fromIntent(context: Context, intent: Intent?): Found? {
         if (intent?.action != UsbManager.ACTION_USB_DEVICE_ATTACHED) return null
-        val device: UsbDevice = (
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                intent.getParcelableExtra(UsbManager.EXTRA_DEVICE, UsbDevice::class.java)
-            } else {
-                @Suppress("DEPRECATION")
-                intent.getParcelableExtra(UsbManager.EXTRA_DEVICE)
-            }
-            ) ?: return null
-        return classify(device.vendorId, device.productId)
+        return attached(context)
     }
 
     /** True when this SDR is already the receiver. */

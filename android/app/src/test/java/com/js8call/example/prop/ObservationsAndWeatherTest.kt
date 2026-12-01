@@ -78,6 +78,12 @@ class ObservationsAndWeatherTest {
         val rows = """[["time_tag","Kp","a_running","station_count"],""" +
             """["2026-11-18 06:00:00.000","1.67","6","8"],["2026-11-18 09:00:00.000","2.33","9","8"]]"""
         assertEquals(2.33, SpaceWeatherRepository.parseKp(rows)!!, 0.01)
+        // Out-of-range values are dropped, leaving the latest sane one (audit S7)
+        val wildFlux = """[{"time_tag":"2026-11-17T20:00:00","flux":148.0},{"time_tag":"2026-11-18T20:00:00","flux":99999}]"""
+        assertEquals(148.0, SpaceWeatherRepository.parseFlux(wildFlux)!!, 0.01)
+        val wildKp = """[{"time_tag":"2026-11-18T10:01:00","estimated_kp":3.0},{"time_tag":"2026-11-18T10:02:00","estimated_kp":42}]"""
+        assertEquals(3.0, SpaceWeatherRepository.parseKp(wildKp)!!, 0.01)
+        assertEquals(null, SpaceWeatherRepository.parseFlux("""[{"time_tag":"2026-11-18T20:00:00","flux":-5}]"""))
     }
 
     @Test

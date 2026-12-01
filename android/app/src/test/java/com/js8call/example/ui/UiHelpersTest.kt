@@ -139,9 +139,13 @@ class UiHelpersTest {
     @Test fun sdrIdsFromAUsbIntent() {
         assertEquals("rtl_sdr", SdrOffer.classify(0x0bda, 0x2838)?.rigType)
         assertNull(SdrOffer.classify(0x10c4, 0xea60))
-        assertNull(SdrOffer.fromIntent(null))
-        assertNull(SdrOffer.fromIntent(Intent(UsbManager.ACTION_USB_DEVICE_ATTACHED)))
-        assertNull(SdrOffer.fromIntent(Intent("other")))
+        assertNull(SdrOffer.fromIntent(app, null))
+        // An attach intent with nothing plugged in (as another app could send): no offer
+        assertNull(SdrOffer.fromIntent(app, Intent(UsbManager.ACTION_USB_DEVICE_ATTACHED)))
+        assertNull(SdrOffer.fromIntent(app, Intent("other")))
+        FakeUsbRadio.plugIn(app, 0x0bda, 0x2838, "/dev/bus/usb/001/009")
+        assertEquals("rtl_sdr", SdrOffer.fromIntent(app, Intent(UsbManager.ACTION_USB_DEVICE_ATTACHED))?.rigType)
+        assertNull(SdrOffer.fromIntent(app, Intent("other")))
     }
 
     // ------------------------------------------------------------ interference wording

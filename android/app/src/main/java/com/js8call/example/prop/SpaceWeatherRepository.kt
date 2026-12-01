@@ -46,7 +46,7 @@ class SpaceWeatherRepository(context: Context) {
     fun offerRelayed(sfi: Double, k: Double, observedMs: Long, from: String): SpaceWeather? {
         val cur = current()
         if (cur.source != SOURCE_DEFAULT && cur.updatedMs >= observedMs) return null
-        if (sfi !in 50.0..400.0 || k !in 0.0..9.0) return null
+        if (sfi !in FLUX_RANGE || k !in KP_RANGE) return null
         return save(sfi, k, "$SOURCE_RELAY_PREFIX$from", observedMs)
     }
 
@@ -108,7 +108,22 @@ class SpaceWeatherRepository(context: Context) {
         c.connectTimeout = 8000
         c.readTimeout = 8000
         c.setRequestProperty("User-Agent", "JS8-Tactical")
-        return c.inputStream.bufferedReader().use { it.readText() }.also { c.disconnect() }
+        // NOAA's files are tens of kilobytes; a broken or hostile reply stops here (audit S7)
+        return try {
+            c.inputStream.use { input ->
+                val buf = java.io.ByteArrayOutputStream()
+                val chunk = ByteArray(8192)
+                while (true) {
+                    val n = input.read(chunk)
+                    if (n < 0) break
+                    buf.write(chunk, 0, n)
+                    if (buf.size() > MAX_DOWNLOAD_BYTES) throw java.io.IOException("NOAA reply over $MAX_DOWNLOAD_BYTES bytes")
+                }
+                buf.toString(Charsets.UTF_8.name())
+            }
+        } finally {
+            c.disconnect()
+        }
     }
 
     /** One day of NOAA's 27-day outlook. */
@@ -183,19 +198,26 @@ class SpaceWeatherRepository(context: Context) {
                 if (month < 0) return@mapNotNull null
                 val date = String.format(java.util.Locale.US, "%s-%02d-%02d", m.groupValues[1], month + 1, m.groupValues[3].toInt())
                 ForecastDay(date, m.groupValues[4].toDouble(), m.groupValues[5].toInt(), m.groupValues[6].toDouble())
+                    .takeIf { it.flux in FLUX_RANGE && it.ap in AP_RANGE && it.kpMax in KP_RANGE }
             }
         }
 
+        /** What a solar flux, Ap and Kp can be: the same ranges a relayed #SWX must meet (audit S7) */
+        val FLUX_RANGE = 50.0..400.0
+        val AP_RANGE = 0..400
+        val KP_RANGE = 0.0..9.0
+        private const val MAX_DOWNLOAD_BYTES = 1_000_000
+
         /** Daily flux from the f107_cm_flux.json array (last value of each day). */
         fun parseFluxHistory(json: String): Map<String, Double> = objects(json).mapNotNull { o ->
-            val flux = o["flux"]?.toDoubleOrNull()?.takeIf { it > 0 } ?: return@mapNotNull null
+            val flux = o["flux"]?.toDoubleOrNull()?.takeIf { it in FLUX_RANGE } ?: return@mapNotNull null
             val t = o["time_tag"]?.takeIf { it.length >= 10 } ?: return@mapNotNull null
             t to flux
         }.sortedBy { it.first }.associate { it.first.substring(0, 10) to it.second }
 
         /** Latest 10.7 cm flux from an array of objects with a "flux" field. */
         fun parseFlux(json: String): Double? = objects(json).mapNotNull { o ->
-            val flux = o["flux"]?.toDoubleOrNull()?.takeIf { it > 0 } ?: return@mapNotNull null
+            val flux = o["flux"]?.toDoubleOrNull()?.takeIf { it in FLUX_RANGE } ?: return@mapNotNull null
             (o["time_tag"] ?: "") to flux
         }.maxByOrNull { it.first }?.second
 
@@ -212,10 +234,12 @@ class SpaceWeatherRepository(context: Context) {
                 val keys = rows.firstOrNull() ?: return null
                 val col = keys.indexOfFirst { it.equals("Kp", true) || it.equals("kp_index", true) }
                 if (col < 0) return null
-                return rows.drop(1).asReversed().firstNotNullOfOrNull { it.getOrNull(col)?.toDoubleOrNull() }
+                return rows.drop(1).asReversed().firstNotNullOfOrNull { it.getOrNull(col)?.toDoubleOrNull()?.takeIf { k -> k in KP_RANGE } }
             }
             return objects(text).asReversed().firstNotNullOfOrNull { o ->
-                listOf("estimated_kp", "kp_index", "Kp", "kp").firstNotNullOfOrNull { o[it]?.toDoubleOrNull() }
+                listOf("estimated_kp", "kp_index", "Kp", "kp").firstNotNullOfOrNull {
+                    o[it]?.toDoubleOrNull()?.takeIf { k -> k in KP_RANGE }
+                }
             }
         }
 
