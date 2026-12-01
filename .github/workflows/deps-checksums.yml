@@ -9,6 +9,12 @@ name: Dependency checksums
 #   2. "Commit checksums" runs no build code: it takes only the generated XML file, checks it, commits
 #      it to the pull request branch and re-runs the required checks there.
 # The new entries show up in the pull request diff for review like any other change.
+#
+# The commit job holds a write token, so (audit S2, Dec 1):
+#   - it doesn't run for a pull request that changes any workflow (a Dependabot actions bump
+#     rewrites the action SHAs in this very file, and GitHub runs the pull request's version);
+#   - it accepts the generated file only if, against master, it adds checksums and changes
+#     nothing else (scripts/check-verification-metadata.py, taken from master).
 on:
   pull_request:
     paths:
@@ -27,6 +33,32 @@ env:
   ANDROID_NDK_VERSION: 28.2.13676358
 
 jobs:
+  # Which files the pull request changes, read through the API (no checkout, no build code).
+  scope:
+    name: Pull request scope
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      workflows: ${{ steps.files.outputs.workflows }}
+    steps:
+      - id: files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          files=$(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[].filename')
+          if printf '%s\n' "$files" | grep -q '^\.github/workflows/'; then
+            echo "workflows=true" >> "$GITHUB_OUTPUT"
+            echo "This pull request changes workflows: its checksums are recorded but not committed."
+          else
+            echo "workflows=false" >> "$GITHUB_OUTPUT"
+          fi
+
   record:
     name: Record checksums
     runs-on: ubuntu-latest
@@ -123,9 +155,15 @@ jobs:
 
   commit:
     name: Commit checksums
-    needs: record
-    # Branches in this repository only (a fork's branch can't be pushed to with this token).
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    needs: [scope, record]
+    # Branches in this repository only (a fork's branch can't be pushed to with this token), and
+    # never for a pull request that changes workflows (see the top of this file).
+    if: >-
+      always() && needs.record.result == 'success' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.pull_request.head.repo.full_name == github.repository &&
+        needs.scope.outputs.workflows == 'false' &&
+        !startsWith(github.head_ref, 'dependabot/github_actions/')))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -145,17 +183,15 @@ jobs:
           name: verification-metadata
           path: generated
 
-      # Only a well-formed verification file, nothing else, goes into the commit.
-      - name: Check the file
+      # Only additions against master go in: the checker and the base both come from master, so
+      # the pull request can't change what it is checked against.
+      - name: Check the file against master
         run: |
-          python3 - <<'PY'
-          import xml.etree.ElementTree as ET
-          root = ET.parse("generated/verification-metadata.xml").getroot()
-          assert root.tag.endswith("verification-metadata"), root.tag
-          n = sum(1 for e in root.iter() if e.tag.endswith("component"))
-          assert n > 50, f"only {n} components"
-          print(f"{n} components")
-          PY
+          git fetch --no-tags --depth=1 origin master
+          mkdir -p "$RUNNER_TEMP/check"
+          git show FETCH_HEAD:android/gradle/verification-metadata.xml > "$RUNNER_TEMP/check/base.xml"
+          git show FETCH_HEAD:scripts/check-verification-metadata.py > "$RUNNER_TEMP/check/check.py"
+          python3 -I "$RUNNER_TEMP/check/check.py" "$RUNNER_TEMP/check/base.xml" generated/verification-metadata.xml
           cp generated/verification-metadata.xml android/gradle/verification-metadata.xml
 
       - name: Commit and re-run the checks

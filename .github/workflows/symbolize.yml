@@ -15,10 +15,12 @@ permissions:
   contents: read
 
 jobs:
+  # Downloads and parses third-party archives: read-only, so nothing it runs can use a write
+  # token (audit S8, Dec 1). The report goes to the publish job as an artifact.
   symbolize:
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -29,9 +31,30 @@ jobs:
           OFFSETS: ${{ inputs.offsets }}
         # OFFSETS is split into separate arguments on purpose (space-separated list).
         run: tools/symbolize/symbolize.sh "$TAG" $OFFSETS
+      - name: Keep the report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: symbolize-report
+          path: out/report.txt
+          retention-days: 3
+          if-no-files-found: error
+
+  # Runs nothing but the GitHub CLI on a text file.
+  publish:
+    needs: symbolize
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Fetch the report
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: symbolize-report
+          path: out
       - name: Publish report
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           gh release view diagnostics >/dev/null 2>&1 || \
             gh release create diagnostics --prerelease --title "Diagnostics" --notes "Crash symbolization reports (not part of the app)."
