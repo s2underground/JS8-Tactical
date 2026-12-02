@@ -3651,7 +3651,8 @@ class JS8EngineService : Service() {
 
         Log.i(
             TAG,
-            "Heartbeat scheduled for ${java.util.Date(nextHeartbeatTime)} (interval=$intervalMinutes min, frame=${frameDuration / 1000}s)"
+            "Heartbeat scheduled for ${java.time.Instant.ofEpochMilli(nextHeartbeatTime)} " +
+                "(interval=$intervalMinutes min, frame=${frameDuration / 1000}s)"
         )
 
         heartbeatHandler.removeCallbacks(heartbeatRunnable)

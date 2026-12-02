@@ -14,6 +14,15 @@ class DiagnosticsPrivacyTest {
         assertEquals(2, Regex("\\[IP\\]").findAll(out).count())
     }
 
+    @Test fun localTimesWithAZoneAreMasked() {
+        assertEquals(
+            "Heartbeat scheduled for [LOCAL TIME] (interval=10 min)",
+            scrub("Heartbeat scheduled for Tue Dec 01 20:43:58 EST 2026 (interval=10 min)")
+        )
+        assertEquals("at [LOCAL TIME].", scrub("at Sat Jan 03 09:05:00 GMT+05:30 2026."))
+        assertEquals("2026-12-02T01:43:58Z", scrub("2026-12-02T01:43:58Z"))
+    }
+
     @Test fun aLabelNeverCompletesAnAddress() {
         assertEquals("STATION-[IP] and STATION-1", scrub("Q1ABC.1.1.1 and Q1ABC"))
     }

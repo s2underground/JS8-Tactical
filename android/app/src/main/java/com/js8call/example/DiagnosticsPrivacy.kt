@@ -61,6 +61,15 @@ object DiagnosticsPrivacy {
     private val EMAIL = Regex("[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}")
 
     /**
+     * A local time with its zone, as java.util.Date prints it ("Tue Dec 01 20:43:58 EST 2026"). Next
+     * to the report's UTC times it gives away the phone's time zone, so it becomes [LOCAL TIME].
+     */
+    private val LOCAL_DATE = Regex(
+        "\\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{1,2} " +
+            "[0-9]{2}:[0-9]{2}:[0-9]{2} [A-Za-z][A-Za-z0-9+:/_-]* [0-9]{4}\\b"
+    )
+
+    /**
      * Message text the app logs (what was sent and heard) becomes its length only: free text can
      * hold names, places and report details no pattern can recognise (second audit, N8). The
      * log lines stay, so timing and flow can still be followed.
@@ -103,6 +112,7 @@ object DiagnosticsPrivacy {
             return labels.getOrPut(b) { "STATION-${labels.values.count { it != MY_LABEL } + 1}" }
         }
         var t = redactMessageText(report)
+        t = LOCAL_DATE.replace(t, "[LOCAL TIME]")
         // Emails first (they contain @ and dots the other patterns would split), keeping the app's own address.
         t = EMAIL.replace(t) { m -> if (m.value.equals("js8tactical@proton.me", true)) m.value else "[EMAIL]" }
         t = MAC.replace(t) { m -> "XX:XX:XX:XX:XX:${m.groupValues[1].uppercase()}" }
