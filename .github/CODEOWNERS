@@ -1,0 +1,9 @@
+# Changes to the privacy check, its placeholder lists and its workflow ask for the maintainer's
+# review (see scripts/privacy-check.py).
+/scripts/privacy-check.py         @s2underground
+/scripts/privacy-sweep.py         @s2underground
+/scripts/privacy-allowlist.txt    @s2underground
+/scripts/privacy-third-party.txt  @s2underground
+/scripts/test_privacy_check.py    @s2underground
+/.github/workflows/privacy.yml    @s2underground
+/.github/CODEOWNERS               @s2underground

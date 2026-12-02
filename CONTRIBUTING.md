@@ -98,7 +98,17 @@ Prefer small, readable functions and comments that explain *why*.
 Enforced automatically on every pull request: Kotlin compiler warnings fail the build
 (`allWarningsAsErrors` in CI); Android lint fails on any new finding (`warningsAsErrors` with a
 baseline); ktlint fails on any Kotlin style finding; CodeQL security queries on C/C++ and Kotlin;
-sanitizers on the native tests; the privacy check (no real callsigns, log lines or session links).
+sanitizers on the native tests; the privacy check.
+
+The privacy check (`scripts/privacy-check.py`) keeps personal data out of everything the project
+publishes: code, tests, docs, pull requests and their commit messages, issues, comments and release
+notes. It fails on a real callsign, a location finer than a 4-character grid square, a public IP
+address, a path in someone's home folder, a log line from a real report, or a link to an AI chat
+session, and names only the file and line. In examples, use Q-prefix callsigns (`Q1ABC`; no
+country is issued a Q prefix, so they can never be a real station), 4-character grids, the
+documentation addresses (`192.0.2.1`, `2001:db8::1`), and made-up log lines dated `01-01`. Never
+copy anything from a real diagnostics report, log or screenshot, and send diagnostics reports by
+email rather than attaching them to an issue.
 
 ## Releases
 
