@@ -50,8 +50,15 @@ RUN mkdir -p /ccache && chmod 777 /ccache
 
 # Download AppImage tools once
 WORKDIR /tools
-RUN wget -q https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage \
-    && wget -q https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt-x86_64.AppImage \
+# Pinned releases, checked against their SHA-256 (not the moving "continuous" builds).
+ARG LINUXDEPLOY_TAG=1-alpha-20251107-1
+ARG LINUXDEPLOY_SHA256=c20cd71e3a4e3b80c3483cef793cda3f4e990aca14014d23c544ca3ce1270b4d
+ARG LINUXDEPLOY_QT_TAG=1-alpha-20250213-1
+ARG LINUXDEPLOY_QT_SHA256=15106be885c1c48a021198e7e1e9a48ce9d02a86dd0a1848f00bdbf3c1c92724
+RUN wget -q https://github.com/linuxdeploy/linuxdeploy/releases/download/${LINUXDEPLOY_TAG}/linuxdeploy-x86_64.AppImage \
+    && wget -q https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/${LINUXDEPLOY_QT_TAG}/linuxdeploy-plugin-qt-x86_64.AppImage \
+    && echo "${LINUXDEPLOY_SHA256}  linuxdeploy-x86_64.AppImage" | sha256sum -c - \
+    && echo "${LINUXDEPLOY_QT_SHA256}  linuxdeploy-plugin-qt-x86_64.AppImage" | sha256sum -c - \
     && chmod +x linuxdeploy*.AppImage \
     && ./linuxdeploy-x86_64.AppImage --appimage-extract \
     && mv squashfs-root linuxdeploy \
