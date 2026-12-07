@@ -15,7 +15,7 @@ plugins {
     id("com.android.application") version "8.13.2" apply false
     id("com.android.library") version "8.13.2" apply false
     id("org.jetbrains.kotlin.android") version "2.3.21" apply false
-    id("com.google.devtools.ksp") version "2.3.14" apply false
+    id("com.google.devtools.ksp") version "2.3.15" apply false
 }
 
 // Kotlin compiler warnings fail the build when the js8KotlinWarningsAsErrors property is true. CI sets
