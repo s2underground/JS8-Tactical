@@ -16,18 +16,20 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
-    # Major versions of the build toolchain (Android Gradle Plugin 9, Gradle 9, Kotlin) need code
-    # and build-script changes, so they are done by hand. Library updates come in two groups so a
-    # failing one doesn't hold back the rest; security fixes still come through.
+    # Major versions of the build toolchain (Android Gradle Plugin 9, Gradle 9, Kotlin 3) need code
+    # and build-script changes, so they are done by hand. Kotlin minor releases (2.4, 2.5) do come
+    # through: Kotlin ships its security fixes in them (CVE-2026-53914 was fixed only in 2.4.20,
+    # and ignoring minors left the build on 2.3.21). KSP 2.3+ no longer has to match the Kotlin
+    # version. Library updates come in two groups so a failing one doesn't hold back the rest.
     ignore:
       - dependency-name: "com.android.*"
         update-types: [ "version-update:semver-major" ]
       - dependency-name: "gradle-wrapper"
         update-types: [ "version-update:semver-major" ]
       - dependency-name: "org.jetbrains.kotlin*"
-        update-types: [ "version-update:semver-major", "version-update:semver-minor" ]
+        update-types: [ "version-update:semver-major" ]
       - dependency-name: "com.google.devtools.ksp"
-        update-types: [ "version-update:semver-major", "version-update:semver-minor" ]
+        update-types: [ "version-update:semver-major" ]
       # Robolectric's Android framework jar must be the one its library version expects for the
       # target SDK (app/build.gradle.kts, robolectricAndroidAll): tests run offline on that exact
       # file. It moves by hand together with org.robolectric:robolectric.
