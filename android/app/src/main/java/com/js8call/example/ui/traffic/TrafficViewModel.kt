@@ -223,6 +223,9 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
     val digestAlerts: LiveData<DigestAlerts> = _digestAlerts
     private var lastDigestCheckMs = 0L
 
+    /** The last 24 h digest built for the badge; the mesh dashboard shows it too. */
+    private var lastDigest: DigestBuilder.Digest? = null
+
     private val _pendingCompose = MutableLiveData<String?>(null)
 
     /** Text another screen wants put in the compose box (e.g. a #SWX line from the Prop tab). */
@@ -1288,6 +1291,7 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
         if (now - lastDigestCheckMs >= TICK_MS) {
             lastDigestCheckMs = now
             val d = DigestBuilder.build(digestInput(now - 24 * 3_600_000L, now))
+            lastDigest = d
             val count = d.sections.first().lines.count { it.tone == DigestBuilder.Tone.RED || it.tone == DigestBuilder.Tone.AMBER }
             if (_digestAlerts.value != DigestAlerts(count, d.tone)) _digestAlerts.value = DigestAlerts(count, d.tone)
         }
@@ -1398,6 +1402,95 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
             },
             heardMe = observationStore.all().filter { it.kind == Observation.Kind.HEARD_ME && it.timeMs >= sinceMs }.map {
                 DigestBuilder.HeardMe(it.call, it.snr, it.timeMs, it.grid ?: heard[it.call]?.grid)
+            }
+        )
+    }
+
+    /**
+     * What the mesh dashboard serves: traffic that was on the air (heard, or sent by this station),
+     * the 24 h Digest, and stations placed by the grids they sent. Never drafts, the outbox, the
+     * queue or settings. Call on the main thread.
+     */
+    fun dashboardData(now: Long = System.currentTimeMillis()): com.js8call.example.dashboard.DashboardData {
+        val prefs = PreferenceManager.getDefaultSharedPreferences(getApplication())
+        val myCall = myBaseCall()
+        val myGrid = prefs.getString("grid", null)?.trim()?.uppercase()?.takeIf { it.isNotEmpty() }
+        val basePos = myGrid?.let { Geo.maidenheadToLatLon(it) }
+        val heardAll = engine.messages().filterNot { isOwnEcho(it) }
+        val items = heardAll.map { m ->
+            com.js8call.example.dashboard.DashboardData.Item(
+                id = "h${m.id}",
+                timeMs = m.lastHeardMs,
+                from = m.sender,
+                to = m.recipient,
+                text = m.bodyText,
+                snr = m.bestSnr,
+                sent = false,
+                complete = m.isComplete,
+                missingFrames = m.missingFrames,
+                heartbeat = isBeacon(m)
+            )
+        } + outgoing.map { o ->
+            com.js8call.example.dashboard.DashboardData.Item(
+                id = "s${o.sentMs}",
+                timeMs = o.sentMs,
+                from = myCall.ifEmpty { null },
+                to = o.to,
+                text = o.text,
+                snr = null,
+                sent = true,
+                complete = true,
+                missingFrames = 0,
+                heartbeat = o.text.trim().uppercase().let { it.startsWith("HEARTBEAT") || it.startsWith("@HB") }
+            )
+        }
+        // Stations the base exchanged traffic with: it sent to them, they sent to it, or they heard it.
+        val worked = HashSet<String>()
+        outgoing.forEach { o -> o.to?.takeIf { !it.startsWith("@") }?.let { worked += it.uppercase().substringBefore('/') } }
+        heardAll.forEach { m -> if (isMe(m.recipient)) m.sender?.let { worked += it.uppercase().substringBefore('/') } }
+        observationStore.all().filter { it.kind == Observation.Kind.HEARD_ME && now - it.timeMs <= 24 * 3_600_000L }
+            .forEach { worked += it.call.uppercase().substringBefore('/') }
+        val map = _mapData.value ?: MapData(emptyList(), emptyList())
+        val digest = (lastDigest ?: DigestBuilder.build(digestInput(now - 24 * 3_600_000L, now)).also { lastDigest = it }).let { d ->
+            com.js8call.example.dashboard.DashboardData.DigestView(
+                headline = d.headline,
+                tone = d.tone.name,
+                window = d.windowText,
+                sections = d.sections.map { sec ->
+                    com.js8call.example.dashboard.DashboardData.SectionView(
+                        sec.title,
+                        sec.tone.name,
+                        sec.empty,
+                        sec.lines.map { com.js8call.example.dashboard.DashboardData.LineView(it.text, it.detail, it.tone.name) }
+                    )
+                }
+            )
+        }
+        return com.js8call.example.dashboard.DashboardData(
+            generatedMs = now,
+            baseCall = myCall,
+            baseGrid = myGrid,
+            baseLat = basePos?.lat,
+            baseLon = basePos?.lon,
+            band = currentBand()?.label,
+            demo = demoBand != null,
+            traffic = items.sortedByDescending { it.timeMs },
+            digest = digest,
+            stations = map.stations.map { st ->
+                com.js8call.example.dashboard.DashboardData.StationView(
+                    call = st.call,
+                    grid = st.grid,
+                    lat = st.position.lat,
+                    lon = st.position.lon,
+                    lastHeardMs = st.lastHeardMs,
+                    snr = st.snr,
+                    approx = st.approx,
+                    worked = st.call.uppercase().substringBefore('/') in worked,
+                    bands = st.bands.sorted()
+                )
+            }.sortedByDescending { it.lastHeardMs },
+            links = map.links.map {
+                com.js8call.example.dashboard.DashboardData.LinkView(it.a, it.b, it.snr, it.confirmed, it.lastHeardMs)
             }
         )
     }

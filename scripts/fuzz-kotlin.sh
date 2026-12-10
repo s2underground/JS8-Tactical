@@ -17,7 +17,7 @@ cd "$(dirname "$0")/.."
 
 PER_TARGET="${1:-120}"
 [ $# -gt 0 ] && shift
-ALL_TARGETS=(StoreForwardFuzz ReportsFuzz RollupFuzz DiagnosticsPrivacyFuzz RelayProtocolFuzz AutoReplyFuzz RelayAssemblerFuzz MsgAssemblerFuzz OnAirTextFuzz TruSdxStreamParserFuzz CatFramerFuzz PskReporterPacketFuzz HeldBookFuzz)
+ALL_TARGETS=(StoreForwardFuzz ReportsFuzz RollupFuzz DiagnosticsPrivacyFuzz RelayProtocolFuzz AutoReplyFuzz RelayAssemblerFuzz MsgAssemblerFuzz OnAirTextFuzz TruSdxStreamParserFuzz CatFramerFuzz PskReporterPacketFuzz HeldBookFuzz DashboardHttpFuzz)
 TARGETS=("$@")
 [ ${#TARGETS[@]} -eq 0 ] && TARGETS=("${ALL_TARGETS[@]}")
 
@@ -54,6 +54,10 @@ STDLIB="$TOOLS/kotlinc/lib/kotlin-stdlib.jar"
 APP=android/app/src/main/java/com/js8call/example
 SOURCES=(
   "$APP/storeforward/Held.kt"
+  "$APP/dashboard/HttpRequestParser.kt"
+  "$APP/dashboard/DashboardHttp.kt"
+  "$APP/dashboard/PinGuard.kt"
+  "$APP/dashboard/JsonOut.kt"
   "$APP/storeforward/HeldBook.kt"
   "$APP/reports/Reports.kt"
   "$APP/reports/Geo.kt"

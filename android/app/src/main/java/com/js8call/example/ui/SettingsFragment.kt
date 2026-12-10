@@ -30,6 +30,7 @@ import com.js8call.core.UsbSerialPortCatalog
 import com.js8call.example.BuildConfig
 import com.js8call.example.R
 import com.js8call.example.atak.AtakBridge
+import com.js8call.example.dashboard.DashboardController
 import com.js8call.example.reports.Geo
 import java.util.Locale
 
@@ -312,6 +313,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
         findPreference<EditTextPreference>(AtakBridge.KEY_PORT)?.setOnBindEditTextListener {
             it.inputType = InputType.TYPE_CLASS_NUMBER
         }
+        setUpDashboard()
         listOf(AtakBridge.KEY_HOST, AtakBridge.KEY_PORT, AtakBridge.KEY_ENABLED).forEach { key ->
             findPreference<Preference>(key)?.setOnPreferenceChangeListener { _, _ ->
                 AtakBridge.resendAll()
@@ -529,8 +531,75 @@ class SettingsFragment : PreferenceFragmentCompat() {
         updateAudioDeviceSummary()
     }
 
+    // ---------------------------------------------------------------- mesh dashboard
+
+    private val dashboardTick = object : Runnable {
+        override fun run() {
+            updateDashboardAddress()
+            view?.postDelayed(this, 2_000)
+        }
+    }
+
+    private fun setUpDashboard() {
+        val pin = findPreference<EditTextPreference>(DashboardController.KEY_PIN)
+        // Never show the PIN itself, only whether one is set.
+        pin?.summaryProvider = Preference.SummaryProvider<EditTextPreference> { p ->
+            getString(
+                if (DashboardController.validPin(
+                        p.text.orEmpty()
+                    )
+                ) {
+                    R.string.settings_dashboard_pin_set
+                } else {
+                    R.string.settings_dashboard_pin_unset
+                }
+            )
+        }
+        pin?.setOnBindEditTextListener {
+            it.inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
+        }
+        pin?.setOnPreferenceChangeListener { _, v ->
+            DashboardController.validPin((v as? String).orEmpty()).also { ok ->
+                if (!ok) {
+                    android.widget.Toast.makeText(
+                        requireContext(),
+                        R.string.settings_dashboard_pin_invalid,
+                        android.widget.Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
+        }
+        val port = findPreference<EditTextPreference>(DashboardController.KEY_PORT)
+        port?.setOnBindEditTextListener { it.inputType = InputType.TYPE_CLASS_NUMBER }
+        port?.setOnPreferenceChangeListener { _, v ->
+            DashboardController.validPort(v as? String).also { ok ->
+                if (!ok) {
+                    android.widget.Toast.makeText(
+                        requireContext(),
+                        R.string.settings_dashboard_port_invalid,
+                        android.widget.Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
+        }
+        findPreference<Preference>("dashboard_address")?.setOnPreferenceClickListener {
+            DashboardController.currentUrl?.let { url ->
+                val cm = requireContext().getSystemService(android.content.ClipboardManager::class.java)
+                cm?.setPrimaryClip(android.content.ClipData.newPlainText("Dashboard address", url))
+                android.widget.Toast.makeText(requireContext(), url, android.widget.Toast.LENGTH_SHORT).show()
+            }
+            true
+        }
+        updateDashboardAddress()
+    }
+
+    private fun updateDashboardAddress() {
+        findPreference<Preference>("dashboard_address")?.summary = DashboardController.status
+    }
+
     override fun onStart() {
         super.onStart()
+        view?.post(dashboardTick)
         updateVoxPreambleEnabled()
         audioManager().registerAudioDeviceCallback(audioDeviceCallback, null)
     }
@@ -548,6 +617,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
     }
 
     override fun onStop() {
+        view?.removeCallbacks(dashboardTick)
         audioManager().unregisterAudioDeviceCallback(audioDeviceCallback)
         cancelLocationRequest()
         super.onStop()
