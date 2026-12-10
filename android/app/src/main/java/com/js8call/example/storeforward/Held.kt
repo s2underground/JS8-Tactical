@@ -1,5 +1,6 @@
 package com.js8call.example.storeforward
 
+import com.js8call.example.util.CallsignValidator
 import java.util.Locale
 
 /**
@@ -173,7 +174,7 @@ object SfParse {
         val t = text.trim().uppercase(Locale.ROOT)
         val m = Regex("""^([A-Z0-9/]+):\s+([A-Z0-9/@]+)\s+(.*)$""").find(t) ?: return null
         val (from, to, rest) = m.destructured
-        if (Held.base(to) != Held.base(me)) return null
+        if (!CallsignValidator.isMe(me, to)) return null
         val id = MSG_ID.find(rest)?.groupValues?.get(1)?.toIntOrNull() ?: return null
         return Offer(from, id)
     }

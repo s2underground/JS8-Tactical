@@ -65,7 +65,7 @@ class RelayAssembler(
         if (directed != null && directed.command == ">") {
             val target = directed.to.trim().uppercase()
             if (target.contains("@")) return null
-            if (!CallsignValidator.matches(myCall, target)) return null
+            if (!CallsignValidator.isMe(myCall, target)) return null
             // Our reply goes back to the sender, so it must be a callsign: free text shaped like
             // "A>B: ME> …" must not steer what we transmit.
             if (!CallsignValidator.isAmateurCallsign(directed.from)) return null
@@ -158,14 +158,14 @@ class RelayAssembler(
                 val next = onward.substringBefore('>').trim()
                 // A relay never goes back to us or to a station it already passed through:
                 // "B> ME> B> ME> …" would otherwise bounce between relaying stations.
-                if (CallsignValidator.matches(myCall, next)) return null
-                if (hops.any { CallsignValidator.matches(it, next) }) return null
+                if (CallsignValidator.isMe(myCall, next)) return null
+                if (hops.any { CallsignValidator.sameStation(it, next) }) return null
                 return RelayAction.Forward(if (relay.from.isNotBlank()) "$onward *DE* ${relay.from}" else onward)
             }
 
             if (payload.trimStart().startsWith("ACK", ignoreCase = true)) return null
 
-            val path = hops.filterNot { CallsignValidator.matches(myCall, it) }.joinToString(">")
+            val path = hops.filterNot { CallsignValidator.isMe(myCall, it) }.joinToString(">")
             if (path.isBlank()) return null
             return RelayAction.Deliver(payload, path)
         }

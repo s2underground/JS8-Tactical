@@ -32,6 +32,22 @@ class AutoReplyTest {
         Locale.setDefault(saved)
     }
 
+    // --- Portable and home stations (/P suffix)
+
+    @Test
+    fun portableAndHomeStationsAreDifferentStations() {
+        // The portable station answers a query to its home callsign, as desktop JS8Call does.
+        assertTrue(AutoReply.isForMe("Q1ABC/P", q("Q2XYZ: Q1ABC SNR?")))
+        // The home station doesn't answer a query meant for its portable station...
+        assertFalse(AutoReply.isForMe("Q1ABC", q("Q2XYZ: Q1ABC/P SNR?")))
+        // ...but does answer the portable station when it asks.
+        assertTrue(AutoReply.isForMe("Q1ABC", q("Q1ABC/P: Q1ABC SNR?")))
+        // Its own heartbeat is not acknowledged; the portable station's is.
+        val home = AutoReply.Station(callsign = "Q1ABC")
+        assertNull(AutoReply.heartbeatAck("Q1ABC: @HB HEARTBEAT FN42", -10, home))
+        assertEquals("Q1ABC: Q1ABC/P HEARTBEAT SNR -10", AutoReply.heartbeatAck("Q1ABC/P: @HB HEARTBEAT FN42", -10, home))
+    }
+
     // --- SNR text
 
     @Test

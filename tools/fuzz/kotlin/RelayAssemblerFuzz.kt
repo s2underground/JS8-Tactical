@@ -43,13 +43,13 @@ object RelayAssemblerFuzz {
                                 "forward lost its sender: '${action.text}'"
                             }
                         }
-                        check(!CallsignValidator.matches(me, target)) { "forward to ourselves: '${action.text}'" }
+                        check(!CallsignValidator.isMe(me, target)) { "forward to ourselves: '${action.text}'" }
                     }
 
                     is RelayAction.Deliver -> {
                         check(
                             action.path.split('>').all {
-                                CallsignValidator.isAmateurCallsign(it) && !CallsignValidator.matches(me, it)
+                                CallsignValidator.isAmateurCallsign(it) && !CallsignValidator.isMe(me, it)
                             }
                         ) {
                             "bad path '${action.path}' from='${relay.from}' payload='${action.payload}'"

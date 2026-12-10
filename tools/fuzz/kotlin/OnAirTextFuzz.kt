@@ -70,7 +70,7 @@ object OnAirTextFuzz {
         check(kotlin.math.abs(ts * 1000 - nowMs) <= 12 * 3_600_000L + 1000) { "time $utc at $nowMs → $ts" }
 
         OnAirText.pskSpot(text, myCall, dial, offset, utc, nowMs)?.let { s ->
-            check(myCall.isBlank() || !CallsignValidator.matches(myCall, s.call)) { "spotted ourselves: $s" }
+            check(myCall.isBlank() || !CallsignValidator.isMe(myCall, s.call)) { "spotted ourselves: $s" }
             check(CallsignValidator.isAmateurCallsign(s.call)) { "bad call: $s" }
             check(s.grid.length == 4 || s.grid.length == 6) { "bad grid: $s" }
             check(s.rfHz >= dial && dial > 0) { "frequency below the dial: $s (dial $dial)" }

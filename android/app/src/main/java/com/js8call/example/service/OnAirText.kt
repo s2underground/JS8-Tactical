@@ -100,7 +100,7 @@ object OnAirText {
     fun pskSpot(text: String, myCall: String, dialHz: Long, offsetHz: Float, utc: Int, nowMs: Long): Spot? {
         if (dialHz <= 0) return null
         val call = heardCallsign(text) ?: return null
-        if (myCall.isNotBlank() && CallsignValidator.matches(myCall, call)) return null
+        if (myCall.isNotBlank() && CallsignValidator.isMe(myCall, call)) return null
         val grid = spotGrid(text) ?: return null
         if (offsetHz.isNaN() || offsetHz < 0f || offsetHz > 10_000f) return null
         val rfHz = dialHz + offsetHz.toLong()

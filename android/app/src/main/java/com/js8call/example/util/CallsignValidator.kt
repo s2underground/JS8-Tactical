@@ -20,18 +20,29 @@ object CallsignValidator {
         return groupShape.matches(token) && token.count { it != '/' } <= 9
     }
 
-    fun matches(value: String, other: String): Boolean {
-        val first = value.trim().uppercase(Locale.US)
-        val second = other.trim().uppercase(Locale.US)
-        return first.isNotEmpty() && second.isNotEmpty() &&
-            (first == second || baseCallsign(first) == baseCallsign(second))
+    /**
+     * The same station: the same callsign including any prefix or suffix. "Q1ABC/P" and "Q1ABC"
+     * are two stations (a portable and its home station), so a message between them is allowed.
+     */
+    fun sameStation(a: String, b: String): Boolean {
+        val first = normalize(a)
+        return first.isNotEmpty() && first == normalize(b)
     }
 
-    private fun baseCallsign(value: String): String {
-        val slash = value.indexOf('/')
-        if (slash < 0) return value
-        val prefix = value.substring(0, slash)
-        val suffix = value.substring(slash + 1)
-        return if (prefix.length >= suffix.length) prefix else suffix
+    /**
+     * Whether [call] (who a frame is to, or who sent it) is this station, by desktop JS8Call's
+     * rule (mainwindow.cpp: to == my_callsign or to == base_callsign(my_callsign)): our full
+     * callsign, or its base when ours has a prefix or suffix. A portable "Q1ABC/P" still answers
+     * to "Q1ABC"; the home station "Q1ABC" does not answer to "Q1ABC/P".
+     */
+    fun isMe(myCall: String, call: String): Boolean {
+        val me = normalize(myCall)
+        val other = normalize(call)
+        return me.isNotEmpty() && other.isNotEmpty() && (other == me || other == base(me))
     }
+
+    /** The callsign without prefix or suffix: the longest part between slashes. */
+    fun base(value: String): String = normalize(value).split('/').maxByOrNull { it.length }.orEmpty()
+
+    private fun normalize(value: String): String = value.trim().uppercase(Locale.US)
 }
