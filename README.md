@@ -130,7 +130,8 @@ attaching it to a public issue: its times and frequencies could still be matched
   entirely on the device, and can be deleted at any time.
 
 Radio control: Hamlib over USB (many radios, e.g. Xiegu G90), rigctld over the network,
-QMX and truSDX over USB serial, RTS/DTR PTT, and the BTECH UV-Pro over Bluetooth.
+QMX and truSDX over USB serial, RTS/DTR PTT, USB sound card PTT (CM108: Digirig Lite, DR-891,
+AIOC; new, not yet tested on the air), and the BTECH UV-Pro over Bluetooth.
 
 **No radio? An RTL-SDR dongle receives JS8 on its own** (receive only): plug it into the tablet
 with an OTG adapter, connect an HF antenna, and choose Settings → Radio → Rig Type → *RTL-SDR

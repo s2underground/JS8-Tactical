@@ -6,7 +6,7 @@ import org.junit.Test
 class VoxPreamblePolicyTest {
     @Test
     fun allRigControlModesDisablePreambleRegardlessOfConfiguredDuration() {
-        val rigModes = listOf("network", "hamlib_usb", "rts_ptt", "trusdx_serial", "qmx_serial", "btech_uvpro")
+        val rigModes = listOf("network", "hamlib_usb", "rts_ptt", "cm108_ptt", "trusdx_serial", "qmx_serial", "btech_uvpro")
         for (mode in rigModes) {
             for (seconds in 0..5) {
                 assertEquals("mode=$mode seconds=$seconds", 0, voxPreambleDurationMs(mode, seconds))

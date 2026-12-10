@@ -17,6 +17,7 @@
         <item>Network (rigctld/FlRig)</item>
         <item>Serial (Hamlib)</item>
         <item>@string/settings_rts_ptt</item>
+        <item>@string/settings_cm108_ptt</item>
         <item>@string/settings_trusdx_serial</item>
         <item>@string/settings_qmx_serial</item>
         <item>@string/settings_btech_uvpro</item>
@@ -28,6 +29,7 @@
         <item>network</item>
         <item>hamlib_usb</item>
         <item>rts_ptt</item>
+        <item>cm108_ptt</item>
         <item>trusdx_serial</item>
         <item>qmx_serial</item>
         <item>btech_uvpro</item>
@@ -192,5 +194,15 @@
         <item>listener</item>
         <item>operator</item>
         <item>netcontrol</item>
+    </string-array>
+    <string-array name="cm108_gpio_values">
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+        <item>6</item>
+        <item>7</item>
+        <item>8</item>
     </string-array>
 </resources>

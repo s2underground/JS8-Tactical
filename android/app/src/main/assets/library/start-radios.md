@@ -1,6 +1,6 @@
 ---
 title: Connecting your radio over USB
-summary: Cables, ports and settings for radios with a USB connection, with notes for the Xiegu X6100 and X6200
+summary: Cables, ports and settings for radios with a USB connection, with notes for the Xiegu X6100 and X6200 and for sound card interfaces like the Digirig Lite
 section: Start here
 order: 30
 ---
@@ -48,6 +48,21 @@ If the radio switches to transmit but shows no power, the app's sound isn't reac
 - On the open firmware, if you get no power, raise **Settings, Audio, Line-in** (0 to 36) a few steps at a time.
 
 > NOTE: These notes come from testing on an X6200. If your radio needed something different, please report it so this guide can be corrected.
+
+# Sound card interfaces with a PTT pin (Digirig Lite, DR-891, AIOC)
+Some interfaces have no serial port: they key the radio with a pin on their USB sound chip (a C-Media **CM108** or **CM119**, or a compatible one). The **Digirig Lite**, the **Digirig DR-891**, the **AIOC** and many homemade sound card interfaces work this way. Radios without CAT, like the Xiegu G106, can transmit through them.
+
+1. Plug the interface into the tablet with the **OTG adapter**.
+2. **Settings, Radio:** turn on **Rig Control** and choose **Rig Type: USB sound card PTT**.
+3. **Sound card PTT, Sound card:** leave it on **Automatic**, or pick the card by name. **PTT pin:** GPIO 3, unless your interface's documentation says another.
+4. **Settings, Audio:** pick the same sound card for input and output.
+5. Start the receiver. Android asks to let the app use the USB device: say yes.
+
+The app only keys the radio this way: set the frequency and mode on the radio. While the app holds the pin, any volume buttons on the sound card don't work.
+
+With a **DR-891**, **Serial (Hamlib)** with the FT-891 rig model is the better choice when CAT works, because it also sets the frequency. Sound card PTT is the way to transmit if CAT doesn't work.
+
+> NOTE: Sound card PTT is new and hasn't been tested on the air yet. If it doesn't key your radio, please send a diagnostic report and say which interface you have.
 
 # No radio: an RTL-SDR dongle
 An **RTL-SDR** USB dongle (about $30–40) receives JS8 without a radio: no sound card, no cables beyond the antenna. It **can't transmit**, so it's for listening: following a net, checking a band, or learning before you have a radio.

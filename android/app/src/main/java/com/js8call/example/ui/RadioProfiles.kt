@@ -39,6 +39,8 @@ object RadioProfiles {
         "rig_serial_parity",
         "rig_usb_device_id",
         "rig_usb_port_index",
+        "cm108_device",
+        "cm108_gpio",
         "rtlsdr_direct_sampling",
         "rtlsdr_ppm",
         "rtlsdr_gain",

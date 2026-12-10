@@ -21,6 +21,11 @@
     <!-- Airspy HF+ (Discovery, Dual Port), receive only -->
     <usb-device vendor-id="1003" product-id="32780" />
 
+    <!-- USB sound cards with a CM108-type PTT pin: C-Media, SSS, AIOC -->
+    <usb-device vendor-id="3468" />
+    <usb-device vendor-id="3190" />
+    <usb-device vendor-id="4617" product-id="29576" />
+
     <!-- CDC ACM (generic) -->
     <usb-device class="2" />
 </resources>
