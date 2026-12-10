@@ -30,7 +30,7 @@ object AutoReplyFuzz {
 
         AutoReply.heartbeatAck(text, snr, me)?.let { ack ->
             val from = RelayProtocol.heartbeatSender(text)!!
-            check(!CallsignValidator.matches(ME, from)) { "acked own heartbeat: '$text'" }
+            check(!CallsignValidator.isMe(ME, from)) { "acked own heartbeat: '$text'" }
             check(CallsignValidator.isAmateurCallsign(from)) { "acked a sender that isn't a callsign: '$text'" }
             check(ack.startsWith("$ME: ")) { "ack not from us: '$ack'" }
         }
@@ -38,8 +38,8 @@ object AutoReplyFuzz {
         RelayProtocol.parseDirectedCommand(text)?.let { c ->
             AutoReply.directedReply(c, snr, me, heard)?.let { r ->
                 check(!c.to.startsWith("@")) { "answered a group: '$text'" }
-                check(CallsignValidator.matches(ME, c.to)) { "answered a frame for someone else: '$text'" }
-                check(!CallsignValidator.matches(ME, c.from)) { "answered itself: '$text'" }
+                check(CallsignValidator.isMe(ME, c.to)) { "answered a frame for someone else: '$text'" }
+                check(!CallsignValidator.isMe(ME, c.from)) { "answered itself: '$text'" }
                 check(CallsignValidator.isAmateurCallsign(c.from)) { "answered a sender that isn't a callsign: '$text'" }
                 check(r == "LAST" || r.startsWith("$ME: ${c.from.trim().uppercase()} ")) { "reply not to the asker: '$r' for '$text'" }
                 val hearingPrefix = "$ME: ${c.from.trim().uppercase()} HEARING "
@@ -56,7 +56,7 @@ object AutoReplyFuzz {
                 val to = c.to.trim().uppercase()
                 check(to == "@GHOSTNET") { "answered a group not joined (or @ALLCALL/@HB): '$text'" }
                 check(c.command.trim().uppercase() in AutoReply.GROUP_QUERIES) { "answered a group with '${c.command}': '$text'" }
-                check(!CallsignValidator.matches(ME, c.from)) { "answered itself in a group: '$text'" }
+                check(!CallsignValidator.isMe(ME, c.from)) { "answered itself in a group: '$text'" }
                 check(CallsignValidator.isAmateurCallsign(c.from)) { "answered a group sender that isn't a callsign: '$text'" }
                 check(r.startsWith("$ME: ${c.from.trim().uppercase()} ")) { "group reply not to the asker: '$r' for '$text'" }
             }
