@@ -20,6 +20,7 @@ Treat every received message as unverified, whatever callsign it shows.
 | rigctld connection (TCP, local network) | Whoever runs or spoofs the rigctld server | `RigCtlClient.kt` | Plain TCP with no authentication: a device on the same network could impersonate the radio |
 | USB serial and Bluetooth radio links | Physical access / paired device | Hamlib (C), `UvProSession.kt` | Malformed replies from the radio or a rogue Bluetooth device |
 | Space-weather data (NOAA SWPC), map tiles (OpenFreeMap) | Those servers, over HTTPS only (cleartext HTTP and user-installed certificate authorities are refused) | `SpaceWeatherRepository.kt`, MapLibre | Malformed data from a compromised server |
+| Mesh dashboard requests (HTTP, local network; off by default) | Any device on the Wi-Fi or mesh the tablet is connected to | `dashboard/` (Kotlin): `HttpRequestParser` (8 KB head, 64 headers, 2048-character target), `DashboardHttp` (GET/HEAD only, fixed routes, Host check, optional PIN with lockout), `DashboardServer` (bound to the Wi-Fi/Ethernet address only, 5 s read timeout, 4 workers, 16 queued); fuzzed by `DashboardHttpFuzz` | Read-only by construction: there is no code path from a request to sending, queueing or settings. Risks: someone on the network reading received traffic (it went out unencrypted over the air), PIN guessing (rate-limited), a browser on the mesh attacked through crafted received text (all text is escaped in the feed and placed with `textContent` under a strict Content-Security-Policy) |
 | Optional AI model files (Hugging Face, over HTTPS) | The model publisher and host | `AiModels.kt` (pinned revision, SHA-256 checked before use), then the llama.cpp GGUF loader (C++) **in an isolated process** (`LlmService`) | A tampered model file parsed by native code: contained by the isolated process |
 
 ## What can make the radio transmit
@@ -34,8 +35,11 @@ screen, with links back to the original transmissions.
 The callsign, grid square, settings, received traffic, stored and posted messages, and logs live in
 the app's private storage. Of your location, only the 4-character grid square is ever transmitted. Diagnostic reports
 leave out callsigns, cut grid squares to 4 characters and include recent received traffic. Optional network features are
-off by default: PSK Reporter spotting (UDP) and the ATAK feed (unauthenticated UDP, unicast or
-multicast on the local network, readable by any device on that network).
+off by default: PSK Reporter spotting (UDP), the ATAK feed (unauthenticated UDP, unicast or
+multicast on the local network, readable by any device on that network), and the mesh dashboard
+(plain HTTP on the local Wi-Fi or mesh, optional PIN). The dashboard serves only what was on the
+air (traffic heard and sent, the Digest, stations by the grids they sent) plus the operator's
+callsign, Settings grid and band; never drafts, the outbox, the send queue, settings or logs.
 
 ## Build and release
 

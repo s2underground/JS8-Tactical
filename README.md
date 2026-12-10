@@ -122,6 +122,9 @@ attaching it to a public issue: its times and frequencies could still be matched
   view with predicted coverage and solar data.
 - **Team**: a roster of the stations you work with: when each was last heard, their latest
   check-in or SITREP, and a per-band estimate of whether you can reach them now.
+- **Mesh dashboard** (off by default): a read-only web page of Traffic, Digest and Map that
+  phones and laptops on the same Wi-Fi or mesh can open in a browser, so one HF station can keep
+  a whole camp informed. Nothing can be sent from it; an optional PIN limits who can look.
 - **Optional on-device AI** (off by default): plain-English summaries of bulletins with
   citations back to the raw transmissions. The model is downloaded only if you choose to, runs
   entirely on the device, and can be deleted at any time.

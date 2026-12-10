@@ -730,6 +730,18 @@
     <string name="crash_dismiss">Dismiss</string>
     <!-- ATAK -->
     <string name="settings_category_atak">ATAK</string>
+    <string name="settings_category_dashboard">Mesh dashboard</string>
+    <string name="settings_dashboard_enabled">Share received traffic on the local network</string>
+    <string name="settings_dashboard_enabled_summary">A read-only web page with Traffic, Digest and Map, for phones and laptops on the same Wi-Fi or mesh. It shows only what was on the air; nothing can be sent or changed from it. Runs while the receiver is on.</string>
+    <string name="settings_dashboard_address">Address</string>
+    <string name="settings_dashboard_pin_enabled">Require a PIN</string>
+    <string name="settings_dashboard_pin_enabled_summary">Off: anyone on the network can view the page. On: browsers ask for a PIN (any name, the PIN as password). Wrong PINs lock out for 5 minutes.</string>
+    <string name="settings_dashboard_pin">PIN</string>
+    <string name="settings_dashboard_pin_set">Set (4 to 12 digits)</string>
+    <string name="settings_dashboard_pin_unset">Not set</string>
+    <string name="settings_dashboard_pin_invalid">The PIN must be 4 to 12 digits.</string>
+    <string name="settings_dashboard_port">Port</string>
+    <string name="settings_dashboard_port_invalid">The port must be a number from 1024 to 65535.</string>
     <string name="settings_atak_enabled">Show reports in ATAK</string>
     <string name="settings_atak_enabled_summary">Reports with a location appear in ATAK as spot-map points, with the full report in the remarks</string>
     <string name="settings_atak_help">How to set up ATAK</string>

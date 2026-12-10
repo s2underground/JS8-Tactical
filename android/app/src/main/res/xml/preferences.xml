@@ -423,6 +423,49 @@
 
     </PreferenceCategory>
 
+    <!-- Mesh dashboard: read-only web page of received traffic for devices on the local network -->
+    <PreferenceCategory
+        app:key="dashboard_category"
+        app:title="@string/settings_category_dashboard"
+        app:iconSpaceReserved="false">
+
+        <SwitchPreferenceCompat
+            app:key="dashboard_enabled"
+            app:title="@string/settings_dashboard_enabled"
+            app:summary="@string/settings_dashboard_enabled_summary"
+            app:defaultValue="false"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            app:key="dashboard_address"
+            app:title="@string/settings_dashboard_address"
+            app:dependency="dashboard_enabled"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreferenceCompat
+            app:key="dashboard_pin_enabled"
+            app:title="@string/settings_dashboard_pin_enabled"
+            app:summary="@string/settings_dashboard_pin_enabled_summary"
+            app:defaultValue="false"
+            app:dependency="dashboard_enabled"
+            app:iconSpaceReserved="false" />
+
+        <EditTextPreference
+            app:key="dashboard_pin"
+            app:title="@string/settings_dashboard_pin"
+            app:dependency="dashboard_pin_enabled"
+            app:iconSpaceReserved="false" />
+
+        <EditTextPreference
+            app:key="dashboard_port"
+            app:title="@string/settings_dashboard_port"
+            app:defaultValue="8380"
+            app:dependency="dashboard_enabled"
+            app:useSimpleSummaryProvider="true"
+            app:iconSpaceReserved="false" />
+
+    </PreferenceCategory>
+
     <!-- General Category -->
     <PreferenceCategory
         app:title="@string/settings_category_general"

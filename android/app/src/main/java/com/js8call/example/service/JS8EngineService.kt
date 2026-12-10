@@ -390,6 +390,7 @@ class JS8EngineService : Service() {
     private var lastTxSubmode: Int = SUBMODE_NORMAL
     private var lastTxFrequencyHz: Double = DEFAULT_AUDIO_FREQUENCY_HZ
     private var messageLogger: MessageLogWriter? = null
+    private var dashboard: com.js8call.example.dashboard.DashboardController? = null
     private val heldStore by lazy { com.js8call.example.storeforward.HeldStore.of(this) }
 
     /** Where a directed YES / HEARTBEAT SNR to us started, so a following "MSG ID n" data frame can be tied to it. */
@@ -791,6 +792,8 @@ class JS8EngineService : Service() {
         scheduleHeartbeat(true)
         mainHandler.postDelayed(reportTicker, REPORT_TICK_MS)
         initPskReporter()
+        // Read-only web page of received traffic for devices on the mesh (off unless switched on).
+        dashboard = com.js8call.example.dashboard.DashboardController(applicationContext).also { it.start() }
 
         Log.i(TAG, "Service created")
     }
@@ -935,6 +938,8 @@ class JS8EngineService : Service() {
         heartbeatHandler.removeCallbacksAndMessages(null)
         mainHandler.removeCallbacks(reportTicker)
         messageLogger?.shutdown()
+        dashboard?.stop()
+        dashboard = null
 
         stopEngine()
         holdCpu(false)

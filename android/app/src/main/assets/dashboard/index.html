@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>JS8-Tactical · mesh dashboard</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<header class="top">
+  <div class="brand">JS8-Tactical <span class="muted">mesh dashboard</span></div>
+  <div id="base" class="base">—</div>
+  <div id="status" class="status" role="status" aria-live="polite">Connecting…</div>
+</header>
+<div id="demo" class="banner" hidden>Demo traffic: the radio tablet is showing its built-in examples, not what the radio hears.</div>
+
+<nav class="tabs" role="tablist" aria-label="Views">
+  <button type="button" role="tab" id="tab-traffic" aria-controls="view-traffic" aria-selected="true" data-view="traffic">Traffic <span id="count-traffic" class="count"></span></button>
+  <button type="button" role="tab" id="tab-digest" aria-controls="view-digest" aria-selected="false" data-view="digest">Digest <span id="count-digest" class="count"></span></button>
+  <button type="button" role="tab" id="tab-map" aria-controls="view-map" aria-selected="false" data-view="map">Map <span id="count-map" class="count"></span></button>
+</nav>
+
+<main>
+  <section id="view-traffic" role="tabpanel" aria-labelledby="tab-traffic">
+    <div class="controls">
+      <input id="filter" type="search" placeholder="Filter: callsign, @GROUP or word" aria-label="Filter messages" autocomplete="off" spellcheck="false">
+      <label class="check"><input id="show-hb" type="checkbox"> Heartbeats</label>
+      <label class="check"><input id="show-sent" type="checkbox" checked> Base's own sends</label>
+    </div>
+    <ol id="traffic" class="traffic"></ol>
+    <p id="traffic-empty" class="empty" hidden>Nothing heard yet.</p>
+  </section>
+
+  <section id="view-digest" role="tabpanel" aria-labelledby="tab-digest" hidden>
+    <div id="digest"></div>
+  </section>
+
+  <section id="view-map" role="tabpanel" aria-labelledby="tab-map" hidden>
+    <div class="controls">
+      <span class="segmented" role="group" aria-label="Map extent">
+        <button type="button" id="extent-all" class="on">All stations</button>
+        <button type="button" id="extent-near">Within 1500 km</button>
+      </span>
+      <label class="check"><input id="show-links" type="checkbox" checked> Other stations' contacts</label>
+    </div>
+    <div class="mapwrap"><svg id="map" role="img" aria-label="Stations by grid square" preserveAspectRatio="xMidYMid meet"></svg></div>
+    <p class="legend"><span class="key base-key"></span> Radio tablet (base) <span class="key worked-key"></span> Worked by the base <span class="key heard-key"></span> Heard <span class="key approx-key"></span> Licence address, approximate <span class="key link-key"></span> Contact between other stations</p>
+    <table class="stations">
+      <thead><tr><th>Station</th><th>Grid</th><th>Distance</th><th>Bearing</th><th>Last heard</th><th>SNR</th><th>Bands</th></tr></thead>
+      <tbody id="stations"></tbody>
+    </table>
+    <p class="muted small">Positions are grid-square centres (a 4-character square is about 110 × 220 km), placed from the grids stations sent. No map tiles: this page works with no internet.</p>
+  </section>
+</main>
+
+<footer class="foot">Read-only view of what the radio tablet heard and sent. Nothing can be sent or changed from this page. Times are UTC.</footer>
+<script src="/app.js"></script>
+</body>
+</html>
