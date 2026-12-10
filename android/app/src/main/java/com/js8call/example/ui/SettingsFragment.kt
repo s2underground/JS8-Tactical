@@ -623,10 +623,18 @@ class SettingsFragment : PreferenceFragmentCompat() {
             }
         }
         findPreference<Preference>("dashboard_address")?.setOnPreferenceClickListener {
-            DashboardController.currentUrl?.let { url ->
+            val url = DashboardController.currentUrl
+            if (url != null) {
                 val cm = requireContext().getSystemService(android.content.ClipboardManager::class.java)
                 cm?.setPrimaryClip(android.content.ClipData.newPlainText("Dashboard address", url))
-                android.widget.Toast.makeText(requireContext(), url, android.widget.Toast.LENGTH_SHORT).show()
+                android.widget.Toast.makeText(
+                    requireContext(),
+                    getString(R.string.settings_dashboard_address_copied, url),
+                    android.widget.Toast.LENGTH_LONG
+                ).show()
+            } else {
+                // Nothing to copy: say why, rather than doing nothing.
+                android.widget.Toast.makeText(requireContext(), DashboardController.status, android.widget.Toast.LENGTH_LONG).show()
             }
             true
         }
