@@ -58,4 +58,4 @@ jobs:
           test -s osv.json
 
       - name: Triage
-        run: python3 tools/osv/triage.py osv.json sbom.cdx.json | tee -a "$GITHUB_STEP_SUMMARY"
+        run: python3 tools/osv/triage.py osv.json sbom.cdx.json android/gradle/osv-scanner.toml | tee -a "$GITHUB_STEP_SUMMARY"
