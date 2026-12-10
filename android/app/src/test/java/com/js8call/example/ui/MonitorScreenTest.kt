@@ -61,7 +61,10 @@ class MonitorScreenTest {
     }
 
     private fun drainServices() {
-        while (shadowOf(app).nextStartedService != null) Unit
+        @Suppress("ControlFlowWithEmptyBody")
+        while (shadowOf(app).nextStartedService != null) {
+            // Each call takes one queued service start off the list.
+        }
     }
 
     /** The next request to the engine service with [action], skipping any others. */
