@@ -1,6 +1,7 @@
 package com.js8call.example.service
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -85,7 +86,10 @@ class OnAirTextTest {
 
     @Test fun noSpotForOurselvesOrWithoutGridOrDial() {
         assertNull(OnAirText.pskSpot("KN4CRD: @HB HEARTBEAT EM73", "KN4CRD", 7_078_000L, 1500f, 120000, noon))
-        assertNull(OnAirText.pskSpot("KN4CRD/P: CQ EM73", "KN4CRD", 7_078_000L, 1500f, 120000, noon))
+        // Operating portable, a frame from our home callsign is us too.
+        assertNull(OnAirText.pskSpot("Q1ABC: CQ EM73", "Q1ABC/P", 7_078_000L, 1500f, 120000, noon))
+        // At home, our portable station is another station: a real spot.
+        assertNotNull(OnAirText.pskSpot("Q1ABC/P: CQ EM73", "Q1ABC", 7_078_000L, 1500f, 120000, noon))
         assertNull(OnAirText.pskSpot("W1ABC: HELLO", "KN4CRD", 7_078_000L, 1500f, 120000, noon))
         assertNull(OnAirText.pskSpot("W1ABC: CQ FN31", "KN4CRD", 0L, 1500f, 120000, noon))
         assertNull(OnAirText.pskSpot("W1ABC: CQ FN31", "KN4CRD", 7_078_000L, Float.NaN, 120000, noon))

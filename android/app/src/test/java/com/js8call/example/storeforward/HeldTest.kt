@@ -79,6 +79,9 @@ class HeldTest {
         assertEquals(SfParse.Offer("W9NWS", 5), SfParse.offer("W9NWS: KX4ME YES MSG ID 5", "KX4ME"))
         assertEquals(SfParse.Offer("W9NWS", 12), SfParse.offer("W9NWS: KX4ME HEARTBEAT SNR -10 MSG ID 12", "KX4ME"))
         assertNull(SfParse.offer("W9NWS: K2ABC YES MSG ID 5", "KX4ME"))
+        // A portable station hears offers to its home callsign; the home station not those to /P.
+        assertEquals(SfParse.Offer("Q2XYZ", 7), SfParse.offer("Q2XYZ: Q1ABC YES MSG ID 7", "Q1ABC/P"))
+        assertNull(SfParse.offer("Q2XYZ: Q1ABC/P YES MSG ID 7", "Q1ABC"))
         assertEquals(5, SfParse.offerTail("MSG ID 5 "))
         assertEquals("W9NWS" to "MEET AT 1800", SfParse.msgTo("W9NWS MEET AT 1800"))
         assertNull(SfParse.msgTo("W9NWS"))

@@ -51,7 +51,7 @@ object AutoReply {
     fun heartbeatAck(text: String, snr: Int, me: Station, extra: (String) -> String = { "" }): String? {
         val from = RelayProtocol.heartbeatSender(text) ?: return null
         if (!CallsignValidator.isAmateurCallsign(from)) return null
-        if (CallsignValidator.matches(me.callsign, from)) return null
+        if (CallsignValidator.isMe(me.callsign, from)) return null
         val snrText = formatSnr(snr)
         if (snrText.isEmpty()) return null
         val target = from.trim().uppercase()
@@ -60,9 +60,9 @@ object AutoReply {
 
     /** Whether a directed frame is one this station should answer: to us, by callsign, from another callsign. */
     fun isForMe(me: String, d: DirectedCommand): Boolean = !d.to.startsWith("@") &&
-        CallsignValidator.matches(me, d.to) &&
+        CallsignValidator.isMe(me, d.to) &&
         CallsignValidator.isAmateurCallsign(d.from) &&
-        !CallsignValidator.matches(me, d.from)
+        !CallsignValidator.isMe(me, d.from)
 
     /** Queries answered when sent to a group this station has joined (desktop JS8Call's set). */
     val GROUP_QUERIES = setOf("SNR?", "?", "INFO?", "STATUS?", "GRID?", "HEARING?")
@@ -78,7 +78,7 @@ object AutoReply {
         val to = d.to.trim().uppercase(Locale.ROOT)
         if (!to.startsWith("@") || to.length < 2 || to in OPEN_GROUPS) return false
         if (myGroups.none { it.trim().uppercase(Locale.ROOT) == to }) return false
-        return CallsignValidator.isAmateurCallsign(d.from) && !CallsignValidator.matches(me, d.from)
+        return CallsignValidator.isAmateurCallsign(d.from) && !CallsignValidator.isMe(me, d.from)
     }
 
     /**

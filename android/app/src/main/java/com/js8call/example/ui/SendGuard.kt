@@ -34,7 +34,7 @@ internal fun Fragment.threadAddressError(address: String, heard: Boolean = false
     val ownCallsign = PreferenceManager.getDefaultSharedPreferences(requireContext())
         .getString("callsign", "").orEmpty()
     return when {
-        CallsignValidator.matches(address, ownCallsign) -> R.string.messages_new_own
+        CallsignValidator.sameStation(address, ownCallsign) -> R.string.messages_new_own
         heard || CallsignValidator.isAmateurCallsign(address) || CallsignValidator.isGroup(address) -> null
         else -> R.string.messages_new_invalid
     }

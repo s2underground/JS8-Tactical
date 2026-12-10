@@ -1,5 +1,6 @@
 package com.js8call.example.util
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -49,10 +50,33 @@ class CallsignValidatorTest {
     }
 
     @Test
-    fun matchesBaseAndSlashCallsignForms() {
-        assertTrue(CallsignValidator.matches("K1ABC/P", "K1ABC"))
-        assertTrue(CallsignValidator.matches("EA8/K1ABC", "K1ABC"))
-        assertTrue(CallsignValidator.matches("k1abc", "K1ABC/P"))
-        assertFalse(CallsignValidator.matches("K1ABC", "W1ABC/P"))
+    fun sameStationNeedsTheWholeCallsign() {
+        assertTrue(CallsignValidator.sameStation("q1abc/p", " Q1ABC/P "))
+        assertFalse(CallsignValidator.sameStation("Q1ABC/P", "Q1ABC"))
+        assertFalse(CallsignValidator.sameStation("Q1ABC/M", "Q1ABC/P"))
+        assertFalse(CallsignValidator.sameStation("", ""))
+    }
+
+    @Test
+    fun isMeFollowsDesktopJs8Call() {
+        // Our full callsign.
+        assertTrue(CallsignValidator.isMe("Q1ABC", "q1abc"))
+        assertTrue(CallsignValidator.isMe("Q1ABC/P", "Q1ABC/P"))
+        // A portable or prefixed station still answers to its base callsign.
+        assertTrue(CallsignValidator.isMe("Q1ABC/P", "Q1ABC"))
+        assertTrue(CallsignValidator.isMe("Q8/Q1ABC", "Q1ABC"))
+        // The home station is not the portable one, and /P is not /M.
+        assertFalse(CallsignValidator.isMe("Q1ABC", "Q1ABC/P"))
+        assertFalse(CallsignValidator.isMe("Q1ABC/P", "Q1ABC/M"))
+        assertFalse(CallsignValidator.isMe("Q1ABC", "Q2XYZ"))
+        assertFalse(CallsignValidator.isMe("", "Q1ABC"))
+        assertFalse(CallsignValidator.isMe("Q1ABC", ""))
+    }
+
+    @Test
+    fun baseIsTheLongestPart() {
+        assertEquals("Q1ABC", CallsignValidator.base("q1abc/p"))
+        assertEquals("Q1ABC", CallsignValidator.base("Q8/Q1ABC/P"))
+        assertEquals("Q1ABC", CallsignValidator.base("Q1ABC"))
     }
 }

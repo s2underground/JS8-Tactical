@@ -4818,7 +4818,8 @@ class JS8EngineService : Service() {
 
     private fun isTransmitActive(): Boolean = txSessionActive || txAudioActive
 
-    private fun isSelfCallsign(myCall: String, from: String): Boolean = CallsignValidator.matches(myCall, from)
+    /** Whether [call] is this station, by desktop JS8Call's rule (CallsignValidator.isMe). */
+    private fun isSelfCallsign(myCall: String, call: String): Boolean = CallsignValidator.isMe(myCall, call)
 
     private fun isLastFrame(type: Int): Boolean = RelayAssembler.isLastFrame(type)
 

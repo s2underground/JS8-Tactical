@@ -51,9 +51,11 @@ class RelayAssemblerTest {
     }
 
     @Test
-    fun aPortableSuffixStillMeansUs() {
-        val relay = RelayAssembler().onFrame("W1ABC: KN4CRD/P> ${signed("HI")}", -10, 900f, last, 0L, me, 0)
-        assertNotNull(relay)
+    fun portableAndHomeStationsFollowDesktopJs8Call() {
+        // A relay to our portable station is for that station, not for us at home.
+        assertNull(RelayAssembler().onFrame("Q2XYZ: Q1ABC/P> ${signed("HI")}", -10, 900f, last, 0L, "Q1ABC", 0))
+        // Operating portable, we still take relays to our home callsign.
+        assertNotNull(RelayAssembler().onFrame("Q2XYZ: Q1ABC> ${signed("HI")}", -10, 900f, last, 0L, "Q1ABC/P", 0))
     }
 
     @Test
