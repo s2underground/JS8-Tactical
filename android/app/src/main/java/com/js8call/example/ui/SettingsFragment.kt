@@ -226,6 +226,8 @@ class SettingsFragment : PreferenceFragmentCompat() {
             }
         }
 
+        setUpCm108Ptt()
+
         audioDevicePreference = findPreference("audio_device")
         audioDevicePreference?.setOnPreferenceClickListener {
             val engineRunning = ViewModelProvider(requireActivity())[MonitorViewModel::class.java]
@@ -242,6 +244,9 @@ class SettingsFragment : PreferenceFragmentCompat() {
             }
             if (newValue == "rtl_sdr") {
                 view?.let { Snackbar.make(it, R.string.settings_rtlsdr_hint, Snackbar.LENGTH_LONG).show() }
+            }
+            if (newValue == "cm108_ptt") {
+                view?.let { Snackbar.make(it, R.string.settings_cm108_hint, Snackbar.LENGTH_LONG).show() }
             }
             if (newValue == "airspy_hf") {
                 view?.let { Snackbar.make(it, R.string.settings_airspyhf_hint, Snackbar.LENGTH_LONG).show() }
@@ -296,6 +301,41 @@ class SettingsFragment : PreferenceFragmentCompat() {
     }
 
     // ------------------------------------------------------------------ ATAK
+
+    /** Settings › Sound card PTT: the USB sound cards plugged in now, and the PTT pin. */
+    private fun setUpCm108Ptt() {
+        findPreference<ListPreference>(com.js8call.example.service.Cm108.PREF_DEVICE)?.let { pref ->
+            val usb = requireContext().getSystemService(android.content.Context.USB_SERVICE) as? android.hardware.usb.UsbManager
+            val cards = usb?.let { runCatching { com.js8call.example.service.Cm108.candidates(it) }.getOrDefault(emptyList()) }.orEmpty()
+            val entries = arrayListOf(
+                getString(if (cards.isEmpty()) R.string.settings_cm108_device_none else R.string.settings_cm108_device_auto)
+            )
+            val values = arrayListOf("auto")
+            cards.forEach {
+                entries.add(it.label)
+                values.add(it.key)
+            }
+            val current = pref.value ?: "auto"
+            if (current !in values) {
+                entries.add(getString(R.string.settings_cm108_device_previous, current))
+                values.add(current)
+            }
+            pref.entries = entries.toTypedArray()
+            pref.entryValues = values.toTypedArray()
+            pref.value = current
+        }
+        findPreference<ListPreference>(com.js8call.example.service.Cm108.PREF_GPIO)?.let { pref ->
+            fun show(v: Any?) {
+                pref.summary =
+                    getString(R.string.settings_cm108_gpio_summary, com.js8call.example.service.Cm108.gpioFrom(v?.toString()).toString())
+            }
+            show(pref.value)
+            pref.setOnPreferenceChangeListener { _, v ->
+                show(v)
+                true
+            }
+        }
+    }
 
     private fun setUpAtak() {
         val target = findPreference<ListPreference>(AtakBridge.KEY_TARGET)

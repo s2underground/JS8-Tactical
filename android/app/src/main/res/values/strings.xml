@@ -216,6 +216,15 @@
     <string name="settings_hamlib_usb_port_none">No serial devices found</string>
     <string name="settings_hamlib_usb_port_previous">Previous selection (%1$s)</string>
     <string name="settings_rts_ptt">Serial (RTS PTT)</string>
+    <string name="settings_cm108_ptt">USB sound card PTT (CM108: Digirig Lite, DR-891, AIOC)</string>
+    <string name="settings_cm108_category">Sound card PTT (CM108)</string>
+    <string name="settings_cm108_device">Sound card</string>
+    <string name="settings_cm108_device_auto">Automatic (first CM108-type card)</string>
+    <string name="settings_cm108_device_none">No USB sound card found. Plug in the interface, then come back.</string>
+    <string name="settings_cm108_device_previous">Saved card, not plugged in (%1$s)</string>
+    <string name="settings_cm108_gpio">PTT pin</string>
+    <string name="settings_cm108_gpio_summary">GPIO %1$s. Digirig Lite, DR-891 and AIOC use GPIO 3. Change it only if your interface\'s documentation says another pin.</string>
+    <string name="settings_cm108_hint">Pick the same sound card under Audio device. Frequency and mode are set on the radio.</string>
     <string name="settings_trusdx_serial">TruSDX Serial (USB)</string>
     <string name="settings_qmx_serial">QRP Labs QMX (USB)</string>
     <string name="settings_btech_uvpro">BTECH UV-Pro (Bluetooth)</string>

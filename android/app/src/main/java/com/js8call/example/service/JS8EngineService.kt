@@ -76,6 +76,9 @@ class JS8EngineService : Service() {
     private var hamlibRigControl: HamlibRigControl? = null
     private var hamlibRigConnected: Boolean = false
     private var rtsPttConnected: Boolean = false
+
+    /** PTT through a USB sound card's CM108 GPIO pin (rig type "cm108_ptt"). */
+    @Volatile private var cm108Ptt: Cm108Ptt? = null
     private var trusdxConnected: Boolean = false
     private var qmxConnected: Boolean = false
     private var uvproConnected: Boolean = false
@@ -604,7 +607,10 @@ class JS8EngineService : Service() {
     private var netSwitchedAtMs = 0L
 
     /** Rig control that can set the dial is configured (whether or not it is connected right now). */
-    private fun catConfigured(): Boolean = rigControlMode !in setOf("none", "rts_ptt", "btech_uvpro")
+    private fun catConfigured(): Boolean = rigControlMode !in setOf("none", "rts_ptt", "cm108_ptt", "btech_uvpro")
+
+    /** Rig types that only key the radio: no frequency or mode control. */
+    private fun pttOnlyMode(): Boolean = rigControlMode == "rts_ptt" || rigControlMode == "cm108_ptt"
 
     /** Every tick: change net when one is due, unless transmitting (never cut off) or a message is coming in. */
     private fun runNetSwitcher() {
@@ -1450,6 +1456,7 @@ class JS8EngineService : Service() {
             "network" -> initializeNetworkRigControl()
             "hamlib_usb" -> initializeHamlibUsbControl()
             "rts_ptt" -> initializeRtsPttControl()
+            "cm108_ptt" -> initializeCm108Ptt(generation)
             "trusdx_serial" -> initializeTruSdxControl(generation)
             "qmx_serial" -> initializeQmxControl(generation)
             "btech_uvpro" -> initializeUvProControl(generation)
@@ -1844,6 +1851,72 @@ class JS8EngineService : Service() {
         when (selection.transport) {
             SerialTransport.USB -> openHamlibSerialUsb(rigModel, selection)
             SerialTransport.BLUETOOTH -> openHamlibSerialBluetooth(rigModel, selection)
+        }
+    }
+
+    /**
+     * PTT through a USB sound card's CM108 GPIO (Digirig Lite, DR-891, AIOC, homemade cards).
+     * The card is picked by its USB ids, or the first known chip; the pin defaults to GPIO 3.
+     */
+    private fun initializeCm108Ptt(generation: Int) {
+        val prefs = PreferenceManager.getDefaultSharedPreferences(this)
+        val wanted = prefs.getString(Cm108.PREF_DEVICE, "auto")
+        val gpio = Cm108.gpioFrom(prefs.getString(Cm108.PREF_GPIO, Cm108.DEFAULT_GPIO.toString()))
+        val usb = getSystemService(USB_SERVICE) as? android.hardware.usb.UsbManager
+        val candidates = usb?.let { runCatching { Cm108.candidates(it) }.getOrDefault(emptyList()) }.orEmpty()
+        Log.i(TAG, "CM108 PTT: wanted=$wanted gpio=$gpio cards=${candidates.joinToString { it.key }}")
+        val card = Cm108.pick(candidates, wanted)
+        val device = card?.let { UsbPermissionHelper.findUsbDeviceById(this, it.deviceId) }
+        if (usb == null || card == null || device == null) {
+            broadcastError(
+                if (candidates.isEmpty()) {
+                    "No USB sound card with a PTT pin found. Plug in the interface (Digirig Lite, DR-891, AIOC)."
+                } else {
+                    "The USB sound card picked for PTT isn't plugged in. Check Settings, Radio, Sound card PTT."
+                }
+            )
+            rigCtlErrorShown = true
+            return
+        }
+        val open = {
+            Thread {
+                val hid = runCatching { UsbHidOutput.open(usb, device) }
+                    .onFailure { Log.w(TAG, "CM108 PTT open threw", it) }
+                    .getOrNull()
+                val ptt = hid?.let { Cm108Ptt(it, gpio) }
+                // Start unkeyed: the pin may have been left high by another program.
+                val ok = ptt?.setPtt(false) == true
+                mainHandler.post {
+                    // Closing does USB transfers: not on the main thread.
+                    fun closeAside() = ptt?.let { Thread { it.close() }.start() }
+                    if (generation != engineStartGeneration || rigControlMode != "cm108_ptt") {
+                        closeAside()
+                        return@post
+                    }
+                    if (ok) {
+                        cm108Ptt = ptt
+                        rigCtlErrorShown = false
+                        Log.i(TAG, "CM108 PTT ready: ${card.label} GPIO $gpio")
+                    } else {
+                        closeAside()
+                        Log.w(TAG, "CM108 PTT open failed: ${card.label} (opened=${hid != null})")
+                        broadcastError("Couldn't use the sound card's PTT pin (${card.key}). Unplug it, plug it back in and try again.")
+                        rigCtlErrorShown = true
+                    }
+                }
+            }.start()
+        }
+        if (UsbPermissionHelper.hasPermission(this, device)) {
+            open()
+        } else {
+            UsbPermissionHelper.requestPermission(this, device) { granted ->
+                if (granted) {
+                    open()
+                } else {
+                    broadcastError("USB permission denied for the sound card. PTT needs it.")
+                    rigCtlErrorShown = true
+                }
+            }
         }
     }
 
@@ -2476,6 +2549,8 @@ class JS8EngineService : Service() {
             // behind it. That was nine seconds on the main thread.
             val shutdownMode = rigControlMode
             val shutdownTransport = rtsPttTransport
+            val shutdownCm108 = cm108Ptt
+            cm108Ptt = null
             val shutdownHamlib = hamlibRigControl
             val shutdownUsb = usbSerialBridge
             val shutdownBluetooth = bluetoothSerialBridge
@@ -2565,6 +2640,8 @@ class JS8EngineService : Service() {
                                     else -> false
                                 }
 
+                                "cm108_ptt" -> shutdownCm108?.setPtt(false) == true
+
                                 "trusdx_serial" -> shutdownTruSdx?.setPtt(false) == true
 
                                 "qmx_serial" -> shutdownQmx?.setPtt(false) == true
@@ -2621,6 +2698,7 @@ class JS8EngineService : Service() {
                     } else {
                         rigTeardownStep("Hamlib close") { shutdownHamlib?.shutdown() }
                     }
+                    rigTeardownStep("CM108 PTT close") { shutdownCm108?.close() }
                     rigTeardownStep("TruSDX stop") { shutdownTruSdx?.stop() }
                     rigTeardownStep("QMX stop") { shutdownQmx?.stop() }
                     rigTeardownStep("UV-Pro stop") { shutdownUvPro?.stop() }
@@ -4932,6 +5010,7 @@ class JS8EngineService : Service() {
         "network" -> rigCtlConnected
         "hamlib_usb" -> hamlibRigConnected
         "rts_ptt" -> rtsPttConnected
+        "cm108_ptt" -> cm108Ptt != null
         "trusdx_serial" -> trusdxConnected
         "qmx_serial" -> qmxConnected
         "btech_uvpro" -> uvproConnected
@@ -4984,6 +5063,7 @@ class JS8EngineService : Service() {
             "network" -> rigCtlClient?.setPtt(enabled) == true
             "hamlib_usb" -> hamlibRigControl?.setPtt(enabled) == true
             "rts_ptt" -> setRtsPtt(enabled)
+            "cm108_ptt" -> cm108Ptt?.setPtt(enabled) == true
             "trusdx_serial" -> trusdxSerialSession?.setPtt(enabled) == true
             "qmx_serial" -> qmxCatSession?.setPtt(enabled) == true
             "btech_uvpro" -> uvProSession?.setPtt(enabled) == true
@@ -5012,7 +5092,7 @@ class JS8EngineService : Service() {
             Log.d(TAG, "Cannot set frequency: rig control not connected")
             // A configured rig with no link is a failure to report; with rig
             // control off the pick only stores the dial value, so stay quiet
-            if (!rigCtlErrorShown && rigControlMode != "none" && rigControlMode != "rts_ptt") {
+            if (!rigCtlErrorShown && rigControlMode != "none" && !pttOnlyMode()) {
                 broadcastError("Rig control is not connected")
                 rigCtlErrorShown = true
             }
@@ -5024,7 +5104,7 @@ class JS8EngineService : Service() {
             val success = when (rigControlMode) {
                 "network" -> rigCtlClient?.setFrequency(frequencyHz) == true
                 "hamlib_usb" -> hamlibRigControl?.setFrequency(frequencyHz) == true
-                "rts_ptt" -> false
+                "rts_ptt", "cm108_ptt" -> false
                 "trusdx_serial" -> trusdxSerialSession?.setFrequency(frequencyHz) == true
                 "qmx_serial" -> qmxCatSession?.setFrequency(frequencyHz) == true
                 "btech_uvpro" -> false
@@ -5044,6 +5124,7 @@ class JS8EngineService : Service() {
                     val detail = when (rigControlMode) {
                         "hamlib_usb" -> hamlibRigControl?.getLastError().orEmpty()
                         "rts_ptt" -> "RTS PTT does not support frequency control"
+                        "cm108_ptt" -> "Sound card PTT does not support frequency control"
                         "trusdx_serial" -> "TruSDX serial CAT command failed"
                         "qmx_serial" -> "QMX CAT command failed"
                         "btech_uvpro" -> "UV-Pro frequency is set on the radio"
@@ -5055,7 +5136,7 @@ class JS8EngineService : Service() {
                     } else {
                         Log.w(TAG, "Failed to set frequency to $frequencyHz Hz")
                     }
-                    if (!rigCtlErrorShown && rigControlMode != "rts_ptt" && rigControlMode != "btech_uvpro") {
+                    if (!rigCtlErrorShown && !pttOnlyMode() && rigControlMode != "btech_uvpro") {
                         if (detail.isNotBlank()) {
                             broadcastError("Rig control failed: $detail")
                         } else {
