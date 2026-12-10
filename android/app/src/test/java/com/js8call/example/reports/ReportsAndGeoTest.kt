@@ -37,7 +37,10 @@ class ReportsAndGeoTest {
             LatLon(64.1466, -21.9426),
             LatLon(-54.8019, -68.3030),
             LatLon(0.5, 32.6),
-            LatLon(60.39, 5.32)
+            LatLon(60.39, 5.32),
+            LatLon(78.22, 15.65),
+            LatLon(83.5, -40.0),
+            LatLon(-77.85, 166.67)
         )
         for (p in points) {
             val mgrs = Geo.latLonToMgrs(p, 5)!!
@@ -114,6 +117,18 @@ class ReportsAndGeoTest {
         val p = Geo.parseLocation("1RAP")
         assertNotNull(p)
         assertTrue("$p", p!!.lon in -180.0..180.0 && p.lat in -90.0..90.0)
+    }
+
+    // Found by the Kotlin fuzzer: "3XSU" names no square in zone 3's polar band and came out at
+    // longitude -536. Squares outside their zone or band are not locations.
+    @Test
+    fun mgrsSquareOutsideItsZoneIsNotALocation() {
+        assertNull(Geo.mgrsToLatLon("3XSU"))
+        assertNull(Geo.parseLocation("3xsu"))
+        // Also found by the fuzzer: a polar square west of zone 1 wraps to the eastern hemisphere.
+        val p = Geo.mgrsToLatLon("1XAU00")
+        assertNotNull(p)
+        assertTrue("$p", p!!.lon in -180.0..180.0 && p.lon > 170.0)
     }
 
     @Test

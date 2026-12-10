@@ -226,7 +226,19 @@ object Geo {
         val minNorthing = latLonToUtm(LatLon(bandSouth, lon0), zone).northing - 100000
         var northing = rowIndex * 100000.0 + n + precision / 2
         while (northing < minNorthing) northing += 2_000_000.0
-        return utmToLatLon(Utm(zone, northern, easting, northing))
+        val p = utmToLatLon(Utm(zone, northern, easting, northing))
+        // A real grid square lies inside its zone and latitude band. Letters that name no square
+        // there (far east or west of the zone near the poles, say) put the inverse projection off
+        // the Earth: "3XSU" came out at 536° west (Jazzer, ReportsFuzz).
+        if (!p.lat.isFinite() || !p.lon.isFinite()) return null
+        val fromCentre = Math.floorMod(Math.round((p.lon - lon0) * 1000).toInt(), 360_000) / 1000.0
+        val offset = if (fromCentre > 180) fromCentre - 360 else fromCentre
+        val bandNorth = if (band == 'X') 84.0 else bandSouth + 8.0
+        // Zones are 6° wide; Norway's 32V and Svalbard's 31X-37X reach 6° from their centre line.
+        if (abs(offset) > 6.5 || p.lat < bandSouth - 0.5 || p.lat > bandNorth + 0.5) return null
+        // Zones 1 and 60 border the date line: "1XAU00" lands at 182° west, which is 178° east.
+        val lon = Math.floorMod(Math.round((p.lon + 180) * 1_000_000), 360_000_000L) / 1_000_000.0 - 180
+        return LatLon(p.lat, lon)
     }
 
     /** Parse MGRS, a Maidenhead locator, or "lat,lon". */
