@@ -31,8 +31,9 @@ open class DecodeFragment : Fragment() {
     private lateinit var emptyText: TextView
 
     private var myGroups: Set<String> = emptySet()
-    private var followNewest = true
-    private var userScrolling = false
+
+    /** Follows the newest decode until the user scrolls up. */
+    private var follow = FollowNewest()
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? =
         inflater.inflate(layoutRes, container, false)
@@ -74,18 +75,9 @@ open class DecodeFragment : Fragment() {
         }
         recyclerView.adapter = adapter
         (recyclerView.layoutManager as? androidx.recyclerview.widget.LinearLayoutManager)?.stackFromEnd = true
-        followNewest = true
-        userScrolling = false
-        // Only a drag changes this; a burst lands while the last smooth scroll still runs
-        recyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
-            override fun onScrollStateChanged(rv: RecyclerView, newState: Int) {
-                if (newState == RecyclerView.SCROLL_STATE_DRAGGING) userScrolling = true
-                if (newState == RecyclerView.SCROLL_STATE_IDLE && userScrolling) {
-                    userScrolling = false
-                    followNewest = !rv.canScrollVertically(1)
-                }
-            }
-        })
+        // Any scroll up (finger, mouse wheel, touchpad) stops following; the app's own smooth
+        // scroll down doesn't (issue #132).
+        follow = FollowNewest().also { recyclerView.addOnScrollListener(it) }
 
         // Header buttons are absent in the bare layout
         view.findViewById<View>(R.id.clear_button)?.setOnClickListener {
@@ -104,12 +96,12 @@ open class DecodeFragment : Fragment() {
         // Observe decodes
         viewModel.decodes.observe(viewLifecycleOwner) { decodes ->
             val firstLoad = adapter.itemCount == 0
-            if (firstLoad) followNewest = true
+            if (firstLoad) follow.follow()
 
             // The new row only exists once the diff commits
             adapter.submitList(decodes) {
                 // Never pull the list out from under a drag or fling
-                if (decodes.isNotEmpty() && followNewest && !userScrolling) {
+                if (decodes.isNotEmpty() && follow.following && !follow.userScrolling) {
                     if (firstLoad) {
                         recyclerView.scrollToPosition(decodes.size - 1)
                     } else {

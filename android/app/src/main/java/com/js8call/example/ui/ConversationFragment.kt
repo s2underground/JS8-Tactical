@@ -64,25 +64,26 @@ class ConversationFragment : Fragment() {
         }
         recyclerView.adapter = adapter
 
-        // Register adapter data observer to scroll to bottom on new messages
-        adapter.registerAdapterDataObserver(object : RecyclerView.AdapterDataObserver() {
-            override fun onItemRangeInserted(positionStart: Int, itemCount: Int) {
-                recyclerView.scrollToPosition(adapter.itemCount - 1)
-            }
-        })
+        // Follow the newest message until the user scrolls up (finger, mouse wheel or touchpad);
+        // it used to jump to the bottom on every update, so history couldn't be read (issue #132).
+        val follow = FollowNewest().also { recyclerView.addOnScrollListener(it) }
 
         ComposeBarController(
             fragment = this,
             root = view,
             commandMenuRes = R.menu.directed_command_menu,
-            onSend = { text -> sendMessage(text) }
+            // Sending brings the newest message (your own) back into view.
+            onSend = { text ->
+                follow.follow()
+                sendMessage(text)
+            }
         )
 
         // Observe messages for this conversation
         viewModel.getMessagesForConversation(callsign).observe(viewLifecycleOwner) { messages ->
+            val firstLoad = adapter.itemCount == 0
             adapter.submitList(messages) {
-                // Scroll to bottom after list update
-                if (messages.isNotEmpty()) {
+                if (messages.isNotEmpty() && (firstLoad || (follow.following && !follow.userScrolling))) {
                     recyclerView.scrollToPosition(messages.size - 1)
                 }
             }
