@@ -160,6 +160,10 @@ tasks.withType<Test>().configureEach {
         events("failed")
         exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
     }
+    // Gradle's default test heap is 512 MB. Robolectric screen tests with JaCoCo attached ran out
+    // of it (OutOfMemoryError in TeamScreenTest, then the test JVM wedged until the job was
+    // cancelled); GitHub's runners have 16 GB.
+    maxHeapSize = "2g"
     dependsOn(robolectricJars)
     val dir = robolectricJars.map { it.destinationDir.absolutePath }
     doFirst {

@@ -23,6 +23,7 @@ import com.google.android.material.snackbar.Snackbar
 import com.js8call.example.R
 import com.js8call.example.model.TransmitState
 import com.js8call.example.ui.ComposeBarController
+import com.js8call.example.ui.FollowNewest
 import com.js8call.example.ui.MonitorViewModel
 import com.js8call.example.ui.TransmitViewModel
 import com.js8call.example.ui.WaterfallView
@@ -579,21 +580,13 @@ class TrafficFragment : Fragment() {
             latest.isVisible = !followLatest && thread.itemCount > 0
             latest.text = if (newWhileAway > 0) getString(R.string.traffic_latest_new, newWhileAway) else getString(R.string.traffic_latest)
         }
-        threadList.addOnScrollListener(object : RecyclerView.OnScrollListener() {
-            override fun onScrollStateChanged(rv: RecyclerView, newState: Int) {
-                // Only the user's own scrolling changes follow mode (jumps made here are instant).
-                if (newState == RecyclerView.SCROLL_STATE_DRAGGING || newState == RecyclerView.SCROLL_STATE_IDLE) {
-                    val atEnd = !rv.canScrollVertically(1)
-                    if (atEnd != followLatest) {
-                        followLatest = atEnd
-                        if (atEnd) newWhileAway = 0
-                        renderLatest()
-                    }
-                }
-            }
-        })
+        // Any scroll up, a mouse wheel or touchpad included, stops following (issue #132).
+        follow = FollowNewest { following ->
+            if (following) newWhileAway = 0
+            renderLatest()
+        }.also { threadList.addOnScrollListener(it) }
         latest.setOnClickListener {
-            followLatest = true
+            follow.follow()
             newWhileAway = 0
             renderLatest()
             if (thread.itemCount > 0) threadList.scrollToPosition(thread.itemCount - 1)
@@ -621,7 +614,7 @@ class TrafficFragment : Fragment() {
                 } ?: -1
                 if (focusIdx >= 0) {
                     val id = traffic.takeFocus()
-                    followLatest = false
+                    follow.hold()
                     threadLm.scrollToPositionWithOffset(focusIdx, resources.getDimensionPixelSize(R.dimen.thread_focus_offset))
                     thread.highlightId = id
                     threadList.postDelayed({ if (thread.highlightId == id) thread.highlightId = null }, FOCUS_HIGHLIGHT_MS)
@@ -639,7 +632,7 @@ class TrafficFragment : Fragment() {
         traffic.selected.observe(viewLifecycleOwner) {
             showInbox(it == TrafficViewModel.INBOX)
             // A newly opened thread starts at its newest message, following.
-            followLatest = true
+            follow.follow()
             newWhileAway = 0
             latest.isVisible = false
             thread.notifyDataSetChanged()
@@ -838,7 +831,8 @@ class TrafficFragment : Fragment() {
     private var stationLongPress: (TrafficViewModel.StationRow) -> Boolean = { false }
 
     /** Thread list follows the newest message until the user scrolls up. */
-    private var followLatest = true
+    private var follow = FollowNewest()
+    private val followLatest: Boolean get() = follow.following
     private var newWhileAway = 0
 
     private fun threadKey(item: TrafficViewModel.ThreadItem): Any = when (item) {
