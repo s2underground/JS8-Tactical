@@ -653,7 +653,9 @@ class DigestFragment : Fragment() {
     }
 
     private fun writeOverview(d: DigestBuilder.Digest) {
-        val ctx = requireContext()
+        // The application context: the answer can arrive after this screen is closed, when the
+        // fragment has no context of its own (crash report: getString on a detached fragment).
+        val ctx = requireContext().applicationContext
         // Partial copies stay out of the AI's input: it would fill the gaps in.
         leadStories = stories.filterNot { it.partial }.take(6)
         val storyFacts = leadStories.map { st ->
@@ -685,14 +687,14 @@ class DigestFragment : Fragment() {
                             leadFixes.joinToString { f -> "${f.from} -> [${f.to}]" }
                     )
                 }
-                overviewText = repaired?.first ?: getString(R.string.ai_overview_failed, err ?: "no text came back")
+                overviewText = repaired?.first ?: ctx.getString(R.string.ai_overview_failed, err ?: "no text came back")
                 overviewAtMs = System.currentTimeMillis()
                 if (t !=
                     null
                 ) {
                     com.js8call.example.ai.AiWork.check(ctx, leadSentences().map { (sen, cited) -> leadMessage(cited) to sen.claim })
                 }
-                if (view != null) last?.let { render(it) }
+                if (isAdded && view != null) last?.let { render(it) }
             }
         )
     }
