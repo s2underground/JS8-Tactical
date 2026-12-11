@@ -743,6 +743,7 @@
     <string name="settings_dashboard_enabled">Share received traffic on the local network</string>
     <string name="settings_dashboard_enabled_summary">A read-only web page with Traffic, Digest and Map, for phones and laptops on the same Wi-Fi or mesh. It shows only what was on the air; nothing can be sent or changed from it. Runs while the receiver is on.</string>
     <string name="settings_dashboard_address">Address</string>
+    <string name="settings_dashboard_address_copied">Copied %1$s. If another device can\'t open it, see \"If the page won\'t open\" in the Library guide on sharing traffic.</string>
     <string name="settings_dashboard_pin_enabled">Require a PIN</string>
     <string name="settings_dashboard_pin_enabled_summary">Off: anyone on the network can view the page. On: browsers ask for a PIN (any name, the PIN as password). Wrong PINs lock out for 5 minutes.</string>
     <string name="settings_dashboard_pin">PIN</string>

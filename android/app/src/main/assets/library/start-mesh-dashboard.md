@@ -31,6 +31,13 @@ By default anyone on the network can look. To limit that, turn on **Require a PI
 
 Only on the Wi-Fi (or Ethernet) network the tablet is connected to. Never on cellular data, a VPN, or the tablet's own hotspot. If the tablet moves to another network, the dashboard follows within about 15 seconds. If another app already uses the port, pick a different port in Settings (1024 to 65535).
 
+## If the page won't open
+
+- **Check the Address line first.** It says why the dashboard isn't running, if it isn't: the receiver is off, there's no Wi-Fi, the PIN isn't set, or the port is taken. Tapping it shows the same reason.
+- **Open the address on this tablet.** If the page loads here but not on the other device, the dashboard is fine and the network is blocking the other device.
+- **Turn off mobile data on the other device.** On a Wi-Fi network with no internet, a phone may send the request over cellular instead, and it never reaches the tablet.
+- **Turn off client isolation on the access point.** Many access points have a setting (on OpenWrt and OpenMANET nodes: Network → Wireless → Edit → Advanced Settings → **Isolate Clients**) that lets each device reach the router but not other devices on the same Wi-Fi. The dashboard needs devices to reach each other. Turning it off lets any device on that Wi-Fi try to connect to the others, so do it only on a network you trust.
+
 ## What it shows about you
 
 Your callsign, the grid square from Settings (the same one your heartbeats carry) and the band. To show less precision on the map, enter a 4-character grid in Settings.
