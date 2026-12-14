@@ -18,23 +18,29 @@ that means and how the code is checked.
 
 ## Screenshots
 
+![Map on a tablet: stations heard placed at their grid squares, great-circle paths from you coloured by signal, dashed links between other stations with their reports, and SALUTE and check-in reports at their locations](docs/screenshots/map-tablet.png)
+
 ![Traffic screen on a tablet: waterfall with station tags, stations and groups on the left, rolled-up messages with check-in and SALUTE reports on the right](docs/screenshots/traffic-tablet.png)
 
 <table>
   <tr>
-    <td width="33%"><img src="docs/screenshots/digest.png" alt="Digest: open needs, messages for you, nets and groups, reports"></td>
-    <td width="33%"><img src="docs/screenshots/team.png" alt="Team: roster by section with last heard, latest check-in and per-band reach"></td>
-    <td width="33%"><img src="docs/screenshots/report-editor.png" alt="Report editor: a check-in form with a preview of exactly what goes on air"></td>
+    <td width="25%"><img src="docs/screenshots/map.png" alt="Map on a phone, zoomed in on your team: stations, paths and reports near you"></td>
+    <td width="25%"><img src="docs/screenshots/digest.png" alt="Digest: open needs, messages for you, nets and groups, reports"></td>
+    <td width="25%"><img src="docs/screenshots/team.png" alt="Team: roster by section with last heard, latest check-in and per-band reach"></td>
+    <td width="25%"><img src="docs/screenshots/report-editor.png" alt="Report editor: a check-in form with a preview of exactly what goes on air"></td>
   </tr>
   <tr>
+    <td align="center"><b>Map</b>: who you hear, where, and how well</td>
     <td align="center"><b>Digest</b>: what came in while you were away</td>
     <td align="center"><b>Team</b>: who was heard and who you can reach now</td>
     <td align="center"><b>Reports</b>: forms with a preview of what goes on air</td>
   </tr>
 </table>
 
-The screens show the app's built-in demo traffic. Every callsign in them is a placeholder
-(Q-prefix calls are never issued to a real station).
+The screens show the app's built-in demo traffic, with extra made-up stations on the map. Every
+callsign in them is a placeholder (Q-prefix calls are never issued to a real station), and the
+positions are invented. The map is shown on its built-in offline basemap; with internet, street-level
+detail from OpenFreeMap is drawn on top and kept for offline use.
 
 ## How this software is made
 
