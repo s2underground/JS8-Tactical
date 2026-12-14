@@ -16,6 +16,26 @@ standard JS8: everything it sends is ordinary JS8 that any JS8Call station can r
 the maintainer's direction. See [How this software is made](#how-this-software-is-made) for what
 that means and how the code is checked.
 
+## Screenshots
+
+![Traffic screen on a tablet: waterfall with station tags, stations and groups on the left, rolled-up messages with check-in and SALUTE reports on the right](docs/screenshots/traffic-tablet.png)
+
+<table>
+  <tr>
+    <td width="33%"><img src="docs/screenshots/digest.png" alt="Digest: open needs, messages for you, nets and groups, reports"></td>
+    <td width="33%"><img src="docs/screenshots/team.png" alt="Team: roster by section with last heard, latest check-in and per-band reach"></td>
+    <td width="33%"><img src="docs/screenshots/report-editor.png" alt="Report editor: a check-in form with a preview of exactly what goes on air"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Digest</b>: what came in while you were away</td>
+    <td align="center"><b>Team</b>: who was heard and who you can reach now</td>
+    <td align="center"><b>Reports</b>: forms with a preview of what goes on air</td>
+  </tr>
+</table>
+
+The screens show the app's built-in demo traffic. Every callsign in them is a placeholder
+(Q-prefix calls are never issued to a real station).
+
 ## How this software is made
 
 We want you to be able to judge this for yourself, so here is exactly how JS8-Tactical is built.
