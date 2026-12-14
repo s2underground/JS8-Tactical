@@ -20,6 +20,8 @@ that means and how the code is checked.
 
 ![Map on a tablet: stations heard placed at their grid squares, great-circle paths from you coloured by signal, dashed links between other stations with their reports, and SALUTE and check-in reports at their locations](docs/screenshots/map-tablet.png)
 
+![Propagation map on a tablet: a VOACAP prediction of where 40 m reaches from you right now, green where likely through amber to red where marginal, with the stations heard on the band glowing on top, day and night shading, and the band chart showing every band by distance](docs/screenshots/prop-tablet.png)
+
 ![Traffic screen on a tablet: waterfall with station tags, stations and groups on the left, rolled-up messages with check-in and SALUTE reports on the right](docs/screenshots/traffic-tablet.png)
 
 <table>
@@ -40,7 +42,9 @@ that means and how the code is checked.
 The screens show the app's built-in demo traffic, with extra made-up stations on the map. Every
 callsign in them is a placeholder (Q-prefix calls are never issued to a real station), and the
 positions are invented. The map is shown on its built-in offline basemap; with internet, street-level
-detail from OpenFreeMap is drawn on top and kept for offline use.
+detail from OpenFreeMap is drawn on top and kept for offline use. The propagation map is the app's
+own VOACAP engine run for the demo station's made-up grid square, the same calculation the phone
+does offline.
 
 ## How this software is made
 
