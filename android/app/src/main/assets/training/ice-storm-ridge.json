@@ -1,0 +1,55 @@
+{
+  "format": 1,
+  "id": "ice-storm-ridge",
+  "title": "Ice storm on the ridge",
+  "kind": "fictional",
+  "summary": "A winter ice storm takes down power lines and the county's only cell tower overnight. A small neighbourhood net on 40 m keeps track of who is safe, who needs help and where to find heat and water. About 25 minutes at normal speed.",
+  "start": { "utc": "2025-01-11T12:00:00Z", "timeZone": "America/Chicago" },
+  "operator": { "call": "Q0YOU", "grid": "EM29" },
+  "dialHz": 7078000,
+  "groups": ["@RIDGE"],
+  "stations": [
+    { "call": "Q1ABC", "grid": "EM29", "role": "Net control at the volunteer fire hall (generator power)", "hz": 1450, "snr": -6 },
+    { "call": "Q2ABC", "grid": "EM29", "role": "Farm on the north road, wood stove, small solar setup", "hz": 980, "snr": -11 },
+    { "call": "Q3XYZ", "grid": "EM29", "role": "Rural clinic nurse, on battery", "hz": 2010, "snr": -14 },
+    { "call": "Q4QRP", "grid": "EM39", "role": "Portable QRP station in the next county, often weak", "hz": 1720, "snr": -19 },
+    { "call": "Q5ABC", "grid": "EM29", "role": "Retired lineman, chainsaw and a truck", "hz": 640, "snr": -9 }
+  ],
+  "briefing": [
+    { "title": "What happened", "body": "Freezing rain fell all night. By morning a quarter inch of ice coats every branch and line on the ridge. Power is out county-wide and the cell tower on the ridge has gone quiet. The @RIDGE net agreed months ago to meet on 40 m whenever phones fail." },
+    { "title": "Your station", "body": "You are Q0YOU, a listener on the net. You only receive in this training app, so watch how the traffic comes in: Traffic shows each message as it arrives, Digest rolls the morning up, the map places stations by grid, and stored messages sent to @RIDGE land in the Inbox." },
+    { "title": "Net rules", "body": "Check-ins use status words: GREEN (fine), AMBER (managing, may need help), RED (need help now). Net control logs every check-in and asks for a relay when a station can't be heard." }
+  ],
+  "debrief": [
+    { "title": "Lessons learned", "body": "A net that meets on a schedule and uses plain status words can account for everyone quickly. Weak stations get through with a relay. Facts about roads, heat and water help more than rumours about when power returns, so tag anything you haven't seen yourself." },
+    { "title": "Try next", "body": "Play the scenario again at 5x with the Digest tab open, and see how much of the morning it captures. Then open the Inbox for the stored message to @RIDGE, and the map for where each station is." }
+  ],
+  "sources": [
+    { "title": "Fictional scenario written for JS8-Tactical training", "note": "no real events or people" }
+  ],
+  "events": [
+    { "at": "0:00:05", "note": { "kind": "Training", "title": "Welcome", "body": "Traffic will start in a few seconds. Use Skip ahead to jump over quiet stretches, and the speed buttons to run faster. Close this note to begin.", "pause": true } },
+    { "at": "0:00:20", "raw": "Q1ABC: @HB HEARTBEAT EM29" },
+    { "at": "0:00:35", "raw": "Q5ABC: @HB HEARTBEAT EM29" },
+    { "at": "0:01:00", "id": "open", "from": "Q1ABC", "to": "@RIDGE", "text": "NET OPEN. POWER AND CELL OUT COUNTY WIDE. ALL STATIONS CHECK IN WITH STATUS" },
+    { "at": "0:03:00", "from": "Q2ABC", "to": "Q1ABC", "text": "GREEN. WOOD STOVE GOING. 4 ADULTS. NORTH ROAD BLOCKED BY TREE" },
+    { "at": "0:04:30", "from": "Q5ABC", "to": "Q1ABC", "text": "GREEN. HAVE CHAINSAW AND TRUCK. CAN CLEAR NORTH ROAD AFTER 1000" },
+    { "at": "0:06:00", "from": "Q3XYZ", "to": "Q1ABC", "text": "AMBER. CLINIC ON BATTERY 6 HRS. NEED FUEL FOR GENERATOR", "lostFrames": [3] },
+    { "at": "0:07:30", "from": "Q3XYZ", "to": "Q1ABC", "text": "AMBER. CLINIC ON BATTERY 6 HRS. NEED FUEL FOR GENERATOR" },
+    { "after": "open", "note": { "kind": "Training", "title": "Watch Traffic", "body": "Each check-in arrives frame by frame. A frame lost to a fade shows as a gap; when the clinic repeats its message, the app merges the two copies into one complete message." } },
+    { "at": "0:09:00", "from": "Q1ABC", "to": "Q3XYZ", "text": "COPY AMBER. FIRE HALL HAS 10 GAL. Q5ABC CAN BRING AFTER ROAD CLEAR" },
+    { "at": "0:10:00", "from": "Q1ABC", "to": "Q4QRP", "text": "SNR?" },
+    { "at": "0:11:00", "from": "Q4QRP", "to": "Q1ABC", "text": "SNR -19", "snr": -21 },
+    { "at": "0:12:00", "from": "Q4QRP", "to": "@RIDGE", "via": ["Q2ABC"], "text": "GREEN HERE. ROADS ICY BUT OPEN EAST OF RIVER" },
+    { "at": "0:14:00", "from": "Q2ABC", "to": "@RIDGE", "relay": true, "text": "GREEN HERE. ROADS ICY BUT OPEN EAST OF RIVER *DE* Q4QRP" },
+    { "at": "0:13:00", "note": { "kind": "Training", "title": "Relays", "body": "Q4QRP is too weak to reach everyone, so it sends through Q2ABC, who passes the message on. Net control reaches stations it can't hear directly this way." } },
+    { "at": "0:16:00", "from": "Q1ABC", "to": "@RIDGE", "text": "MSG WARMING CENTER OPEN AT FIRE HALL 1200 TO 2000. COTS WATER COFFEE. BRING MEDS AND CHARGERS" },
+    { "at": "0:18:00", "note": { "kind": "Training", "title": "Stored messages", "body": "That was a MSG to @RIDGE, a group you watch: it is saved in your Inbox, so someone who switches on later can still get it. Open Traffic > Inbox to see it." } },
+    { "at": "0:19:00", "from": "Q5ABC", "to": "@RIDGE", "text": "UNCONFIRMED: HEARD POWER BACK TONIGHT. NOT FROM UTILITY" },
+    { "at": "0:20:30", "from": "Q1ABC", "to": "@RIDGE", "text": "NO UTILITY ESTIMATE YET. PLAN FOR 3 DAYS. NEXT CHECKIN 1300 ON 80M 3.578" },
+    { "at": "0:21:30", "note": { "kind": "Lesson", "title": "Rumours", "body": "A hopeful rumour can make people put off getting to warmth or water. Tag what you haven't confirmed, and let net control give the planning figure." } },
+    { "at": "0:23:00", "dialHz": 3578000 },
+    { "at": "0:23:30", "raw": "Q1ABC: @HB HEARTBEAT EM29" },
+    { "at": "0:24:00", "from": "Q1ABC", "to": "@RIDGE", "text": "ON 80M. ALL STATIONS ACCOUNTED FOR. NET CLOSED. 73" }
+  ]
+}

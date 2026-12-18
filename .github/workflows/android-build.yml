@@ -28,6 +28,8 @@ on:
           - debug
           - release
           - both
+          # JS8-Training (docs/training-scenarios.md): download it from the run's artifacts.
+          - training
 
 # Read-only by default. Only the two publish jobs at the end get write access, and they run no
 # build code: they upload files the build job already made.
@@ -226,6 +228,8 @@ jobs:
       run: |
         if [ "$BUILD_TYPE" == "release" ]; then
           ./gradlew assembleRelease bundleRelease
+        elif [ "$BUILD_TYPE" == "training" ]; then
+          ./gradlew assembleTraining
         else
           ./gradlew assembleDebug
         fi
