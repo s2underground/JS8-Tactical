@@ -54,7 +54,7 @@ class TrainingSessionTest {
         TrainingSession.select(app, scenario!!)
         val prefs = PreferenceManager.getDefaultSharedPreferences(app)
         assertEquals("Q0YOU", prefs.getString("callsign", null))
-        assertTrue(prefs.getString("my_groups", "")!!.contains("@RIDGE"))
+        assertTrue(prefs.getString("my_groups", "")!!.contains("@GHOSTNET"))
 
         TrainingSession.attach(app, radio)
         assertEquals(listOf(7_078_000L), tunes)
@@ -77,7 +77,7 @@ class TrainingSessionTest {
         assertTrue(s.finished)
         assertFalse(s.wantPlaying)
         assertNull(TrainingSession.note.value)
-        assertTrue(frames.any { it.text.startsWith("Q1ABC: @RIDGE MSG") })
+        assertTrue(frames.any { it.text.startsWith("Q1ABC: @GHOSTNET MSG") })
         assertEquals(listOf(7_078_000L, 3_578_000L), tunes)
         assertEquals(scenario.events.count { it is Scenario.Event.Note }, TrainingSession.notesSoFar().size)
     }

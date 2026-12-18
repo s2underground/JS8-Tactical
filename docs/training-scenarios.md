@@ -57,7 +57,7 @@ where it is (`events[12].from: Q9ZZZ is not in stations`).
   "start": { "utc": "2025-01-11T12:00:00Z", "timeZone": "America/Chicago" },
   "operator": { "call": "Q0YOU", "grid": "EM29" },
   "dialHz": 7078000,
-  "groups": ["@RIDGE"],
+  "groups": ["@GHOSTNET"],
   "stations": [
     { "call": "Q1ABC", "grid": "EM29", "role": "Net control at the fire hall", "hz": 1450, "snr": -6, "speed": "normal" }
   ],
@@ -100,7 +100,7 @@ Events can be listed in any order; they play in time order.
 **A transmission** (one station keying up):
 
 ```json
-{ "time": "2022-02-24T05:05:00+02:00", "id": "m8", "from": "Q1NCS", "to": "@RESNET",
+{ "time": "2022-02-24T05:05:00+02:00", "id": "m8", "from": "Q1NCS", "to": "@GHOSTNET",
   "text": "EXPLOSIONS HEARD KYIV. DISTANT. SEVERAL. ALL STATIONS STATUS" }
 ```
 

@@ -106,7 +106,7 @@ object ScenarioParser {
             val groups = array(root, "groups").mapIndexedNotNull { i, v ->
                 val g = (v as? String)?.trim()?.uppercase(Locale.ROOT)
                 if (g == null || !CallsignValidator.isGroup(g)) {
-                    problem("groups[$i]", "a group such as @RIDGE")
+                    problem("groups[$i]", "a group such as @GHOSTNET")
                     null
                 } else {
                     g
@@ -228,7 +228,7 @@ object ScenarioParser {
             }
             val to = optString(e, "to")?.trim()?.uppercase(Locale.ROOT)
             if (to != null && !(CallsignValidator.isGroup(to) || CallsignValidator.isAmateurCallsign(to))) {
-                problem("$path.to", "a callsign or a group such as @RIDGE")
+                problem("$path.to", "a callsign or a group such as @GHOSTNET")
             }
             val via = array(e, "via").mapIndexedNotNull { i, v ->
                 (v as? String)?.trim()?.uppercase(Locale.ROOT)?.takeIf { CallsignValidator.isAmateurCallsign(it) }

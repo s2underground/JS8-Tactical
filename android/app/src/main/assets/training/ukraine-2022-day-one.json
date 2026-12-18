@@ -15,13 +15,13 @@
   },
   "dialHz": 7078000,
   "groups": [
-    "@RESNET"
+    "@GHOSTNET"
   ],
   "stations": [
     {
       "call": "Q1NCS",
       "grid": "KO50",
-      "role": "Oksana, Kyiv, left bank. Retired telecom engineer, 61; RESNET’s relay coordinator. Runs check-ins, relays traffic, keeps the net calm and disciplined.",
+      "role": "Oksana, Kyiv, left bank. Retired telecom engineer, 61; GHOSTNET’s relay coordinator. Runs check-ins, relays traffic, keeps the net calm and disciplined.",
       "hz": 1450,
       "snr": -6
     },
@@ -105,7 +105,7 @@
     {
       "call": "Q3PLT",
       "grid": "KN79",
-      "role": "Unnamed, Poltava. An outsider who finds the frequency; not a RESNET member. Calls in alone and frightened; is told the ban applies and to listen instead.",
+      "role": "Unnamed, Poltava. An outsider who finds the frequency; not a GHOSTNET member. Calls in alone and frightened; is told the ban applies and to listen instead.",
       "hz": 720,
       "snr": -17
     }
@@ -117,11 +117,11 @@
     },
     {
       "title": "Your station",
-      "body": "You are Q0YOU, a listener in Kyiv who follows @RESNET. You only receive in JS8-Training: watch the check-ins, bulletins and corrections come in on Traffic, the roll-up on Digest, and where each station is on the map. The scenario runs from 18:00 on 23 February to 02:00 on 25 February, Kyiv time, about 31 hours. Use Skip ahead and the faster speeds to move through the quiet hours."
+      "body": "You are Q0YOU, a listener in Kyiv who follows @GHOSTNET. You only receive in JS8-Training: watch the check-ins, bulletins and corrections come in on Traffic, the roll-up on Digest, and where each station is on the map. The scenario runs from 18:00 on 23 February to 02:00 on 25 February, Kyiv time, about 31 hours. Use Skip ahead and the faster speeds to move through the quiet hours."
     },
     {
       "title": "The stations",
-      "body": "Q1NCS: Oksana, Kyiv, left bank. Retired telecom engineer, 61; RESNET’s relay coordinator. Runs check-ins, relays traffic, keeps the net calm and disciplined.\nQ1BRV: Serhii, Brovary, east of Kyiv. Taxi driver, 47; wife and teenage daughter. Sees a strike’s aftermath in his town; torn between driving families west and signing up.\nQ2IRP: Taras, Irpin, near Hostomel. Software developer, 38; wife and two children. Closest to the Hostomel fighting; status goes RED; weighs leaving.\nQ3KHR: Iryna, Kharkiv, Saltivka. Emergency-room nurse, 45. Home internet fails; shelters in the metro; misses check-ins by plan; steadies Natalia.\nQ4CHN: Mykola, Village near Chernihiv. Farmer and mechanic, 55. Satellite modem dies at 05:00; asks the radiation question.\nQ4ZHY: Natalia, Zhytomyr. Accountant, 52; her son studies in Kharkiv. Can’t reach her son all day; the net keeps her going until he calls.\nQ5KHE: Halyna, Kherson city. Schoolteacher, 50; relatives in Nova Kakhovka. Hears the south fall apart by phone; corrects the Kherson rumour.\nQ5MYK: Yulia, Mykolaiv. University student, 22; newest member. Asks what everyone is thinking: is this real, what do I believe, can I get home.\nQ6LVV: Andriy, Lviv. University IT administrator, 29. Far from the fighting; relays official bulletins, always with a source.\nQ7DNP: Vasyl, Dnipro. Retired miner, 68; loves to talk. Comes to the net for reassurance; carries the “who do I believe” questions.\nQ7ODS: Dmytro, Odesa. Port logistics clerk, 34. Carries the landing rumour and the Snake Island reports.\nQ8SUM: Olena, Small town in Sumy oblast. Pharmacist, 41; lives with her grandmother. Near the border; gets the OPSEC reminder; drops off the net when power fails.\nQ3PLT: Unnamed, Poltava. An outsider who finds the frequency; not a RESNET member. Calls in alone and frightened; is told the ban applies and to listen instead."
+      "body": "Q1NCS: Oksana, Kyiv, left bank. Retired telecom engineer, 61; GHOSTNET’s relay coordinator. Runs check-ins, relays traffic, keeps the net calm and disciplined.\nQ1BRV: Serhii, Brovary, east of Kyiv. Taxi driver, 47; wife and teenage daughter. Sees a strike’s aftermath in his town; torn between driving families west and signing up.\nQ2IRP: Taras, Irpin, near Hostomel. Software developer, 38; wife and two children. Closest to the Hostomel fighting; status goes RED; weighs leaving.\nQ3KHR: Iryna, Kharkiv, Saltivka. Emergency-room nurse, 45. Home internet fails; shelters in the metro; misses check-ins by plan; steadies Natalia.\nQ4CHN: Mykola, Village near Chernihiv. Farmer and mechanic, 55. Satellite modem dies at 05:00; asks the radiation question.\nQ4ZHY: Natalia, Zhytomyr. Accountant, 52; her son studies in Kharkiv. Can’t reach her son all day; the net keeps her going until he calls.\nQ5KHE: Halyna, Kherson city. Schoolteacher, 50; relatives in Nova Kakhovka. Hears the south fall apart by phone; corrects the Kherson rumour.\nQ5MYK: Yulia, Mykolaiv. University student, 22; newest member. Asks what everyone is thinking: is this real, what do I believe, can I get home.\nQ6LVV: Andriy, Lviv. University IT administrator, 29. Far from the fighting; relays official bulletins, always with a source.\nQ7DNP: Vasyl, Dnipro. Retired miner, 68; loves to talk. Comes to the net for reassurance; carries the “who do I believe” questions.\nQ7ODS: Dmytro, Odesa. Port logistics clerk, 34. Carries the landing rumour and the Snake Island reports.\nQ8SUM: Olena, Small town in Sumy oblast. Pharmacist, 41; lives with her grandmother. Near the border; gets the OPSEC reminder; drops off the net when power fails.\nQ3PLT: Unnamed, Poltava. An outsider who finds the frequency; not a GHOSTNET member. Calls in alone and frightened; is told the ban applies and to listen instead."
     },
     {
       "title": "Net rules",
@@ -143,7 +143,7 @@
     },
     {
       "title": "What is invented",
-      "body": "Every person, callsign and personal exchange in this scenario is invented, and so is RESNET and its permit. The rumours about tanks already in Kyiv, the government fleeing and Kyiv being surrounded are invented composites of the kind that circulated on day one, not quotes of specific posts. Every other bulletin and rumour matches a sourced report, at the time it was first reported."
+      "body": "Every person, callsign and personal exchange in this scenario is invented, and so is GHOSTNET and its permit. The rumours about tanks already in Kyiv, the government fleeing and Kyiv being surrounded are invented composites of the kind that circulated on day one, not quotes of specific posts. Every other bulletin and rumour matches a sourced report, at the time it was first reported."
     }
   ],
   "sources": [
@@ -245,21 +245,21 @@
       "time": "2022-02-23T18:05:00+02:00",
       "id": "m1",
       "from": "Q6LVV",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "RADA APPROVED STATE OF EMERGENCY FROM 0000 TONIGHT 30 DAYS. NOT DONETSK LUHANSK. SRC RADA VIA UKRINFORM"
     },
     {
       "time": "2022-02-23T18:20:00+02:00",
       "id": "m2",
       "from": "Q1NCS",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "ACK TNX ANDRIY. FROM 0000 PERMIT TRAFFIC ONLY. CIVIL PROTECTION ONLY. NO MIL INFO. NO EXACT LOCATIONS. CHECKINS 0600 1200 1800 2200"
     },
     {
       "time": "2022-02-23T18:40:00+02:00",
       "id": "m3",
       "from": "Q7DNP",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "EVENING ALL. TV SAYS NOTHING WILL HAPPEN. MY WIFE STILL BOUGHT 20 KG BUCKWHEAT. HW CPY?"
     },
     {
@@ -280,7 +280,7 @@
       "time": "2022-02-23T19:30:00+02:00",
       "id": "m6",
       "from": "Q5MYK",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "FIRST TIME ON THE NET SINCE TRAINING. ROOMMATES THINK IM CRAZY WITH MY GO BAG"
     },
     {
@@ -294,21 +294,21 @@
       "time": "2022-02-23T20:30:00+02:00",
       "id": "m8",
       "from": "Q4CHN",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "GENERATOR TESTED. 2 DAYS FUEL. WATER STORED. SAT INTERNET OK"
     },
     {
       "time": "2022-02-23T21:40:00+02:00",
       "id": "m9",
       "from": "Q7ODS",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "GOV AND BANK SITES DOWN OR SLOW TODAY. NEWS SAYS CYBERATTACK. PHONES MESSENGERS OK. SRC NEWS"
     },
     {
       "time": "2022-02-23T22:15:00+02:00",
       "id": "m10",
       "from": "Q4ZHY",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "MY SON IN KHARKIV SAYS ALL CALM, STUDENTS JOKING ABOUT IT. I CANT SLEEP ANYWAY"
     },
     {
@@ -322,28 +322,28 @@
       "time": "2022-02-23T23:50:00+02:00",
       "id": "m12",
       "from": "Q6LVV",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "DECREE TEXT: STATE OF EMERGENCY BANS AMATEUR RADIO TX AND PERSONAL RADIO DEVICES. SRC PRESIDENT.GOV.UA"
     },
     {
       "time": "2022-02-23T23:55:00+02:00",
       "id": "m13",
       "from": "Q1NCS",
-      "to": "@RESNET",
-      "text": "ALL PERSONAL STATIONS QRT AT 0000. RESNET PERMIT NET ONLY. GOOD NIGHT ALL. 73"
+      "to": "@GHOSTNET",
+      "text": "ALL PERSONAL STATIONS QRT AT 0000. GHOSTNET PERMIT NET ONLY. GOOD NIGHT ALL. 73"
     },
     {
       "time": "2022-02-24T05:05:00+02:00",
       "id": "m14",
       "from": "Q1NCS",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "EXPLOSIONS HEARD KYIV. DISTANT. SEVERAL. ALL STATIONS STATUS"
     },
     {
       "time": "2022-02-24T05:08:00+02:00",
       "id": "m15",
       "from": "Q6LVV",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "RU STATE TV: PUTIN ANNOUNCES SPECIAL MILITARY OPERATION. SRC RU TV VIA NEWS"
     },
     {
@@ -406,7 +406,7 @@
       "time": "2022-02-24T05:22:00+02:00",
       "id": "m24",
       "from": "Q7DNP",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "BOOMS HERE TOO. TV HAS PUTIN ON. IS THIS IT? IS THIS REALLY IT?"
     },
     {
@@ -462,7 +462,7 @@
       "time": "2022-02-24T05:50:00+02:00",
       "id": "m32",
       "from": "Q7ODS",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "TELEGRAM SAYS SEA LANDING AT ODESA. UNCONFIRMED. SEE NOTHING FROM HERE"
     },
     {
@@ -483,7 +483,7 @@
       "time": "2022-02-24T06:10:00+02:00",
       "id": "m35",
       "from": "Q6LVV",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "GOV DENIES ANY LANDING AT ODESA. SRC GOV VIA KYIV INDEPENDENT"
     },
     {
@@ -497,7 +497,7 @@
       "time": "2022-02-24T06:15:00+02:00",
       "id": "m37",
       "from": "Q6LVV",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "KYIV AIRPORT EVACUATED. SRC INFRASTRUCTURE MINISTRY"
     },
     {
@@ -518,35 +518,35 @@
       "time": "2022-02-24T06:35:00+02:00",
       "id": "m40",
       "from": "Q6LVV",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "UKR GOV: RUSSIA HAS LAUNCHED FULL SCALE INVASION. SRC GOV VIA NEWS"
     },
     {
       "time": "2022-02-24T06:45:00+02:00",
       "id": "m41",
       "from": "Q1NCS",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "KYIV MAYOR: STAY HOME. KEEP GO BAGS BY DOOR. KNOW NEAREST SHELTER. SRC MAYOR"
     },
     {
       "time": "2022-02-24T06:50:00+02:00",
       "id": "m42",
       "from": "Q6LVV",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "UKRAINE AIRSPACE CLOSED. NO CIVIL FLIGHTS. SRC GOV VIA NEWS"
     },
     {
       "time": "2022-02-24T07:05:00+02:00",
       "id": "m43",
       "from": "Q6LVV",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "PRESIDENT VIDEO: MARTIAL LAW ALL UKRAINE. STAY HOME IF YOU CAN. SRC PRESIDENT"
     },
     {
       "time": "2022-02-24T07:20:00+02:00",
       "id": "m44",
       "from": "Q1NCS",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "AIR RAID SIRENS KYIV. MOVING TO SHELTER. BACK 0800"
     },
     {
@@ -567,35 +567,35 @@
       "time": "2022-02-24T07:50:00+02:00",
       "id": "m47",
       "from": "Q1BRV",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "TELEGRAM SAYS TANKS ALREADY IN KYIV. ANYONE CONFIRM?"
     },
     {
       "time": "2022-02-24T08:05:00+02:00",
       "id": "m48",
       "from": "Q1NCS",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "BACK FROM SHELTER. NO OFFICIAL WORD ON TANKS IN KYIV. I CANT SEE THE WHOLE CITY AND NEITHER CAN TELEGRAM. TREAT AS RUMOUR"
     },
     {
       "time": "2022-02-24T08:07:00+02:00",
       "id": "m49",
       "from": "Q1NCS",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "IF NOT LEAVING STAY OFF ROADS. CHARGE ALL BATTERIES NOW. FILL WATER"
     },
     {
       "time": "2022-02-24T08:15:00+02:00",
       "id": "m50",
       "from": "Q6LVV",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "SIRENS IN LVIV NOW"
     },
     {
       "time": "2022-02-24T08:30:00+02:00",
       "id": "m51",
       "from": "Q7DNP",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "NEIGHBOUR SAYS THE GOVERNMENT FLED KYIV. TRUE?"
     },
     {
@@ -609,7 +609,7 @@
       "time": "2022-02-24T09:00:00+02:00",
       "id": "m53",
       "from": "Q5MYK",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "3 TELEGRAM CHANNELS 3 DIFFERENT STORIES. HOW DO YOU KNOW WHAT TO BELIEVE?"
     },
     {
@@ -655,7 +655,7 @@
       "time": "2022-02-24T10:50:00+02:00",
       "id": "m58",
       "from": "Q1NCS",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "KYIV: ANYONE ABLE MAY JOIN TERRITORIAL DEFENCE. SRC CITY ADMIN"
     },
     {
@@ -704,21 +704,21 @@
       "time": "2022-02-24T11:45:00+02:00",
       "id": "m65",
       "from": "Q6LVV",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "PRESIDENT: DIPLOMATIC TIES WITH RUSSIA CUT. CALLS ON CITIZENS TO DEFEND COUNTRY. SRC PRESIDENT"
     },
     {
       "time": "2022-02-24T12:00:00+02:00",
       "id": "m66",
       "from": "Q1NCS",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "SITREP KYIV 1200: POWER ON. WATER ON. MOBILE OK. INTERNET DEGRADED. FUEL LONG LINES. ATMS LIMITED. PHARMACY LINES"
     },
     {
       "time": "2022-02-24T12:15:00+02:00",
       "id": "m67",
       "from": "Q4ZHY",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "MY SON NOT ANSWERING SINCE 0900. KHARKIV. ANYONE?"
     },
     {
@@ -732,7 +732,7 @@
       "time": "2022-02-24T12:30:00+02:00",
       "id": "m69",
       "from": "Q6LVV",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "NBU: CASH LIMIT 100K UAH PER DAY. FX MARKET SUSPENDED. CARDS WORK. SRC NBU"
     },
     {
@@ -760,7 +760,7 @@
       "time": "2022-02-24T14:10:00+02:00",
       "id": "m73",
       "from": "Q6LVV",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "HENICHESK AND NOVA KAKHOVKA REPORTED TAKEN. SRC CTR FOR DEFENCE STRATEGIES VIA UKR PRAVDA"
     },
     {
@@ -774,8 +774,8 @@
       "time": "2022-02-24T14:40:00+02:00",
       "id": "m75",
       "from": "Q3PLT",
-      "to": "@RESNET",
-      "text": "QRZ RESNET? FOUND YOUR FREQ. I AM ALONE IN POLTAVA. WHAT DO I DO?"
+      "to": "@GHOSTNET",
+      "text": "QRZ GHOSTNET? FOUND YOUR FREQ. I AM ALONE IN POLTAVA. WHAT DO I DO?"
     },
     {
       "time": "2022-02-24T14:44:00+02:00",
@@ -795,7 +795,7 @@
       "time": "2022-02-24T15:00:00+02:00",
       "id": "m78",
       "from": "Q7DNP",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "TV SAYS WE ARE HOLDING EVERYWHERE. TELEGRAM SAYS KYIV SURROUNDED. WHO DO I BELIEVE"
     },
     {
@@ -809,14 +809,14 @@
       "time": "2022-02-24T15:30:00+02:00",
       "id": "m80",
       "from": "Q1NCS",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "REMINDER: EVERY BULLETIN NEEDS SRC. NO SRC MEANS UNCONFIRMED"
     },
     {
       "time": "2022-02-24T16:00:00+02:00",
       "id": "m81",
       "from": "Q1NCS",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "KYIV: TAKE COVER IN SHELTERS NOW. SRC CITY ADMIN"
     },
     {
@@ -830,7 +830,7 @@
       "time": "2022-02-24T16:40:00+02:00",
       "id": "m83",
       "from": "Q6LVV",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "CNN: HOSTOMEL AIRPORT FALLEN. UKR DISPUTES. UNCONFIRMED"
     },
     {
@@ -858,7 +858,7 @@
       "time": "2022-02-24T17:50:00+02:00",
       "id": "m87",
       "from": "Q1NCS",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "KYIV CURFEW 2200-0700. NO PUBLIC TRANSPORT IN CURFEW. METRO OPEN ALL NIGHT AS SHELTER. CARRY ID. SRC MAYOR"
     },
     {
@@ -893,21 +893,21 @@
       "time": "2022-02-24T18:10:00+02:00",
       "id": "m92",
       "from": "Q1NCS",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "Q8SUM NO CHECKIN 1800. RETRY 1830. ANY STATION HEARING Q8SUM RELAY"
     },
     {
       "time": "2022-02-24T18:35:00+02:00",
       "id": "m93",
       "from": "Q7ODS",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "SNAKE ISLAND UNDER ATTACK FROM SEA. SRC UKR MEDIA"
     },
     {
       "time": "2022-02-24T18:40:00+02:00",
       "id": "m94",
       "from": "Q5MYK",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "MOM WANTS ME HOME IN VINNYTSIA. ANYONE KNOW IF TRAINS RUN?"
     },
     {
@@ -921,14 +921,14 @@
       "time": "2022-02-24T19:05:00+02:00",
       "id": "m96",
       "from": "Q6LVV",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "HEALTH MINISTER: 57 DEAD TODAY. SRC MINISTRY"
     },
     {
       "time": "2022-02-24T19:20:00+02:00",
       "id": "m97",
       "from": "Q6LVV",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "CHORNOBYL PLANT CAPTURED. STAFF HELD. SRC PRESIDENT ADVISER"
     },
     {
@@ -949,7 +949,7 @@
       "time": "2022-02-24T19:35:00+02:00",
       "id": "m100",
       "from": "Q6LVV",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "PRESIDENT ADVISER: HOSTOMEL AIRPORT CAPTURED BY RU FORCES. SRC ADVISER"
     },
     {
@@ -970,21 +970,21 @@
       "time": "2022-02-24T20:10:00+02:00",
       "id": "m103",
       "from": "Q6LVV",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "DIGEST: RU MOD CLAIMS 6 AIRCRAFT 67 ARMOUR DESTROYED. UKR CLAIMS 7 AIRCRAFT 7 HELOS DOWN. NEITHER VERIFIED"
     },
     {
       "time": "2022-02-24T20:30:00+02:00",
       "id": "m104",
       "from": "Q1NCS",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "QSY 80M 3.578 AT 2100"
     },
     {
       "time": "2022-02-24T20:45:00+02:00",
       "id": "m105",
       "from": "Q7DNP",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "CANT SLEEP. MADE TEA. 68 YEARS AND I NEVER THOUGHT ID SEE THIS"
     },
     {
@@ -998,14 +998,14 @@
       "time": "2022-02-24T21:05:00+02:00",
       "id": "m107",
       "from": "Q6LVV",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "HOSTOMEL: ANOTHER ADVISER SAYS BATTLE ONGOING. REPORTS CONFLICT"
     },
     {
       "time": "2022-02-24T21:15:00+02:00",
       "id": "m108",
       "from": "Q1BRV",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "BIG FLASHES ON THE HORIZON. ANYONE KNOW WHAT?"
     },
     {
@@ -1019,21 +1019,21 @@
       "time": "2022-02-24T21:30:00+02:00",
       "id": "m110",
       "from": "Q7ODS",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "TELEGRAM SAYS KHERSON CITY FALLEN. UNCONFIRMED"
     },
     {
       "time": "2022-02-24T21:34:00+02:00",
       "id": "m111",
       "from": "Q5KHE",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "NEGATIVE. I AM IN KHERSON. CITY ADMIN STILL POSTING FROM CITY. SHOPS SHUT. QUIET HERE"
     },
     {
       "time": "2022-02-24T22:00:00+02:00",
       "id": "m112",
       "from": "Q1NCS",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "CURFEW CHECKIN. ALL STATIONS STATUS"
     },
     {
@@ -1047,7 +1047,7 @@
       "time": "2022-02-24T22:30:00+02:00",
       "id": "m114",
       "from": "Q4ZHY",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "MY SON CALLED!!! IN DORM BASEMENT. ALL OK. THANK GOD. TNX IRYNA FOR KEEPING ME SANE"
     },
     {
@@ -1061,14 +1061,14 @@
       "time": "2022-02-24T23:05:00+02:00",
       "id": "m116",
       "from": "Q6LVV",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "INTERIOR MINISTRY: HOSTOMEL BACK UNDER UKR CONTROL. SOME REPORTS FIGHTING GOES ON. SRC MVS"
     },
     {
       "time": "2022-02-24T23:20:00+02:00",
       "id": "m117",
       "from": "Q6LVV",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "GENERAL MOBILISATION DECREED. MEN 18-60 MAY NOT LEAVE UKRAINE. SRC PRESIDENT"
     },
     {
@@ -1082,14 +1082,14 @@
       "time": "2022-02-24T23:40:00+02:00",
       "id": "m119",
       "from": "Q7ODS",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "SNAKE ISLAND: 13 BORDER GUARDS REPORTED KILLED. SRC INTERIOR MINISTRY ADVISER"
     },
     {
       "time": "2022-02-24T23:50:00+02:00",
       "id": "m120",
       "from": "Q5MYK",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "CANT STOP READING NEWS. ANY ADVICE?"
     },
     {
@@ -1103,7 +1103,7 @@
       "time": "2022-02-25T01:30:00+02:00",
       "id": "m122",
       "from": "Q1NCS",
-      "to": "@RESNET",
+      "to": "@GHOSTNET",
       "text": "PRESIDENT SAYS 137 KILLED 300+ WOUNDED TODAY. SRC PRESIDENT. NET RESUMES 0600. REST. 73"
     },
     {
@@ -1137,7 +1137,7 @@
       "note": {
         "kind": "History",
         "title": "Amateur radio goes silent",
-        "body": "The real decree banned “amateur radio transmitting equipment and personal radio-emitting devices” from 00:00 on 24 February. Ukrainian hams went silent; abroad, Germany’s DARC warned that anyone transmitting from Ukraine was risking their life. RESNET’s permit is invented for this scenario. Lesson: emergency law can take HF away overnight, so know what your own country’s law allows before you need it.",
+        "body": "The real decree banned “amateur radio transmitting equipment and personal radio-emitting devices” from 00:00 on 24 February. Ukrainian hams went silent; abroad, Germany’s DARC warned that anyone transmitting from Ukraine was risking their life. GHOSTNET’s permit is invented for this scenario. Lesson: emergency law can take HF away overnight, so know what your own country’s law allows before you need it.",
         "sources": [
           2,
           3
