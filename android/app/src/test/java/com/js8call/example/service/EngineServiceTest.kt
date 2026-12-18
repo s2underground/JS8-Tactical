@@ -59,7 +59,8 @@ class EngineServiceTest {
                     JS8EngineService.ACTION_ENGINE_STATE,
                     JS8EngineService.ACTION_DECODE,
                     JS8EngineService.ACTION_QUEUE_TX,
-                    JS8EngineService.ACTION_TX_STATE
+                    JS8EngineService.ACTION_TX_STATE,
+                    JS8EngineService.ACTION_ERROR
                 )) {
                     addAction(a)
                 }
@@ -354,6 +355,15 @@ class EngineServiceTest {
         // nothing on screen said it might still be transmitting.
         val hold = java.util.concurrent.CountDownLatch(1)
         rig.holdRelease = hold
+        // However this test ends, the fake radio answers, so no unkey is left hanging for the next test
+        try {
+            slowUnkeyIsReported(rig, hold)
+        } finally {
+            hold.countDown()
+        }
+    }
+
+    private fun slowUnkeyIsReported(rig: FakeRigctld, hold: java.util.concurrent.CountDownLatch) {
         command(JS8EngineService.ACTION_TRANSMIT_MESSAGE) { putExtra(JS8EngineService.EXTRA_TX_TEXT, "KN4XYZ A LONG MESSAGE") }
         assertTrue(settle(10_000) { rig.received.any { it.trim() == "T 1" } })
         command(JS8EngineService.ACTION_HALT_TX)
