@@ -30,6 +30,33 @@ class CustomFrequenciesTest {
         assertNull(CustomFrequencies.parseMhz("NaN"))
     }
 
+    @Test fun kHzTypedInTheMhzBoxIsCaught() {
+        // Issue #124: "7110" was saved as 7,110 MHz and the radio never moved
+        assertEquals(CustomFrequencies.Typed.LooksLikeKhz(7_110_000, null), CustomFrequencies.readTyped("7110"))
+        assertNull(CustomFrequencies.parseMhz("7110"))
+        // Hz, and kHz with a fraction
+        assertEquals(CustomFrequencies.Typed.LooksLikeKhz(7_110_000, null), CustomFrequencies.readTyped("7110000"))
+        assertEquals(CustomFrequencies.Typed.LooksLikeKhz(14_078_500, null), CustomFrequencies.readTyped("14078.5"))
+        assertEquals(CustomFrequencies.Typed.LooksLikeKhz(144_174_000, null), CustomFrequencies.readTyped("144174"))
+        // 160 m in kHz is also a figure the app could tune as MHz (23 cm range): offered both ways
+        assertEquals(CustomFrequencies.Typed.LooksLikeKhz(1_842_000, 1_842_000_000), CustomFrequencies.readTyped("1842"))
+    }
+
+    @Test fun aFlaggedFigureTypedAgainIsKeptAsMhz() {
+        assertEquals(CustomFrequencies.Typed.Ok(1_296_500_000), CustomFrequencies.readTyped("1296.5", confirmedAsMhz = true))
+        // Past anything the app tunes, typing it again doesn't make it a frequency
+        assertEquals(CustomFrequencies.Typed.LooksLikeKhz(7_110_000, null), CustomFrequencies.readTyped("7110", confirmedAsMhz = true))
+    }
+
+    @Test fun ordinaryMhzFiguresAreNotQuestioned() {
+        assertEquals(CustomFrequencies.Typed.Ok(3_575_000), CustomFrequencies.readTyped("3.575"))
+        assertEquals(CustomFrequencies.Typed.Ok(432_100_000), CustomFrequencies.readTyped("432.1"))
+        assertEquals(CustomFrequencies.Typed.Ok(999_999_000), CustomFrequencies.readTyped("999.999"))
+        assertEquals(CustomFrequencies.Typed.Bad, CustomFrequencies.readTyped("-7.1"))
+        assertEquals(CustomFrequencies.Typed.Bad, CustomFrequencies.readTyped("Infinity"))
+        assertEquals(CustomFrequencies.Typed.Bad, CustomFrequencies.readTyped(""))
+    }
+
     @Test fun junkLinesAndDuplicatesAreDropped() {
         val raw = "7107000\tGhostNet\nnot a number\tx\n-5\tneg\n7107000\tagain\n3575000"
         assertEquals(

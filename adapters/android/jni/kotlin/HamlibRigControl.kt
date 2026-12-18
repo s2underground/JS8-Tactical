@@ -93,6 +93,14 @@ class HamlibRigControl {
         return nativeSetFrequency(active, frequencyHz)
     }
 
+    /** The radio's dial in Hz as the radio reports it (not Hamlib's cache); null if it can't be read. */
+    @Synchronized
+    fun getFrequency(): Long? {
+        val active = handle
+        if (active == 0L) return null
+        return nativeGetFrequency(active).takeIf { it > 0 }
+    }
+
     @Synchronized
     fun setPtt(enabled: Boolean): Boolean {
         val active = handle
@@ -131,6 +139,7 @@ class HamlibRigControl {
 
     private external fun nativeClose(handle: Long)
     private external fun nativeSetFrequency(handle: Long, frequencyHz: Long): Boolean
+    private external fun nativeGetFrequency(handle: Long): Long
     private external fun nativeSetPtt(handle: Long, enabled: Boolean): Boolean
     private external fun nativeSetMode(handle: Long, mode: String, passband: Int): Boolean
     private external fun nativeGetLastError(): String
