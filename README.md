@@ -158,6 +158,9 @@ attaching it to a public issue: its times and frequencies could still be matched
 - **Mesh dashboard** (off by default): a read-only web page of Traffic, Digest and Map that
   phones and laptops on the same Wi-Fi or mesh can open in a browser, so one HF station can keep
   a whole camp informed. Nothing can be sent from it; an optional PIN limits who can look.
+- **Clock sync off-grid**: JS8 needs the clock within a second or two. With no internet, set the
+  app's time correction from a GPS fix, or from the WWV, WWVH or CHU time signals heard through
+  the radio (it tunes there and back with rig control; nothing is sent while it listens).
 - **Optional on-device AI** (off by default): plain-English summaries of bulletins with
   citations back to the raw transmissions. The model is downloaded only if you choose to, runs
   entirely on the device, and can be deleted at any time.
@@ -254,6 +257,9 @@ Ideas from the community: syncing the clock from GPS was suggested by doodlecomm
 [GPS UTC Clock](https://github.com/doodlecomms/gps_utc_clock) app, and installing with Obtainium
 by the same author ([issue #53](https://github.com/s2underground/JS8-Tactical/issues/53)), as was
 placing stations from their licence data ([issue #55](https://github.com/s2underground/JS8-Tactical/issues/55)).
+Syncing the clock from WWV and CHU ([issue #141](https://github.com/s2underground/JS8-Tactical/issues/141)):
+the WWV decoder is adapted from doodlecomms' GPS UTC Clock + WWV Decoder (MIT; notice in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)), which they offered for this; CHU decoding was added here.
 
 The upstream README, with the history of JS8Call, is kept in
 [docs/UPSTREAM-JS8ANDROID-README.md](docs/UPSTREAM-JS8ANDROID-README.md).

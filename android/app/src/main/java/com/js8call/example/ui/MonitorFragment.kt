@@ -265,6 +265,11 @@ class MonitorFragment : Fragment() {
                     true
                 }
 
+                R.id.action_time_sync_wwv -> {
+                    WwvTimeSyncDialog.show(childFragmentManager)
+                    true
+                }
+
                 R.id.action_time_drift_adjust -> {
                     showTimeDriftDialog()
                     true

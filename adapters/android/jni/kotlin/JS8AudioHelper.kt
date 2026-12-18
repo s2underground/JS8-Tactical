@@ -52,6 +52,17 @@ class JS8AudioHelper(
     @Volatile private var lastAbsMax = 0
 
     /**
+     * Gets a copy of the mono input as it is read, with the device wall-clock time (µs) of each
+     * buffer's first sample: the app's WWV clock sync listens through this. Called on the capture
+     * thread; the samples array is reused, so copy what you keep.
+     */
+    fun interface RxTap {
+        fun onRxAudio(samples: ShortArray, count: Int, sampleRateHz: Int, firstSampleWallUs: Long)
+    }
+
+    @Volatile var rxTap: RxTap? = null
+
+    /**
      * Set preferred audio input device.
      * Call before startCapture() or while recording.
      */
@@ -260,6 +271,8 @@ class JS8AudioHelper(
         var totalSamples = 0L
         var lastLogTime = System.currentTimeMillis()
         var lastReadNs = System.nanoTime()
+        var framesSoFar = 0L // frames read since recording started, for the tap's timestamps
+        val audioTimestamp = android.media.AudioTimestamp()
 
         while (isRecording) {
             val readStartNs = System.nanoTime()
@@ -313,6 +326,19 @@ class JS8AudioHelper(
                 if (!success) {
                     android.util.Log.w("JS8AudioHelper", "submitAudioRaw failed for $samplesRead samples")
                 }
+                val frames = samplesRead / channels
+                rxTap?.let { tap ->
+                    val mono = if (channels > 1) monoBuffer else buffer
+                    if (mono != null && frames > 0) {
+                        tap.onRxAudio(
+                            mono,
+                            frames,
+                            actualSampleRate,
+                            firstSampleWallUs(recorder, audioTimestamp, framesSoFar, frames, readEndNs)
+                        )
+                    }
+                }
+                framesSoFar += frames
 
                 totalSamples += samplesRead
 
@@ -341,6 +367,30 @@ class JS8AudioHelper(
                 }
             }
         }
+    }
+
+    /**
+     * Device wall-clock time (µs) at which the first of the [frames] just read was captured. The audio
+     * hardware's timestamp says when frame N was captured on the monotonic clock; that is moved onto
+     * the wall clock (the clock a time sync checks). Without one, assume the buffer just finished.
+     */
+    private fun firstSampleWallUs(
+        recorder: AudioRecord,
+        ts: android.media.AudioTimestamp,
+        position: Long,
+        frames: Int,
+        readEndNs: Long
+    ): Long {
+        val rate = actualSampleRate.coerceAtLeast(1)
+        val wallMinusMonoNs = System.currentTimeMillis() * 1_000_000L - System.nanoTime()
+        val firstNs = if (recorder.getTimestamp(ts, android.media.AudioTimestamp.TIMEBASE_MONOTONIC) == AudioRecord.SUCCESS &&
+            ts.nanoTime > 0
+        ) {
+            ts.nanoTime + (position - ts.framePosition) * 1_000_000_000L / rate
+        } else {
+            readEndNs - frames.toLong() * 1_000_000_000L / rate
+        }
+        return (firstNs + wallMinusMonoNs) / 1000
     }
 
     private fun resolvePreferredDevice(): AudioDeviceInfo? {

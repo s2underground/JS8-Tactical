@@ -416,6 +416,10 @@ class SettingsFragment : PreferenceFragmentCompat() {
             GpsTimeSyncDialog.show(childFragmentManager)
             true
         }
+        findPreference<Preference>("time_sync_wwv")?.setOnPreferenceClickListener {
+            WwvTimeSyncDialog.show(childFragmentManager)
+            true
+        }
         findPreference<Preference>("diagnostics_last_error")?.setOnPreferenceClickListener {
             val act = activity as? androidx.appcompat.app.AppCompatActivity
             if (act == null || !com.js8call.example.CrashReporter.showLast(act)) {
