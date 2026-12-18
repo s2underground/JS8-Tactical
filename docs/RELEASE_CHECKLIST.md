@@ -36,15 +36,16 @@ the repository's GitHub secrets (and the maintainer's offline backups).
 - [ ] Releases → **Draft a new release** → new tag `v<versionName>` on `master` → mark
       **pre-release** for alpha/beta/rc → publish. (Tags `v*` are protected by the "Release Tags"
       ruleset: only repository admins and the apps on its bypass list can create them.)
-- [ ] The tag build attaches to the release: the signed APK, `<apk>.sha256` and
-      `<apk-name>.cdx.json` (SBOM). It also records a build-provenance attestation for the APK and
-      the SBOM.
-- [ ] Paste the release notes, with the APK's SHA-256 from the `.sha256` file under **Verify your
-      download**.
+- [ ] The tag build attaches to the release, for both `JS8-Tactical-<version>.apk` and
+      `JS8-Training-<version>.apk`: the signed APK, `<apk>.sha256`, `<apk-name>.cdx.json` (SBOM)
+      and `<apk>.intoto.jsonl`. It also records a build-provenance attestation for the APKs and
+      the SBOMs.
+- [ ] Paste the release notes, with both APKs' SHA-256 from their `.sha256` files under **Verify
+      your download**.
 
 ## 4. Verify what was published
 
-Download the APK from the release page (not from the build artifacts) and check:
+Download both APKs from the release page (not from the build artifacts) and check each:
 
 - [ ] Signer: `apksigner verify --print-certs <apk>` shows certificate SHA-256
       `aa581d2725c75f085ad4231ae0a8f30f1b0a8ad741d8b128b3e628c0144d108b`.

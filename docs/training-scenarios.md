@@ -14,8 +14,12 @@ screenshots and video tutorials.
   real network.
 - All callsigns in a scenario are made up (Q prefix), so screenshots come out clean.
 
-Build it with `cd android && ./gradlew assembleTraining` (signed with the release key when that is
-configured, otherwise the debug key). The APK is in `app/build/outputs/apk/training/`.
+Every release carries it beside the app as `JS8-Training-<version>.apk`, signed with the same key
+and with its own `.sha256`, SBOM and provenance. It installs next to JS8-Tactical (its package is
+`com.s2underground.js8tactical.training`), so both can be on one phone.
+
+To build it yourself: `cd android && ./gradlew assembleTraining` (signed with the release key when
+that is configured, otherwise the debug key). The APK is in `app/build/outputs/apk/training/`.
 
 ## Using it
 
