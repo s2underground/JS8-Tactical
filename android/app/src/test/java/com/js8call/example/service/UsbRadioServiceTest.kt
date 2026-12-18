@@ -67,6 +67,7 @@ class UsbRadioServiceTest {
             IntentFilter().apply {
                 addAction(JS8EngineService.ACTION_ENGINE_STATE)
                 addAction(JS8EngineService.ACTION_ERROR)
+                addAction(JS8EngineService.ACTION_RADIO_FREQUENCY)
             }
         )
         service = Robolectric.buildService(JS8EngineService::class.java).create()
