@@ -525,6 +525,7 @@
     <string name="map_heard_on">Heard on %1$s</string>
     <string name="dial_not_followed">The radio didn\'t go to %1$s MHz: it reads %2$s MHz. Check the frequency (in MHz) and that the radio can tune there.</string>
     <string name="ptt_stuck_text_stopped">The receiver stopped without confirming the radio unkeyed (failed PTT releases: %1$d). Check the radio now and unkey it by hand if it is still transmitting.</string>
+    <string name="ptt_unkey_slow_text">The radio hasn\'t confirmed it stopped transmitting, %1$d s after Stop. The app keeps trying. Check the radio and unkey it by hand if it is still transmitting.</string>
     <string name="ptt_stuck_title">Radio may still be transmitting</string>
     <string name="ptt_stuck_text">The app couldn\'t confirm the radio unkeyed (failed PTT releases in a row: %1$d). It keeps trying. Check the radio and unkey it by hand if it is still transmitting.</string>
     <string name="notification_receiver_closed_title">Receiver stopped: Android closed the app</string>

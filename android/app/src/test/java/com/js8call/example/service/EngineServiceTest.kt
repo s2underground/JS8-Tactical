@@ -17,6 +17,7 @@ import java.time.Duration
 import java.util.concurrent.CopyOnWriteArrayList
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -58,7 +59,8 @@ class EngineServiceTest {
                     JS8EngineService.ACTION_ENGINE_STATE,
                     JS8EngineService.ACTION_DECODE,
                     JS8EngineService.ACTION_QUEUE_TX,
-                    JS8EngineService.ACTION_TX_STATE
+                    JS8EngineService.ACTION_TX_STATE,
+                    JS8EngineService.ACTION_ERROR
                 )) {
                     addAction(a)
                 }
@@ -158,6 +160,9 @@ class EngineServiceTest {
     private class FakeRigctld : AutoCloseable {
         val server = java.net.ServerSocket(0, 4, java.net.InetAddress.getLoopbackAddress())
         val received = CopyOnWriteArrayList<String>()
+
+        /** While set, an unkey ("T 0") gets no answer until it is counted down: a radio slow to unkey. */
+        @Volatile var holdRelease: java.util.concurrent.CountDownLatch? = null
         init {
             kotlin.concurrent.thread(isDaemon = true) {
                 runCatching {
@@ -171,6 +176,7 @@ class EngineServiceTest {
                                     while (true) {
                                         val line = r.readLine() ?: break
                                         received += line
+                                        if (line.trim() == "T 0") holdRelease?.await(10, java.util.concurrent.TimeUnit.SECONDS)
                                         w.write((if (line.trim() == "f") "14078000\n" else "RPRT 0\n").toByteArray())
                                         w.flush()
                                     }
@@ -342,6 +348,51 @@ class EngineServiceTest {
         command(JS8EngineService.ACTION_HALT_TX)
         assertTrue("stopped", settle(5_000) { FakeJS8Engine.txStartMs == -1L })
         assertTrue("PTT released: ${rig.received}", settle(5_000) { rig.received.last().trim() == "T 0" })
+    }
+
+    @Test fun aRadioSlowToUnkeyAfterStopIsReportedAtOnce() = withRig { rig ->
+        // Alpha.8 field report: after Stop the radio didn't answer the unkey for 11 s, and
+        // nothing on screen said it might still be transmitting.
+        val hold = java.util.concurrent.CountDownLatch(1)
+        rig.holdRelease = hold
+        // However this test ends, the fake radio answers, so no unkey is left hanging for the next test
+        try {
+            slowUnkeyIsReported(rig, hold)
+        } finally {
+            hold.countDown()
+        }
+    }
+
+    private fun slowUnkeyIsReported(rig: FakeRigctld, hold: java.util.concurrent.CountDownLatch) {
+        command(JS8EngineService.ACTION_TRANSMIT_MESSAGE) { putExtra(JS8EngineService.EXTRA_TX_TEXT, "KN4XYZ A LONG MESSAGE") }
+        assertTrue(settle(10_000) { rig.received.any { it.trim() == "T 1" } })
+        command(JS8EngineService.ACTION_HALT_TX)
+        assertTrue("unkey sent: ${rig.received}", settle(5_000) { rig.received.last().trim() == "T 0" })
+        val nm = shadowOf(app.getSystemService(android.app.NotificationManager::class.java))
+        val stuckTitle = app.getString(com.js8call.example.R.string.ptt_stuck_title)
+        fun warningUp() = nm.allNotifications.any { it.extras.getCharSequence(android.app.Notification.EXTRA_TITLE) == stuckTitle }
+        assertFalse("no warning before the wait", warningUp())
+
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(3_100))
+        val errors = heard.filter { it.action == JS8EngineService.ACTION_ERROR }
+            .map { it.getStringExtra(JS8EngineService.EXTRA_ERROR_MESSAGE).orEmpty() }
+        assertTrue("errors: $errors", errors.any { "hasn't confirmed it stopped transmitting" in it })
+        assertTrue("notified", warningUp())
+
+        // The radio answers: the warning goes away
+        hold.countDown()
+        assertTrue("warning cleared", settle(10_000) { !warningUp() })
+    }
+
+    @Test fun aRadioThatUnkeysPromptlyAfterStopRaisesNoWarning() = withRig { rig ->
+        command(JS8EngineService.ACTION_TRANSMIT_MESSAGE) { putExtra(JS8EngineService.EXTRA_TX_TEXT, "KN4XYZ A LONG MESSAGE") }
+        assertTrue(settle(10_000) { rig.received.any { it.trim() == "T 1" } })
+        command(JS8EngineService.ACTION_HALT_TX)
+        assertTrue("PTT released: ${rig.received}", settle(5_000) { rig.received.last().trim() == "T 0" })
+        settle(4_000)
+        val errors = heard.filter { it.action == JS8EngineService.ACTION_ERROR }
+            .map { it.getStringExtra(JS8EngineService.EXTRA_ERROR_MESSAGE).orEmpty() }
+        assertTrue("errors: $errors", errors.none { "hasn't confirmed" in it })
     }
 
     @Test fun aStoredMessageToUsShowsANotification() {

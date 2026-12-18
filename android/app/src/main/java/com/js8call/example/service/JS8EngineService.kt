@@ -2678,7 +2678,23 @@ class JS8EngineService : Service() {
                         val linkGone = !couldBeKeyed && shutdownMode == "hamlib_usb" &&
                             shutdownUsb?.isDeviceAttached() == false
                         if (linkGone) Log.i(TAG, "Radio USB device gone and the radio was not keyed; skipping the PTT release")
-                        var released = if (linkGone) false else releaseOnce()
+                        // Each attempt is timed: a report should show when the radio really
+                        // unkeyed (alpha.8 field report: it could only be inferred)
+                        val releaseStartMs = SystemClock.elapsedRealtime()
+                        var attempts = 0
+                        fun timedRelease(): Boolean {
+                            attempts++
+                            val t0 = SystemClock.elapsedRealtime()
+                            val ok = releaseOnce()
+                            if (!ok) {
+                                Log.w(
+                                    TAG,
+                                    "PTT release attempt $attempts during shutdown failed after ${SystemClock.elapsedRealtime() - t0} ms"
+                                )
+                            }
+                            return ok
+                        }
+                        var released = if (linkGone) false else timedRelease()
                         for (waitMs in longArrayOf(250, 500, 1_000, 2_000, 3_000)) {
                             if (released || !couldBeKeyed) break
                             if (rigTeardowns.isRetired(teardownGen)) {
@@ -2688,9 +2704,14 @@ class JS8EngineService : Service() {
                             }
                             Log.w(TAG, "PTT release failed during shutdown; trying again in $waitMs ms")
                             Thread.sleep(waitMs)
-                            released = releaseOnce()
+                            released = timedRelease()
                         }
                         if (released) {
+                            Log.i(
+                                TAG,
+                                "PTT release confirmed during shutdown (attempt $attempts, " +
+                                    "${SystemClock.elapsedRealtime() - releaseStartMs} ms)"
+                            )
                             pttLedger.releaseConfirmed()
                             synchronized(pttStateLock) {
                                 rigPttAsserted = false
@@ -4385,7 +4406,10 @@ class JS8EngineService : Service() {
             if (target) rigPttMaybeKeyed = true
         }
 
+        val startedMs = SystemClock.elapsedRealtime()
         val success = setRigPtt(target)
+        val tookMs = SystemClock.elapsedRealtime() - startedMs
+        var handedToShutdown = false
         var scheduleNext = false
         var completion: ((Boolean) -> Unit)? = null
         var failEnable = false
@@ -4401,7 +4425,7 @@ class JS8EngineService : Service() {
                 rigPttFailureCount = 0
                 if (!target) {
                     rigPttMaybeKeyed = false
-                    if (rigPttReleaseFailures >= PTT_RELEASE_WARN_AFTER) stuckCleared = true
+                    if (rigPttReleaseFailures >= PTT_RELEASE_WARN_AFTER || pttStuckWarningShown) stuckCleared = true
                     rigPttReleaseFailures = 0
                 }
                 transmitReady = if (target) {
@@ -4414,6 +4438,7 @@ class JS8EngineService : Service() {
             if (pttShuttingDown) {
                 transmitReady = false
                 rigPttCompletion = null
+                handedToShutdown = !success && !target
                 return@synchronized
             }
 
@@ -4452,10 +4477,17 @@ class JS8EngineService : Service() {
         transmitReady?.let { engine?.setTransmitReady(it) }
 
         mainHandler.post {
+            val took = "in $tookMs ms"
             if (success) {
-                Log.i(TAG, "PTT ${if (target) "enabled" else "released"} generation=$generation")
+                Log.i(TAG, "PTT ${if (target) "enabled" else "released"} generation=$generation $took")
             } else {
-                Log.w(TAG, "PTT ${if (target) "enable" else "release"} failed generation=$generation")
+                Log.w(TAG, "PTT ${if (target) "enable" else "release"} failed generation=$generation $took")
+            }
+            if (tookMs >= PTT_SLOW_COMMAND_MS) {
+                Log.w(TAG, "PTT command slow: the radio took ${tookMs / 1000.0} s to answer")
+            }
+            if (handedToShutdown) {
+                Log.w(TAG, "PTT release failed while stopping; the shutdown release takes over")
             }
             completion?.invoke(completionResult)
             if (failEnable) {
@@ -4481,6 +4513,11 @@ class JS8EngineService : Service() {
     private fun showPttStuckWarning(failures: Int, stillTrying: Boolean = true) {
         val text = getString(if (stillTrying) R.string.ptt_stuck_text else R.string.ptt_stuck_text_stopped, failures)
         Log.e(TAG, "PTT release failed $failures times in a row: the radio may still be transmitting")
+        postPttStuckWarning(text)
+    }
+
+    /** The sticky "radio may still be transmitting" message and notification, with [text]. */
+    private fun postPttStuckWarning(text: String) {
         pttStuckWarningShown = true
         broadcastError(text)
         val nm = getSystemService(NotificationManager::class.java)
@@ -4528,17 +4565,25 @@ class JS8EngineService : Service() {
      * Reported as refused so the queue drops it instead of retrying.
      */
     private fun haltTransmit() {
+        var mayBeKeyed = false
         val generation = synchronized(pttStateLock) {
             rigPttDesired = false
             rigPttDesiredGeneration = txPttGeneration
             rigPttCompletion = null
-            if (!rigPttCommandPending && (rigPttAsserted || rigPttMaybeKeyed)) {
+            mayBeKeyed = rigPttAsserted || rigPttMaybeKeyed
+            if (!rigPttCommandPending && mayBeKeyed) {
                 rigPttCommandPending = true
                 postTxWork { runRigPttCommand() }
             }
             txPttGeneration
         }
         Log.w(TAG, "Transmit halted by operator (generation $generation)")
+        if (mayBeKeyed) {
+            // Field report (alpha.8, FT-891): the radio didn't answer the unkey, Hamlib spent
+            // 11 s timing out, and nothing on screen said the radio might still be on the air.
+            val haltedAtMs = SystemClock.elapsedRealtime()
+            mainHandler.postDelayed({ checkUnkeyedAfterHalt(generation, haltedAtMs) }, HALT_UNKEY_WARN_MS)
+        }
         endTxProgressStopped(frameWasOnAir = txMonitorWasAudioActive)
         txMonitorActive = false
         txMonitorHandler.removeCallbacks(txMonitorRunnable)
@@ -4554,6 +4599,22 @@ class JS8EngineService : Service() {
         txMonitorWasAudioActive = false
         trusdxTxIntentActive = false
         broadcastTxState(TX_STATE_FAILED, refused = true)
+    }
+
+    /**
+     * Stop was pressed [HALT_UNKEY_WARN_MS] ago and the radio still hasn't confirmed it unkeyed:
+     * say so now rather than after three failed releases, which can take half a minute when
+     * each one waits out a CAT timeout. Cleared as soon as a release is confirmed.
+     */
+    private fun checkUnkeyedAfterHalt(generation: Int, haltedAtMs: Long) {
+        val stillKeyed = synchronized(pttStateLock) {
+            !pttShuttingDown && !rigPttDesired && generation == rigPttDesiredGeneration &&
+                (rigPttAsserted || rigPttMaybeKeyed)
+        }
+        if (!stillKeyed || pttStuckWarningShown) return
+        val seconds = ((SystemClock.elapsedRealtime() - haltedAtMs) / 1000L).coerceAtLeast(1L)
+        Log.e(TAG, "Radio not confirmed unkeyed $seconds s after Stop (generation $generation)")
+        postPttStuckWarning(getString(R.string.ptt_unkey_slow_text, seconds))
     }
 
     private fun failTransmitForPtt(generation: Int, message: String) {
@@ -5477,6 +5538,12 @@ class JS8EngineService : Service() {
 
         /** Failed releases in a row before the "radio may still be transmitting" warning. */
         private const val PTT_RELEASE_WARN_AFTER = 3
+
+        /** How long after Stop an unconfirmed unkey is reported (most radios answer in 0.2 s). */
+        private const val HALT_UNKEY_WARN_MS = 3_000L
+
+        /** A PTT command taking this long is logged as slow (a CAT timeout, or interference). */
+        private const val PTT_SLOW_COMMAND_MS = 2_000L
         private const val NOTIFICATION_ID_PTT_STUCK = 992
         private const val TX_PREKEY_MONITOR_INTERVAL_MS = 25L
 
