@@ -48,7 +48,8 @@ object AtakBridge {
     @Volatile var status = Status(0, 0L, null, "")
         private set
 
-    fun enabled(ctx: Context) = prefs(ctx).getBoolean(KEY_ENABLED, false)
+    // Never in the training build: made-up scenario reports must not reach a real TAK network.
+    fun enabled(ctx: Context) = prefs(ctx).getBoolean(KEY_ENABLED, false) && !com.js8call.example.training.TrainingSession.enabled
     fun includeStations(ctx: Context) = prefs(ctx).getBoolean(KEY_STATIONS, false)
     fun staleAfterMs(ctx: Context): Long =
         (prefs(ctx).getString(KEY_STALE_HOURS, "24")?.toDoubleOrNull() ?: 24.0).coerceIn(0.1, 24.0 * 365).let { (it * 3_600_000L).toLong() }

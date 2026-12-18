@@ -28,6 +28,9 @@ on:
           - debug
           - release
           - both
+          # JS8-Training (docs/training-scenarios.md) on its own: download it from the run's
+          # artifacts. A release build makes it too, and a version tag publishes it beside the app.
+          - training
 
 # Read-only by default. Only the two publish jobs at the end get write access, and they run no
 # build code: they upload files the build job already made.
@@ -225,7 +228,11 @@ jobs:
         JS8_KEY_PASSWORD: ${{ github.event_name != 'pull_request' && (github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v')) && secrets.JS8_KEY_PASSWORD || '' }}
       run: |
         if [ "$BUILD_TYPE" == "release" ]; then
-          ./gradlew assembleRelease bundleRelease
+          # JS8-Training is built and signed with the same key in the same step, so it goes on
+          # each release beside the app (docs/training-scenarios.md).
+          ./gradlew assembleRelease bundleRelease assembleTraining
+        elif [ "$BUILD_TYPE" == "training" ]; then
+          ./gradlew assembleTraining
         else
           ./gradlew assembleDebug
         fi
@@ -283,6 +290,14 @@ jobs:
         name: js8-baseline-${{ matrix.build-type }}-apk
         retention-days: 14
         path: android/app/build/outputs/apk/${{ matrix.build-type }}/*.apk
+
+    - name: Upload training APK (Release only)
+      if: matrix.build-type == 'release'
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: js8-baseline-training-apk
+        retention-days: 14
+        path: android/app/build/outputs/apk/training/*.apk
 
     # The files to publish are prepared here (this job has the Android tools) and uploaded as
     # artifacts; the publish jobs below put them on the GitHub release.
@@ -348,6 +363,21 @@ jobs:
         (cd android && ./gradlew -q :app:dependencies --configuration releaseRuntimeClasspath) > deps.txt
         python3 scripts/sbom.py --apk "publish/$NAME" --version "$VERSION" --gradle-deps deps.txt \
           --out "publish/${NAME%.apk}.cdx.json"
+        # JS8-Training, the scenario receiver that never transmits (docs/training-scenarios.md):
+        # same version and key, with its own checksum file and SBOM, so both can be grabbed together.
+        TRAINING="JS8-Training-${VERSION}.apk"
+        TAPK=$(ls android/app/build/outputs/apk/training/*.apk | grep -v unsigned | head -1)
+        test -n "$TAPK" || { echo "No signed training APK (is release signing configured?)"; exit 1; }
+        cp "$TAPK" "publish/$TRAINING"
+        (
+          cd publish
+          echo "$(sha256sum "$TRAINING")"
+          "$APKSIGNER" verify --print-certs "$TRAINING" | grep -E 'certificate (DN|SHA-256 digest)'
+        ) > "publish/${TRAINING}.sha256"
+        cat "publish/${TRAINING}.sha256"
+        (cd android && ./gradlew -q :app:dependencies --configuration trainingRuntimeClasspath) > deps-training.txt
+        python3 scripts/sbom.py --apk "publish/$TRAINING" --version "$VERSION-training" \
+          --gradle-deps deps-training.txt --out "publish/${TRAINING%.apk}.cdx.json"
         echo "name=$NAME" >> "$GITHUB_OUTPUT"
 
     - name: Upload signed alpha/release files
@@ -456,7 +486,7 @@ jobs:
           gh release upload test-build "publish/$NAME" "publish/${NAME%.apk}.cdx.json" "publish/$NAME.intoto.jsonl" --clobber
           gh release edit test-build --notes "Rolling test build from master. Commit ${GITHUB_SHA::8}, run #${GITHUB_RUN_NUMBER}, built $(date -u +%Y-%m-%dT%H:%MZ)."
 
-  # Puts the signed APK and its .sha256 on the release for the tag.
+  # Puts the signed APKs (the app and JS8-Training) and their .sha256 files on the release for the tag.
   publish-release:
     name: Publish signed alpha/release build
     needs: build
@@ -483,12 +513,14 @@ jobs:
 
       # The signed provenance (Sigstore bundle with the in-toto SLSA statement) also goes on the
       # release, so it can be checked offline: gh attestation verify <apk> --bundle <apk>.intoto.jsonl
+      # One bundle covers every file attested above, so each APK gets a copy under its own name.
       - name: Keep the provenance with the release
         env:
           BUNDLE: ${{ steps.attest.outputs.bundle-path }}
         run: |
-          APK=$(ls publish/*.apk | head -1)
-          cp "$BUNDLE" "$APK.intoto.jsonl"
+          for APK in publish/*.apk; do
+            cp "$BUNDLE" "$APK.intoto.jsonl"
+          done
 
       - name: Publish
         env:
@@ -499,7 +531,13 @@ jobs:
           TAG="${GITHUB_REF_NAME}"
           PRE=""; case "$TAG" in *alpha*|*beta*|*rc*) PRE="--prerelease";; esac
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" $PRE --title "JS8-Tactical ${TAG}" --notes "Signed build of ${TAG} (commit ${GITHUB_SHA::8})."
-          gh release upload "$TAG" "publish/$NAME" "publish/${NAME}.sha256" "publish/${NAME%.apk}.cdx.json" "publish/$NAME.intoto.jsonl" --clobber
+          # The app and JS8-Training, each with its .sha256, .cdx.json and .intoto.jsonl.
+          FILES=()
+          for APK in publish/*.apk; do
+            FILES+=("$APK" "$APK.sha256" "${APK%.apk}.cdx.json" "$APK.intoto.jsonl")
+          done
+          for f in "${FILES[@]}"; do test -f "$f" || { echo "Missing $f"; exit 1; }; done
+          gh release upload "$TAG" "${FILES[@]}" --clobber
 
 #  lint:
 #    name: Lint

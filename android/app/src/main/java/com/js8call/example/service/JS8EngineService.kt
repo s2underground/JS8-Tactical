@@ -43,6 +43,7 @@ import com.js8call.example.data.MessageRepository
 import com.js8call.example.model.DecodedMessage
 import com.js8call.example.network.PskReporterClient
 import com.js8call.example.screenshot.ScreenshotMode
+import com.js8call.example.training.TrainingSession
 import com.js8call.example.ui.AudioDevices
 import com.js8call.example.util.CallsignValidator
 import com.js8call.example.util.Js8Commands
@@ -896,6 +897,11 @@ class JS8EngineService : Service() {
             }
 
             ACTION_TRANSMIT_MESSAGE -> when {
+                transmitBlockedForTraining("message") -> {
+                    if (!intent.getBooleanExtra(EXTRA_TX_AUTOMATIC, false)) broadcastError(getString(R.string.training_no_transmit))
+                    broadcastTxState(TX_STATE_FAILED, refused = true)
+                }
+
                 engine != null -> {
                     val txIntent = Intent(intent)
                     postTxWork { handleTransmitMessage(txIntent) }
@@ -1126,6 +1132,10 @@ class JS8EngineService : Service() {
     }
 
     private fun startEngine(resumeGeneration: Int? = null) {
+        if (TrainingSession.enabled) {
+            startScenarioRadio()
+            return
+        }
         val generation = if (resumeGeneration == null) {
             if (engineStartInProgress || engine != null) {
                 Log.w(TAG, "Ignoring duplicate engine start request")
@@ -2516,6 +2526,12 @@ class JS8EngineService : Service() {
         ?: 0L
 
     private fun stopEngine() {
+        if (TrainingSession.enabled) {
+            TrainingSession.detach()
+            broadcastEngineState(STATE_STOPPED)
+            Log.i(TAG, "Scenario radio stopped")
+            return
+        }
         com.js8call.example.interference.Interference.stop()
         try {
             engineStartGeneration++
@@ -2665,7 +2681,23 @@ class JS8EngineService : Service() {
                         val linkGone = !couldBeKeyed && shutdownMode == "hamlib_usb" &&
                             shutdownUsb?.isDeviceAttached() == false
                         if (linkGone) Log.i(TAG, "Radio USB device gone and the radio was not keyed; skipping the PTT release")
-                        var released = if (linkGone) false else releaseOnce()
+                        // Each attempt is timed: a report should show when the radio really
+                        // unkeyed (alpha.8 field report: it could only be inferred)
+                        val releaseStartMs = SystemClock.elapsedRealtime()
+                        var attempts = 0
+                        fun timedRelease(): Boolean {
+                            attempts++
+                            val t0 = SystemClock.elapsedRealtime()
+                            val ok = releaseOnce()
+                            if (!ok) {
+                                Log.w(
+                                    TAG,
+                                    "PTT release attempt $attempts during shutdown failed after ${SystemClock.elapsedRealtime() - t0} ms"
+                                )
+                            }
+                            return ok
+                        }
+                        var released = if (linkGone) false else timedRelease()
                         for (waitMs in longArrayOf(250, 500, 1_000, 2_000, 3_000)) {
                             if (released || !couldBeKeyed) break
                             if (rigTeardowns.isRetired(teardownGen)) {
@@ -2675,9 +2707,14 @@ class JS8EngineService : Service() {
                             }
                             Log.w(TAG, "PTT release failed during shutdown; trying again in $waitMs ms")
                             Thread.sleep(waitMs)
-                            released = releaseOnce()
+                            released = timedRelease()
                         }
                         if (released) {
+                            Log.i(
+                                TAG,
+                                "PTT release confirmed during shutdown (attempt $attempts, " +
+                                    "${SystemClock.elapsedRealtime() - releaseStartMs} ms)"
+                            )
                             pttLedger.releaseConfirmed()
                             synchronized(pttStateLock) {
                                 rigPttAsserted = false
@@ -2850,6 +2887,41 @@ class JS8EngineService : Service() {
             putExtra(EXTRA_RIG_CONNECTED, connected)
         }
         AppBroadcasts.send(this, intent)
+    }
+
+    /**
+     * JS8-Training: the "receiver" is the scenario player. Nothing here opens the microphone, a
+     * radio connection or the JS8 engine: scenario frames go straight into [handleDecode], the
+     * path real decodes take, and nothing is ever transmitted (see [transmitBlockedForTraining]).
+     */
+    private fun startScenarioRadio() {
+        TrainingSession.attach(
+            this,
+            object : TrainingSession.Radio {
+                override fun frame(frame: com.js8call.example.training.ScenarioPlayer.Output.Frame) {
+                    logRxDecode(frame.text, frame.snr, frame.hz, frame.submode)
+                    handleDecode(utcHhmmss(frame.slotStartMs), frame.snr, 0f, frame.hz, frame.text, frame.type, 1f, frame.submode, 0)
+                }
+
+                override fun tune(dialHz: Long) {
+                    currentDialHz = dialHz
+                    PreferenceManager.getDefaultSharedPreferences(this@JS8EngineService).edit {
+                        putString("last_frequency", dialHz.toString())
+                    }
+                    broadcastRadioFrequency(dialHz)
+                }
+            }
+        )
+        broadcastAudioDevice(getString(R.string.training_radio_name))
+        broadcastEngineState(STATE_RUNNING)
+        Log.i(TAG, "Scenario radio started")
+    }
+
+    /** True in the training build, where nothing may be sent: says so in the log for [what]. */
+    private fun transmitBlockedForTraining(what: String): Boolean {
+        if (!TrainingSession.enabled) return false
+        Log.i(TAG, "Training build: $what not sent (no transmitter)")
+        return true
     }
 
     // Shared with injected decodes
@@ -3770,6 +3842,7 @@ class JS8EngineService : Service() {
     private fun heartbeatOffsetHz(submode: Int): Float = TxOffsets.heartbeatFor(this, submode)
 
     private fun sendHeartbeat() {
+        if (transmitBlockedForTraining("heartbeat")) return
         if (isSdrMode()) {
             Log.i(TAG, "Skipping heartbeat: the SDR is receive only")
             scheduleHeartbeat(false)
@@ -4124,6 +4197,7 @@ class JS8EngineService : Service() {
      * The UI layer (TransmitViewModel) will handle adding it to the TX queue.
      */
     private fun broadcastQueueTx(text: String, directed: String?, priority: Int = 0, submode: Int? = null) {
+        if (transmitBlockedForTraining("automatic reply")) return
         val intent = Intent(ACTION_QUEUE_TX).apply {
             putExtra(EXTRA_QUEUE_TX_TEXT, text)
             directed?.let { putExtra(EXTRA_QUEUE_TX_DIRECTED, it) }
@@ -4335,7 +4409,10 @@ class JS8EngineService : Service() {
             if (target) rigPttMaybeKeyed = true
         }
 
+        val startedMs = SystemClock.elapsedRealtime()
         val success = setRigPtt(target)
+        val tookMs = SystemClock.elapsedRealtime() - startedMs
+        var handedToShutdown = false
         var scheduleNext = false
         var completion: ((Boolean) -> Unit)? = null
         var failEnable = false
@@ -4351,7 +4428,7 @@ class JS8EngineService : Service() {
                 rigPttFailureCount = 0
                 if (!target) {
                     rigPttMaybeKeyed = false
-                    if (rigPttReleaseFailures >= PTT_RELEASE_WARN_AFTER) stuckCleared = true
+                    if (rigPttReleaseFailures >= PTT_RELEASE_WARN_AFTER || pttStuckWarningShown) stuckCleared = true
                     rigPttReleaseFailures = 0
                 }
                 transmitReady = if (target) {
@@ -4364,6 +4441,7 @@ class JS8EngineService : Service() {
             if (pttShuttingDown) {
                 transmitReady = false
                 rigPttCompletion = null
+                handedToShutdown = !success && !target
                 return@synchronized
             }
 
@@ -4402,10 +4480,17 @@ class JS8EngineService : Service() {
         transmitReady?.let { engine?.setTransmitReady(it) }
 
         mainHandler.post {
+            val took = "in $tookMs ms"
             if (success) {
-                Log.i(TAG, "PTT ${if (target) "enabled" else "released"} generation=$generation")
+                Log.i(TAG, "PTT ${if (target) "enabled" else "released"} generation=$generation $took")
             } else {
-                Log.w(TAG, "PTT ${if (target) "enable" else "release"} failed generation=$generation")
+                Log.w(TAG, "PTT ${if (target) "enable" else "release"} failed generation=$generation $took")
+            }
+            if (tookMs >= PTT_SLOW_COMMAND_MS) {
+                Log.w(TAG, "PTT command slow: the radio took ${tookMs / 1000.0} s to answer")
+            }
+            if (handedToShutdown) {
+                Log.w(TAG, "PTT release failed while stopping; the shutdown release takes over")
             }
             completion?.invoke(completionResult)
             if (failEnable) {
@@ -4431,6 +4516,11 @@ class JS8EngineService : Service() {
     private fun showPttStuckWarning(failures: Int, stillTrying: Boolean = true) {
         val text = getString(if (stillTrying) R.string.ptt_stuck_text else R.string.ptt_stuck_text_stopped, failures)
         Log.e(TAG, "PTT release failed $failures times in a row: the radio may still be transmitting")
+        postPttStuckWarning(text)
+    }
+
+    /** The sticky "radio may still be transmitting" message and notification, with [text]. */
+    private fun postPttStuckWarning(text: String) {
         pttStuckWarningShown = true
         broadcastError(text)
         val nm = getSystemService(NotificationManager::class.java)
@@ -4478,17 +4568,25 @@ class JS8EngineService : Service() {
      * Reported as refused so the queue drops it instead of retrying.
      */
     private fun haltTransmit() {
+        var mayBeKeyed = false
         val generation = synchronized(pttStateLock) {
             rigPttDesired = false
             rigPttDesiredGeneration = txPttGeneration
             rigPttCompletion = null
-            if (!rigPttCommandPending && (rigPttAsserted || rigPttMaybeKeyed)) {
+            mayBeKeyed = rigPttAsserted || rigPttMaybeKeyed
+            if (!rigPttCommandPending && mayBeKeyed) {
                 rigPttCommandPending = true
                 postTxWork { runRigPttCommand() }
             }
             txPttGeneration
         }
         Log.w(TAG, "Transmit halted by operator (generation $generation)")
+        if (mayBeKeyed) {
+            // Field report (alpha.8, FT-891): the radio didn't answer the unkey, Hamlib spent
+            // 11 s timing out, and nothing on screen said the radio might still be on the air.
+            val haltedAtMs = SystemClock.elapsedRealtime()
+            mainHandler.postDelayed({ checkUnkeyedAfterHalt(generation, haltedAtMs) }, HALT_UNKEY_WARN_MS)
+        }
         endTxProgressStopped(frameWasOnAir = txMonitorWasAudioActive)
         txMonitorActive = false
         txMonitorHandler.removeCallbacks(txMonitorRunnable)
@@ -4504,6 +4602,22 @@ class JS8EngineService : Service() {
         txMonitorWasAudioActive = false
         trusdxTxIntentActive = false
         broadcastTxState(TX_STATE_FAILED, refused = true)
+    }
+
+    /**
+     * Stop was pressed [HALT_UNKEY_WARN_MS] ago and the radio still hasn't confirmed it unkeyed:
+     * say so now rather than after three failed releases, which can take half a minute when
+     * each one waits out a CAT timeout. Cleared as soon as a release is confirmed.
+     */
+    private fun checkUnkeyedAfterHalt(generation: Int, haltedAtMs: Long) {
+        val stillKeyed = synchronized(pttStateLock) {
+            !pttShuttingDown && !rigPttDesired && generation == rigPttDesiredGeneration &&
+                (rigPttAsserted || rigPttMaybeKeyed)
+        }
+        if (!stillKeyed || pttStuckWarningShown) return
+        val seconds = ((SystemClock.elapsedRealtime() - haltedAtMs) / 1000L).coerceAtLeast(1L)
+        Log.e(TAG, "Radio not confirmed unkeyed $seconds s after Stop (generation $generation)")
+        postPttStuckWarning(getString(R.string.ptt_unkey_slow_text, seconds))
     }
 
     private fun failTransmitForPtt(generation: Int, message: String) {
@@ -4860,7 +4974,8 @@ class JS8EngineService : Service() {
 
     private fun updatePskReporterState() {
         val prefs = PreferenceManager.getDefaultSharedPreferences(this)
-        val enabled = prefs.getBoolean(PREF_PSK_REPORTER, false)
+        // Scenario stations are made up: never report them as spots.
+        val enabled = prefs.getBoolean(PREF_PSK_REPORTER, false) && !TrainingSession.enabled
         val callsign = prefs.getString("callsign", "")?.trim().orEmpty().uppercase()
         val grid = prefs.getString("grid", "")?.trim().orEmpty().uppercase()
         Log.d(TAG, "PSKReporter state: enabled=$enabled callsign set=${callsign.isNotBlank()} grid set=${grid.isNotBlank()}")
@@ -5025,7 +5140,9 @@ class JS8EngineService : Service() {
 
     // transmitMessage() replaces a send the engine already queued
     private fun transmitIfIdle(activeEngine: JS8Engine, submit: () -> Boolean): Boolean? = synchronized(txSubmitLock) {
-        if (activeEngine.isTransmitting()) {
+        if (transmitBlockedForTraining("transmission")) {
+            false
+        } else if (activeEngine.isTransmitting()) {
             null
         } else {
             prepareEngineForTransmit(activeEngine)
@@ -5104,14 +5221,34 @@ class JS8EngineService : Service() {
 
         // Run on background thread
         Thread {
+            var readback: DialReadback.Result = DialReadback.Result.Unknown
             val success = when (rigControlMode) {
                 "network" -> rigCtlClient?.setFrequency(frequencyHz) == true
-                "hamlib_usb" -> hamlibRigControl?.setFrequency(frequencyHz) == true
+
+                "hamlib_usb" -> hamlibRigControl?.let { hamlib ->
+                    hamlib.setFrequency(frequencyHz).also { ok ->
+                        // Hamlib reports a set as done even when the radio ignored it (#124)
+                        if (ok) {
+                            readback = DialReadback.check(frequencyHz, hamlib.getFrequency())
+                            if (readback is DialReadback.Result.Elsewhere) {
+                                // A band change can take a moment (relays, filters): ask once more
+                                Thread.sleep(DialReadback.SETTLE_MS)
+                                readback = DialReadback.check(frequencyHz, hamlib.getFrequency())
+                            }
+                        }
+                    }
+                } == true
+
                 "rts_ptt", "cm108_ptt" -> false
+
                 "trusdx_serial" -> trusdxSerialSession?.setFrequency(frequencyHz) == true
+
                 "qmx_serial" -> qmxCatSession?.setFrequency(frequencyHz) == true
+
                 "btech_uvpro" -> false
+
                 "rtl_sdr", "airspy_hf" -> sdrSession?.tune(frequencyHz, sdrSettings()) == true
+
                 else -> false
             }
 
@@ -5121,8 +5258,26 @@ class JS8EngineService : Service() {
                     currentDialHz = frequencyHz
                     broadcastRadioFrequency(frequencyHz)
                 }
-                if (success) {
-                    Log.i(TAG, "Frequency set to $frequencyHz Hz")
+                val elsewhere = readback as? DialReadback.Result.Elsewhere
+                if (success && elsewhere != null) {
+                    Log.w(TAG, "Frequency set to $frequencyHz Hz, but the radio reads ${elsewhere.dialHz} Hz")
+                    // Show and report the dial the radio is really on
+                    currentDialHz = elsewhere.dialHz
+                    broadcastRadioFrequency(elsewhere.dialHz)
+                    // Every time: each pick is the operator's own, and this is why it did nothing
+                    broadcastError(
+                        getString(
+                            R.string.dial_not_followed,
+                            DialReadback.mhz(frequencyHz),
+                            DialReadback.mhz(elsewhere.dialHz)
+                        )
+                    )
+                } else if (success) {
+                    val detail = when (readback) {
+                        is DialReadback.Result.Confirmed -> " (radio reads it back)"
+                        else -> if (rigControlMode == "hamlib_usb") " (the radio didn't report its dial)" else ""
+                    }
+                    Log.i(TAG, "Frequency set to $frequencyHz Hz$detail")
                 } else {
                     val detail = when (rigControlMode) {
                         "hamlib_usb" -> hamlibRigControl?.getLastError().orEmpty()
@@ -5386,6 +5541,12 @@ class JS8EngineService : Service() {
 
         /** Failed releases in a row before the "radio may still be transmitting" warning. */
         private const val PTT_RELEASE_WARN_AFTER = 3
+
+        /** How long after Stop an unconfirmed unkey is reported (most radios answer in 0.2 s). */
+        private const val HALT_UNKEY_WARN_MS = 3_000L
+
+        /** A PTT command taking this long is logged as slow (a CAT timeout, or interference). */
+        private const val PTT_SLOW_COMMAND_MS = 2_000L
         private const val NOTIFICATION_ID_PTT_STUCK = 992
         private const val TX_PREKEY_MONITOR_INTERVAL_MS = 25L
 

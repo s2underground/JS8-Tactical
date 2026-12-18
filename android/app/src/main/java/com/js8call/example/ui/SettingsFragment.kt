@@ -83,10 +83,27 @@ class SettingsFragment : PreferenceFragmentCompat() {
             }
         }
 
+    /** JS8-Training: the scenario controls, also reachable here when the training bar is hidden. */
+    private fun addTrainingEntry() {
+        val entry = Preference(requireContext()).apply {
+            key = "training_open"
+            title = getString(R.string.training_title)
+            summary = getString(R.string.training_settings_summary)
+            order = -100
+            isIconSpaceReserved = false
+            setOnPreferenceClickListener {
+                (activity as? androidx.appcompat.app.AppCompatActivity)?.let { com.js8call.example.ui.training.TrainingUi.open(it) }
+                true
+            }
+        }
+        preferenceScreen.addPreference(entry)
+    }
+
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.preferences, rootKey)
 
         findPreference<Preference>("app_version")?.summary = BuildConfig.VERSION_NAME
+        if (com.js8call.example.training.TrainingSession.enabled) addTrainingEntry()
         findPreference<Preference>("about_licences")?.setOnPreferenceClickListener {
             com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
                 .setTitle(getString(R.string.app_name) + " " + BuildConfig.VERSION_NAME)

@@ -368,8 +368,12 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // Check permissions
-        checkPermissions()
+        if (com.js8call.example.training.TrainingSession.enabled) {
+            // JS8-Training: no microphone or radio to ask for; the scenario bar and history notes instead.
+            com.js8call.example.ui.training.TrainingUi.install(this, monitorViewModel)
+        } else {
+            checkPermissions()
+        }
         handleLaunchIntent(intent)
 
         val prefs = PreferenceManager.getDefaultSharedPreferences(this)
@@ -392,7 +396,9 @@ class MainActivity : AppCompatActivity() {
         intent ?: return
         // Opened because something was plugged in: a saved radio profile that fits it is offered
         // first, otherwise an SDR dongle is offered as the receiver.
-        if (intent.action == android.hardware.usb.UsbManager.ACTION_USB_DEVICE_ATTACHED) {
+        if (intent.action == android.hardware.usb.UsbManager.ACTION_USB_DEVICE_ATTACHED &&
+            !com.js8call.example.training.TrainingSession.enabled
+        ) {
             window.decorView.post {
                 if (!isFinishing && !com.js8call.example.ui.RadioProfilesDialog.offerOnAttach(this)) offerSdr(intent)
             }

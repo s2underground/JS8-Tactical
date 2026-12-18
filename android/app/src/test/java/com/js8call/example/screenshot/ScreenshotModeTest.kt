@@ -133,6 +133,16 @@ class ScreenshotModeTest {
             dialog.dismiss()
             idle()
 
+            // A bottom sheet built in code, as the JS8-Training scenario controls and many pickers are.
+            val sheet = com.google.android.material.bottomsheet.BottomSheetDialog(a)
+            val row = TextView(a).apply { text = "Q2XYZ relays to Q1ABC" }
+            sheet.setContentView(android.widget.LinearLayout(a).apply { addView(row) })
+            sheet.show()
+            idle()
+            assertEquals("${ScreenshotMode.text("Q2XYZ")} relays to $alias", shown(row))
+            sheet.dismiss()
+            idle()
+
             // Text set later is masked too, and turning it off brings everything back.
             label.text = "Q2XYZ"
             idle()
