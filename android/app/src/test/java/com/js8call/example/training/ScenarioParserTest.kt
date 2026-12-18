@@ -1,5 +1,6 @@
 package com.js8call.example.training
 
+import com.js8call.example.ui.training.TrainingUi
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -84,6 +85,17 @@ class ScenarioParserTest {
         val p = problems(json)
         listOf("id:", "disclaimer:", "stations[0].grid:", "events[0].at:", "events[1].from:", "events[2].note.body:", "events[3].after:")
             .forEach { where -> assertTrue("$where in $p", p.any { it.startsWith(where) }) }
+    }
+
+    @Test fun aShipsOwnTimeCanBeAFixedOffset() {
+        // Titanic's clocks were 2 h 58 min behind Greenwich; no IANA zone has that.
+        val json = minimal.replace(
+            "\"stations\"",
+            "\"start\": { \"utc\": \"1912-04-15T02:38:00Z\", \"timeZone\": \"-02:58\" }, \"stations\""
+        )
+        val s = ScenarioParser.parse(json)
+        assertEquals("-02:58", s.timeZone)
+        assertEquals("23:40", TrainingUi.clock(s, 0, short = true))
     }
 
     @Test fun otherFormatsAndNonJsonAreRefused() {

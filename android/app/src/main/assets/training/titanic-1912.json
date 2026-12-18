@@ -1,0 +1,1379 @@
+{
+ "format": 1,
+ "id": "titanic-1912",
+ "title": "Titanic, 14-15 April 1912: the wireless traffic",
+ "kind": "historical",
+ "summary": "The ice warnings, the distress calls and the rescue, message by message from the inquiry records, as JS8 traffic between the ships that heard Titanic. About 34 hours; most of the traffic is between 11:30 p.m. and 2:30 a.m. ship's time.",
+ "disclaimer": "This is a training scenario built from the historical record of the Titanic disaster. The ships, stations, times and positions are real and come from the US Senate and British inquiries and the ships' wireless logs. In 1912 the messages went by spark Morse code on long waves; here they are rendered as JS8 text, with each ship's 1912 call letters behind a Q1 prefix. Some exchanges the logs only mention are reconstructed, and passenger telegrams are placeholders. Times are converted from the logs and uncertain by minutes; ship's time is a reconstruction. About 1,500 people died that night.",
+ "start": {
+  "utc": "1912-04-14T12:00:00Z",
+  "timeZone": "-02:58"
+ },
+ "operator": {
+  "call": "Q0YOU",
+  "grid": "GN36"
+ },
+ "dialHz": 7078000,
+ "stations": [
+  {
+   "call": "Q1MGY",
+   "role": "Titanic (MGY), White Star Line, westbound Southampton to New York on her maiden voyage. Operators Jack Phillips and Harold Bride. Shown at the position she sent in her distress calls, 41°46'N 50°14'W (GN41); she actually sank about 13 nautical miles east-southeast of it (GN51).",
+   "hz": 1500,
+   "snr": 6,
+   "speed": "fast",
+   "grid": "GN41"
+  },
+  {
+   "call": "Q1MPA",
+   "role": "Carpathia (MPA), Cunard, eastbound New York to the Mediterranean. One operator, Harold Cottam. About 58 miles south-east of the distress position, at about 41°10'N 49°12'W (Rostron's figure).",
+   "hz": 1180,
+   "snr": -6,
+   "speed": "fast",
+   "grid": "GN51"
+  },
+  {
+   "call": "Q1MLQ",
+   "role": "Mount Temple (MLQ), Canadian Pacific, westbound. Operator John Durrant. About 49 miles west of the distress position, at about 41°25'N 51°14'W. Her log is the fullest record of the night.",
+   "hz": 1720,
+   "snr": -4,
+   "speed": "fast",
+   "grid": "GN41"
+  },
+  {
+   "call": "Q1MWL",
+   "role": "Californian (MWL), Leyland Line, westbound. One operator, Cyril Evans. Stopped for the night in field ice at about 42°05'N 50°07'W by her own reckoning, the nearest ship of all.",
+   "hz": 900,
+   "snr": 2,
+   "speed": "fast",
+   "grid": "GN42"
+  },
+  {
+   "call": "Q1MKC",
+   "role": "Olympic (MKC), White Star Line, Titanic's sister, eastbound. About 500 miles west, at 40°52'N 61°18'W when she gave her position. Captain Herbert Haddock.",
+   "hz": 2050,
+   "snr": -14,
+   "speed": "fast",
+   "grid": "FN90"
+  },
+  {
+   "call": "Q1DFT",
+   "role": "Frankfurt (DFT), North German Lloyd. About 150 miles south-west, at about 39°47'N 52°10'W (position from Halpern's chronology).",
+   "hz": 1350,
+   "snr": -8,
+   "speed": "fast",
+   "grid": "GM39"
+  },
+  {
+   "call": "Q1MBC",
+   "role": "Baltic (MBC), White Star Line, eastbound for Liverpool; she turned back to help. Shown about 243 miles east of Titanic, the distance she gave; her exact position is not in the records used here.",
+   "hz": 2300,
+   "snr": -16,
+   "speed": "fast",
+   "grid": "GN71"
+  },
+  {
+   "call": "Q1SBA",
+   "role": "Birma (SBA), Russian American Line. Shown at the position she gave Titanic, 40°48'N 52°13'W; researchers dispute it, and her log's times do not fit the other logs.",
+   "hz": 1050,
+   "snr": -10,
+   "speed": "fast",
+   "grid": "GN30"
+  },
+  {
+   "call": "Q1MGN",
+   "role": "Virginian (MGN), Allan Line, eastbound from Halifax. About 170 miles north of the distress position, the distance she gave Cape Race; the square shown is derived from that.",
+   "hz": 1900,
+   "snr": -12,
+   "speed": "fast",
+   "grid": "GN44"
+  },
+  {
+   "call": "Q1MCE",
+   "role": "Cape Race (MCE), the Marconi shore station in Newfoundland, about 400 nautical miles north-west. Operators Jack Goodwin, Walter Gray and Robert Hunston. It kept New York time.",
+   "hz": 650,
+   "snr": -12,
+   "speed": "fast",
+   "grid": "GN36"
+  },
+  {
+   "call": "Q1MRA",
+   "role": "Caronia (MRA), Cunard, eastbound. Sent the first ice warning of the day and later spread the distress call. Her position that night is not in the records used here.",
+   "hz": 2500,
+   "snr": -18,
+   "speed": "fast"
+  },
+  {
+   "call": "Q1MMU",
+   "role": "Mesaba (MMU), Atlantic Transport Line, westbound through the ice field. Her position is not in the records used here.",
+   "hz": 2650,
+   "snr": -15,
+   "speed": "fast"
+  }
+ ],
+ "briefing": [
+  {
+   "title": "The scenario",
+   "body": "The wireless traffic of the night RMS Titanic sank, 14-15 April 1912, from the records of the US Senate and British inquiries: the ships' wireless logs (procès-verbaux), the operators' testimony, and the British report on the ice messages. It runs from the first ice warning on Sunday morning to the confirmation of the loss on Monday afternoon, about 34 hours."
+  },
+  {
+   "title": "Your station",
+   "body": "You are Q0YOU, a listener near Cape Race, Newfoundland. Your receiver hears every ship, which no real station could that night: each ship heard only part of the traffic, and the record is pieced together from several logs. You only receive."
+  },
+  {
+   "title": "The stations",
+   "body": "Q1MGY: Titanic (MGY), White Star Line, westbound Southampton to New York on her maiden voyage. Operators Jack Phillips and Harold Bride. Shown at the position she sent in her distress calls, 41°46'N 50°14'W (GN41); she actually sank about 13 nautical miles east-southeast of it (GN51).\nQ1MPA: Carpathia (MPA), Cunard, eastbound New York to the Mediterranean. One operator, Harold Cottam. About 58 miles south-east of the distress position, at about 41°10'N 49°12'W (Rostron's figure).\nQ1MLQ: Mount Temple (MLQ), Canadian Pacific, westbound. Operator John Durrant. About 49 miles west of the distress position, at about 41°25'N 51°14'W. Her log is the fullest record of the night.\nQ1MWL: Californian (MWL), Leyland Line, westbound. One operator, Cyril Evans. Stopped for the night in field ice at about 42°05'N 50°07'W by her own reckoning, the nearest ship of all.\nQ1MKC: Olympic (MKC), White Star Line, Titanic's sister, eastbound. About 500 miles west, at 40°52'N 61°18'W when she gave her position. Captain Herbert Haddock.\nQ1DFT: Frankfurt (DFT), North German Lloyd. About 150 miles south-west, at about 39°47'N 52°10'W (position from Halpern's chronology).\nQ1MBC: Baltic (MBC), White Star Line, eastbound for Liverpool; she turned back to help. Shown about 243 miles east of Titanic, the distance she gave; her exact position is not in the records used here.\nQ1SBA: Birma (SBA), Russian American Line. Shown at the position she gave Titanic, 40°48'N 52°13'W; researchers dispute it, and her log's times do not fit the other logs.\nQ1MGN: Virginian (MGN), Allan Line, eastbound from Halifax. About 170 miles north of the distress position, the distance she gave Cape Race; the square shown is derived from that.\nQ1MCE: Cape Race (MCE), the Marconi shore station in Newfoundland, about 400 nautical miles north-west. Operators Jack Goodwin, Walter Gray and Robert Hunston. It kept New York time.\nQ1MRA: Caronia (MRA), Cunard, eastbound. Sent the first ice warning of the day and later spread the distress call. Her position that night is not in the records used here.\nQ1MMU: Mesaba (MMU), Atlantic Transport Line, westbound through the ice field. Her position is not in the records used here."
+  },
+  {
+   "title": "Time",
+   "body": "The ships kept different times: each ship's own (apparent) time, New York time, or Greenwich. Most surviving wireless logs used New York time, and this scenario's events are set from them. The clock shows Titanic's ship's time, taken as New York time plus 2 hours 2 minutes (UTC-2:58), Samuel Halpern's reconstruction, which matches Bride's statement that the two clocks in the wireless room were about two hours apart. On that basis the collision was at 11:40 p.m. ship's time (9:38 p.m. New York) and the first distress call at 12:27 a.m. (10:25 New York). Other researchers use 1 h 50 min or 1 h 33 min, which moves ship's times by up to half an hour. Times in the logs are also only as good as each operator's clock, and some logs (Birma's) do not fit the others."
+  },
+  {
+   "title": "Positions",
+   "body": "Titanic's distress calls gave 41°46'N 50°14'W. The wreck lies about 13 nautical miles east-south-east of that. The map uses 4-character grid squares (about 110 by 150 km here), so a ship's dot shows only roughly where she was. Where no position is recorded, a ship has no dot."
+  },
+  {
+   "title": "What is reconstructed",
+   "body": "Every station, time and position is from the record. The text of each message is rendered as plain JS8 text: abbreviations spelled out, positions written as 41 46N 50 14W, signatures kept. Where a log only says that two ships exchanged traffic, the message is reconstructed and the record says so. Passenger telegrams are shown as placeholders: their texts were private and are not reproduced. The original wording of every message, and its source, is under \"Message by message\" below the lessons."
+  }
+ ],
+ "debrief": [
+  {
+   "title": "Lessons learned",
+   "body": "Navigation warnings need priority. At least six ice warnings reached Titanic that day; the two that described the ice ahead most closely (Amerika's and Mesaba's) never reached the bridge.\nSomeone has to be listening. The nearest ship, Californian, had one operator, and he had gone to bed 30 minutes before the distress call. Her officers saw rockets and nobody woke him.\nA position is only as good as its fix. Titanic's dead-reckoning position was about 13 miles out. Carpathia found the boats anyway, because Rostron steered for the position and kept looking.\nDistress traffic needs discipline. Many stations calling at once made it harder for Titanic to hear the ships coming to help.\nAshore, silence filled with rumours. A false report that everyone was safe ran for hours."
+  },
+  {
+   "title": "The rules that followed",
+   "body": "United States: the amendment of 23 July 1912 to the Wireless Ship Act required ships carrying 50 or more people to have two operators keeping a continuous watch, and auxiliary power for the radio. The Radio Act of 1912 (signed 13 August, in force 13 December 1912) licensed stations, set the 300 and 600 metre wavelengths for ships, made SOS (three dots, three dashes, three dots) the distress signal, gave distress traffic absolute priority, required other stations to stop sending until it was over, limited private stations such as amateurs to 200 metres or shorter, and punished false distress calls.\nInternational: the London Radiotelegraph Convention (5 July 1912) and the first Safety of Life at Sea convention (January 1914), which also set up the International Ice Patrol."
+  },
+  {
+   "title": "The record and its gaps",
+   "body": "The main records are the wireless logs entered at the inquiries (Mount Temple's and Olympic's here), Cape Race's log, and the operators' testimony, given days or weeks later. They disagree on minutes, sometimes on words. Halpern's chronology, built from the logs, is the backbone of the timing here."
+  },
+  {
+   "title": "Message by message",
+   "body": "Each message as shown, then the record: a quotation where the wording survives, a gist (a close paraphrase of the log entry), or \"Reconstructed\". Times are New York time. Source numbers are positions in the list of sources, 0 first.\n\n14 Apr 07:10 NY. MRA to MGY: CAPT TITANIC. WESTBOUND STEAMERS REPORT BERGS GROWLERS AND FIELD ICE IN 42N FROM 49W TO 51W 12 APRIL. COMPLIMENTS BARR\n\"Westbound steamers report bergs, growlers and field ice in 42° N. from 49° to 51° W., 12th April.\" Received 9 a.m. Titanic time; Captain Smith acknowledged it. (sources 9, 11)\n\n14 Apr 08:26 NY. MGY to MRA: CAPT CARONIA. THANKS FOR MESSAGE AND INFORMATION. HAVE HAD VARIABLE WEATHER THROUGHOUT. SMITH\nGist: Smith thanks Caronia and reports variable weather. (sources 11)\n\n14 Apr 09:45 NY. MRA to MGY: CAPT TITANIC FROM NOORDAM. MUCH ICE REPORTED IN 42 24N TO 42 45N AND 49 50W TO 50 20W. KROL\nGist: Noordam's ice report, passed on by Caronia: ice at 42°24'-42°45'N, 49°50'-50°20'W. Signed Captain Krol. (sources 11)\n\n14 Apr 10:29 NY. MGY to MRA: PSE PASS TO NOORDAM. THANKS FOR ICE REPORT. SMITH\nGist: Smith acknowledges the Noordam warning through Caronia. (sources 11)\n\n14 Apr 11:52 NY. MBC to MGY: CAPT SMITH TITANIC. MODERATE VARIABLE WINDS AND CLEAR FINE WEATHER SINCE LEAVING. GREEK STEAMER ATHENAI REPORTS PASSING ICEBERGS AND LARGE QUANTITIES OF FIELD ICE TODAY IN 41 51N 49 52W. GERMAN OIL TANKER DEUTSCHLAND NOT UNDER CONTROL 40 42N 55 11W. WISH YOU AND TITANIC ALL SUCCESS. COMMANDER\nQuoted in the British report: Athenai \"reports passing icebergs and large quantities of field ice to-day in lat. 41° 51' N., long. 49° 52' W.\", plus the disabled tanker Deutschland at 40°42'N 55°11'W. Received 1:42 p.m. Titanic time. (sources 9, 11)\n\n14 Apr 12:55 NY. MGY to MBC: THANKS FOR YOUR MESSAGE AND GOOD WISHES. HAD FINE WEATHER SINCE LEAVING. SMITH\nGist: Smith thanks Baltic and reports fine weather. (sources 11)\n\n14 Apr 17:10 NY. MGY to MPA: TR TITANIC WESTBOUND. 1 PASSENGER MSG FOR YOU\nReconstructed: the logs record a routine exchange of TRs (a ship's name, course and traffic) and one passenger message from Titanic, not their words. (sources 11)\n\n14 Apr 17:20 NY. MWL to MGY: TR CALIFORNIAN WESTBOUND. NIL\nReconstructed: Titanic and Californian exchanged signals with no traffic (\"nil\"). (sources 11)\n\n14 Apr 17:35 NY. MWL to free text: CAPT ANTILLIAN. 6.30 PM APPARENT SHIP TIME 42 3N 49 9W. THREE LARGE BERGS 5 MILES TO SOUTHWARD OF US. REGARDS LORD\n\"Latitude 42 3 north, longitude 49 9 west. Three large bergs 5 miles to southward of us. Regards.\" Signed Lord; sent 5:35 p.m. New York time. Titanic's operators overheard it. (sources 6, 9)\n\n14 Apr 17:40 NY. MWL to MGY: HERE IS A MSG. AN ICE REPORT\nEvans: \"Here is a message; an ice report.\" The time is approximate. (sources 6)\n\n14 Apr 17:41 NY. MGY to MWL: ITS ALL RIGHT OM\nTitanic: \"It's all right, old man.\" (sources 6)\n\n14 Apr 19:25 NY. MGY to MCE: QRV. HAVE BATCH OF PASSENGER TELEGRAMS FOR NEW YORK\nReconstructed: Titanic came within range of Cape Race in the evening and worked it for hours with passenger telegrams. Their texts are not shown. (sources 9, 6)\n\n14 Apr 19:30 NY. MGY to MCE: HYDROGRAPHIC OFFICE WASHINGTON DC. AMERIKA PASSED TWO LARGE ICEBERGS IN 41 27N 50 8W ON 14 APRIL\n\"Amerika passed two large icebergs in 41° 27' N., 50° 8' W., on the 14th April.\" Received from Amerika about 1:45 p.m. Titanic time for relay; held until Titanic was in range of Cape Race. It never reached the bridge. (sources 9, 11)\n\n14 Apr 19:40 NY. MCE to MGY: RR. QRV FOR YOUR TELEGRAMS\nReconstructed: Cape Race's side of the evening's traffic. (sources 11)\n\n14 Apr 19:50 NY. MMU to MGY: TITANIC AND ALL EASTBOUND SHIPS. ICE REPORT IN 42N TO 41 25N 49W TO 50 30W. SAW MUCH HEAVY PACK ICE AND GREAT NUMBER LARGE ICEBERGS ALSO FIELD ICE. WEATHER GOOD CLEAR\n\"Ice report in lat. 42° N. to 41° 25' N., long. 49° to long. 50° 30' W.\": heavy pack ice, a great number of large icebergs, field ice. Received 9:40 p.m. Titanic time. It never reached the Master or any officer. (sources 9, 11)\n\n14 Apr 19:53 NY. MGY to MMU: RECEIVED THANKS\nReconstructed: the British report says Captain Smith never acknowledged it; Titanic's operator receipted it as traffic. (sources 9)\n\n14 Apr 20:15 NY. MGY to MCE: PASSENGER TELEGRAM FOR NEW YORK. TEXT NOT RECORDED\nReconstructed (placeholder for the passenger traffic). (sources 11)\n\n14 Apr 20:45 NY. MGY to MCE: PASSENGER TELEGRAM FOR NEW YORK. TEXT NOT RECORDED\nReconstructed (placeholder for the passenger traffic). (sources 11)\n\n14 Apr 21:05 NY. MWL to MGY: SAY OM WE ARE STOPPED AND SURROUNDED BY ICE\nSenate: \"Say, old man, we are stopped and surrounded by ice.\" British inquiry: \"We are stopped and surrounded by ice.\" About 11 p.m. Californian time, 9:05 p.m. New York time. Californian was so close that her signal was very loud in Titanic's headphones. (sources 6, 7, 11)\n\n14 Apr 21:06 NY. MGY to MWL: SHUT UP SHUT UP I AM BUSY. I AM WORKING CAPE RACE\nSenate: \"Shut up, shut up, I am busy; I am working Cape Race.\" British inquiry: \"Keep out.\" (sources 6, 7)\n\n14 Apr 21:15 NY. MGY to MCE: PASSENGER TELEGRAM FOR NEW YORK. TEXT NOT RECORDED\nReconstructed (placeholder). Evans still heard Titanic working Cape Race at 11:25 p.m. Californian time. (sources 6)\n\n14 Apr 21:30 NY. MGY to MCE: PASSENGER TELEGRAM FOR NEW YORK. TEXT NOT RECORDED\nReconstructed (placeholder). (sources 6)\n\n14 Apr 22:25 NY. MGY to @ALLCALL: CQD CQD. REQUIRE ASSISTANCE. POSITION 41 44N 50 24W\nCape Race, 10:25 p.m.: CQD, position 41.44 N 50.24 W, \"about 380 miles SSE of Cape Race\". Mount Temple logged the same call at 10:25. The first position was soon corrected. (sources 10, 0, 11)\n\n14 Apr 22:26 NY. MLQ to MGY: ANSWERING YOUR CQD. GA\nGist: Mount Temple answered. (sources 0)\n\n14 Apr 22:27 NY. MGY to MLQ: CANNOT HEAR YOU. COME AT ONCE. HAVE STRUCK BERG\nGist: Titanic could not read Mount Temple, asked her to come at once: \"Have struck berg.\" (sources 0)\n\n14 Apr 22:33 NY. MGY to @ALLCALL: CQD CQD. CORRECTED POSITION 41 46N 50 14W. HAVE STRUCK ICEBERG\nCape Race, 10:35 p.m.: corrected position 41.46N 50.14W, \"have struck iceberg\". (sources 10, 11)\n\n14 Apr 22:35 NY. MPA to MGY: I SAY OM DO YOU KNOW THERE IS A BATCH OF MSGS COMING THROUGH FOR YOU FROM MCC CAPE COD\nGist: Cottam, about to go to bed, called Titanic to tell her Cape Cod (MCC) had messages for her. 10:35 p.m. New York time \"exactly\", by a note he found later. (sources 5, 11)\n\n14 Apr 22:36:20 NY. MGY to MPA: COME AT ONCE. WE HAVE STRUCK A BERG. IT IS A CQD OM. POSITION 41 46N 50 14W\nCottam: \"Come at once. It is a C. Q. D., old man.\" (sources 4, 11)\n\n14 Apr 22:38 NY. MPA to MGY: SHALL I TELL MY CAPTAIN? DO YOU REQUIRE ASSISTANCE?\nGist: Cottam asked whether to tell his captain. (sources 11)\n\n14 Apr 22:39 NY. MGY to MPA: YES. COME QUICK\nGist: Titanic said yes, come quick. (sources 11)\n\n14 Apr 22:42 NY. MGY to DFT: POSITION 41 46N 50 14W. ARE YOU COMING TO OUR ASSISTANCE?\nMount Temple, 10:48 p.m.: Titanic gave Frankfurt her position and asked if she was coming. (sources 0, 11)\n\n14 Apr 22:44 NY. DFT to MGY: WHAT IS THE MATTER WITH U?\nMount Temple's log: Frankfurt asked what was wrong. (sources 0)\n\n14 Apr 22:45 NY. MRA to @ALLCALL: TITANIC SENDING CQD. STRUCK ICEBERG. POSITION 41 46N 50 14W\nCape Race, 10:45 p.m.: Caronia circulated the news \"to Baltic and all ships that can hear\". (sources 10)\n\n14 Apr 22:46 NY. MGY to DFT: WE HAVE STRUCK ICEBERG AND SINKING. PLEASE TELL CAPTAIN TO COME\nLogged by Mount Temple and Cape Race (\"Have struck iceberg and sinking\"). (sources 0, 10, 11)\n\n14 Apr 22:47 NY. MPA to MGY: CAPT SAYS WE ARE COMING AT ONCE. DOUBLE WATCH IN ENGINE ROOM. MAKING 15 TO 16 KNOTS. GET YOUR BOATS READY\nGist of Captain Rostron's reply as Cottam described it: heading for her position, double watch in the engine room, 15 to 16 knots, get the boats ready. (sources 4, 11)\n\n14 Apr 22:48 NY. DFT to MGY: OK. WILL TELL THE BRIDGE RIGHT AWAY\nGist: Frankfurt would notify the bridge immediately. (sources 0)\n\n14 Apr 22:52 NY. MGY to MPA: ALL RIGHT\nHalpern: Carpathia confirmed both positions; Titanic replied \"All right\". (sources 11)\n\n14 Apr 22:53 NY. MPA to MGY: OLYMPIC IS CALLING YOU\nGist: Cottam told Titanic that Olympic was calling her. (sources 11)\n\n14 Apr 22:54 NY. MGY to MPA: CANNOT READ HIM. TOO MUCH NOISE OF ESCAPING STEAM\nGist: Titanic could not read Olympic over the noise of steam blowing off. (sources 11)\n\n14 Apr 22:56 NY. MGY to @ALLCALL: SOS SOS CQD CQD. SINKING. POSITION 41 46N 50 14W\nMount Temple, 10:55 p.m.: \"MGY sending S.O.S.\" (sources 0, 15)\n\n14 Apr 22:58 NY. MGY to MKC: CQD. REQUIRE IMMEDIATE ASSISTANCE\nMount Temple, 10:57 p.m.: Titanic calling Olympic. (sources 0)\n\n14 Apr 23:00 NY. MKC to MGY: ANSWERING YOUR CQD. GA\nOlympic's log, 11 p.m.: distress signals heard, \"answered at once\". (sources 1)\n\n14 Apr 23:01 NY. MGY to MGN: CQD CQD. REQUIRE ASSISTANCE\nMount Temple, 11:00 p.m.: Titanic calling Virginian, and CQD. (sources 0)\n\n14 Apr 23:10 NY. MGY to MKC: POSITION 41 46N 50 14W. WE HAVE STRUCK AN ICEBERG\nOlympic's log, 11:10 p.m.: \"41.46 N., 50.14 W.\" and \"We have struck an iceberg.\" Olympic was 505 miles away. (sources 1)\n\n14 Apr 23:12 NY. SBA to DFT: WHO IS MGY?\nGist: Birma asked who MGY was. Time uncertain: Birma's log does not fit the other logs' times. (sources 13)\n\n14 Apr 23:13 NY. DFT to SBA: MGY IS THE NEW WHITE STAR LINER TITANIC\nGist: Frankfurt told Birma that MGY was the new White Star liner Titanic. (sources 13)\n\n14 Apr 23:15 NY. SBA to MGY: WE ARE 100 MILES FROM YOU. STEAMING 14 KNOTS. WILL BE UP AT 6.30. OUR POSITION 40 48N 52 13W\nGist from Birma's log: 100 miles away, 14 knots, arriving 6:30, position 40°48'N 52°13'W. Time uncertain. (sources 13)\n\n14 Apr 23:17 NY. MGY to SBA: OK OM\nBirma's log: Phillips replied \"OK OM\". (sources 13)\n\n14 Apr 23:20 NY. MGY to MKC: CAPT SAYS GET YOUR BOATS READY. GOING DOWN FAST AT THE HEAD. WHAT IS YOUR POSITION?\nMount Temple, 11:20 p.m.: \"Going down fast at the head.\" Olympic's log: asked Olympic to get boats ready and asked her position. (sources 0, 1, 11)\n\n14 Apr 23:24 NY. MBC to MGY: WE ARE COMING TO YOUR ASSISTANCE\nGist: Baltic was making for Titanic. (sources 11)\n\n14 Apr 23:25 NY. DFT to MGY: OUR CAPTAIN WILL GO FOR YOU\nMount Temple, 11:25 p.m.: Frankfurt says her captain will go to Titanic. (sources 0)\n\n14 Apr 23:25 NY. MCE to MGN: TITANIC SENDING CQD. STRUCK ICEBERG. POSITION 41 46N 50 14W. PLEASE INFORM YOUR CAPTAIN AT ONCE\nCape Race, 11:25 p.m.: contact with Virginian, gave her all the information and asked her to inform her captain immediately. (sources 10)\n\n14 Apr 23:27 NY. MGN to MCE: OK\nCape Race log: \"OK.\" (sources 10)\n\n14 Apr 23:27 NY. MGY to MBC: CQD. REQUIRE ASSISTANCE\nMount Temple, 11:27 p.m.: Titanic calling Baltic, and CQD. (sources 0)\n\n14 Apr 23:30 NY. MGN to MCE: GOING TO ASSIST TITANIC. WE ARE 170 MILES NORTH OF HER\nGist: Virginian going to assist, 170 miles north of the CQD position. Cape Race logged this at 11:55 p.m.; Halpern dates it 11:30 from Virginian's log. (sources 11, 10)\n\n14 Apr 23:35 NY. MKC to MGY: OUR POSITION 4.24 AM GMT 40 52N 61 18W. ARE YOU STEERING SOUTHERLY TO MEET US? HADDOCK\nOlympic's log, 11:35 p.m.: position 40.52 N, 61.18 W at 4.24 a.m. G.M.T.; asked whether Titanic was steering south to meet her. Signed Haddock. (sources 1)\n\n14 Apr 23:37 NY. MGY to MKC: WE ARE PUTTING THE WOMEN OFF IN THE BOATS\nCape Race, 11:36 p.m.: \"We are putting women off in boats.\" Olympic logged it at 11:40. (sources 10, 1, 11)\n\n14 Apr 23:41 NY. MGY to @ALLCALL: CQD. ENGINE ROOM GETTING FLOODED\nMount Temple, 11:41 p.m.: engine room flooded. Baltic heard \"engine room getting flooded\". (sources 0, 11)\n\n14 Apr 23:43 NY. MKC to MGY: WHAT WEATHER HAVE YOU HAD?\nGist: Olympic asked about the weather. (sources 1, 0)\n\n14 Apr 23:44 NY. MGY to MKC: CLEAR AND CALM\n\"Clear and calm.\" (sources 1, 11)\n\n14 Apr 23:45 NY. DFT to MGY: ARE THERE ANY BOATS AROUND YOU ALREADY?\nMount Temple, 11:45 p.m.: logged as from \"D.K.F.\", a call not in her key; Halpern attributes it to Frankfurt (DFT). No reply recorded. (sources 0, 11)\n\n14 Apr 23:47 NY. MKC to MGY: AM LIGHTING UP ALL POSSIBLE BOILERS AS FAST AS CAN. HADDOCK\nOlympic's log, 11:50 p.m.: all possible boilers being lit. Mount Temple heard it at 11:47. (sources 1, 0)\n\n14 Apr 23:47 NY. MBC to MGY: WE ARE 243 MILES EAST OF YOU AND RUSHING TO YOU\nGist: Baltic 243 miles east and coming. No reply. (sources 11)\n\n14 Apr 23:49 NY. MGY to MKC: RR\nMount Temple, 11:47 p.m.: Titanic acknowledged Olympic (\"Rd\"). The last Titanic signals Mount Temple heard. (sources 0)\n\n14 Apr 23:53 NY. MGY to @ALLCALL: ALL STATIONS. WOMEN AND CHILDREN IN BOATS. CANNOT LAST MUCH LONGER\nBirma's log: a CQ to all stations, women and children in boats, cannot last much longer. The last Titanic call Birma noted. (sources 13, 11)\n\n14 Apr 23:55 NY. MGY to MPA: COME AS QUICKLY AS POSSIBLE OM. ENGINE ROOM FILLING UP TO THE BOILERS\nCottam, British inquiry: \"Come as quickly as possible; our engine room is filling up to the boilers.\" Senate: \"She is taking water, and it is up to the boilers.\" 11:55 New York time \"by the clock\"; the last message Carpathia heard. (sources 5, 4)\n\n14 Apr 23:58 NY. DFT to MGY: WHAT IS THE MATTER WITH U?\nHalpern: Frankfurt calls Titanic again. The wording follows Bride's later account. (sources 11)\n\n14 Apr 23:59 NY. MGY to DFT: YOU FOOL. STAND BY AND KEEP OUT\nPer Bride's later account, Phillips told Frankfurt to keep out of it and stand by. The exact words are only known from Bride; versions differ. (sources 11)\n\n15 Apr 00:05 NY. MGY to @ALLCALL: CQD CQD SOS SOS. POSITION 41 46N 50 14W\nHalpern: last CQD sent by Phillips, about 00:05 New York time; no answers. Power was failing. (sources 11)\n\n15 Apr 00:10 NY. MGY to @ALLCALL: CQD CQD\nVirginian heard Titanic faintly, power greatly reduced (about 00:10). (sources 11)\n\n15 Apr 00:10:40 NY. MKC to MGY: PSE REPLY\nMount Temple, 12:10 a.m.: Olympic, Frankfurt and Baltic all call Titanic. No reply. Reconstructed wording. (sources 0)\n\n15 Apr 00:11:20 NY. DFT to MGY: PSE REPLY\nMount Temple, 12:10 a.m. (sources 0)\n\n15 Apr 00:12 NY. MBC to MGY: PSE REPLY\nMount Temple, 12:10 a.m. (sources 0)\n\n15 Apr 00:20 NY. MGY to free text: V V\nVirginian heard two faint V's, about 00:20. Whether this was Titanic is not certain. (sources 11)\n\n15 Apr 00:25 NY. SBA to DFT: WE ARE 70 MILES FROM TITANIC\nMount Temple, 12:25 a.m.: Birma says she is 70 miles from Titanic. (sources 0)\n\n15 Apr 01:25 NY. MPA to MGY: IF YOU ARE THERE WE ARE FIRING ROCKETS\nMount Temple, 1:25 a.m.: Carpathia firing rockets in case Titanic is near. (sources 0, 11)\n\n15 Apr 01:40 NY. MPA to MGY: PSE REPLY\nMount Temple, 1:40 a.m.: Carpathia calls Titanic. Reconstructed wording. (sources 0)\n\n15 Apr 01:58 NY. SBA to MGY: STEAMING FULL SPEED FOR YOU. SHALL ARRIVE ABOUT 6 AM. HOPE YOU ARE SAFE. WE ARE ONLY 50 MILES NOW\nMount Temple, 1:58 a.m.: Birma thinks she hears Titanic: full speed, arriving about 6 a.m., hopes Titanic is safe, about 50 miles away. (sources 0, 11)\n\n15 Apr 02:00 NY. MPA to MGY: PSE REPLY\nMount Temple, 2:00 a.m. (sources 0)\n\n15 Apr 02:15 NY. SBA to MGN: WE ARE 55 MILES AWAY. HAVE HEARD NOTHING\nGist: Virginian and Birma; Birma 55 miles away and has heard nothing. (sources 11)\n\n15 Apr 03:24 NY. SBA to DFT: WE ARE 30 MILES FROM DISTRESS POSITION\nGist: Birma 30 miles from Titanic's distress position. (sources 11)\n\n15 Apr 03:25 NY. MWL to @ALLCALL: CQ GN42\nMount Temple, 3:25 a.m.: Californian calls. Evans called CQ after being woken. (sources 0, 7)\n\n15 Apr 03:26 NY. MWL to @ALLCALL: WHAT IS THE MATTER? WE HEAR A SHIP FIRED ROCKETS IN THE NIGHT\nReconstructed: Evans was asked to find out what the rockets had been. (sources 6, 7)\n\n15 Apr 03:28 NY. MLQ to MWL: DO YOU KNOW TITANIC HAS STRUCK AN ICEBERG AND SHE IS SINKING. POSITION 41 46N 50 14W\nEvans, British inquiry: \"Do you know the 'Titanic' has struck an iceberg, and she is sinking\". Mount Temple's log: replied and sent Titanic's position. (sources 7, 0)\n\n15 Apr 03:40 NY. DFT to MWL: TITANIC HAS SUNK. SAME POSITION 41 46N 50 14W\nEvans, Senate: \"He simply told me the Titanic had sunk.\" Mount Temple, 3:40 a.m.: Frankfurt sends Californian the same position. (sources 6, 0)\n\n15 Apr 04:00 NY. MGN to MWL: HAVE YOU HEARD ABOUT TITANIC?\nReconstructed: Mount Temple, 4:00 a.m., Californian working Virginian. (sources 0, 6)\n\n15 Apr 04:01 NY. MWL to MGN: YES THE FRANKFURT HAS JUST TOLD ME\nEvans: \"Yes, the Frankfurt has just told me.\" (sources 6)\n\n15 Apr 04:15 NY. MGN to MWL: TITANIC STRUCK BERG. WANTS ASSISTANCE URGENTLY. SHIP SINKING. PASSENGERS IN BOATS. HER POSITION 41 46N 50 14W. GAMBELL COMMANDER\nGist: Virginian's Captain Gambell to Californian: Titanic struck an iceberg, sinking, passengers in boats, at 41.46N 50.14W. 5:45 a.m. Virginian time, 4:15 New York time. (sources 11)\n\n15 Apr 04:28 NY. MWL to SBA: WE ARE 15 MILES FROM POSITION GIVEN BY TITANIC\nBirma's log, 6:00 her time: Californian 15 miles from Titanic's position; Birma 22 miles. (sources 13)\n\n15 Apr 04:30 NY. SBA to MWL: WE ARE 22 MILES\nBirma's log. (sources 13)\n\n15 Apr 05:20 NY. MWL to MLQ: WHAT IS YOUR POSITION?\nMount Temple, 5:20 a.m.: Californian asks Mount Temple's position. (sources 0)\n\n15 Apr 05:21 NY. MLQ to MWL: WE ARE VERY CLOSE TO YOU\nMount Temple's log: \"very close\". (sources 0)\n\n15 Apr 06:45 NY. MPA to @ALLCALL: HAVE RESCUED 20 BOATLOADS\nMount Temple, 6:45 a.m.: Carpathia reports 20 boatloads rescued. (sources 0)\n\n15 Apr 07:10 NY. MPA to MBC: AM PROCEEDING HALIFAX OR NEW YORK FULL SPEED. YOU HAD BETTER PROCEED TO LIVERPOOL. HAVE ABOUT 800 PASSENGERS ON BOARD\nGist: Carpathia heading for Halifax or New York at full speed with about 800 aboard; Baltic should go on to Liverpool. (sources 11)\n\n15 Apr 07:30 NY. MBC to MWL: STAND BY AT ONCE. YOU HAVE BEEN INSTRUCTED FREQUENTLY. BALFOUR INSPECTOR\nMount Temple, 7:30 a.m.: Baltic tells Californian to stand by, noting she has been told to frequently; signed by Balfour, a Marconi inspector. Halpern reads it as an order to keep watch. (sources 0, 11)\n\n15 Apr 07:40 NY. MPA to @ALLCALL: NO NEED FOR CALIFORNIAN TO STAND BY. NOTHING MORE CAN BE DONE\nMount Temple, 7:40 a.m.: Carpathia (CQ): no need to stand by, nothing more can be done. (sources 0, 11)\n\n15 Apr 07:45 NY. MKC to free text: ISMAY NEW YORK VIA SABLE ISLAND. SINCE MIDNIGHT TITANIC POSITION 41 46N 50 14W. HAVE NOT BEEN ABLE TO COMMUNICATE SINCE. WE ARE 310 MILES FROM HER UNDER FULL POWER. WILL REPORT ANY NEWS. HADDOCK\nOlympic's log, 7:45 a.m., to Ismay in New York through Sable Island: Titanic last at 41.46 N, 50.14 W at midnight, no contact since, Olympic 310 miles away under full power. (sources 1, 3)\n\n15 Apr 10:12 NY. MMU to MKC: NO NEWS OF TITANIC. HEAVY PACK ICE AND GREAT NUMBER LARGE ICEBERGS 42N TO 41 25N 49W TO 50 35W. WEATHER FINE CLEAR. CLARK\nOlympic's log, 10:12 a.m.: Mesaba has no Titanic news; heavy pack ice and many icebergs between lat. 42 and 41.25 N, long. 49 and 50.35 W. Signed Clark. (sources 1)\n\n15 Apr 10:25 NY. MKC to free text: ISMAY NEW YORK. PARISIAN REPORTS CARPATHIA IN ATTENDANCE AND PICKED UP 20 BOATS OF PASSENGERS. BALTIC RETURNING. POSITION NOT GIVEN. HADDOCK\nOlympic's log, 10:25 a.m.: relays Parisian's report that Carpathia is attending, 20 boats picked up, Baltic returning. Parisian did not know whether Titanic had sunk. (sources 1)\n\n15 Apr 14:00 NY. MKC to MPA: ANY NEWS OF TITANIC?\nGist: Olympic asks Carpathia for news, 2:00 p.m. (sources 2)\n\n15 Apr 14:01 NY. MPA to MKC: I CAN NOT DO EVERYTHING AT ONCE. PATIENCE PLEASE\n\"I can not do everything at once. Patience, please.\" (sources 2)\n\n15 Apr 14:10 NY. MPA to MKC: REACHED FIELD ICE ABOUT 25 MILES LONG AT DAYBREAK. FOUND WRECKAGE AND BOATS. ABOUT 670 SOULS SAVED. TITANIC SANK IN ABOUT 2 HOURS. CAPTAIN AND ALL ENGINEERS LOST. ISMAY ON BOARD\nGist of Carpathia's report as Haddock recalled it; its time is not given (shown here just after the 2:00 p.m. exchange). (sources 2)\n\n15 Apr 14:35 NY. MKC to MPA: OUR POSITION 7.12 PM GMT 41 17N 53 53W. SHALL I MEET YOU AND WHERE? HADDOCK\n2:35 p.m.: Olympic's position 41.17 N, 53.53 W at 7.12 p.m. G.M.T.; should she meet Carpathia, and where? (sources 2)\n\n15 Apr 15:15 NY. MPA to MKC: 7.30 PM GMT 41 15N 51 45W. STEERING S 87 W TRUE. RETURNING TO NEW YORK WITH TITANIC PASSENGERS. ROSTRON\n3:15 p.m.: Carpathia at 41.15 N, 51.45 W at 7.30 G.M.T., steering south 87 west true, returning to New York. (sources 2)\n\n15 Apr 15:25 NY. MPA to MKC: TO CAPT OLYMPIC. MR ISMAY ORDERS OLYMPIC NOT TO BE SEEN BY CARPATHIA. NO TRANSFER TO TAKE PLACE. ROSTRON\n\"To Captain 'Olympic.' Mr. Ismay orders 'Olympic' not to be seen by 'Carpathia'; no transfer to take place.\" Time from Halpern (first sent 3:25 p.m.). (sources 5, 2, 11)\n\n15 Apr 15:35 NY. MKC to MPA: IS THERE ANY HOPE OF SEARCHING TITANIC POSITION AT DAYBREAK? AGREE NOT TO MEET. WILL KEEP ON PRESENT COURSE UNTIL YOU PASS. SHALL I NOTIFY NEW YORK AND LIVERPOOL? HADDOCK\nGist, 3:35 p.m.: any hope of searching at daybreak; agrees not to meet; asks whether to notify New York and Liverpool. (sources 2)\n\n15 Apr 16:35 NY. MKC to MCE: ISMAY NEW YORK AND LIVERPOOL. CARPATHIA REACHED TITANIC POSITION AT DAYBREAK. FOUND BOATS AND WRECKAGE ONLY. TITANIC FOUNDERED ABOUT 2.20 AM IN 41 46N 50 14W. ALL HER BOATS ACCOUNTED FOR. ABOUT 675 SOULS SAVED. NEARLY ALL WOMEN AND CHILDREN. CARPATHIA RETURNING TO NEW YORK. PLEASE INFORM CUNARD. HADDOCK\n4:35 p.m., Olympic to Cape Race for Ismay, New York and Liverpool: boats and wreckage only, foundered about 2.20 a.m. at 41.46 N, 50.14 W, all boats accounted for, about 675 saved. The Senate transcript first printed the position as 41.16 N, a slip later corrected. (sources 2)\n\n15 Apr 16:52 NY. MWL to MKC: WE WERE SECOND SHIP ON SCENE. SAW BOXES COATS A FEW EMPTY BOATS AND WHAT LOOKED LIKE OIL\nGist, 4:52 p.m.: Californian tells Olympic she was the second ship at the scene and saw boxes, coats, a few empty boats and apparent oil. (sources 2)"
+  }
+ ],
+ "sources": [
+  {
+   "title": "US Senate inquiry: Mount Temple wireless log (procès-verbal)",
+   "url": "https://www.titanicinquiry.org/USInq/AmInq10PVMT01.php",
+   "note": "New York time"
+  },
+  {
+   "title": "US Senate inquiry: Olympic wireless log (procès-verbal)",
+   "url": "https://www.titanicinquiry.org/USInq/AmInq18PVOlympic01.php",
+   "note": "New York time"
+  },
+  {
+   "title": "US Senate inquiry: Haddock and Moore on Olympic's messages, 15 April (part 1)",
+   "url": "https://www.titanicinquiry.org/USInq/AmInq18HadMoore01.php"
+  },
+  {
+   "title": "US Senate inquiry: Haddock and Moore on Olympic's messages, 15 April (part 2)",
+   "url": "https://www.titanicinquiry.org/USInq/AmInq18HadMoore02.php"
+  },
+  {
+   "title": "US Senate inquiry: testimony of Harold Cottam, Carpathia's operator",
+   "url": "https://www.titanicinquiry.org/USInq/AmInq02Cottam02.php"
+  },
+  {
+   "title": "British inquiry: testimony of Harold Cottam (day 15)",
+   "url": "https://www.titanicinquiry.org/BOTInq/BOTInq15Cottam02.php"
+  },
+  {
+   "title": "US Senate inquiry: testimony of Cyril Evans, Californian's operator",
+   "url": "https://www.titanicinquiry.org/USInq2/AmInq08EvansCF01.php"
+  },
+  {
+   "title": "British inquiry: testimony of Cyril Evans (day 8)",
+   "url": "https://www.titanicinquiry.org/BOTInq/BOTInq08Evans01.php"
+  },
+  {
+   "title": "US Senate inquiry: testimony of Harold Bride, Titanic's junior operator",
+   "url": "https://www.titanicinquiry.org/USInq/AmInq10Bride02.php"
+  },
+  {
+   "title": "British Wreck Commissioner's report: the ice messages received",
+   "url": "https://www.titanicinquiry.org/BOTInq/BOTReport/botRepMessages.php"
+  },
+  {
+   "title": "The Rooms (Newfoundland and Labrador): the Titanic disaster as experienced from Cape Race",
+   "url": "https://www.exhibits.therooms.ca/titanic/titanic_disaster_as_experienced_from_cape_race.pdf",
+   "note": "Cape Race log, Eastern (New York) time"
+  },
+  {
+   "title": "Samuel Halpern: Titanic chronology, from the ships' wireless logs (2023)",
+   "url": "https://www.titanicology.com/Titanica/Chronology03-28-2023.pdf",
+   "note": "The time conversions used here: Titanic = New York + 2 h 02 min"
+  },
+  {
+   "title": "Senan Molony: The Titanic time enigma (Encyclopedia Titanica)",
+   "url": "https://encyclopedia-titanica.org/titanic-time-enigma.html",
+   "note": "Argues for New York + 1 h 33 min instead"
+  },
+  {
+   "title": "Senan Molony: Birma's wireless bears witness (Encyclopedia Titanica)",
+   "url": "https://encyclopedia-titanica.org/item/5395",
+   "note": "Birma's log entries"
+  },
+  {
+   "title": "Encyclopedia Titanica: Titanic's call letters MUC and MGY",
+   "url": "https://encyclopedia-titanica.org/titanics-call-letters-muc-mgy.html"
+  },
+  {
+   "title": "National Geographic: why Titanic's first call for help wasn't an SOS",
+   "url": "https://www.nationalgeographic.com/history/article/why-titanic-first-call-help-not-sos-signal"
+  },
+  {
+   "title": "Radio Act of 1912, full text (earlyradiohistory.us)",
+   "url": "https://www.earlyradiohistory.us/1912act.htm"
+  },
+  {
+   "title": "Wireless Ship Act of 1910 and its 1912 amendment (Wikipedia)",
+   "url": "https://en.wikipedia.org/wiki/Wireless_Ship_Act_of_1910"
+  },
+  {
+   "title": "Radio Act of 1912 (Wikipedia)",
+   "url": "https://en.wikipedia.org/wiki/1912_Radio_Act"
+  },
+  {
+   "title": "Changes in safety practices after the sinking of the Titanic (Wikipedia)",
+   "url": "https://en.wikipedia.org/wiki/Changes_in_safety_practices_after_the_sinking_of_the_Titanic"
+  },
+  {
+   "title": "Wreck of the Titanic (Wikipedia)",
+   "url": "https://en.wikipedia.org/wiki/Wreck_of_the_Titanic"
+  },
+  {
+   "title": "UPI archive, 20 April 1912: Senate told Carpathia not source of fake Titanic report",
+   "url": "https://www.upi.com/Archives/1912/04/20/Senate-told-Carpathia-not-source-of-fake-Titanic-report/7174906138741/"
+  }
+ ],
+ "events": [
+  {
+   "time": "1912-04-14T07:10:00-05:00",
+   "id": "caronia",
+   "from": "Q1MRA",
+   "to": "Q1MGY",
+   "text": "CAPT TITANIC. WESTBOUND STEAMERS REPORT BERGS GROWLERS AND FIELD ICE IN 42N FROM 49W TO 51W 12 APRIL. COMPLIMENTS BARR"
+  },
+  {
+   "time": "1912-04-14T08:26:00-05:00",
+   "id": "caronia-ack",
+   "from": "Q1MGY",
+   "to": "Q1MRA",
+   "text": "CAPT CARONIA. THANKS FOR MESSAGE AND INFORMATION. HAVE HAD VARIABLE WEATHER THROUGHOUT. SMITH"
+  },
+  {
+   "time": "1912-04-14T09:45:00-05:00",
+   "id": "noordam",
+   "from": "Q1MRA",
+   "to": "Q1MGY",
+   "text": "CAPT TITANIC FROM NOORDAM. MUCH ICE REPORTED IN 42 24N TO 42 45N AND 49 50W TO 50 20W. KROL",
+   "relay": true
+  },
+  {
+   "time": "1912-04-14T10:29:00-05:00",
+   "id": "noordam-ack",
+   "from": "Q1MGY",
+   "to": "Q1MRA",
+   "text": "PSE PASS TO NOORDAM. THANKS FOR ICE REPORT. SMITH"
+  },
+  {
+   "time": "1912-04-14T11:52:00-05:00",
+   "id": "baltic",
+   "from": "Q1MBC",
+   "to": "Q1MGY",
+   "text": "CAPT SMITH TITANIC. MODERATE VARIABLE WINDS AND CLEAR FINE WEATHER SINCE LEAVING. GREEK STEAMER ATHENAI REPORTS PASSING ICEBERGS AND LARGE QUANTITIES OF FIELD ICE TODAY IN 41 51N 49 52W. GERMAN OIL TANKER DEUTSCHLAND NOT UNDER CONTROL 40 42N 55 11W. WISH YOU AND TITANIC ALL SUCCESS. COMMANDER"
+  },
+  {
+   "time": "1912-04-14T12:55:00-05:00",
+   "id": "baltic-ack",
+   "from": "Q1MGY",
+   "to": "Q1MBC",
+   "text": "THANKS FOR YOUR MESSAGE AND GOOD WISHES. HAD FINE WEATHER SINCE LEAVING. SMITH"
+  },
+  {
+   "time": "1912-04-14T17:10:00-05:00",
+   "id": "carpathia-tr",
+   "from": "Q1MGY",
+   "to": "Q1MPA",
+   "text": "TR TITANIC WESTBOUND. 1 PASSENGER MSG FOR YOU"
+  },
+  {
+   "time": "1912-04-14T17:20:00-05:00",
+   "id": "californian-tr",
+   "from": "Q1MWL",
+   "to": "Q1MGY",
+   "text": "TR CALIFORNIAN WESTBOUND. NIL"
+  },
+  {
+   "time": "1912-04-14T17:35:00-05:00",
+   "id": "antillian",
+   "from": "Q1MWL",
+   "text": "CAPT ANTILLIAN. 6.30 PM APPARENT SHIP TIME 42 3N 49 9W. THREE LARGE BERGS 5 MILES TO SOUTHWARD OF US. REGARDS LORD"
+  },
+  {
+   "time": "1912-04-14T17:40:00-05:00",
+   "id": "evans-offer",
+   "from": "Q1MWL",
+   "to": "Q1MGY",
+   "text": "HERE IS A MSG. AN ICE REPORT"
+  },
+  {
+   "time": "1912-04-14T17:41:00-05:00",
+   "id": "evans-offer-reply",
+   "from": "Q1MGY",
+   "to": "Q1MWL",
+   "text": "ITS ALL RIGHT OM"
+  },
+  {
+   "time": "1912-04-14T19:25:00-05:00",
+   "id": "cr-1",
+   "from": "Q1MGY",
+   "to": "Q1MCE",
+   "text": "QRV. HAVE BATCH OF PASSENGER TELEGRAMS FOR NEW YORK"
+  },
+  {
+   "time": "1912-04-14T19:30:00-05:00",
+   "id": "amerika",
+   "from": "Q1MGY",
+   "to": "Q1MCE",
+   "text": "HYDROGRAPHIC OFFICE WASHINGTON DC. AMERIKA PASSED TWO LARGE ICEBERGS IN 41 27N 50 8W ON 14 APRIL",
+   "relay": true
+  },
+  {
+   "time": "1912-04-14T19:40:00-05:00",
+   "id": "cr-2",
+   "from": "Q1MCE",
+   "to": "Q1MGY",
+   "text": "RR. QRV FOR YOUR TELEGRAMS"
+  },
+  {
+   "time": "1912-04-14T19:50:00-05:00",
+   "id": "mesaba",
+   "from": "Q1MMU",
+   "to": "Q1MGY",
+   "text": "TITANIC AND ALL EASTBOUND SHIPS. ICE REPORT IN 42N TO 41 25N 49W TO 50 30W. SAW MUCH HEAVY PACK ICE AND GREAT NUMBER LARGE ICEBERGS ALSO FIELD ICE. WEATHER GOOD CLEAR"
+  },
+  {
+   "time": "1912-04-14T19:53:00-05:00",
+   "id": "mesaba-ack",
+   "from": "Q1MGY",
+   "to": "Q1MMU",
+   "text": "RECEIVED THANKS"
+  },
+  {
+   "time": "1912-04-14T20:15:00-05:00",
+   "id": "cr-3",
+   "from": "Q1MGY",
+   "to": "Q1MCE",
+   "text": "PASSENGER TELEGRAM FOR NEW YORK. TEXT NOT RECORDED"
+  },
+  {
+   "time": "1912-04-14T20:45:00-05:00",
+   "id": "cr-4",
+   "from": "Q1MGY",
+   "to": "Q1MCE",
+   "text": "PASSENGER TELEGRAM FOR NEW YORK. TEXT NOT RECORDED"
+  },
+  {
+   "time": "1912-04-14T21:05:00-05:00",
+   "id": "ice-stopped",
+   "from": "Q1MWL",
+   "to": "Q1MGY",
+   "text": "SAY OM WE ARE STOPPED AND SURROUNDED BY ICE",
+   "snr": 12
+  },
+  {
+   "time": "1912-04-14T21:06:00-05:00",
+   "id": "shut-up",
+   "from": "Q1MGY",
+   "to": "Q1MWL",
+   "text": "SHUT UP SHUT UP I AM BUSY. I AM WORKING CAPE RACE"
+  },
+  {
+   "time": "1912-04-14T21:15:00-05:00",
+   "id": "cr-5",
+   "from": "Q1MGY",
+   "to": "Q1MCE",
+   "text": "PASSENGER TELEGRAM FOR NEW YORK. TEXT NOT RECORDED"
+  },
+  {
+   "time": "1912-04-14T21:30:00-05:00",
+   "id": "cr-6",
+   "from": "Q1MGY",
+   "to": "Q1MCE",
+   "text": "PASSENGER TELEGRAM FOR NEW YORK. TEXT NOT RECORDED"
+  },
+  {
+   "time": "1912-04-14T22:25:00-05:00",
+   "id": "cqd-1",
+   "from": "Q1MGY",
+   "to": "@ALLCALL",
+   "text": "CQD CQD. REQUIRE ASSISTANCE. POSITION 41 44N 50 24W"
+  },
+  {
+   "time": "1912-04-14T22:26:00-05:00",
+   "id": "mt-answer",
+   "from": "Q1MLQ",
+   "to": "Q1MGY",
+   "text": "ANSWERING YOUR CQD. GA"
+  },
+  {
+   "time": "1912-04-14T22:27:00-05:00",
+   "id": "mt-reply",
+   "from": "Q1MGY",
+   "to": "Q1MLQ",
+   "text": "CANNOT HEAR YOU. COME AT ONCE. HAVE STRUCK BERG"
+  },
+  {
+   "time": "1912-04-14T22:33:00-05:00",
+   "id": "cqd-2",
+   "from": "Q1MGY",
+   "to": "@ALLCALL",
+   "text": "CQD CQD. CORRECTED POSITION 41 46N 50 14W. HAVE STRUCK ICEBERG"
+  },
+  {
+   "time": "1912-04-14T22:35:00-05:00",
+   "id": "cottam-1",
+   "from": "Q1MPA",
+   "to": "Q1MGY",
+   "text": "I SAY OM DO YOU KNOW THERE IS A BATCH OF MSGS COMING THROUGH FOR YOU FROM MCC CAPE COD"
+  },
+  {
+   "time": "1912-04-14T22:36:20-05:00",
+   "id": "cottam-2",
+   "from": "Q1MGY",
+   "to": "Q1MPA",
+   "text": "COME AT ONCE. WE HAVE STRUCK A BERG. IT IS A CQD OM. POSITION 41 46N 50 14W"
+  },
+  {
+   "time": "1912-04-14T22:38:00-05:00",
+   "id": "cottam-3",
+   "from": "Q1MPA",
+   "to": "Q1MGY",
+   "text": "SHALL I TELL MY CAPTAIN? DO YOU REQUIRE ASSISTANCE?"
+  },
+  {
+   "time": "1912-04-14T22:39:00-05:00",
+   "id": "cottam-4",
+   "from": "Q1MGY",
+   "to": "Q1MPA",
+   "text": "YES. COME QUICK"
+  },
+  {
+   "time": "1912-04-14T22:42:00-05:00",
+   "id": "dft-1",
+   "from": "Q1MGY",
+   "to": "Q1DFT",
+   "text": "POSITION 41 46N 50 14W. ARE YOU COMING TO OUR ASSISTANCE?"
+  },
+  {
+   "time": "1912-04-14T22:45:00-05:00",
+   "id": "caronia-relay",
+   "from": "Q1MRA",
+   "to": "@ALLCALL",
+   "text": "TITANIC SENDING CQD. STRUCK ICEBERG. POSITION 41 46N 50 14W"
+  },
+  {
+   "time": "1912-04-14T22:44:00-05:00",
+   "id": "dft-2",
+   "from": "Q1DFT",
+   "to": "Q1MGY",
+   "text": "WHAT IS THE MATTER WITH U?"
+  },
+  {
+   "time": "1912-04-14T22:46:00-05:00",
+   "id": "dft-3",
+   "from": "Q1MGY",
+   "to": "Q1DFT",
+   "text": "WE HAVE STRUCK ICEBERG AND SINKING. PLEASE TELL CAPTAIN TO COME"
+  },
+  {
+   "time": "1912-04-14T22:47:00-05:00",
+   "id": "carpathia-coming",
+   "from": "Q1MPA",
+   "to": "Q1MGY",
+   "text": "CAPT SAYS WE ARE COMING AT ONCE. DOUBLE WATCH IN ENGINE ROOM. MAKING 15 TO 16 KNOTS. GET YOUR BOATS READY"
+  },
+  {
+   "time": "1912-04-14T22:48:00-05:00",
+   "id": "dft-4",
+   "from": "Q1DFT",
+   "to": "Q1MGY",
+   "text": "OK. WILL TELL THE BRIDGE RIGHT AWAY"
+  },
+  {
+   "time": "1912-04-14T22:52:00-05:00",
+   "id": "all-right",
+   "from": "Q1MGY",
+   "to": "Q1MPA",
+   "text": "ALL RIGHT"
+  },
+  {
+   "time": "1912-04-14T22:53:00-05:00",
+   "id": "olympic-calling",
+   "from": "Q1MPA",
+   "to": "Q1MGY",
+   "text": "OLYMPIC IS CALLING YOU"
+  },
+  {
+   "time": "1912-04-14T22:54:00-05:00",
+   "id": "steam",
+   "from": "Q1MGY",
+   "to": "Q1MPA",
+   "text": "CANNOT READ HIM. TOO MUCH NOISE OF ESCAPING STEAM"
+  },
+  {
+   "time": "1912-04-14T22:56:00-05:00",
+   "id": "sos-1",
+   "from": "Q1MGY",
+   "to": "@ALLCALL",
+   "text": "SOS SOS CQD CQD. SINKING. POSITION 41 46N 50 14W"
+  },
+  {
+   "time": "1912-04-14T22:58:00-05:00",
+   "id": "call-olympic",
+   "from": "Q1MGY",
+   "to": "Q1MKC",
+   "text": "CQD. REQUIRE IMMEDIATE ASSISTANCE"
+  },
+  {
+   "time": "1912-04-14T23:00:00-05:00",
+   "id": "olympic-answers",
+   "from": "Q1MKC",
+   "to": "Q1MGY",
+   "text": "ANSWERING YOUR CQD. GA"
+  },
+  {
+   "time": "1912-04-14T23:01:00-05:00",
+   "id": "call-virginian",
+   "from": "Q1MGY",
+   "to": "Q1MGN",
+   "text": "CQD CQD. REQUIRE ASSISTANCE"
+  },
+  {
+   "time": "1912-04-14T23:10:00-05:00",
+   "id": "olympic-posn",
+   "from": "Q1MGY",
+   "to": "Q1MKC",
+   "text": "POSITION 41 46N 50 14W. WE HAVE STRUCK AN ICEBERG"
+  },
+  {
+   "time": "1912-04-14T23:12:00-05:00",
+   "id": "birma-who",
+   "from": "Q1SBA",
+   "to": "Q1DFT",
+   "text": "WHO IS MGY?"
+  },
+  {
+   "time": "1912-04-14T23:13:00-05:00",
+   "id": "birma-who-reply",
+   "from": "Q1DFT",
+   "to": "Q1SBA",
+   "text": "MGY IS THE NEW WHITE STAR LINER TITANIC"
+  },
+  {
+   "time": "1912-04-14T23:15:00-05:00",
+   "id": "birma-coming",
+   "from": "Q1SBA",
+   "to": "Q1MGY",
+   "text": "WE ARE 100 MILES FROM YOU. STEAMING 14 KNOTS. WILL BE UP AT 6.30. OUR POSITION 40 48N 52 13W"
+  },
+  {
+   "time": "1912-04-14T23:17:00-05:00",
+   "id": "birma-ok",
+   "from": "Q1MGY",
+   "to": "Q1SBA",
+   "text": "OK OM"
+  },
+  {
+   "time": "1912-04-14T23:20:00-05:00",
+   "id": "boats-ready",
+   "from": "Q1MGY",
+   "to": "Q1MKC",
+   "text": "CAPT SAYS GET YOUR BOATS READY. GOING DOWN FAST AT THE HEAD. WHAT IS YOUR POSITION?"
+  },
+  {
+   "time": "1912-04-14T23:24:00-05:00",
+   "id": "baltic-coming",
+   "from": "Q1MBC",
+   "to": "Q1MGY",
+   "text": "WE ARE COMING TO YOUR ASSISTANCE"
+  },
+  {
+   "time": "1912-04-14T23:25:00-05:00",
+   "id": "dft-captain",
+   "from": "Q1DFT",
+   "to": "Q1MGY",
+   "text": "OUR CAPTAIN WILL GO FOR YOU"
+  },
+  {
+   "time": "1912-04-14T23:25:00-05:00",
+   "id": "cr-virginian",
+   "from": "Q1MCE",
+   "to": "Q1MGN",
+   "text": "TITANIC SENDING CQD. STRUCK ICEBERG. POSITION 41 46N 50 14W. PLEASE INFORM YOUR CAPTAIN AT ONCE"
+  },
+  {
+   "time": "1912-04-14T23:27:00-05:00",
+   "id": "virginian-ok",
+   "from": "Q1MGN",
+   "to": "Q1MCE",
+   "text": "OK"
+  },
+  {
+   "time": "1912-04-14T23:27:00-05:00",
+   "id": "call-baltic",
+   "from": "Q1MGY",
+   "to": "Q1MBC",
+   "text": "CQD. REQUIRE ASSISTANCE"
+  },
+  {
+   "time": "1912-04-14T23:30:00-05:00",
+   "id": "virginian-going",
+   "from": "Q1MGN",
+   "to": "Q1MCE",
+   "text": "GOING TO ASSIST TITANIC. WE ARE 170 MILES NORTH OF HER"
+  },
+  {
+   "time": "1912-04-14T23:35:00-05:00",
+   "id": "olympic-southerly",
+   "from": "Q1MKC",
+   "to": "Q1MGY",
+   "text": "OUR POSITION 4.24 AM GMT 40 52N 61 18W. ARE YOU STEERING SOUTHERLY TO MEET US? HADDOCK"
+  },
+  {
+   "time": "1912-04-14T23:37:00-05:00",
+   "id": "women-boats",
+   "from": "Q1MGY",
+   "to": "Q1MKC",
+   "text": "WE ARE PUTTING THE WOMEN OFF IN THE BOATS"
+  },
+  {
+   "time": "1912-04-14T23:41:00-05:00",
+   "id": "engine-room",
+   "from": "Q1MGY",
+   "to": "@ALLCALL",
+   "text": "CQD. ENGINE ROOM GETTING FLOODED"
+  },
+  {
+   "time": "1912-04-14T23:43:00-05:00",
+   "id": "weather-q",
+   "from": "Q1MKC",
+   "to": "Q1MGY",
+   "text": "WHAT WEATHER HAVE YOU HAD?"
+  },
+  {
+   "time": "1912-04-14T23:44:00-05:00",
+   "id": "weather-a",
+   "from": "Q1MGY",
+   "to": "Q1MKC",
+   "text": "CLEAR AND CALM"
+  },
+  {
+   "time": "1912-04-14T23:45:00-05:00",
+   "id": "any-boats",
+   "from": "Q1DFT",
+   "to": "Q1MGY",
+   "text": "ARE THERE ANY BOATS AROUND YOU ALREADY?"
+  },
+  {
+   "time": "1912-04-14T23:47:00-05:00",
+   "id": "boilers",
+   "from": "Q1MKC",
+   "to": "Q1MGY",
+   "text": "AM LIGHTING UP ALL POSSIBLE BOILERS AS FAST AS CAN. HADDOCK"
+  },
+  {
+   "time": "1912-04-14T23:47:00-05:00",
+   "id": "baltic-243",
+   "from": "Q1MBC",
+   "to": "Q1MGY",
+   "text": "WE ARE 243 MILES EAST OF YOU AND RUSHING TO YOU"
+  },
+  {
+   "time": "1912-04-14T23:49:00-05:00",
+   "id": "rd",
+   "from": "Q1MGY",
+   "to": "Q1MKC",
+   "text": "RR"
+  },
+  {
+   "time": "1912-04-14T23:53:00-05:00",
+   "id": "cannot-last",
+   "from": "Q1MGY",
+   "to": "@ALLCALL",
+   "text": "ALL STATIONS. WOMEN AND CHILDREN IN BOATS. CANNOT LAST MUCH LONGER",
+   "snr": 0
+  },
+  {
+   "time": "1912-04-14T23:55:00-05:00",
+   "id": "boilers-full",
+   "from": "Q1MGY",
+   "to": "Q1MPA",
+   "text": "COME AS QUICKLY AS POSSIBLE OM. ENGINE ROOM FILLING UP TO THE BOILERS",
+   "snr": -2
+  },
+  {
+   "time": "1912-04-14T23:58:00-05:00",
+   "id": "dft-matter",
+   "from": "Q1DFT",
+   "to": "Q1MGY",
+   "text": "WHAT IS THE MATTER WITH U?"
+  },
+  {
+   "time": "1912-04-14T23:59:00-05:00",
+   "id": "you-fool",
+   "from": "Q1MGY",
+   "to": "Q1DFT",
+   "text": "YOU FOOL. STAND BY AND KEEP OUT",
+   "snr": -6
+  },
+  {
+   "time": "1912-04-15T00:05:00-05:00",
+   "id": "last-cqd",
+   "from": "Q1MGY",
+   "to": "@ALLCALL",
+   "text": "CQD CQD SOS SOS. POSITION 41 46N 50 14W",
+   "snr": -18,
+   "lostFrames": [
+    3
+   ]
+  },
+  {
+   "time": "1912-04-15T00:10:00-05:00",
+   "id": "faint",
+   "from": "Q1MGY",
+   "to": "@ALLCALL",
+   "text": "CQD CQD",
+   "snr": -24,
+   "lostFrames": [
+    2
+   ]
+  },
+  {
+   "time": "1912-04-15T00:10:40-05:00",
+   "id": "olympic-call",
+   "from": "Q1MKC",
+   "to": "Q1MGY",
+   "text": "PSE REPLY"
+  },
+  {
+   "time": "1912-04-15T00:11:20-05:00",
+   "id": "dft-call",
+   "from": "Q1DFT",
+   "to": "Q1MGY",
+   "text": "PSE REPLY"
+  },
+  {
+   "time": "1912-04-15T00:12:00-05:00",
+   "id": "baltic-call",
+   "from": "Q1MBC",
+   "to": "Q1MGY",
+   "text": "PSE REPLY"
+  },
+  {
+   "time": "1912-04-15T00:20:00-05:00",
+   "id": "vv",
+   "from": "Q1MGY",
+   "text": "V V",
+   "snr": -26
+  },
+  {
+   "time": "1912-04-15T00:25:00-05:00",
+   "id": "birma-70",
+   "from": "Q1SBA",
+   "to": "Q1DFT",
+   "text": "WE ARE 70 MILES FROM TITANIC"
+  },
+  {
+   "time": "1912-04-15T01:25:00-05:00",
+   "id": "rockets",
+   "from": "Q1MPA",
+   "to": "Q1MGY",
+   "text": "IF YOU ARE THERE WE ARE FIRING ROCKETS"
+  },
+  {
+   "time": "1912-04-15T01:40:00-05:00",
+   "id": "carpathia-call-1",
+   "from": "Q1MPA",
+   "to": "Q1MGY",
+   "text": "PSE REPLY"
+  },
+  {
+   "time": "1912-04-15T01:58:00-05:00",
+   "id": "birma-50",
+   "from": "Q1SBA",
+   "to": "Q1MGY",
+   "text": "STEAMING FULL SPEED FOR YOU. SHALL ARRIVE ABOUT 6 AM. HOPE YOU ARE SAFE. WE ARE ONLY 50 MILES NOW"
+  },
+  {
+   "time": "1912-04-15T02:00:00-05:00",
+   "id": "carpathia-call-2",
+   "from": "Q1MPA",
+   "to": "Q1MGY",
+   "text": "PSE REPLY"
+  },
+  {
+   "time": "1912-04-15T02:15:00-05:00",
+   "id": "birma-55",
+   "from": "Q1SBA",
+   "to": "Q1MGN",
+   "text": "WE ARE 55 MILES AWAY. HAVE HEARD NOTHING"
+  },
+  {
+   "time": "1912-04-15T03:24:00-05:00",
+   "id": "birma-30",
+   "from": "Q1SBA",
+   "to": "Q1DFT",
+   "text": "WE ARE 30 MILES FROM DISTRESS POSITION"
+  },
+  {
+   "time": "1912-04-15T03:25:00-05:00",
+   "id": "evans-cq",
+   "from": "Q1MWL",
+   "to": "@ALLCALL",
+   "text": "CQ GN42"
+  },
+  {
+   "time": "1912-04-15T03:26:00-05:00",
+   "id": "evans-matter",
+   "from": "Q1MWL",
+   "to": "@ALLCALL",
+   "text": "WHAT IS THE MATTER? WE HEAR A SHIP FIRED ROCKETS IN THE NIGHT"
+  },
+  {
+   "time": "1912-04-15T03:28:00-05:00",
+   "id": "mt-tells",
+   "from": "Q1MLQ",
+   "to": "Q1MWL",
+   "text": "DO YOU KNOW TITANIC HAS STRUCK AN ICEBERG AND SHE IS SINKING. POSITION 41 46N 50 14W"
+  },
+  {
+   "time": "1912-04-15T03:40:00-05:00",
+   "id": "dft-sunk",
+   "from": "Q1DFT",
+   "to": "Q1MWL",
+   "text": "TITANIC HAS SUNK. SAME POSITION 41 46N 50 14W"
+  },
+  {
+   "time": "1912-04-15T04:00:00-05:00",
+   "id": "virginian-calls",
+   "from": "Q1MGN",
+   "to": "Q1MWL",
+   "text": "HAVE YOU HEARD ABOUT TITANIC?"
+  },
+  {
+   "time": "1912-04-15T04:01:00-05:00",
+   "id": "evans-yes",
+   "from": "Q1MWL",
+   "to": "Q1MGN",
+   "text": "YES THE FRANKFURT HAS JUST TOLD ME"
+  },
+  {
+   "time": "1912-04-15T04:15:00-05:00",
+   "id": "gambell",
+   "from": "Q1MGN",
+   "to": "Q1MWL",
+   "text": "TITANIC STRUCK BERG. WANTS ASSISTANCE URGENTLY. SHIP SINKING. PASSENGERS IN BOATS. HER POSITION 41 46N 50 14W. GAMBELL COMMANDER"
+  },
+  {
+   "time": "1912-04-15T04:28:00-05:00",
+   "id": "mwl-birma",
+   "from": "Q1MWL",
+   "to": "Q1SBA",
+   "text": "WE ARE 15 MILES FROM POSITION GIVEN BY TITANIC"
+  },
+  {
+   "time": "1912-04-15T04:30:00-05:00",
+   "id": "birma-22",
+   "from": "Q1SBA",
+   "to": "Q1MWL",
+   "text": "WE ARE 22 MILES"
+  },
+  {
+   "time": "1912-04-15T05:20:00-05:00",
+   "id": "mwl-mt",
+   "from": "Q1MWL",
+   "to": "Q1MLQ",
+   "text": "WHAT IS YOUR POSITION?"
+  },
+  {
+   "time": "1912-04-15T05:21:00-05:00",
+   "id": "mt-close",
+   "from": "Q1MLQ",
+   "to": "Q1MWL",
+   "text": "WE ARE VERY CLOSE TO YOU"
+  },
+  {
+   "time": "1912-04-15T06:45:00-05:00",
+   "id": "twenty-boats",
+   "from": "Q1MPA",
+   "to": "@ALLCALL",
+   "text": "HAVE RESCUED 20 BOATLOADS"
+  },
+  {
+   "time": "1912-04-15T07:10:00-05:00",
+   "id": "carpathia-baltic",
+   "from": "Q1MPA",
+   "to": "Q1MBC",
+   "text": "AM PROCEEDING HALIFAX OR NEW YORK FULL SPEED. YOU HAD BETTER PROCEED TO LIVERPOOL. HAVE ABOUT 800 PASSENGERS ON BOARD"
+  },
+  {
+   "time": "1912-04-15T07:30:00-05:00",
+   "id": "baltic-mwl",
+   "from": "Q1MBC",
+   "to": "Q1MWL",
+   "text": "STAND BY AT ONCE. YOU HAVE BEEN INSTRUCTED FREQUENTLY. BALFOUR INSPECTOR"
+  },
+  {
+   "time": "1912-04-15T07:40:00-05:00",
+   "id": "nothing-more",
+   "from": "Q1MPA",
+   "to": "@ALLCALL",
+   "text": "NO NEED FOR CALIFORNIAN TO STAND BY. NOTHING MORE CAN BE DONE"
+  },
+  {
+   "time": "1912-04-15T07:45:00-05:00",
+   "id": "olympic-ismay",
+   "from": "Q1MKC",
+   "text": "ISMAY NEW YORK VIA SABLE ISLAND. SINCE MIDNIGHT TITANIC POSITION 41 46N 50 14W. HAVE NOT BEEN ABLE TO COMMUNICATE SINCE. WE ARE 310 MILES FROM HER UNDER FULL POWER. WILL REPORT ANY NEWS. HADDOCK"
+  },
+  {
+   "time": "1912-04-15T10:12:00-05:00",
+   "id": "mesaba-olympic",
+   "from": "Q1MMU",
+   "to": "Q1MKC",
+   "text": "NO NEWS OF TITANIC. HEAVY PACK ICE AND GREAT NUMBER LARGE ICEBERGS 42N TO 41 25N 49W TO 50 35W. WEATHER FINE CLEAR. CLARK"
+  },
+  {
+   "time": "1912-04-15T10:25:00-05:00",
+   "id": "olympic-parisian",
+   "from": "Q1MKC",
+   "text": "ISMAY NEW YORK. PARISIAN REPORTS CARPATHIA IN ATTENDANCE AND PICKED UP 20 BOATS OF PASSENGERS. BALTIC RETURNING. POSITION NOT GIVEN. HADDOCK"
+  },
+  {
+   "time": "1912-04-15T14:00:00-05:00",
+   "id": "olympic-news",
+   "from": "Q1MKC",
+   "to": "Q1MPA",
+   "text": "ANY NEWS OF TITANIC?"
+  },
+  {
+   "time": "1912-04-15T14:01:00-05:00",
+   "id": "patience",
+   "from": "Q1MPA",
+   "to": "Q1MKC",
+   "text": "I CAN NOT DO EVERYTHING AT ONCE. PATIENCE PLEASE"
+  },
+  {
+   "time": "1912-04-15T14:10:00-05:00",
+   "id": "loss-report",
+   "from": "Q1MPA",
+   "to": "Q1MKC",
+   "text": "REACHED FIELD ICE ABOUT 25 MILES LONG AT DAYBREAK. FOUND WRECKAGE AND BOATS. ABOUT 670 SOULS SAVED. TITANIC SANK IN ABOUT 2 HOURS. CAPTAIN AND ALL ENGINEERS LOST. ISMAY ON BOARD"
+  },
+  {
+   "time": "1912-04-15T14:35:00-05:00",
+   "id": "olympic-meet",
+   "from": "Q1MKC",
+   "to": "Q1MPA",
+   "text": "OUR POSITION 7.12 PM GMT 41 17N 53 53W. SHALL I MEET YOU AND WHERE? HADDOCK"
+  },
+  {
+   "time": "1912-04-15T15:15:00-05:00",
+   "id": "carpathia-course",
+   "from": "Q1MPA",
+   "to": "Q1MKC",
+   "text": "7.30 PM GMT 41 15N 51 45W. STEERING S 87 W TRUE. RETURNING TO NEW YORK WITH TITANIC PASSENGERS. ROSTRON"
+  },
+  {
+   "time": "1912-04-15T15:25:00-05:00",
+   "id": "no-transfer",
+   "from": "Q1MPA",
+   "to": "Q1MKC",
+   "text": "TO CAPT OLYMPIC. MR ISMAY ORDERS OLYMPIC NOT TO BE SEEN BY CARPATHIA. NO TRANSFER TO TAKE PLACE. ROSTRON"
+  },
+  {
+   "time": "1912-04-15T15:35:00-05:00",
+   "id": "olympic-search",
+   "from": "Q1MKC",
+   "to": "Q1MPA",
+   "text": "IS THERE ANY HOPE OF SEARCHING TITANIC POSITION AT DAYBREAK? AGREE NOT TO MEET. WILL KEEP ON PRESENT COURSE UNTIL YOU PASS. SHALL I NOTIFY NEW YORK AND LIVERPOOL? HADDOCK"
+  },
+  {
+   "time": "1912-04-15T16:35:00-05:00",
+   "id": "confirmed",
+   "from": "Q1MKC",
+   "to": "Q1MCE",
+   "text": "ISMAY NEW YORK AND LIVERPOOL. CARPATHIA REACHED TITANIC POSITION AT DAYBREAK. FOUND BOATS AND WRECKAGE ONLY. TITANIC FOUNDERED ABOUT 2.20 AM IN 41 46N 50 14W. ALL HER BOATS ACCOUNTED FOR. ABOUT 675 SOULS SAVED. NEARLY ALL WOMEN AND CHILDREN. CARPATHIA RETURNING TO NEW YORK. PLEASE INFORM CUNARD. HADDOCK"
+  },
+  {
+   "time": "1912-04-15T16:52:00-05:00",
+   "id": "californian-scene",
+   "from": "Q1MWL",
+   "to": "Q1MKC",
+   "text": "WE WERE SECOND SHIP ON SCENE. SAW BOXES COATS A FEW EMPTY BOATS AND WHAT LOOKED LIKE OIL"
+  },
+  {
+   "time": "1912-04-14T07:00:30-05:00",
+   "note": {
+    "kind": "History",
+    "title": "Sunday 14 April 1912, the North Atlantic",
+    "body": "Titanic is on the fifth day of her maiden voyage from Southampton to New York, with about 2,200 people aboard. Ships report ice ahead all day. Just before midnight her time she strikes an iceberg; she sinks at about 2:20 in the morning. The messages come from the inquiry records: who sent what, to whom, when, and from where. A few exchanges the logs only mention are reconstructed, and say so. Wireless was Morse code by spark on long waves, not JS8; here each message is written as plain JS8 text. Open History and lessons for the record of each message.",
+    "sources": [
+     0,
+     11
+    ],
+    "pause": true
+   }
+  },
+  {
+   "time": "1912-04-14T07:01:00-05:00",
+   "note": {
+    "kind": "Training",
+    "title": "Reading the scenario",
+    "body": "Each ship's callsign is her 1912 call letters behind a Q1: Titanic's MGY is Q1MGY, Carpathia's MPA is Q1MPA. The clock shows Titanic's ship's time; the logs mostly kept New York time, 2 hours 2 minutes behind it. The map shows each ship at the 4-character square of the position in the record. The day is quiet until the evening: use Skip ahead and 60x.",
+    "sources": [
+     14,
+     11
+    ]
+   }
+  },
+  {
+   "after": "caronia",
+   "note": {
+    "kind": "History",
+    "title": "The first ice warning",
+    "body": "Caronia's warning of bergs, growlers and field ice reached Titanic at 9 a.m. her time. Captain Smith acknowledged it, and Second Officer Lightoller later testified that the Master showed it to him around 12:45 p.m. It was the first of at least six warnings that day.",
+    "sources": [
+     9
+    ]
+   }
+  },
+  {
+   "after": "noordam",
+   "note": {
+    "kind": "Training",
+    "title": "Relays in 1912",
+    "body": "Ships passed messages on for each other, as JS8 stations relay today: Noordam's ice report reached Titanic through Caronia. A wireless set's range was a few hundred miles by day, more at night.",
+    "sources": [
+     11
+    ]
+   }
+  },
+  {
+   "time": "1912-04-14T11:47:00-05:00",
+   "note": {
+    "kind": "History",
+    "title": "Amerika's warning, never delivered",
+    "body": "About now (1:45 p.m. Titanic time) Titanic copies an ice report from the German liner Amerika addressed to the US Hydrographic Office: two large icebergs at 41°27'N 50°08'W, close to Titanic's route. Phillips holds it to pass to Cape Race once in range. The British inquiry found it never reached the bridge.",
+    "sources": [
+     9
+    ]
+   }
+  },
+  {
+   "after": "baltic",
+   "note": {
+    "kind": "History",
+    "title": "Baltic's warning goes in a pocket",
+    "body": "Smith handed Baltic's warning to Bruce Ismay, White Star's chairman, who showed it to two passengers and kept it until 7:15 p.m., when the captain asked for it back for the chart room. The British inquiry called this irregular but found it made no difference to how the ship was navigated.",
+    "sources": [
+     9
+    ]
+   }
+  },
+  {
+   "after": "carpathia-tr",
+   "note": {
+    "kind": "History",
+    "title": "Wireless was a passenger service",
+    "body": "Titanic's operators, Jack Phillips (25) and Harold Bride (22), worked for the Marconi Company, not the White Star Line. Their main job was paid passenger telegrams. Nothing required ice warnings to go to the bridge first, and nothing required a watch to be kept through the night.",
+    "sources": [
+     9,
+     17
+    ]
+   }
+  },
+  {
+   "after": "antillian",
+   "note": {
+    "kind": "History",
+    "title": "Californian's warning, overheard",
+    "body": "Titanic's operators overheard Californian's warning to the Antillian: three large bergs, five miles south of her. Bride said he took it to the bridge but could not remember which officer he gave it to. By the collision Titanic had passed about 50 miles west of that ice.",
+    "sources": [
+     9,
+     6
+    ]
+   }
+  },
+  {
+   "after": "mesaba",
+   "note": {
+    "kind": "Lesson",
+    "title": "The warning that mattered most",
+    "body": "Mesaba's report described heavy pack ice and many large icebergs across the area Titanic was about to enter. The British inquiry found it never reached the captain or any officer: the operator, busy with passenger traffic for Cape Race, probably put it aside without seeing how important it was. Navigation warnings had no priority over paid traffic.",
+    "sources": [
+     9
+    ]
+   }
+  },
+  {
+   "after": "shut-up",
+   "note": {
+    "kind": "Lesson",
+    "title": "\"I am working Cape Race\"",
+    "body": "Californian was stopped about 20 miles away, so close that her signal was deafening in Phillips's headphones while he copied faint Cape Race. The two inquiries record his reply differently: the Senate version is \"Shut up, shut up, I am busy\", the British \"Keep out\". Evans listened on, then turned in. Californian had one operator.",
+    "sources": [
+     6,
+     7
+    ]
+   }
+  },
+  {
+   "time": "1912-04-14T21:38:00-05:00",
+   "note": {
+    "kind": "History",
+    "title": "11:40 p.m.: the iceberg",
+    "body": "At 11:40 p.m. ship's time Titanic strikes an iceberg on her starboard bow. The traffic to Cape Race goes on for a while: nobody in the wireless room knows yet how bad it is.",
+    "sources": [
+     8,
+     11
+    ],
+    "pause": true
+   }
+  },
+  {
+   "time": "1912-04-14T21:45:00-05:00",
+   "note": {
+    "kind": "Lesson",
+    "title": "Californian's operator turns in",
+    "body": "Evans heard Titanic still working Cape Race at 11:25 p.m. Californian time and put his headphones down at 11:30 or 11:35 (the two inquiries differ), then went to bed. Californian had one operator and no rule said a ship must listen all night. From here on the nearest ship hears nothing.",
+    "sources": [
+     6,
+     7
+    ]
+   }
+  },
+  {
+   "time": "1912-04-14T22:12:00-05:00",
+   "note": {
+    "kind": "History",
+    "title": "Calling for help",
+    "body": "Bride estimated that the captain told them to call for help about ten minutes after the collision; Fourth Officer Boxhall put the first distress call about 35 minutes after it. The logs, kept in New York time, put it 47 minutes after on Halpern's conversion. The gap is one reason the ship's time offset is still argued over.",
+    "sources": [
+     8,
+     11
+    ]
+   }
+  },
+  {
+   "after": "cqd-1",
+   "note": {
+    "kind": "History",
+    "title": "CQD and the first position",
+    "body": "CQD was the Marconi distress call (CQ, all stations, plus D). The first position sent, 41°44'N 50°24'W, was corrected within about ten minutes to 41°46'N 50°14'W, worked out by Fourth Officer Boxhall. Both were dead reckoning, and both were wrong.",
+    "sources": [
+     10,
+     15,
+     11
+    ]
+   }
+  },
+  {
+   "after": "cottam-2",
+   "note": {
+    "kind": "History",
+    "title": "Carpathia's lucky call",
+    "body": "Cottam, Carpathia's only operator, was about to go to bed and called Titanic only to tell her about messages waiting at Cape Cod. Carpathia was about 58 miles away. Captain Rostron turned his ship within minutes and drove her north-west through the ice.",
+    "sources": [
+     5,
+     4,
+     11
+    ]
+   }
+  },
+  {
+   "time": "1912-04-14T22:43:00-05:00",
+   "note": {
+    "kind": "Training",
+    "title": "When the logs disagree",
+    "body": "Cape Race logged Titanic giving her position to Californian at 10:43 p.m. Californian's operator was asleep by then and nothing came of it, so the entry is probably a wrongly identified ship. Times differ by a few minutes between logs, and log keepers misheard calls (Mount Temple logged a station \"DKF\" that was probably Frankfurt). Where the records disagree, the notes say so.",
+    "sources": [
+     10,
+     0,
+     11
+    ]
+   }
+  },
+  {
+   "time": "1912-04-14T22:40:30-05:00",
+   "note": {
+    "kind": "History",
+    "title": "Mount Temple turns back",
+    "body": "Mount Temple, about 49 miles west, reversed course at once. Ice stopped her short of the position in the night; she arrived after Carpathia.",
+    "sources": [
+     0,
+     11
+    ]
+   }
+  },
+  {
+   "after": "sos-1",
+   "note": {
+    "kind": "History",
+    "title": "SOS",
+    "body": "SOS had been the international distress signal since 1908, but Marconi operators still used CQD. Bride joked to Phillips that he should send SOS: \"it may be your last chance to send it.\" Titanic used both from here on. JS8-Tactical's Digest flags SOS as an emergency, but not CQD.",
+    "sources": [
+     15,
+     0
+    ]
+   }
+  },
+  {
+   "after": "boats-ready",
+   "note": {
+    "kind": "Training",
+    "title": "Ambiguous wording",
+    "body": "Olympic logged that Titanic asked her to get her boats ready. Most likely Titanic meant her own boats were being made ready and the message was garbled or misread in the heavy traffic. Short messages copied under pressure lose meaning.",
+    "sources": [
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "after": "you-fool",
+   "note": {
+    "kind": "Lesson",
+    "title": "Interference",
+    "body": "Dozens of ships and Cape Race were now on one wavelength, all calling Titanic and each other. Bride recalled Phillips telling Frankfurt to keep out. After the disaster the Radio Act of 1912 required every station to stop sending on hearing a distress signal until the distress traffic was over.",
+    "sources": [
+     11,
+     16
+    ]
+   }
+  },
+  {
+   "time": "1912-04-15T00:18:00-05:00",
+   "note": {
+    "kind": "History",
+    "title": "2:20 a.m.: Titanic sinks",
+    "body": "Titanic sinks at about 2:20 a.m. ship's time. About 1,500 people die; about 710 are saved. Phillips is among the dead; Bride survives. The wreck, found in 1985, lies at about 41°43'N 49°57'W: about 13 nautical miles east-south-east of the position she sent, in the next grid square (GN51, not GN41).",
+    "sources": [
+     20,
+     11
+    ],
+    "pause": true
+   }
+  },
+  {
+   "after": "vv",
+   "note": {
+    "kind": "Training",
+    "title": "Uncertain signals",
+    "body": "Virginian logged faint signals after the last certain Titanic message. Halpern thinks some were a distant land station. In a scenario, as on the air, a weak unknown signal is not proof of who sent it.",
+    "sources": [
+     11
+    ]
+   }
+  },
+  {
+   "after": "rockets",
+   "note": {
+    "kind": "Lesson",
+    "title": "Rockets",
+    "body": "After midnight, officers on Californian's bridge saw rockets from a ship to the south and reported them to their captain. Nobody woke the operator: Evans only learned of them when the chief officer woke him before dawn. Afterwards, rockets at sea were to be read as distress signals only.",
+    "sources": [
+     6,
+     7,
+     19
+    ]
+   }
+  },
+  {
+   "time": "1912-04-15T02:13:00-05:00",
+   "note": {
+    "kind": "History",
+    "title": "The first boat",
+    "body": "At about 4:10 a.m. her time Carpathia picks up the first boat, No. 2. Over the next four hours she takes aboard all the boats that got away.",
+    "sources": [
+     11
+    ]
+   }
+  },
+  {
+   "time": "1912-04-15T03:20:00-05:00",
+   "note": {
+    "kind": "History",
+    "title": "Californian wakes",
+    "body": "Chief Officer Stewart wakes Evans: \"There's a ship been firing rockets. Will you see if you can find out whether there is anything the matter?\" The first answer he gets tells him Titanic has struck an iceberg.",
+    "sources": [
+     7
+    ]
+   }
+  },
+  {
+   "time": "1912-04-15T06:33:00-05:00",
+   "note": {
+    "kind": "History",
+    "title": "All the boats aboard",
+    "body": "By about 8:30 a.m. her time Carpathia has the last boat aboard. Californian arrives as the rescue ends and stays to search.",
+    "sources": [
+     11
+    ]
+   }
+  },
+  {
+   "after": "olympic-parisian",
+   "note": {
+    "kind": "Lesson",
+    "title": "Ashore, nobody knows",
+    "body": "Eleven hours after the collision, the news reaching New York is still fragments: a distress call, then silence, then word of boats picked up. Olympic, 300 miles away, is the main link and still does not know whether Titanic sank.",
+    "sources": [
+     1
+    ]
+   }
+  },
+  {
+   "time": "1912-04-15T12:00:00-05:00",
+   "note": {
+    "kind": "Lesson",
+    "title": "False reports",
+    "body": "On 15 April a message reached a congressman saying Titanic was heading for Halifax with all passengers safe. Newspapers ran similar stories. Cottam told the Senate nobody on Carpathia sent any such message; where it came from was never established.",
+    "sources": [
+     21
+    ]
+   }
+  },
+  {
+   "after": "patience",
+   "note": {
+    "kind": "History",
+    "title": "One operator",
+    "body": "Carpathia had one operator. Cottam had been on duty since the night before, with Bride, injured, helping when he could, and messages poured in from shore, ships and newspapers.",
+    "sources": [
+     2,
+     4
+    ]
+   }
+  },
+  {
+   "after": "confirmed",
+   "note": {
+    "kind": "History",
+    "title": "Confirmed",
+    "body": "Olympic's message to Cape Race is the first clear word ashore that Titanic has sunk with most of her people. \"About 675\" was early: the British inquiry counted 712 saved, the Senate 705. About 1,500 died.",
+    "sources": [
+     2,
+     19
+    ],
+    "pause": true
+   }
+  }
+ ]
+}
