@@ -15,6 +15,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
+import androidx.core.view.isEmpty
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import androidx.preference.PreferenceManager
@@ -283,7 +284,7 @@ class WwvTimeSyncDialog : DialogFragment() {
         positive.setText(R.string.wwv_start)
         val tune = canTune == true
         body.text = getString(if (tune) R.string.wwv_setup_tune else R.string.wwv_setup_by_hand)
-        if (choices.childCount == 0 || choices.tag != tune) {
+        if (choices.isEmpty() || choices.tag != tune) {
             choices.removeAllViews()
             choiceHz.clear()
             choices.tag = tune
