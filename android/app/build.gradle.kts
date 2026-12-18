@@ -47,6 +47,8 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Which commit a test build came from, shown in crash and diagnostic reports.
         buildConfigField("String", "GIT_SHA", "\"${(System.getenv("GITHUB_SHA") ?: "local").take(8)}\"")
+        // JS8-Training (the "training" build type below): scenario playback, no radio, no transmitter.
+        buildConfigField("boolean", "TRAINING", "false")
     }
 
     signingConfigs {
@@ -122,6 +124,19 @@ android {
                 )
             }
         }
+        // JS8-Training: the same app with a simulated receiver that plays scripted scenarios
+        // (docs/training-scenarios.md), for teaching, screenshots and video tutorials. Installs
+        // beside JS8-Tactical (its own app id, name and icon: src/training/). It opens no radio,
+        // never transmits and has no microphone permission. Build: ./gradlew assembleTraining
+        create("training") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".training"
+            versionNameSuffix = "-training"
+            // The library modules have only debug and release.
+            matchingFallbacks += listOf("release")
+            buildConfigField("boolean", "TRAINING", "true")
+            signingConfig = signingConfigs.getByName(if (releaseReady) "release" else "debug")
+        }
     }
 
     compileOptions {
@@ -139,6 +154,14 @@ android {
             // Screens are unit-tested with Robolectric, which needs the app's resources.
             isIncludeAndroidResources = true
         }
+    }
+}
+
+// The training build is the release build with the scenario receiver switched on; its code is
+// tested by the debug unit tests (training/*Test.kt), so it needs no unit-test run of its own.
+androidComponents {
+    beforeVariants(selector().withBuildType("training")) { variant ->
+        (variant as? com.android.build.api.variant.HasUnitTestBuilder)?.enableUnitTest = false
     }
 }
 

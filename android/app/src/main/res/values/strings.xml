@@ -76,6 +76,7 @@
     <string name="wwv_checking">Checking the radio…</string>
     <string name="wwv_refused_not_running">Start the receiver first: the time signals are heard through the radio\'s audio, the same way as JS8.</string>
     <string name="wwv_refused_uvpro">The UV-Pro can\'t receive the HF time stations. Use GPS to sync the clock instead.</string>
+    <string name="wwv_refused_training">JS8-Training plays a recorded scenario, not a radio, so there is no time signal to hear. Use the full JS8-Tactical app to sync the clock from WWV or CHU.</string>
     <string name="wwv_refused_sending">A message is going out. Try again when it has been sent.</string>
     <string name="wwv_refused_no_cat">Rig control isn\'t connected, so the app can\'t tune the radio. Tune it to a time station by hand and choose \"I\'ll tune the radio myself\".</string>
     <string name="wwv_failed_tune">The radio wouldn\'t tune to that frequency. Some radios don\'t receive outside the ham bands.</string>
@@ -257,6 +258,8 @@
     <string name="custom_freq_save">Save</string>
     <string name="custom_freq_delete">Delete</string>
     <string name="custom_freq_bad">Enter the dial frequency in MHz, e.g. 7.095</string>
+    <string name="custom_freq_khz">%1$s looks like kHz, so it now reads %2$s MHz. Tap Save to keep it.</string>
+    <string name="custom_freq_khz_or_mhz">%1$s looks like kHz, so it now reads %2$s MHz. Tap Save to keep it, or type %1$s again to keep %1$s MHz.</string>
     <string name="custom_freq_button">My frequencies…</string>
     <string name="settings_transmit_mode">Transmit Mode</string>
     <string name="settings_transmit_mode_summary">Set rig mode for JS8 transmissions</string>
@@ -583,7 +586,9 @@
     <string name="map_band_all">All bands</string>
     <string name="map_band_one">Band: %1$s</string>
     <string name="map_heard_on">Heard on %1$s</string>
+    <string name="dial_not_followed">The radio didn\'t go to %1$s MHz: it reads %2$s MHz. Check the frequency (in MHz) and that the radio can tune there.</string>
     <string name="ptt_stuck_text_stopped">The receiver stopped without confirming the radio unkeyed (failed PTT releases: %1$d). Check the radio now and unkey it by hand if it is still transmitting.</string>
+    <string name="ptt_unkey_slow_text">The radio hasn\'t confirmed it stopped transmitting, %1$d s after Stop. The app keeps trying. Check the radio and unkey it by hand if it is still transmitting.</string>
     <string name="ptt_stuck_title">Radio may still be transmitting</string>
     <string name="ptt_stuck_text">The app couldn\'t confirm the radio unkeyed (failed PTT releases in a row: %1$d). It keeps trying. Check the radio and unkey it by hand if it is still transmitting.</string>
     <string name="notification_receiver_closed_title">Receiver stopped: Android closed the app</string>
@@ -1120,4 +1125,48 @@
     <string name="interference_close">Close</string>
     <string name="interference_warn_traffic">⚠ Interference here: %1$s. Your message may not get through. Tap for details.</string>
     <string name="interference_warn_offset">⚠ A steady carrier sits on your transmit offset (%1$d Hz). Move your offset. Tap for details.</string>
+
+    <!-- JS8-Training build (scenario playback; see docs/training-scenarios.md) -->
+    <string name="training_radio_name">Training scenario</string>
+    <string name="training_no_transmit">JS8-Training has no transmitter: nothing is sent.</string>
+    <string name="training_bar_description">Training scenario controls</string>
+    <string name="training_bar_pick">TRAINING · pick a scenario</string>
+    <string name="training_bar">TRAINING %1$s %2$s · %3$s</string>
+    <string name="training_title">Training scenarios</string>
+    <string name="training_settings_summary">Pick a scenario, play, pause, change speed, read the history</string>
+    <string name="training_intro">Scripted traffic plays into the app as if it came off the air, so every screen works on it. Nothing is transmitted and no radio is used. All callsigns are made up.</string>
+    <string name="training_pick">Scenarios</string>
+    <string name="training_none">No scenarios found.</string>
+    <string name="training_import">Import a scenario file…</string>
+    <string name="training_import_done">Imported “%1$s”</string>
+    <string name="training_import_failed">This scenario file can\'t be played</string>
+    <string name="training_imported">imported</string>
+    <string name="training_length">%1$s long</string>
+    <string name="training_delete_title">Remove this imported scenario?</string>
+    <string name="training_delete">Remove</string>
+    <string name="training_start">Start</string>
+    <string name="training_play">Play</string>
+    <string name="training_resume">Resume</string>
+    <string name="training_pause">Pause</string>
+    <string name="training_skip">Skip ahead</string>
+    <string name="training_restart">Restart</string>
+    <string name="training_history">History and lessons</string>
+    <string name="training_popups">History pop-ups during playback</string>
+    <string name="training_hide_bar">Hide the training bar (for clean screenshots)</string>
+    <string name="training_clock">%1$s\nT+%2$s of %3$s · %4$s</string>
+    <string name="training_state_playing">playing</string>
+    <string name="training_state_paused">paused</string>
+    <string name="training_state_finished">finished</string>
+    <string name="training_state_radio_off">waiting for the receiver</string>
+    <string name="training_state_note">waiting on a note</string>
+    <string name="training_source">Source: %1$s</string>
+    <string name="training_note_continue">Continue</string>
+    <string name="training_note_close">Close</string>
+    <string name="training_about">About this scenario</string>
+    <string name="training_briefing">Briefing</string>
+    <string name="training_notes_so_far">So far</string>
+    <string name="training_notes_all">All notes</string>
+    <string name="training_show_all">Show all notes</string>
+    <string name="training_debrief">Lessons learned</string>
+    <string name="training_sources">Sources</string>
 </resources>

@@ -407,6 +407,31 @@ Java_com_js8call_core_HamlibRigControl_nativeSetFrequency(JNIEnv* /*env*/,
   return ret == RIG_OK ? JNI_TRUE : JNI_FALSE;
 }
 
+// The radio's dial as it reports it, in Hz; -1 if it can't be read. Asks the radio itself:
+// Hamlib's cache would only echo the frequency just set, which is what this is meant to check
+// (issue #124: a 7,110 MHz entry was "set" while the radio stayed where it was).
+extern "C" JNIEXPORT jlong JNICALL
+Java_com_js8call_core_HamlibRigControl_nativeGetFrequency(JNIEnv* /*env*/,
+                                                          jobject /*thiz*/,
+                                                          jlong handle_value) {
+  if (!handle_value) return -1;
+  auto* handle = reinterpret_cast<HamlibRigHandle*>(handle_value);
+  std::lock_guard<std::mutex> lock(handle->mutex);
+  if (!handle->rig) return -1;
+  int const saved_timeout = rig_get_cache_timeout_ms(handle->rig, HAMLIB_CACHE_FREQ);
+  rig_set_cache_timeout_ms(handle->rig, HAMLIB_CACHE_ALL, 0);
+  freq_t freq = 0;
+  int ret = rig_get_freq(handle->rig, RIG_VFO_CURR, &freq);
+  rig_set_cache_timeout_ms(handle->rig, HAMLIB_CACHE_ALL, saved_timeout);
+  if (ret != RIG_OK) {
+    log_error("rig_get_freq failed: ", rigerror(ret));
+    return -1;
+  }
+  // 0 Hz, NaN or a figure past 1 THz is no reading at all
+  if (!(freq > 0) || freq > 1e12) return -1;
+  return static_cast<jlong>(freq + 0.5);
+}
+
 extern "C" JNIEXPORT jboolean JNICALL
 Java_com_js8call_core_HamlibRigControl_nativeSetPtt(JNIEnv* /*env*/,
                                                     jobject /*thiz*/,
