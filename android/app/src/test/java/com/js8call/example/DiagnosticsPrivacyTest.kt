@@ -27,6 +27,13 @@ class DiagnosticsPrivacyTest {
         assertEquals("STATION-[IP] and STATION-1", scrub("Q1ABC.1.1.1 and Q1ABC"))
     }
 
+    // Found by the Kotlin fuzzer: a call glued between an address's digits isn't a whole word to
+    // the call pass, but the address pass after it cut the digits in front away and left it standing.
+    @Test fun aCallFreedByTheLastAddressPassIsMasked() {
+        val out = scrub("Q2XYZ.1.1.11Q1ABC.1.1.1")
+        assertFalse(out, Regex("(?<![A-Za-z0-9])Q1ABC(?![A-Za-z0-9])").containsMatchIn(out))
+    }
+
     @Test fun clockTimesAndScopesAreNotAddresses() {
         val line = "01-01 12:34:56.789 I/JS8: js8::decode took 12:30 and ::1 stays"
         assertEquals(line, scrub(line))
