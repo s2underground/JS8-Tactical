@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- JS8-Training's own name, so it is told apart from JS8-Tactical on the home screen. -->
+<resources>
+    <string name="app_name">JS8-Training</string>
+    <string name="notification_title">JS8-Training is playing a scenario</string>
+    <string name="notification_text">Scripted traffic only: no radio, nothing transmitted</string>
+</resources>

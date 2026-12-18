@@ -89,6 +89,9 @@ If you find a problem, please report it. Security problems: see [SECURITY.md](SE
 
 1. Download the APK from the latest release on the [Releases](../../releases) page: the file named
    `JS8-Tactical-<version>.apk`. Releases marked *Latest test build* are untested daily builds.
+   The release also carries `JS8-Training-<version>.apk`, a separate app that plays made-up
+   traffic for training, screenshots and videos and never transmits
+   ([docs/training-scenarios.md](docs/training-scenarios.md)). It installs next to JS8-Tactical.
 2. Open it on the phone or tablet (Android 8.0 or newer) and allow installs from that source
    when Android asks.
 3. New versions install over the old one; settings and logs are kept.
@@ -101,7 +104,7 @@ such as GrapheneOS.
 [Obtainium](https://github.com/ImranR98/Obtainium) installs apps straight from their GitHub
 releases and tells you when a new version is out, so you don't have to check the Releases page.
 
-[<img src="docs/images/badge_obtainium.png" alt="Get it on Obtainium" height="48">](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.s2underground.js8tactical%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fs2underground%2FJS8-Tactical%22%2C%22author%22%3A%22S2%20Underground%22%2C%22name%22%3A%22JS8-Tactical%22%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5EJS8-Tactical%20v%3F%5B0-9%5D%5C%22%2C%5C%22versionDetection%5C%22%3Atrue%7D%22%7D)
+[<img src="docs/images/badge_obtainium.png" alt="Get it on Obtainium" height="48">](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.s2underground.js8tactical%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fs2underground%2FJS8-Tactical%22%2C%22author%22%3A%22S2%20Underground%22%2C%22name%22%3A%22JS8-Tactical%22%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5EJS8-Tactical%20v%3F%5B0-9%5D%5C%22%2C%5C%22versionDetection%5C%22%3Atrue%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5EJS8-Tactical-%5C%22%7D%22%7D)
 
 The button adds JS8-Tactical to Obtainium with the right settings. It goes through Obtainium's
 redirect page (apps.obtainium.imranr.dev), which has its own analytics. To add it by hand
@@ -112,6 +115,9 @@ instead, in Obtainium tap **Add App** and:
   this Obtainium finds nothing.
 - **Filter release titles by regular expression:** `^JS8-Tactical v?[0-9]`. This skips the
   repository's other releases (*Latest test build*, the data releases and the build cache).
+- **Filter APKs by regular expression:** `^JS8-Tactical-`. Releases also carry the JS8-Training
+  APK; this keeps Obtainium on the main app. (Added JS8-Tactical before this setting was in the
+  button? Add it under the app's settings in Obtainium, or Obtainium asks which APK to install.)
 
 ### Check that the app is genuine
 
@@ -217,7 +223,8 @@ tag (for example `v1.2.0-alpha.1`) builds a signed release APK and publishes it 
 release; the signing key is created once with `scripts/make-release-key.sh`. Each release goes
 through [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md).
 
-APK names follow the app version: releases are `JS8-Tactical-<version>.apk` (for example
+APK names follow the app version: releases are `JS8-Tactical-<version>.apk`, with
+`JS8-Training-<version>.apk` beside it (for example
 `JS8-Tactical-1.2.0-alpha.3.apk`, from tag `v1.2.0-alpha.3`; the tag must match `versionName` in
 `android/app/build.gradle.kts`), and test builds are `JS8-Tactical-<version>-test.<build>.apk`
 (for example `JS8-Tactical-1.2.0-alpha.3-test.199.apk`), where `<build>` is the versionCode.

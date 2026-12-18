@@ -1,0 +1,1439 @@
+{
+  "format": 1,
+  "id": "ukraine-2022-day-one",
+  "title": "Ukraine, 24 February 2022: the first day",
+  "kind": "historical",
+  "summary": "A fictional civil-defence data net of prepared civilians across Ukraine, inside the real events of the first day of Russia’s full-scale invasion: check-ins, sourced bulletins, rumours and their corrections, from the evening before to the night after. About 31 hours at normal speed; 30 minutes at 60×.",
+  "disclaimer": "This is a training scenario, not a documentary. It places a fictional group of prepared civilians and their radios inside the real events of 24 February 2022, the first day of Russia’s full-scale invasion of Ukraine. Every strike, battle and official announcement they hear about is drawn from the historical record, at the time it was reported. The people are invented, their traffic is written in English, and their radio net could not have existed as shown: Ukraine banned amateur radio transmissions from midnight, five hours before the first strikes. Where reports were wrong or disputed on the day, the scenario shows them as the characters would have heard them, then shows what turned out to be true. Pop-up notes explain the history and the lessons.",
+  "start": {
+    "utc": "2022-02-23T16:00:00Z",
+    "timeZone": "Europe/Kyiv"
+  },
+  "operator": {
+    "call": "Q0YOU",
+    "grid": "KO50"
+  },
+  "dialHz": 7078000,
+  "groups": [
+    "@GHOSTNET"
+  ],
+  "stations": [
+    {
+      "call": "Q1NCS",
+      "grid": "KO50",
+      "role": "Oksana, Kyiv, left bank. Retired telecom engineer, 61; GHOSTNET’s relay coordinator. Runs check-ins, relays traffic, keeps the net calm and disciplined.",
+      "hz": 1450,
+      "snr": -6
+    },
+    {
+      "call": "Q1BRV",
+      "grid": "KO50",
+      "role": "Serhii, Brovary, east of Kyiv. Taxi driver, 47; wife and teenage daughter. Sees a strike’s aftermath in his town; torn between driving families west and signing up.",
+      "hz": 1560,
+      "snr": -3
+    },
+    {
+      "call": "Q2IRP",
+      "grid": "KO50",
+      "role": "Taras, Irpin, near Hostomel. Software developer, 38; wife and two children. Closest to the Hostomel fighting; status goes RED; weighs leaving.",
+      "hz": 1180,
+      "snr": -14
+    },
+    {
+      "call": "Q3KHR",
+      "grid": "KO80",
+      "role": "Iryna, Kharkiv, Saltivka. Emergency-room nurse, 45. Home internet fails; shelters in the metro; misses check-ins by plan; steadies Natalia.",
+      "hz": 2010,
+      "snr": -12
+    },
+    {
+      "call": "Q4CHN",
+      "grid": "KO51",
+      "role": "Mykola, Village near Chernihiv. Farmer and mechanic, 55. Satellite modem dies at 05:00; asks the radiation question.",
+      "hz": 820,
+      "snr": -10
+    },
+    {
+      "call": "Q4ZHY",
+      "grid": "KO40",
+      "role": "Natalia, Zhytomyr. Accountant, 52; her son studies in Kharkiv. Can’t reach her son all day; the net keeps her going until he calls.",
+      "hz": 1310,
+      "snr": -9
+    },
+    {
+      "call": "Q5KHE",
+      "grid": "KN66",
+      "role": "Halyna, Kherson city. Schoolteacher, 50; relatives in Nova Kakhovka. Hears the south fall apart by phone; corrects the Kherson rumour.",
+      "hz": 1720,
+      "snr": -13
+    },
+    {
+      "call": "Q5MYK",
+      "grid": "KN56",
+      "role": "Yulia, Mykolaiv. University student, 22; newest member. Asks what everyone is thinking: is this real, what do I believe, can I get home.",
+      "hz": 2380,
+      "snr": -14
+    },
+    {
+      "call": "Q6LVV",
+      "grid": "KN29",
+      "role": "Andriy, Lviv. University IT administrator, 29. Far from the fighting; relays official bulletins, always with a source.",
+      "hz": 640,
+      "snr": -15
+    },
+    {
+      "call": "Q7DNP",
+      "grid": "KN78",
+      "role": "Vasyl, Dnipro. Retired miner, 68; loves to talk. Comes to the net for reassurance; carries the “who do I believe” questions.",
+      "hz": 1880,
+      "snr": -12
+    },
+    {
+      "call": "Q7ODS",
+      "grid": "KN56",
+      "role": "Dmytro, Odesa. Port logistics clerk, 34. Carries the landing rumour and the Snake Island reports.",
+      "hz": 2240,
+      "snr": -13
+    },
+    {
+      "call": "Q8SUM",
+      "grid": "KO70",
+      "role": "Olena, Small town in Sumy oblast. Pharmacist, 41; lives with her grandmother. Near the border; gets the OPSEC reminder; drops off the net when power fails.",
+      "hz": 980,
+      "snr": -18
+    },
+    {
+      "call": "Q3PLT",
+      "grid": "KN79",
+      "role": "Unnamed, Poltava. An outsider who finds the frequency; not a GHOSTNET member. Calls in alone and frightened; is told the ban applies and to listen instead.",
+      "hz": 720,
+      "snr": -17
+    }
+  ],
+  "briefing": [
+    {
+      "title": "The scenario",
+      "body": "The scenario is a hypothetical: what if a small network of prepared Ukrainian civilians had run JS8 on the first day of Russia’s full-scale invasion, 24 February 2022? The events around them are real and sourced. The people, callsigns and messages are invented."
+    },
+    {
+      "title": "Your station",
+      "body": "You are Q0YOU, a listener in Kyiv who follows @GHOSTNET. You only receive in JS8-Training: watch the check-ins, bulletins and corrections come in on Traffic, the roll-up on Digest, and where each station is on the map. The scenario runs from 18:00 on 23 February to 02:00 on 25 February, Kyiv time, about 31 hours. Use Skip ahead and the faster speeds to move through the quiet hours."
+    },
+    {
+      "title": "The stations",
+      "body": "Q1NCS: Oksana, Kyiv, left bank. Retired telecom engineer, 61; GHOSTNET’s relay coordinator. Runs check-ins, relays traffic, keeps the net calm and disciplined.\nQ1BRV: Serhii, Brovary, east of Kyiv. Taxi driver, 47; wife and teenage daughter. Sees a strike’s aftermath in his town; torn between driving families west and signing up.\nQ2IRP: Taras, Irpin, near Hostomel. Software developer, 38; wife and two children. Closest to the Hostomel fighting; status goes RED; weighs leaving.\nQ3KHR: Iryna, Kharkiv, Saltivka. Emergency-room nurse, 45. Home internet fails; shelters in the metro; misses check-ins by plan; steadies Natalia.\nQ4CHN: Mykola, Village near Chernihiv. Farmer and mechanic, 55. Satellite modem dies at 05:00; asks the radiation question.\nQ4ZHY: Natalia, Zhytomyr. Accountant, 52; her son studies in Kharkiv. Can’t reach her son all day; the net keeps her going until he calls.\nQ5KHE: Halyna, Kherson city. Schoolteacher, 50; relatives in Nova Kakhovka. Hears the south fall apart by phone; corrects the Kherson rumour.\nQ5MYK: Yulia, Mykolaiv. University student, 22; newest member. Asks what everyone is thinking: is this real, what do I believe, can I get home.\nQ6LVV: Andriy, Lviv. University IT administrator, 29. Far from the fighting; relays official bulletins, always with a source.\nQ7DNP: Vasyl, Dnipro. Retired miner, 68; loves to talk. Comes to the net for reassurance; carries the “who do I believe” questions.\nQ7ODS: Dmytro, Odesa. Port logistics clerk, 34. Carries the landing rumour and the Snake Island reports.\nQ8SUM: Olena, Small town in Sumy oblast. Pharmacist, 41; lives with her grandmother. Near the border; gets the OPSEC reminder; drops off the net when power fails.\nQ3PLT: Unnamed, Poltava. An outsider who finds the frequency; not a GHOSTNET member. Calls in alone and frightened; is told the ban applies and to listen instead."
+    },
+    {
+      "title": "Net rules",
+      "body": "Status words: GREEN (safe, staying), AMBER (danger nearby, sheltering), RED (immediate danger), MOVING (travelling, next check-in on arrival).\nScheduled check-ins at 06:00, 12:00, 18:00 and 22:00, plus an all-stations round after any major event. Two missed check-ins in a row trigger a relay request.\n40 m (7.078 MHz) by day and 80 m (3.578 MHz) after 21:00, the JS8 calling frequencies. Both work in-country by near-vertical skywave.\nEvery relayed bulletin carries SRC (who said it). Anything without a source is tagged UNCONFIRMED.\nNothing about armed forces: no vehicles, directions, counts or positions. Precise locations stay off the air."
+    }
+  ],
+  "debrief": [
+    {
+      "title": "What happened next",
+      "body": "Russian forces took Hostomel airport on 25 February with a second air assault and a ground column from Belarus. They took the Antonivskyi bridge on 25 February, and Kherson city on 1–2 March. On 28 February Ukraine’s Navy said the Snake Island guards were alive and held prisoner (Hostomel, Kherson, Euronews)."
+    },
+    {
+      "title": "Civilian communications on day one",
+      "body": "On 24 February most Ukrainians stayed informed through mobile phones, Telegram and sirens, while amateur radio was legally off the air from midnight. Fixed internet and satellite links failed in places; mobile networks mostly held.\n\nAmateur radio was banned before the first strike. The state of emergency that took effect at 00:00 on 24 February banned “the operation of amateur radio transmitting equipment and personal radio-emitting devices” (translated from Decree 63/2022). Martial law followed at 05:30. Ukrainian hams kept radio silence; the ban did not cover Donetsk and Luhansk oblasts, which were outside the state of emergency (ARRL). On 27 February Germany’s DARC, re-posted by IARU Region 1, warned that “any radio amateur currently transmitting from Ukraine is risking his or her life” and asked operators abroad not to broadcast Ukrainian callsigns, locations or frequencies: “the best we can do is listen.”\n\nSatellite internet was hit first. From 05:02 a cyberattack on Viasat’s KA-SAT network knocked out a majority of its active modems in Ukraine, several thousand customers, and tens of thousands more across Europe. The modems were not destroyed; a factory reset restored them later (Viasat).\n\nFixed internet failed locally; mobile held. In Kharkiv the Triolan network lost fixed-line service in the morning and got worse through the day, while phones kept working. Kyiv’s connectivity declined as people fled or sheltered, and Mariupol had a major outage later in the day (NetBlocks). Cross-network national roaming did not exist yet: the three mobile operators launched it on 7 March (UkraNews).\n\nAlerts came by siren and messenger. There was no national air-raid app on day one. People relied on street sirens and regional administration posts on Telegram and Viber; in many districts the sirens could not be heard, and the channels were hard to watch around the clock. The Air Alert app was built in March 2022 (Stfalcon).\n\nTelegram was the main news channel, and a target. Officials, the SBU security service and news outlets posted updates on Telegram. When hackers put a fake surrender notice on the Volyn regional government website, the SBU debunked it to its roughly 800,000 Telegram followers (NBC News)."
+    },
+    {
+      "title": "Lessons for a JS8 net",
+      "body": "the legal environment can switch HF off overnight; satellite is not immune; mobile may outlast fixed lines; and the hardest problem on day one was not a lack of information but too much unverified information."
+    },
+    {
+      "title": "What is invented",
+      "body": "Every person, callsign and personal exchange in this scenario is invented, and so is GHOSTNET and its permit. The rumours about tanks already in Kyiv, the government fleeing and Kyiv being surrounded are invented composites of the kind that circulated on day one, not quotes of specific posts. Every other bulletin and rumour matches a sourced report, at the time it was first reported."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Ukrinform on the state of emergency",
+      "url": "https://www.ukrinform.net/rubric-polytics/3410758-verkhovna-rada-approves-move-to-introduce-state-of-emergency-in-ukraine.html"
+    },
+    {
+      "title": "ESET on HermeticWiper",
+      "url": "https://www.eset.com/int/about/newsroom/press-releases/research/eset-research-ukraine-hit-by-destructive-attacks-before-and-during-the-russian-invasion-with-hermet/"
+    },
+    {
+      "title": "Decree 63/2022 (state of emergency)",
+      "url": "https://president.gov.ua/documents/632022-41393"
+    },
+    {
+      "title": "ARRL on the amateur radio ban",
+      "url": "https://www.arrl.org/news/ukraine-maintains-ham-radio-silence-in-state-of-emergency"
+    },
+    {
+      "title": "ISW initial assessment, 24 Feb 2022",
+      "url": "https://www.criticalthreats.org/analysis/russia-ukraine-warning-update-initial-russian-offensive-campaign-assessment"
+    },
+    {
+      "title": "Al Jazeera timeline",
+      "url": "https://www.aljazeera.com/news/2022/2/24/timeline-putin-attacks-ukraine-how-it-happened"
+    },
+    {
+      "title": "Meduza liveblog",
+      "url": "https://meduza.io/en/live/2022/02/24/invasion"
+    },
+    {
+      "title": "Suspilne on the General Staff appeal",
+      "url": "https://suspilne.media/210652-genstab-zsu-prosit-ukrainciv-informuvati-vijskovih-pro-peresuvanna-vorozoi-tehniki/"
+    },
+    {
+      "title": "Viasat KA-SAT incident overview",
+      "url": "https://www.viasat.com/perspectives/corporate/2022/ka-sat-network-cyber-attack-overview/"
+    },
+    {
+      "title": "Kyiv Independent liveblog",
+      "url": "https://kyivindependent.com/national/russia-attacks-wide-range-of-targets-in-ukraine-live-updates/"
+    },
+    {
+      "title": "Decree 64/2022 (martial law)",
+      "url": "https://president.gov.ua/documents/642022-41397"
+    },
+    {
+      "title": "Martial law in Ukraine",
+      "url": "https://en.wikipedia.org/wiki/Martial_law_in_Ukraine"
+    },
+    {
+      "title": "NetBlocks report",
+      "url": "https://netblocks.org/reports/internet-disruptions-registered-as-russia-moves-in-on-ukraine-W80p4k8K"
+    },
+    {
+      "title": "NPR on Kyiv residents",
+      "url": "https://www.npr.org/2022/02/24/1082832978/ukraine-kyiv-residents-flee"
+    },
+    {
+      "title": "NBC News on Telegram",
+      "url": "https://www.nbcnews.com/tech/tech-news/sometimes-maligned-telegram-becomes-essential-ukraine-invasion-rcna18495"
+    },
+    {
+      "title": "Battle of Antonov Airport",
+      "url": "https://en.wikipedia.org/wiki/Battle_of_Antonov_Airport"
+    },
+    {
+      "title": "National Bank of Ukraine measures",
+      "url": "https://bank.gov.ua/en/news/all/pro-robotu-bankivskoyi-sistemi-ta-valyutnogo-rinku-z-24-lyutogo-2022-roku-za-umovi-voyennogo-stanu-po-vsiy-teritoriyi-ukrayini"
+    },
+    {
+      "title": "Ukrinform on the Kyiv curfew",
+      "url": "https://ukrinform.net/rubric-ato/3411775-kyiv-imposes-curfew-from-2200-to-700.html"
+    },
+    {
+      "title": "Battle of Kherson",
+      "url": "https://en.wikipedia.org/wiki/Battle_of_Kherson"
+    },
+    {
+      "title": "RFE/RL on the first-day toll and mobilisation",
+      "url": "https://www.rferl.org/amp/ukraine-deaths-fighting-people-flee/31721630.html"
+    },
+    {
+      "title": "Euronews on the Snake Island guards",
+      "url": "https://www.euronews.com/2022/02/28/ukraine-war-snake-island-border-guards-are-alive-and-well-says-ukrainian-navy"
+    },
+    {
+      "title": "UkraNews on national roaming",
+      "url": "https://ukranews.com/en/news/839365-vodafone-ukraine-kyivstar-and-lifecell-launch-national-roaming"
+    },
+    {
+      "title": "Stfalcon on the Air Alert app",
+      "url": "https://stfalcon.com/en/blog/post/air-alert-app"
+    }
+  ],
+  "events": [
+    {
+      "time": "2022-02-23T18:05:00+02:00",
+      "id": "m1",
+      "from": "Q6LVV",
+      "to": "@GHOSTNET",
+      "text": "RADA APPROVED STATE OF EMERGENCY FROM 0000 TONIGHT 30 DAYS. NOT DONETSK LUHANSK. SRC RADA VIA UKRINFORM"
+    },
+    {
+      "time": "2022-02-23T18:20:00+02:00",
+      "id": "m2",
+      "from": "Q1NCS",
+      "to": "@GHOSTNET",
+      "text": "ACK TNX ANDRIY. FROM 0000 PERMIT TRAFFIC ONLY. CIVIL PROTECTION ONLY. NO MIL INFO. NO EXACT LOCATIONS. CHECKINS 0600 1200 1800 2200"
+    },
+    {
+      "time": "2022-02-23T18:40:00+02:00",
+      "id": "m3",
+      "from": "Q7DNP",
+      "to": "@GHOSTNET",
+      "text": "EVENING ALL. TV SAYS NOTHING WILL HAPPEN. MY WIFE STILL BOUGHT 20 KG BUCKWHEAT. HW CPY?"
+    },
+    {
+      "time": "2022-02-23T18:45:00+02:00",
+      "id": "m4",
+      "from": "Q1NCS",
+      "to": "Q7DNP",
+      "text": "FB VASYL. YOUR WIFE IS SMARTER THAN THE TV. 73"
+    },
+    {
+      "time": "2022-02-23T19:10:00+02:00",
+      "id": "m5",
+      "from": "Q3KHR",
+      "to": "Q1NCS",
+      "text": "GO BAG READY. CAR FUELED. CASH LOW. ATMS NORMAL HERE TONIGHT"
+    },
+    {
+      "time": "2022-02-23T19:30:00+02:00",
+      "id": "m6",
+      "from": "Q5MYK",
+      "to": "@GHOSTNET",
+      "text": "FIRST TIME ON THE NET SINCE TRAINING. ROOMMATES THINK IM CRAZY WITH MY GO BAG"
+    },
+    {
+      "time": "2022-02-23T19:32:00+02:00",
+      "id": "m7",
+      "from": "Q1NCS",
+      "to": "Q5MYK",
+      "text": "WELCOME YULIA. BETTER CRAZY AND READY. 73"
+    },
+    {
+      "time": "2022-02-23T20:30:00+02:00",
+      "id": "m8",
+      "from": "Q4CHN",
+      "to": "@GHOSTNET",
+      "text": "GENERATOR TESTED. 2 DAYS FUEL. WATER STORED. SAT INTERNET OK"
+    },
+    {
+      "time": "2022-02-23T21:40:00+02:00",
+      "id": "m9",
+      "from": "Q7ODS",
+      "to": "@GHOSTNET",
+      "text": "GOV AND BANK SITES DOWN OR SLOW TODAY. NEWS SAYS CYBERATTACK. PHONES MESSENGERS OK. SRC NEWS"
+    },
+    {
+      "time": "2022-02-23T22:15:00+02:00",
+      "id": "m10",
+      "from": "Q4ZHY",
+      "to": "@GHOSTNET",
+      "text": "MY SON IN KHARKIV SAYS ALL CALM, STUDENTS JOKING ABOUT IT. I CANT SLEEP ANYWAY"
+    },
+    {
+      "time": "2022-02-23T22:20:00+02:00",
+      "id": "m11",
+      "from": "Q3KHR",
+      "to": "Q4ZHY",
+      "text": "NATALIA ITS CALM HERE TONIGHT. TRY TO REST. 73"
+    },
+    {
+      "time": "2022-02-23T23:50:00+02:00",
+      "id": "m12",
+      "from": "Q6LVV",
+      "to": "@GHOSTNET",
+      "text": "DECREE TEXT: STATE OF EMERGENCY BANS AMATEUR RADIO TX AND PERSONAL RADIO DEVICES. SRC PRESIDENT.GOV.UA"
+    },
+    {
+      "time": "2022-02-23T23:55:00+02:00",
+      "id": "m13",
+      "from": "Q1NCS",
+      "to": "@GHOSTNET",
+      "text": "ALL PERSONAL STATIONS QRT AT 0000. GHOSTNET PERMIT NET ONLY. GOOD NIGHT ALL. 73"
+    },
+    {
+      "time": "2022-02-24T05:05:00+02:00",
+      "id": "m14",
+      "from": "Q1NCS",
+      "to": "@GHOSTNET",
+      "text": "EXPLOSIONS HEARD KYIV. DISTANT. SEVERAL. ALL STATIONS STATUS"
+    },
+    {
+      "time": "2022-02-24T05:08:00+02:00",
+      "id": "m15",
+      "from": "Q6LVV",
+      "to": "@GHOSTNET",
+      "text": "RU STATE TV: PUTIN ANNOUNCES SPECIAL MILITARY OPERATION. SRC RU TV VIA NEWS"
+    },
+    {
+      "time": "2022-02-24T05:09:00+02:00",
+      "id": "m16",
+      "from": "Q2IRP",
+      "to": "Q1NCS",
+      "text": "GREEN. HEARD SAME. FAMILY UP AND DRESSED"
+    },
+    {
+      "time": "2022-02-24T05:10:00+02:00",
+      "id": "m17",
+      "from": "Q1BRV",
+      "to": "Q1NCS",
+      "text": "GREEN. WHOLE BUILDING SHOOK. NEIGHBOURS IN THE STAIRWELL IN PAJAMAS"
+    },
+    {
+      "time": "2022-02-24T05:12:00+02:00",
+      "id": "m18",
+      "from": "Q3KHR",
+      "to": "Q1NCS",
+      "text": "GREEN. LOUD BLASTS KHARKIV. GOING TO BASEMENT"
+    },
+    {
+      "time": "2022-02-24T05:14:00+02:00",
+      "id": "m19",
+      "from": "Q7ODS",
+      "to": "Q1NCS",
+      "text": "GREEN. BLASTS NEAR ODESA"
+    },
+    {
+      "time": "2022-02-24T05:16:00+02:00",
+      "id": "m20",
+      "from": "Q5KHE",
+      "to": "Q1NCS",
+      "text": "GREEN. BLASTS SOUTH OF CITY"
+    },
+    {
+      "time": "2022-02-24T05:18:00+02:00",
+      "id": "m21",
+      "from": "Q4CHN",
+      "to": "Q1NCS",
+      "text": "GREEN. WINDOWS RATTLING"
+    },
+    {
+      "time": "2022-02-24T05:19:00+02:00",
+      "id": "m22",
+      "from": "Q4ZHY",
+      "to": "Q1NCS",
+      "text": "GREEN. BOOMS FAR OFF. TRYING MY SON ON THE PHONE"
+    },
+    {
+      "time": "2022-02-24T05:20:00+02:00",
+      "id": "m23",
+      "from": "Q6LVV",
+      "to": "Q1NCS",
+      "text": "GREEN. LVIV QUIET"
+    },
+    {
+      "time": "2022-02-24T05:22:00+02:00",
+      "id": "m24",
+      "from": "Q7DNP",
+      "to": "@GHOSTNET",
+      "text": "BOOMS HERE TOO. TV HAS PUTIN ON. IS THIS IT? IS THIS REALLY IT?"
+    },
+    {
+      "time": "2022-02-24T05:24:00+02:00",
+      "id": "m25",
+      "from": "Q1NCS",
+      "to": "Q7DNP",
+      "text": "LOOKS LIKE IT VASYL. STAY CALM. STATUS?"
+    },
+    {
+      "time": "2022-02-24T05:25:00+02:00",
+      "id": "m26",
+      "from": "Q7DNP",
+      "to": "Q1NCS",
+      "text": "GREEN. WIFE CRYING. ME TOO A LITTLE"
+    },
+    {
+      "time": "2022-02-24T05:28:00+02:00",
+      "id": "m27",
+      "from": "Q5MYK",
+      "to": "Q1NCS",
+      "text": "GREEN. BIG BLASTS. ROOMMATE SAYS ITS JUST EXERCISES. ITS NOT EXERCISES RIGHT?"
+    },
+    {
+      "time": "2022-02-24T05:30:00+02:00",
+      "id": "m28",
+      "from": "Q1NCS",
+      "to": "Q5MYK",
+      "text": "NOT EXERCISES. GET DRESSED. GRAB YOUR BAG. AWAY FROM WINDOWS"
+    },
+    {
+      "time": "2022-02-24T05:34:00+02:00",
+      "id": "m29",
+      "from": "Q8SUM",
+      "to": "Q1NCS",
+      "text": "GREEN. HEAVY VEHICLES ON MAIN ROAD SINCE 0500 HEADING"
+    },
+    {
+      "time": "2022-02-24T05:36:00+02:00",
+      "id": "m30",
+      "from": "Q1NCS",
+      "to": "Q8SUM",
+      "text": "Q8SUM STOP. NO VEHICLES OR DIRECTIONS ON AIR. STATUS ONLY. STAY INSIDE"
+    },
+    {
+      "time": "2022-02-24T05:38:00+02:00",
+      "id": "m31",
+      "from": "Q8SUM",
+      "to": "Q1NCS",
+      "text": "COPY. SORRY. GREEN. STAYING INSIDE. BABUSIA REFUSES TO GO TO THE CELLAR. SAYS SHE HAS SEEN WORSE"
+    },
+    {
+      "time": "2022-02-24T05:50:00+02:00",
+      "id": "m32",
+      "from": "Q7ODS",
+      "to": "@GHOSTNET",
+      "text": "TELEGRAM SAYS SEA LANDING AT ODESA. UNCONFIRMED. SEE NOTHING FROM HERE"
+    },
+    {
+      "time": "2022-02-24T06:00:00+02:00",
+      "id": "m33",
+      "from": "Q1NCS",
+      "to": "Q7ODS",
+      "text": "DO NOT RELAY RUMOURS AS NEWS. HOLD FOR SRC"
+    },
+    {
+      "time": "2022-02-24T06:05:00+02:00",
+      "id": "m34",
+      "from": "Q4CHN",
+      "to": "Q1NCS",
+      "text": "SAT INTERNET DEAD SINCE ABOUT 0500. MODEM LIGHTS ON NO SERVICE. CELL OK"
+    },
+    {
+      "time": "2022-02-24T06:10:00+02:00",
+      "id": "m35",
+      "from": "Q6LVV",
+      "to": "@GHOSTNET",
+      "text": "GOV DENIES ANY LANDING AT ODESA. SRC GOV VIA KYIV INDEPENDENT"
+    },
+    {
+      "time": "2022-02-24T06:12:00+02:00",
+      "id": "m36",
+      "from": "Q7ODS",
+      "to": "Q6LVV",
+      "text": "TNX. TWO GUYS IN MY BUILDING ALREADY PACKED THEIR CARS OVER THAT RUMOUR"
+    },
+    {
+      "time": "2022-02-24T06:15:00+02:00",
+      "id": "m37",
+      "from": "Q6LVV",
+      "to": "@GHOSTNET",
+      "text": "KYIV AIRPORT EVACUATED. SRC INFRASTRUCTURE MINISTRY"
+    },
+    {
+      "time": "2022-02-24T06:20:00+02:00",
+      "id": "m38",
+      "from": "Q4ZHY",
+      "to": "Q1NCS",
+      "text": "JETS LOW OVER TOWN. OURS OR THEIRS??"
+    },
+    {
+      "time": "2022-02-24T06:22:00+02:00",
+      "id": "m39",
+      "from": "Q1NCS",
+      "to": "Q4ZHY",
+      "text": "NO WAY TO TELL BY EAR. DONT GUESS ON AIR. AWAY FROM WINDOWS"
+    },
+    {
+      "time": "2022-02-24T06:35:00+02:00",
+      "id": "m40",
+      "from": "Q6LVV",
+      "to": "@GHOSTNET",
+      "text": "UKR GOV: RUSSIA HAS LAUNCHED FULL SCALE INVASION. SRC GOV VIA NEWS"
+    },
+    {
+      "time": "2022-02-24T06:45:00+02:00",
+      "id": "m41",
+      "from": "Q1NCS",
+      "to": "@GHOSTNET",
+      "text": "KYIV MAYOR: STAY HOME. KEEP GO BAGS BY DOOR. KNOW NEAREST SHELTER. SRC MAYOR"
+    },
+    {
+      "time": "2022-02-24T06:50:00+02:00",
+      "id": "m42",
+      "from": "Q6LVV",
+      "to": "@GHOSTNET",
+      "text": "UKRAINE AIRSPACE CLOSED. NO CIVIL FLIGHTS. SRC GOV VIA NEWS"
+    },
+    {
+      "time": "2022-02-24T07:05:00+02:00",
+      "id": "m43",
+      "from": "Q6LVV",
+      "to": "@GHOSTNET",
+      "text": "PRESIDENT VIDEO: MARTIAL LAW ALL UKRAINE. STAY HOME IF YOU CAN. SRC PRESIDENT"
+    },
+    {
+      "time": "2022-02-24T07:20:00+02:00",
+      "id": "m44",
+      "from": "Q1NCS",
+      "to": "@GHOSTNET",
+      "text": "AIR RAID SIRENS KYIV. MOVING TO SHELTER. BACK 0800"
+    },
+    {
+      "time": "2022-02-24T07:30:00+02:00",
+      "id": "m45",
+      "from": "Q3KHR",
+      "to": "Q1NCS",
+      "text": "HOME INTERNET DOWN. MOBILE DATA SLOW BUT WORKS"
+    },
+    {
+      "time": "2022-02-24T07:45:00+02:00",
+      "id": "m46",
+      "from": "Q2IRP",
+      "to": "Q1NCS",
+      "text": "ROAD WEST JAMMED. 2 HRS FOR 5 KM. FUEL LINES 40 CARS. ATMS EMPTY OR LONG LINES"
+    },
+    {
+      "time": "2022-02-24T07:50:00+02:00",
+      "id": "m47",
+      "from": "Q1BRV",
+      "to": "@GHOSTNET",
+      "text": "TELEGRAM SAYS TANKS ALREADY IN KYIV. ANYONE CONFIRM?"
+    },
+    {
+      "time": "2022-02-24T08:05:00+02:00",
+      "id": "m48",
+      "from": "Q1NCS",
+      "to": "@GHOSTNET",
+      "text": "BACK FROM SHELTER. NO OFFICIAL WORD ON TANKS IN KYIV. I CANT SEE THE WHOLE CITY AND NEITHER CAN TELEGRAM. TREAT AS RUMOUR"
+    },
+    {
+      "time": "2022-02-24T08:07:00+02:00",
+      "id": "m49",
+      "from": "Q1NCS",
+      "to": "@GHOSTNET",
+      "text": "IF NOT LEAVING STAY OFF ROADS. CHARGE ALL BATTERIES NOW. FILL WATER"
+    },
+    {
+      "time": "2022-02-24T08:15:00+02:00",
+      "id": "m50",
+      "from": "Q6LVV",
+      "to": "@GHOSTNET",
+      "text": "SIRENS IN LVIV NOW"
+    },
+    {
+      "time": "2022-02-24T08:30:00+02:00",
+      "id": "m51",
+      "from": "Q7DNP",
+      "to": "@GHOSTNET",
+      "text": "NEIGHBOUR SAYS THE GOVERNMENT FLED KYIV. TRUE?"
+    },
+    {
+      "time": "2022-02-24T08:33:00+02:00",
+      "id": "m52",
+      "from": "Q6LVV",
+      "to": "Q7DNP",
+      "text": "PRESIDENT STILL POSTING VIDEOS. NOTHING OFFICIAL SAYS ANYONE LEFT. YOUR NEIGHBOUR IS GUESSING"
+    },
+    {
+      "time": "2022-02-24T09:00:00+02:00",
+      "id": "m53",
+      "from": "Q5MYK",
+      "to": "@GHOSTNET",
+      "text": "3 TELEGRAM CHANNELS 3 DIFFERENT STORIES. HOW DO YOU KNOW WHAT TO BELIEVE?"
+    },
+    {
+      "time": "2022-02-24T09:03:00+02:00",
+      "id": "m54",
+      "from": "Q6LVV",
+      "to": "Q5MYK",
+      "text": "I DONT. I ONLY PASS WHAT HAS A NAME ON IT. EVERYTHING ELSE WAITS"
+    },
+    {
+      "time": "2022-02-24T09:20:00+02:00",
+      "id": "m55",
+      "from": "Q8SUM",
+      "to": "Q1NCS",
+      "text": "AMBER. LOCAL ADMIN SAYS STAY INSIDE. MOBILE ON AND OFF"
+    },
+    {
+      "time": "2022-02-24T09:40:00+02:00",
+      "id": "m56",
+      "from": "Q8SUM",
+      "to": "Q6LVV",
+      "via": [
+        "Q1NCS"
+      ],
+      "text": "PLS TELL MY SISTER IN LVIV WE ARE OK. NUMBER IN YOUR LOG"
+    },
+    {
+      "time": "2022-02-24T09:43:00+02:00",
+      "id": "m56fwd",
+      "from": "Q1NCS",
+      "to": "Q6LVV",
+      "relay": true,
+      "text": "PLS TELL MY SISTER IN LVIV WE ARE OK. NUMBER IN YOUR LOG *DE* Q8SUM"
+    },
+    {
+      "time": "2022-02-24T10:15:00+02:00",
+      "id": "m57",
+      "from": "Q5MYK",
+      "to": "Q1NCS",
+      "text": "AMBER. MORE BLASTS THIS MORNING. WE ARE IN THE HALLWAY WITH MATTRESSES"
+    },
+    {
+      "time": "2022-02-24T10:50:00+02:00",
+      "id": "m58",
+      "from": "Q1NCS",
+      "to": "@GHOSTNET",
+      "text": "KYIV: ANYONE ABLE MAY JOIN TERRITORIAL DEFENCE. SRC CITY ADMIN"
+    },
+    {
+      "time": "2022-02-24T10:55:00+02:00",
+      "id": "m59",
+      "from": "Q1BRV",
+      "to": "Q1NCS",
+      "text": "HALF MY TAXI CHAT GOING TO SIGN UP. OTHER HALF DRIVING FAMILIES WEST. I DONT KNOW WHAT TO DO"
+    },
+    {
+      "time": "2022-02-24T10:58:00+02:00",
+      "id": "m60",
+      "from": "Q1NCS",
+      "to": "Q1BRV",
+      "text": "FAMILY FIRST SERHII. DECIDE CALMLY. THE NET IS HERE EITHER WAY"
+    },
+    {
+      "time": "2022-02-24T11:05:00+02:00",
+      "id": "m61",
+      "from": "Q2IRP",
+      "to": "Q1NCS",
+      "text": "RED. MANY HELICOPTERS LOW. HEAVY GUNFIRE CLOSE. FAMILY IN BASEMENT"
+    },
+    {
+      "time": "2022-02-24T11:07:00+02:00",
+      "id": "m62",
+      "from": "Q1NCS",
+      "to": "Q2IRP",
+      "text": "COPY RED. STAY DOWN. NEXT CHECK 1130. DO NOT GO OUT TO LOOK"
+    },
+    {
+      "time": "2022-02-24T11:30:00+02:00",
+      "id": "m63",
+      "from": "Q2IRP",
+      "to": "Q1NCS",
+      "text": "STILL RED. ALL OK. PHONES IN AND OUT. KIDS THINK THE BASEMENT IS CAMPING"
+    },
+    {
+      "time": "2022-02-24T11:40:00+02:00",
+      "id": "m64",
+      "from": "Q5KHE",
+      "to": "Q1NCS",
+      "text": "AMBER. HELICOPTERS AND BLASTS TOWARD THE RIVER. RELATIVES IN NOVA KAKHOVKA IN SHELTER"
+    },
+    {
+      "time": "2022-02-24T11:45:00+02:00",
+      "id": "m65",
+      "from": "Q6LVV",
+      "to": "@GHOSTNET",
+      "text": "PRESIDENT: DIPLOMATIC TIES WITH RUSSIA CUT. CALLS ON CITIZENS TO DEFEND COUNTRY. SRC PRESIDENT"
+    },
+    {
+      "time": "2022-02-24T12:00:00+02:00",
+      "id": "m66",
+      "from": "Q1NCS",
+      "to": "@GHOSTNET",
+      "text": "SITREP KYIV 1200: POWER ON. WATER ON. MOBILE OK. INTERNET DEGRADED. FUEL LONG LINES. ATMS LIMITED. PHARMACY LINES"
+    },
+    {
+      "time": "2022-02-24T12:15:00+02:00",
+      "id": "m67",
+      "from": "Q4ZHY",
+      "to": "@GHOSTNET",
+      "text": "MY SON NOT ANSWERING SINCE 0900. KHARKIV. ANYONE?"
+    },
+    {
+      "time": "2022-02-24T12:20:00+02:00",
+      "id": "m68",
+      "from": "Q3KHR",
+      "to": "Q4ZHY",
+      "text": "NATALIA HALF THE CITY CANT GET THROUGH. NETWORKS JAMMED WITH CALLS. NO ANSWER DOES NOT MEAN BAD NEWS"
+    },
+    {
+      "time": "2022-02-24T12:30:00+02:00",
+      "id": "m69",
+      "from": "Q6LVV",
+      "to": "@GHOSTNET",
+      "text": "NBU: CASH LIMIT 100K UAH PER DAY. FX MARKET SUSPENDED. CARDS WORK. SRC NBU"
+    },
+    {
+      "time": "2022-02-24T13:15:00+02:00",
+      "id": "m70",
+      "from": "Q1BRV",
+      "to": "Q1NCS",
+      "text": "AMBER. BIG HIT IN TOWN. SMOKE. AMBULANCES EVERYWHERE. WE ARE OK. HANDS SHAKING"
+    },
+    {
+      "time": "2022-02-24T13:18:00+02:00",
+      "id": "m71",
+      "from": "Q1NCS",
+      "to": "Q1BRV",
+      "text": "COPY SERHII. BREATHE. STAY IN. CHECK IN 1400"
+    },
+    {
+      "time": "2022-02-24T13:30:00+02:00",
+      "id": "m72",
+      "from": "Q3KHR",
+      "to": "Q1NCS",
+      "text": "AMBER. HEAVY SHELLING SOUNDS. NEIGHBOURS GOING TO METRO"
+    },
+    {
+      "time": "2022-02-24T14:10:00+02:00",
+      "id": "m73",
+      "from": "Q6LVV",
+      "to": "@GHOSTNET",
+      "text": "HENICHESK AND NOVA KAKHOVKA REPORTED TAKEN. SRC CTR FOR DEFENCE STRATEGIES VIA UKR PRAVDA"
+    },
+    {
+      "time": "2022-02-24T14:15:00+02:00",
+      "id": "m74",
+      "from": "Q5KHE",
+      "to": "Q6LVV",
+      "text": "COPY. RELATIVES STAYING IN SHELTER. PHONE STILL WORKS THERE. MY SISTER IS SO SCARED"
+    },
+    {
+      "time": "2022-02-24T14:40:00+02:00",
+      "id": "m75",
+      "from": "Q3PLT",
+      "to": "@GHOSTNET",
+      "text": "QRZ GHOSTNET? FOUND YOUR FREQ. I AM ALONE IN POLTAVA. WHAT DO I DO?"
+    },
+    {
+      "time": "2022-02-24T14:44:00+02:00",
+      "id": "m76",
+      "from": "Q1NCS",
+      "to": "Q3PLT",
+      "text": "STAY HOME. FIND YOUR NEAREST SHELTER. WATER CASH MEDS. PERSONAL STATIONS ARE BANNED NOW. LISTEN HERE, DONT TX. YOU ARE NOT ALONE"
+    },
+    {
+      "time": "2022-02-24T14:46:00+02:00",
+      "id": "m77",
+      "from": "Q3PLT",
+      "to": "Q1NCS",
+      "text": "TNX. WILL LISTEN. 73"
+    },
+    {
+      "time": "2022-02-24T15:00:00+02:00",
+      "id": "m78",
+      "from": "Q7DNP",
+      "to": "@GHOSTNET",
+      "text": "TV SAYS WE ARE HOLDING EVERYWHERE. TELEGRAM SAYS KYIV SURROUNDED. WHO DO I BELIEVE"
+    },
+    {
+      "time": "2022-02-24T15:04:00+02:00",
+      "id": "m79",
+      "from": "Q1NCS",
+      "to": "Q7DNP",
+      "text": "NEITHER YET. NOTHING OFFICIAL SAYS SURROUNDED. HONEST ANSWER: NONE OF US KNOWS THE BIG PICTURE TODAY"
+    },
+    {
+      "time": "2022-02-24T15:30:00+02:00",
+      "id": "m80",
+      "from": "Q1NCS",
+      "to": "@GHOSTNET",
+      "text": "REMINDER: EVERY BULLETIN NEEDS SRC. NO SRC MEANS UNCONFIRMED"
+    },
+    {
+      "time": "2022-02-24T16:00:00+02:00",
+      "id": "m81",
+      "from": "Q1NCS",
+      "to": "@GHOSTNET",
+      "text": "KYIV: TAKE COVER IN SHELTERS NOW. SRC CITY ADMIN"
+    },
+    {
+      "time": "2022-02-24T16:05:00+02:00",
+      "id": "m82",
+      "from": "Q3KHR",
+      "to": "Q1NCS",
+      "text": "IN METRO. HUNDREDS HERE. NO SIGNAL UNDERGROUND. CHECKIN FROM SURFACE 1800"
+    },
+    {
+      "time": "2022-02-24T16:40:00+02:00",
+      "id": "m83",
+      "from": "Q6LVV",
+      "to": "@GHOSTNET",
+      "text": "CNN: HOSTOMEL AIRPORT FALLEN. UKR DISPUTES. UNCONFIRMED"
+    },
+    {
+      "time": "2022-02-24T17:00:00+02:00",
+      "id": "m84",
+      "from": "Q2IRP",
+      "to": "Q1NCS",
+      "text": "AMBER. GUNFIRE FURTHER OFF. THINKING OF LEAVING AT FIRST LIGHT. ROADS?"
+    },
+    {
+      "time": "2022-02-24T17:05:00+02:00",
+      "id": "m85",
+      "from": "Q1NCS",
+      "to": "Q2IRP",
+      "text": "ROADS WEST STILL JAMMED PER NET. CURFEW LIKELY. DO NOT TRAVEL AFTER DARK"
+    },
+    {
+      "time": "2022-02-24T17:20:00+02:00",
+      "id": "m86",
+      "from": "Q2IRP",
+      "to": "Q1NCS",
+      "text": "KIDS ASKED IF THE HELICOPTERS WILL COME BACK. TOLD THEM NO. I DONT KNOW THAT"
+    },
+    {
+      "time": "2022-02-24T17:50:00+02:00",
+      "id": "m87",
+      "from": "Q1NCS",
+      "to": "@GHOSTNET",
+      "text": "KYIV CURFEW 2200-0700. NO PUBLIC TRANSPORT IN CURFEW. METRO OPEN ALL NIGHT AS SHELTER. CARRY ID. SRC MAYOR"
+    },
+    {
+      "time": "2022-02-24T18:00:00+02:00",
+      "id": "m88",
+      "from": "Q4CHN",
+      "to": "Q1NCS",
+      "text": "AMBER. HEAVY FIGHTING SOUNDS FAR OFF. POWER ON. GEN READY"
+    },
+    {
+      "time": "2022-02-24T18:02:00+02:00",
+      "id": "m89",
+      "from": "Q3KHR",
+      "to": "Q1NCS",
+      "text": "AMBER. SURFACE FOR 10 MIN. ALL OK. BACK TO METRO. A GRANDMA DOWN THERE IS HANDING OUT PYRIZHKY TO EVERYONE"
+    },
+    {
+      "time": "2022-02-24T18:04:00+02:00",
+      "id": "m90",
+      "from": "Q7DNP",
+      "to": "Q1NCS",
+      "text": "GREEN. TIRED"
+    },
+    {
+      "time": "2022-02-24T18:05:00+02:00",
+      "id": "m91",
+      "from": "Q1BRV",
+      "to": "Q1NCS",
+      "text": "GREEN. SMOKE GONE. TOWN VERY QUIET"
+    },
+    {
+      "time": "2022-02-24T18:10:00+02:00",
+      "id": "m92",
+      "from": "Q1NCS",
+      "to": "@GHOSTNET",
+      "text": "Q8SUM NO CHECKIN 1800. RETRY 1830. ANY STATION HEARING Q8SUM RELAY"
+    },
+    {
+      "time": "2022-02-24T18:35:00+02:00",
+      "id": "m93",
+      "from": "Q7ODS",
+      "to": "@GHOSTNET",
+      "text": "SNAKE ISLAND UNDER ATTACK FROM SEA. SRC UKR MEDIA"
+    },
+    {
+      "time": "2022-02-24T18:40:00+02:00",
+      "id": "m94",
+      "from": "Q5MYK",
+      "to": "@GHOSTNET",
+      "text": "MOM WANTS ME HOME IN VINNYTSIA. ANYONE KNOW IF TRAINS RUN?"
+    },
+    {
+      "time": "2022-02-24T18:44:00+02:00",
+      "id": "m95",
+      "from": "Q6LVV",
+      "to": "Q5MYK",
+      "text": "NO RELIABLE INFO. LVIV STATION PACKED. CHECK THE RAILWAY OFFICIAL CHANNEL NOT RUMOURS. DONT TRAVEL IN CURFEW"
+    },
+    {
+      "time": "2022-02-24T19:05:00+02:00",
+      "id": "m96",
+      "from": "Q6LVV",
+      "to": "@GHOSTNET",
+      "text": "HEALTH MINISTER: 57 DEAD TODAY. SRC MINISTRY"
+    },
+    {
+      "time": "2022-02-24T19:20:00+02:00",
+      "id": "m97",
+      "from": "Q6LVV",
+      "to": "@GHOSTNET",
+      "text": "CHORNOBYL PLANT CAPTURED. STAFF HELD. SRC PRESIDENT ADVISER"
+    },
+    {
+      "time": "2022-02-24T19:25:00+02:00",
+      "id": "m98",
+      "from": "Q4CHN",
+      "to": "Q1NCS",
+      "text": "RADIATION RISK FOR US?"
+    },
+    {
+      "time": "2022-02-24T19:28:00+02:00",
+      "id": "m99",
+      "from": "Q1NCS",
+      "to": "Q4CHN",
+      "text": "NO OFFICIAL WARNING. DO NOT GUESS ON AIR. WILL RELAY IF ISSUED"
+    },
+    {
+      "time": "2022-02-24T19:35:00+02:00",
+      "id": "m100",
+      "from": "Q6LVV",
+      "to": "@GHOSTNET",
+      "text": "PRESIDENT ADVISER: HOSTOMEL AIRPORT CAPTURED BY RU FORCES. SRC ADVISER"
+    },
+    {
+      "time": "2022-02-24T19:45:00+02:00",
+      "id": "m101",
+      "from": "Q8SUM",
+      "to": "Q1NCS",
+      "text": "GREEN. POWER OUT SINCE 1700. ON BATTERY. 30 PCT"
+    },
+    {
+      "time": "2022-02-24T19:47:00+02:00",
+      "id": "m102",
+      "from": "Q1NCS",
+      "to": "Q8SUM",
+      "text": "GOOD TO HEAR YOU OLENA. SAVE BATTERY. NEXT CHECK 2200 ONLY"
+    },
+    {
+      "time": "2022-02-24T20:10:00+02:00",
+      "id": "m103",
+      "from": "Q6LVV",
+      "to": "@GHOSTNET",
+      "text": "DIGEST: RU MOD CLAIMS 6 AIRCRAFT 67 ARMOUR DESTROYED. UKR CLAIMS 7 AIRCRAFT 7 HELOS DOWN. NEITHER VERIFIED"
+    },
+    {
+      "time": "2022-02-24T20:30:00+02:00",
+      "id": "m104",
+      "from": "Q1NCS",
+      "to": "@GHOSTNET",
+      "text": "QSY 80M 3.578 AT 2100"
+    },
+    {
+      "time": "2022-02-24T20:45:00+02:00",
+      "id": "m105",
+      "from": "Q7DNP",
+      "to": "@GHOSTNET",
+      "text": "CANT SLEEP. MADE TEA. 68 YEARS AND I NEVER THOUGHT ID SEE THIS"
+    },
+    {
+      "time": "2022-02-24T20:48:00+02:00",
+      "id": "m106",
+      "from": "Q1NCS",
+      "to": "Q7DNP",
+      "text": "ME NEITHER VASYL. DRINK YOUR TEA. TRY TO REST. WE NEED YOU TOMORROW"
+    },
+    {
+      "time": "2022-02-24T21:05:00+02:00",
+      "id": "m107",
+      "from": "Q6LVV",
+      "to": "@GHOSTNET",
+      "text": "HOSTOMEL: ANOTHER ADVISER SAYS BATTLE ONGOING. REPORTS CONFLICT"
+    },
+    {
+      "time": "2022-02-24T21:15:00+02:00",
+      "id": "m108",
+      "from": "Q1BRV",
+      "to": "@GHOSTNET",
+      "text": "BIG FLASHES ON THE HORIZON. ANYONE KNOW WHAT?"
+    },
+    {
+      "time": "2022-02-24T21:17:00+02:00",
+      "id": "m109",
+      "from": "Q1NCS",
+      "to": "Q1BRV",
+      "text": "NO. NOBODY DOES TONIGHT. STAY IN"
+    },
+    {
+      "time": "2022-02-24T21:30:00+02:00",
+      "id": "m110",
+      "from": "Q7ODS",
+      "to": "@GHOSTNET",
+      "text": "TELEGRAM SAYS KHERSON CITY FALLEN. UNCONFIRMED"
+    },
+    {
+      "time": "2022-02-24T21:34:00+02:00",
+      "id": "m111",
+      "from": "Q5KHE",
+      "to": "@GHOSTNET",
+      "text": "NEGATIVE. I AM IN KHERSON. CITY ADMIN STILL POSTING FROM CITY. SHOPS SHUT. QUIET HERE"
+    },
+    {
+      "time": "2022-02-24T22:00:00+02:00",
+      "id": "m112",
+      "from": "Q1NCS",
+      "to": "@GHOSTNET",
+      "text": "CURFEW CHECKIN. ALL STATIONS STATUS"
+    },
+    {
+      "time": "2022-02-24T22:05:00+02:00",
+      "id": "m113",
+      "from": "Q2IRP",
+      "to": "Q1NCS",
+      "text": "AMBER. QUIETER. STAYING TONIGHT"
+    },
+    {
+      "time": "2022-02-24T22:30:00+02:00",
+      "id": "m114",
+      "from": "Q4ZHY",
+      "to": "@GHOSTNET",
+      "text": "MY SON CALLED!!! IN DORM BASEMENT. ALL OK. THANK GOD. TNX IRYNA FOR KEEPING ME SANE"
+    },
+    {
+      "time": "2022-02-24T22:33:00+02:00",
+      "id": "m115",
+      "from": "Q3KHR",
+      "to": "Q4ZHY",
+      "text": "BEST NEWS ALL DAY. 73"
+    },
+    {
+      "time": "2022-02-24T23:05:00+02:00",
+      "id": "m116",
+      "from": "Q6LVV",
+      "to": "@GHOSTNET",
+      "text": "INTERIOR MINISTRY: HOSTOMEL BACK UNDER UKR CONTROL. SOME REPORTS FIGHTING GOES ON. SRC MVS"
+    },
+    {
+      "time": "2022-02-24T23:20:00+02:00",
+      "id": "m117",
+      "from": "Q6LVV",
+      "to": "@GHOSTNET",
+      "text": "GENERAL MOBILISATION DECREED. MEN 18-60 MAY NOT LEAVE UKRAINE. SRC PRESIDENT"
+    },
+    {
+      "time": "2022-02-24T23:25:00+02:00",
+      "id": "m118",
+      "from": "Q2IRP",
+      "to": "Q1NCS",
+      "text": "THAT CHANGES OUR PLAN. FAMILY GOES WEST AT FIRST LIGHT. I STAY"
+    },
+    {
+      "time": "2022-02-24T23:40:00+02:00",
+      "id": "m119",
+      "from": "Q7ODS",
+      "to": "@GHOSTNET",
+      "text": "SNAKE ISLAND: 13 BORDER GUARDS REPORTED KILLED. SRC INTERIOR MINISTRY ADVISER"
+    },
+    {
+      "time": "2022-02-24T23:50:00+02:00",
+      "id": "m120",
+      "from": "Q5MYK",
+      "to": "@GHOSTNET",
+      "text": "CANT STOP READING NEWS. ANY ADVICE?"
+    },
+    {
+      "time": "2022-02-24T23:53:00+02:00",
+      "id": "m121",
+      "from": "Q1NCS",
+      "to": "Q5MYK",
+      "text": "PUT THE PHONE DOWN. THE 0600 NET WILL HAVE WHAT MATTERS. SLEEP IN YOUR CLOTHES"
+    },
+    {
+      "time": "2022-02-25T01:30:00+02:00",
+      "id": "m122",
+      "from": "Q1NCS",
+      "to": "@GHOSTNET",
+      "text": "PRESIDENT SAYS 137 KILLED 300+ WOUNDED TODAY. SRC PRESIDENT. NET RESUMES 0600. REST. 73"
+    },
+    {
+      "time": "2022-02-24T21:00:00+02:00",
+      "dialHz": 3578000
+    },
+    {
+      "after": "m1",
+      "note": {
+        "kind": "History",
+        "title": "A state of emergency",
+        "body": "On the evening of 23 February, Ukraine’s parliament approved a 30-day state of emergency starting at midnight, for every oblast except Donetsk and Luhansk. It allowed curfews, document checks, bans on gatherings and special rules for communications.",
+        "sources": [
+          0
+        ]
+      }
+    },
+    {
+      "after": "m9",
+      "note": {
+        "kind": "History",
+        "title": "Cyberattacks came first",
+        "body": "On 23 February, DDoS attacks hit major Ukrainian websites. Hours later, data-wiping malware called HermeticWiper struck multiple Ukrainian organisations. Network attacks were the first sign that something larger was coming.",
+        "sources": [
+          1
+        ]
+      }
+    },
+    {
+      "after": "m12",
+      "note": {
+        "kind": "History",
+        "title": "Amateur radio goes silent",
+        "body": "The real decree banned “amateur radio transmitting equipment and personal radio-emitting devices” from 00:00 on 24 February. Ukrainian hams went silent; abroad, Germany’s DARC warned that anyone transmitting from Ukraine was risking their life. GHOSTNET’s permit is invented for this scenario. Lesson: emergency law can take HF away overnight, so know what your own country’s law allows before you need it.",
+        "sources": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "after": "m14",
+      "note": {
+        "kind": "History",
+        "title": "When did it start?",
+        "body": "Accounts differ on the first strikes. ISW put the start of the air campaign at about 04:00. Wire services first reported explosions around 05:00–06:15, from Kyiv, Kharkiv, Odesa, Mariupol and elsewhere. First-hour times are always messy.",
+        "sources": [
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "after": "m15",
+      "note": {
+        "kind": "History",
+        "title": "The announcement",
+        "body": "In a televised address around 05:00 Kyiv time, Putin announced a “special military operation” and said Russia did not plan to occupy Ukraine. Within hours, Russian forces were attacking from the north, northeast, east and south.",
+        "sources": [
+          6,
+          4
+        ]
+      }
+    },
+    {
+      "after": "m30",
+      "note": {
+        "kind": "Lesson",
+        "title": "Why the net does not report troops",
+        "body": "HF is heard by everyone, including the forces you would be reporting on, and a transmitter can be located by direction-finding. Reporting military movements on an open net can endanger the sender and the people nearby. It can also blur the line between civilian and combatant, a grey area in the law of war. Overnight, Ukraine’s General Staff asked residents to pass sightings directly to troops or local leaders, a closed channel, not a broadcast.",
+        "sources": [
+          7
+        ]
+      }
+    },
+    {
+      "after": "m34",
+      "note": {
+        "kind": "History",
+        "title": "The satellite network goes dark",
+        "body": "From 05:02, a cyberattack on Viasat’s KA-SAT network knocked most of its active modems in Ukraine offline, plus tens of thousands across Europe. The modems were not broken: a factory reset brought them back later. Lesson: satellite service is a single point of failure too.",
+        "sources": [
+          8
+        ]
+      }
+    },
+    {
+      "after": "m35",
+      "note": {
+        "kind": "Lesson",
+        "title": "Rumour, then denial",
+        "body": "The government denied reports of a sea landing at Odesa early that morning, and ISW later found no landing at Odesa or Mariupol. The rumour still spread for hours, and people acted on it. A net that holds unsourced reports until they are confirmed spreads fewer of them.",
+        "sources": [
+          9,
+          4
+        ]
+      }
+    },
+    {
+      "after": "m43",
+      "note": {
+        "kind": "History",
+        "title": "Martial law",
+        "body": "Decree 64/2022 put Ukraine under martial law from 05:30 for 30 days and allowed limits on several constitutional rights. Zelensky announced it in a video address around 07:00. Parliament approved it later that day.",
+        "sources": [
+          10,
+          11
+        ]
+      }
+    },
+    {
+      "after": "m45",
+      "note": {
+        "kind": "History",
+        "title": "Fixed lines fail, phones hold",
+        "body": "In Kharkiv the Triolan network lost fixed-line internet that morning and got worse all day, while mobile phones kept working. Kyiv and Mariupol also saw declines. Lesson: plan for mobile to outlast home internet, and for both to fail.",
+        "sources": [
+          12
+        ]
+      }
+    },
+    {
+      "after": "m46",
+      "note": {
+        "kind": "History",
+        "title": "Everyone at once",
+        "body": "Long lines formed at ATMs, fuel stations and supermarkets all day, and the roads west out of Kyiv stood still. Lesson: cash, fuel and water are worth most before the crisis, and the decision to stay or go is best made in advance.",
+        "sources": [
+          13
+        ]
+      }
+    },
+    {
+      "after": "m48",
+      "note": {
+        "kind": "Lesson",
+        "title": "The fog of war",
+        "body": "On day one nobody had the full picture: not civilians, not officials, not foreign analysts, whose own assessment that night contained a major error (see P24). People got one story from TV, another from Telegram and a third from neighbours. The most useful thing a net can say is often “unknown”, followed by what it does know.",
+        "sources": [
+          4,
+          14
+        ]
+      }
+    },
+    {
+      "after": "m56fwd",
+      "note": {
+        "kind": "Lesson",
+        "title": "Health and welfare traffic",
+        "body": "“We are OK” is often the most valuable message on a net. Relay it through a station that can reach the family, and keep phone numbers and addresses in the relaying operator’s log, not on the air."
+      }
+    },
+    {
+      "after": "m61",
+      "note": {
+        "kind": "History",
+        "title": "The fight for Hostomel",
+        "body": "About 11:00, a Russian helicopter assault reached the Antonov airport at Hostomel, about 20 km from Kyiv, to seize a runway for reinforcements. Ukrainian forces counterattacked through the afternoon and evening. Transport aircraft carrying more troops could not land.",
+        "sources": [
+          15
+        ]
+      }
+    },
+    {
+      "after": "m66",
+      "note": {
+        "kind": "Lesson",
+        "title": "What a civilian sitrep is for",
+        "body": "Power, water, phones, fuel, cash and medicine tell neighbours what they can count on. A short, regular infrastructure report is more useful to them than any amount of battle news."
+      }
+    },
+    {
+      "after": "m69",
+      "note": {
+        "kind": "History",
+        "title": "The banks",
+        "body": "The National Bank capped cash withdrawals at UAH 100,000 a day, suspended the currency market and fixed the exchange rate. Card payments kept working.",
+        "sources": [
+          16
+        ]
+      }
+    },
+    {
+      "after": "m76",
+      "note": {
+        "kind": "History",
+        "title": "The stranger on the frequency",
+        "body": "In reality, any private transmission from Ukraine that day broke the emergency decree, and DARC warned it could cost the sender their life: “the best we can do is listen.” A net can still help a frightened outsider with the basics, then tell them to stop transmitting and listen.",
+        "sources": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "after": "m80",
+      "note": {
+        "kind": "Lesson",
+        "title": "Source discipline",
+        "body": "Telegram carried both official news and fakes. When hackers posted a fake surrender notice on a regional government website, the security service debunked it on Telegram to about 800,000 followers. A bulletin with no source is a rumour, however official it sounds.",
+        "sources": [
+          14
+        ]
+      }
+    },
+    {
+      "after": "m82",
+      "note": {
+        "kind": "Lesson",
+        "title": "Planned silence",
+        "body": "Shelters, metros and basements often have no signal. Say when you will check in next before you go, so the net does not mistake silence for disaster."
+      }
+    },
+    {
+      "after": "m83",
+      "note": {
+        "kind": "History",
+        "title": "One airport, three answers",
+        "body": "During the evening, Hostomel was reported fallen by CNN, disputed by Ukraine, declared captured by one presidential adviser, contested by another, and declared back in Ukrainian hands by the Interior Ministry. All of these were reported in good faith.",
+        "sources": [
+          9
+        ]
+      }
+    },
+    {
+      "after": "m87",
+      "note": {
+        "kind": "History",
+        "title": "Curfew",
+        "body": "Kyiv’s mayor announced a curfew from 22:00 to 07:00. Public transport stopped during curfew, and the metro stayed open all night as a shelter.",
+        "sources": [
+          17
+        ]
+      }
+    },
+    {
+      "after": "m92",
+      "note": {
+        "kind": "Lesson",
+        "title": "Missed check-ins",
+        "body": "A missed check-in usually means a dead battery, a power cut or a basement. Retry, then ask other stations to listen, before assuming the worst."
+      }
+    },
+    {
+      "after": "m99",
+      "note": {
+        "kind": "History",
+        "title": "Chornobyl",
+        "body": "Russian forces captured the Chornobyl plant on the evening of 24 February and held its staff. Zelensky’s office said the plant’s condition was unknown. Lesson: a net should relay official hazard warnings and measurements, never guesses.",
+        "sources": [
+          9,
+          4
+        ]
+      }
+    },
+    {
+      "after": "m103",
+      "note": {
+        "kind": "Lesson",
+        "title": "Both sides’ numbers",
+        "body": "Russia claimed six Ukrainian aircraft and 67 armoured vehicles destroyed; Ukraine claimed seven Russian aircraft and seven helicopters. Russia claimed a 6–8 km breakthrough in Donbas, which the UK denied. None could be checked on the day. Attribute every claim, and repeat it once at most.",
+        "sources": [
+          6,
+          4
+        ]
+      }
+    },
+    {
+      "after": "m104",
+      "note": {
+        "kind": "Lesson",
+        "title": "Day and night bands",
+        "body": "Near-vertical skywave covers a few hundred kilometres. In winter, 40 m usually works by day and 80 m after dark. Pre-agreeing the switch time keeps the net together."
+      }
+    },
+    {
+      "after": "m106",
+      "note": {
+        "kind": "Lesson",
+        "title": "Operators are people",
+        "body": "Fear, grief and no sleep wear operators down within hours, and doom-scrolling makes it worse. Routines help: fixed check-in times, short shifts, a few calm words for people who are struggling, and permission to rest. A net that looks after its people lasts longer than one that only passes traffic."
+      }
+    },
+    {
+      "after": "m111",
+      "note": {
+        "kind": "History",
+        "title": "Kherson had not fallen",
+        "body": "ISW’s 24 February assessment said Kherson city had been captured; it fell on 1–2 March. That afternoon Ukrainian troops retook the Antonivskyi bridge, then lost it on 25 February. Lesson: report what you can see, not conclusions, and a local observer can correct a distant analyst.",
+        "sources": [
+          4,
+          18
+        ]
+      }
+    },
+    {
+      "after": "m117",
+      "note": {
+        "kind": "History",
+        "title": "Mobilisation",
+        "body": "A decree signed late on 24 February ordered general mobilisation for 90 days and barred men aged 18 to 60 from leaving the country. Many families split, with women and children going west or abroad.",
+        "sources": [
+          19
+        ]
+      }
+    },
+    {
+      "after": "m119",
+      "note": {
+        "kind": "History",
+        "title": "Reported killed, found alive",
+        "body": "The 13 Snake Island border guards were reported killed that night and named Heroes of Ukraine. On 28 February, Ukraine’s Navy said they were alive and held prisoner. Lesson: first casualty reports are often wrong.",
+        "sources": [
+          20
+        ]
+      }
+    },
+    {
+      "after": "m122",
+      "note": {
+        "kind": "History",
+        "title": "Epilogue",
+        "body": "Zelensky said 137 soldiers and civilians were killed on the first day. Russian forces took Hostomel on 25 February and Kherson on 1–2 March, while Kyiv, Kharkiv and Chernihiv held. Ukraine’s mobile operators launched national roaming on 7 March, and the Air Alert app appeared in March. Lessons from day one: the law can silence HF, any single network can fail, and rumours spread faster than facts.",
+        "sources": [
+          19,
+          21,
+          22
+        ],
+        "pause": true
+      }
+    }
+  ]
+}

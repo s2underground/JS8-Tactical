@@ -42,6 +42,7 @@ import com.js8call.example.R
 import com.js8call.example.data.MessageRepository
 import com.js8call.example.model.DecodedMessage
 import com.js8call.example.network.PskReporterClient
+import com.js8call.example.training.TrainingSession
 import com.js8call.example.ui.AudioDevices
 import com.js8call.example.util.CallsignValidator
 import com.js8call.example.util.Js8Commands
@@ -893,6 +894,11 @@ class JS8EngineService : Service() {
             }
 
             ACTION_TRANSMIT_MESSAGE -> when {
+                transmitBlockedForTraining("message") -> {
+                    if (!intent.getBooleanExtra(EXTRA_TX_AUTOMATIC, false)) broadcastError(getString(R.string.training_no_transmit))
+                    broadcastTxState(TX_STATE_FAILED, refused = true)
+                }
+
                 engine != null -> {
                     val txIntent = Intent(intent)
                     postTxWork { handleTransmitMessage(txIntent) }
@@ -1123,6 +1129,10 @@ class JS8EngineService : Service() {
     }
 
     private fun startEngine(resumeGeneration: Int? = null) {
+        if (TrainingSession.enabled) {
+            startScenarioRadio()
+            return
+        }
         val generation = if (resumeGeneration == null) {
             if (engineStartInProgress || engine != null) {
                 Log.w(TAG, "Ignoring duplicate engine start request")
@@ -2513,6 +2523,12 @@ class JS8EngineService : Service() {
         ?: 0L
 
     private fun stopEngine() {
+        if (TrainingSession.enabled) {
+            TrainingSession.detach()
+            broadcastEngineState(STATE_STOPPED)
+            Log.i(TAG, "Scenario radio stopped")
+            return
+        }
         com.js8call.example.interference.Interference.stop()
         try {
             engineStartGeneration++
@@ -2847,6 +2863,41 @@ class JS8EngineService : Service() {
             putExtra(EXTRA_RIG_CONNECTED, connected)
         }
         AppBroadcasts.send(this, intent)
+    }
+
+    /**
+     * JS8-Training: the "receiver" is the scenario player. Nothing here opens the microphone, a
+     * radio connection or the JS8 engine: scenario frames go straight into [handleDecode], the
+     * path real decodes take, and nothing is ever transmitted (see [transmitBlockedForTraining]).
+     */
+    private fun startScenarioRadio() {
+        TrainingSession.attach(
+            this,
+            object : TrainingSession.Radio {
+                override fun frame(frame: com.js8call.example.training.ScenarioPlayer.Output.Frame) {
+                    logRxDecode(frame.text, frame.snr, frame.hz, frame.submode)
+                    handleDecode(utcHhmmss(frame.slotStartMs), frame.snr, 0f, frame.hz, frame.text, frame.type, 1f, frame.submode, 0)
+                }
+
+                override fun tune(dialHz: Long) {
+                    currentDialHz = dialHz
+                    PreferenceManager.getDefaultSharedPreferences(this@JS8EngineService).edit {
+                        putString("last_frequency", dialHz.toString())
+                    }
+                    broadcastRadioFrequency(dialHz)
+                }
+            }
+        )
+        broadcastAudioDevice(getString(R.string.training_radio_name))
+        broadcastEngineState(STATE_RUNNING)
+        Log.i(TAG, "Scenario radio started")
+    }
+
+    /** True in the training build, where nothing may be sent: says so in the log for [what]. */
+    private fun transmitBlockedForTraining(what: String): Boolean {
+        if (!TrainingSession.enabled) return false
+        Log.i(TAG, "Training build: $what not sent (no transmitter)")
+        return true
     }
 
     // Shared with injected decodes
@@ -3767,6 +3818,7 @@ class JS8EngineService : Service() {
     private fun heartbeatOffsetHz(submode: Int): Float = TxOffsets.heartbeatFor(this, submode)
 
     private fun sendHeartbeat() {
+        if (transmitBlockedForTraining("heartbeat")) return
         if (isSdrMode()) {
             Log.i(TAG, "Skipping heartbeat: the SDR is receive only")
             scheduleHeartbeat(false)
@@ -4121,6 +4173,7 @@ class JS8EngineService : Service() {
      * The UI layer (TransmitViewModel) will handle adding it to the TX queue.
      */
     private fun broadcastQueueTx(text: String, directed: String?, priority: Int = 0, submode: Int? = null) {
+        if (transmitBlockedForTraining("automatic reply")) return
         val intent = Intent(ACTION_QUEUE_TX).apply {
             putExtra(EXTRA_QUEUE_TX_TEXT, text)
             directed?.let { putExtra(EXTRA_QUEUE_TX_DIRECTED, it) }
@@ -4857,7 +4910,8 @@ class JS8EngineService : Service() {
 
     private fun updatePskReporterState() {
         val prefs = PreferenceManager.getDefaultSharedPreferences(this)
-        val enabled = prefs.getBoolean(PREF_PSK_REPORTER, false)
+        // Scenario stations are made up: never report them as spots.
+        val enabled = prefs.getBoolean(PREF_PSK_REPORTER, false) && !TrainingSession.enabled
         val callsign = prefs.getString("callsign", "")?.trim().orEmpty().uppercase()
         val grid = prefs.getString("grid", "")?.trim().orEmpty().uppercase()
         Log.d(TAG, "PSKReporter state: enabled=$enabled callsign set=${callsign.isNotBlank()} grid set=${grid.isNotBlank()}")
@@ -5022,7 +5076,9 @@ class JS8EngineService : Service() {
 
     // transmitMessage() replaces a send the engine already queued
     private fun transmitIfIdle(activeEngine: JS8Engine, submit: () -> Boolean): Boolean? = synchronized(txSubmitLock) {
-        if (activeEngine.isTransmitting()) {
+        if (transmitBlockedForTraining("transmission")) {
+            false
+        } else if (activeEngine.isTransmitting()) {
             null
         } else {
             prepareEngineForTransmit(activeEngine)

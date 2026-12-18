@@ -227,6 +227,25 @@ class TransmitViewModel internal constructor(application: Application) : Android
     private var autoAheadOfOperator = 0
     private val autoReplyBudget = AutoReplyBudget()
     private var lastSafeguardNoticeMs = 0L
+
+    /**
+     * The JS8-Training build has no transmitter: nothing is queued, and a send the trainee typed
+     * gets a short note saying why (automatic replies are dropped quietly).
+     */
+    private fun refusedForTraining(manual: Boolean): Boolean {
+        if (!com.js8call.example.training.TrainingSession.enabled) return false
+        Log.i(TAG, "Training build: send not queued (no transmitter)")
+        if (manual) {
+            android.widget.Toast.makeText(
+                getApplication(),
+                com.js8call.example.R.string.training_no_transmit,
+                android.widget.Toast.LENGTH_LONG
+            )
+                .show()
+        }
+        return true
+    }
+
     private fun autoReplySafeguard(): Boolean = runCatching {
         PreferenceManager.getDefaultSharedPreferences(getApplication()).getBoolean(PREF_AUTO_REPLY_SAFEGUARD, true)
     }.getOrDefault(true)
@@ -258,6 +277,7 @@ class TransmitViewModel internal constructor(application: Application) : Android
     }
 
     private fun enqueue(message: TransmitMessage) {
+        if (refusedForTraining(manual = message.priority == 0)) return
         if (message.priority > 0 && autoReplySafeguard() &&
             TxQueueRules.isDuplicateAuto(txQueue.filter { it !== activeMessage }, message)
         ) {
@@ -294,6 +314,7 @@ class TransmitViewModel internal constructor(application: Application) : Android
 
     // One at a time, so a send waiting on its insert is not overtaken
     private fun saveAndQueue(text: String, directed: String?, saved: Pair<String, String>?, submode: Int? = null) {
+        if (refusedForTraining(manual = true)) return
         viewModelScope.launch {
             sendOrder.withLock {
                 val id = saved?.let { (to, body) -> insertOutgoing(to, body) }
