@@ -21,9 +21,16 @@
     {
       "call": "Q1NCS",
       "grid": "KO50",
-      "role": "Oksana, Kyiv, left bank. Retired telecom engineer, 61; RESNET’s relay coordinator. Runs check-ins, relays traffic, keeps the net disciplined.",
+      "role": "Oksana, Kyiv, left bank. Retired telecom engineer, 61; RESNET’s relay coordinator. Runs check-ins, relays traffic, keeps the net calm and disciplined.",
       "hz": 1450,
       "snr": -6
+    },
+    {
+      "call": "Q1BRV",
+      "grid": "KO50",
+      "role": "Serhii, Brovary, east of Kyiv. Taxi driver, 47; wife and teenage daughter. Sees a strike’s aftermath in his town; torn between driving families west and signing up.",
+      "hz": 1560,
+      "snr": -3
     },
     {
       "call": "Q2IRP",
@@ -35,7 +42,7 @@
     {
       "call": "Q3KHR",
       "grid": "KO80",
-      "role": "Iryna, Kharkiv, Saltivka. Emergency-room nurse, 45. Home internet fails; shelters in the metro; misses check-ins by plan.",
+      "role": "Iryna, Kharkiv, Saltivka. Emergency-room nurse, 45. Home internet fails; shelters in the metro; misses check-ins by plan; steadies Natalia.",
       "hz": 2010,
       "snr": -12
     },
@@ -47,6 +54,13 @@
       "snr": -10
     },
     {
+      "call": "Q4ZHY",
+      "grid": "KO40",
+      "role": "Natalia, Zhytomyr. Accountant, 52; her son studies in Kharkiv. Can’t reach her son all day; the net keeps her going until he calls.",
+      "hz": 1310,
+      "snr": -9
+    },
+    {
       "call": "Q5KHE",
       "grid": "KN66",
       "role": "Halyna, Kherson city. Schoolteacher, 50; relatives in Nova Kakhovka. Hears the south fall apart by phone; corrects the Kherson rumour.",
@@ -54,11 +68,25 @@
       "snr": -13
     },
     {
+      "call": "Q5MYK",
+      "grid": "KN56",
+      "role": "Yulia, Mykolaiv. University student, 22; newest member. Asks what everyone is thinking: is this real, what do I believe, can I get home.",
+      "hz": 2380,
+      "snr": -14
+    },
+    {
       "call": "Q6LVV",
       "grid": "KN29",
       "role": "Andriy, Lviv. University IT administrator, 29. Far from the fighting; relays official bulletins, always with a source.",
       "hz": 640,
       "snr": -15
+    },
+    {
+      "call": "Q7DNP",
+      "grid": "KN78",
+      "role": "Vasyl, Dnipro. Retired miner, 68; loves to talk. Comes to the net for reassurance; carries the “who do I believe” questions.",
+      "hz": 1880,
+      "snr": -12
     },
     {
       "call": "Q7ODS",
@@ -70,9 +98,16 @@
     {
       "call": "Q8SUM",
       "grid": "KO70",
-      "role": "Olena, Small town in Sumy oblast. Pharmacist, 41. Near the border; gets the OPSEC reminder; drops off the net when power fails.",
+      "role": "Olena, Small town in Sumy oblast. Pharmacist, 41; lives with her grandmother. Near the border; gets the OPSEC reminder; drops off the net when power fails.",
       "hz": 980,
       "snr": -18
+    },
+    {
+      "call": "Q3PLT",
+      "grid": "KN79",
+      "role": "Unnamed, Poltava. An outsider who finds the frequency; not a RESNET member. Calls in alone and frightened; is told the ban applies and to listen instead.",
+      "hz": 720,
+      "snr": -17
     }
   ],
   "briefing": [
@@ -86,7 +121,7 @@
     },
     {
       "title": "The stations",
-      "body": "Q1NCS: Oksana, Kyiv, left bank. Retired telecom engineer, 61; RESNET’s relay coordinator. Runs check-ins, relays traffic, keeps the net disciplined.\nQ2IRP: Taras, Irpin, near Hostomel. Software developer, 38; wife and two children. Closest to the Hostomel fighting; status goes RED; weighs leaving.\nQ3KHR: Iryna, Kharkiv, Saltivka. Emergency-room nurse, 45. Home internet fails; shelters in the metro; misses check-ins by plan.\nQ4CHN: Mykola, Village near Chernihiv. Farmer and mechanic, 55. Satellite modem dies at 05:00; asks the radiation question.\nQ5KHE: Halyna, Kherson city. Schoolteacher, 50; relatives in Nova Kakhovka. Hears the south fall apart by phone; corrects the Kherson rumour.\nQ6LVV: Andriy, Lviv. University IT administrator, 29. Far from the fighting; relays official bulletins, always with a source.\nQ7ODS: Dmytro, Odesa. Port logistics clerk, 34. Carries the landing rumour and the Snake Island reports.\nQ8SUM: Olena, Small town in Sumy oblast. Pharmacist, 41. Near the border; gets the OPSEC reminder; drops off the net when power fails."
+      "body": "Q1NCS: Oksana, Kyiv, left bank. Retired telecom engineer, 61; RESNET’s relay coordinator. Runs check-ins, relays traffic, keeps the net calm and disciplined.\nQ1BRV: Serhii, Brovary, east of Kyiv. Taxi driver, 47; wife and teenage daughter. Sees a strike’s aftermath in his town; torn between driving families west and signing up.\nQ2IRP: Taras, Irpin, near Hostomel. Software developer, 38; wife and two children. Closest to the Hostomel fighting; status goes RED; weighs leaving.\nQ3KHR: Iryna, Kharkiv, Saltivka. Emergency-room nurse, 45. Home internet fails; shelters in the metro; misses check-ins by plan; steadies Natalia.\nQ4CHN: Mykola, Village near Chernihiv. Farmer and mechanic, 55. Satellite modem dies at 05:00; asks the radiation question.\nQ4ZHY: Natalia, Zhytomyr. Accountant, 52; her son studies in Kharkiv. Can’t reach her son all day; the net keeps her going until he calls.\nQ5KHE: Halyna, Kherson city. Schoolteacher, 50; relatives in Nova Kakhovka. Hears the south fall apart by phone; corrects the Kherson rumour.\nQ5MYK: Yulia, Mykolaiv. University student, 22; newest member. Asks what everyone is thinking: is this real, what do I believe, can I get home.\nQ6LVV: Andriy, Lviv. University IT administrator, 29. Far from the fighting; relays official bulletins, always with a source.\nQ7DNP: Vasyl, Dnipro. Retired miner, 68; loves to talk. Comes to the net for reassurance; carries the “who do I believe” questions.\nQ7ODS: Dmytro, Odesa. Port logistics clerk, 34. Carries the landing rumour and the Snake Island reports.\nQ8SUM: Olena, Small town in Sumy oblast. Pharmacist, 41; lives with her grandmother. Near the border; gets the OPSEC reminder; drops off the net when power fails.\nQ3PLT: Unnamed, Poltava. An outsider who finds the frequency; not a RESNET member. Calls in alone and frightened; is told the ban applies and to listen instead."
     },
     {
       "title": "Net rules",
@@ -105,6 +140,10 @@
     {
       "title": "Lessons for a JS8 net",
       "body": "the legal environment can switch HF off overnight; satellite is not immune; mobile may outlast fixed lines; and the hardest problem on day one was not a lack of information but too much unverified information."
+    },
+    {
+      "title": "What is invented",
+      "body": "Every person, callsign and personal exchange in this scenario is invented, and so is RESNET and its permit. The rumours about tanks already in Kyiv, the government fleeing and Kyiv being surrounded are invented composites of the kind that circulated on day one, not quotes of specific posts. Every other bulletin and rumour matches a sourced report, at the time it was first reported."
     }
   ],
   "sources": [
@@ -165,16 +204,16 @@
       "url": "https://www.npr.org/2022/02/24/1082832978/ukraine-kyiv-residents-flee"
     },
     {
+      "title": "NBC News on Telegram",
+      "url": "https://www.nbcnews.com/tech/tech-news/sometimes-maligned-telegram-becomes-essential-ukraine-invasion-rcna18495"
+    },
+    {
       "title": "Battle of Antonov Airport",
       "url": "https://en.wikipedia.org/wiki/Battle_of_Antonov_Airport"
     },
     {
       "title": "National Bank of Ukraine measures",
       "url": "https://bank.gov.ua/en/news/all/pro-robotu-bankivskoyi-sistemi-ta-valyutnogo-rinku-z-24-lyutogo-2022-roku-za-umovi-voyennogo-stanu-po-vsiy-teritoriyi-ukrayini"
-    },
-    {
-      "title": "NBC News on Telegram",
-      "url": "https://www.nbcnews.com/tech/tech-news/sometimes-maligned-telegram-becomes-essential-ukraine-invasion-rcna18495"
     },
     {
       "title": "Ukrinform on the Kyiv curfew",
@@ -214,228 +253,382 @@
       "id": "m2",
       "from": "Q1NCS",
       "to": "@RESNET",
-      "text": "ACK. FROM 0000 PERMIT TRAFFIC ONLY. CIVIL PROTECTION ONLY. NO MIL INFO. NO EXACT LOCATIONS. CHECKINS 0600 1200 1800 2200"
+      "text": "ACK TNX ANDRIY. FROM 0000 PERMIT TRAFFIC ONLY. CIVIL PROTECTION ONLY. NO MIL INFO. NO EXACT LOCATIONS. CHECKINS 0600 1200 1800 2200"
+    },
+    {
+      "time": "2022-02-23T18:40:00+02:00",
+      "id": "m3",
+      "from": "Q7DNP",
+      "to": "@RESNET",
+      "text": "EVENING ALL. TV SAYS NOTHING WILL HAPPEN. MY WIFE STILL BOUGHT 20 KG BUCKWHEAT. HW CPY?"
+    },
+    {
+      "time": "2022-02-23T18:45:00+02:00",
+      "id": "m4",
+      "from": "Q1NCS",
+      "to": "Q7DNP",
+      "text": "FB VASYL. YOUR WIFE IS SMARTER THAN THE TV. 73"
     },
     {
       "time": "2022-02-23T19:10:00+02:00",
-      "id": "m3",
+      "id": "m5",
       "from": "Q3KHR",
       "to": "Q1NCS",
       "text": "GO BAG READY. CAR FUELED. CASH LOW. ATMS NORMAL HERE TONIGHT"
     },
     {
+      "time": "2022-02-23T19:30:00+02:00",
+      "id": "m6",
+      "from": "Q5MYK",
+      "to": "@RESNET",
+      "text": "FIRST TIME ON THE NET SINCE TRAINING. ROOMMATES THINK IM CRAZY WITH MY GO BAG"
+    },
+    {
+      "time": "2022-02-23T19:32:00+02:00",
+      "id": "m7",
+      "from": "Q1NCS",
+      "to": "Q5MYK",
+      "text": "WELCOME YULIA. BETTER CRAZY AND READY. 73"
+    },
+    {
       "time": "2022-02-23T20:30:00+02:00",
-      "id": "m4",
+      "id": "m8",
       "from": "Q4CHN",
       "to": "@RESNET",
       "text": "GENERATOR TESTED. 2 DAYS FUEL. WATER STORED. SAT INTERNET OK"
     },
     {
       "time": "2022-02-23T21:40:00+02:00",
-      "id": "m5",
+      "id": "m9",
       "from": "Q7ODS",
       "to": "@RESNET",
       "text": "GOV AND BANK SITES DOWN OR SLOW TODAY. NEWS SAYS CYBERATTACK. PHONES MESSENGERS OK. SRC NEWS"
     },
     {
+      "time": "2022-02-23T22:15:00+02:00",
+      "id": "m10",
+      "from": "Q4ZHY",
+      "to": "@RESNET",
+      "text": "MY SON IN KHARKIV SAYS ALL CALM, STUDENTS JOKING ABOUT IT. I CANT SLEEP ANYWAY"
+    },
+    {
+      "time": "2022-02-23T22:20:00+02:00",
+      "id": "m11",
+      "from": "Q3KHR",
+      "to": "Q4ZHY",
+      "text": "NATALIA ITS CALM HERE TONIGHT. TRY TO REST. 73"
+    },
+    {
       "time": "2022-02-23T23:50:00+02:00",
-      "id": "m6",
+      "id": "m12",
       "from": "Q6LVV",
       "to": "@RESNET",
       "text": "DECREE TEXT: STATE OF EMERGENCY BANS AMATEUR RADIO TX AND PERSONAL RADIO DEVICES. SRC PRESIDENT.GOV.UA"
     },
     {
       "time": "2022-02-23T23:55:00+02:00",
-      "id": "m7",
+      "id": "m13",
       "from": "Q1NCS",
       "to": "@RESNET",
-      "text": "ALL PERSONAL STATIONS QRT AT 0000. RESNET PERMIT NET ONLY. 73"
+      "text": "ALL PERSONAL STATIONS QRT AT 0000. RESNET PERMIT NET ONLY. GOOD NIGHT ALL. 73"
     },
     {
       "time": "2022-02-24T05:05:00+02:00",
-      "id": "m8",
+      "id": "m14",
       "from": "Q1NCS",
       "to": "@RESNET",
       "text": "EXPLOSIONS HEARD KYIV. DISTANT. SEVERAL. ALL STATIONS STATUS"
     },
     {
       "time": "2022-02-24T05:08:00+02:00",
-      "id": "m9",
+      "id": "m15",
       "from": "Q6LVV",
       "to": "@RESNET",
       "text": "RU STATE TV: PUTIN ANNOUNCES SPECIAL MILITARY OPERATION. SRC RU TV VIA NEWS"
     },
     {
       "time": "2022-02-24T05:09:00+02:00",
-      "id": "m10",
+      "id": "m16",
       "from": "Q2IRP",
       "to": "Q1NCS",
       "text": "GREEN. HEARD SAME. FAMILY UP AND DRESSED"
     },
     {
+      "time": "2022-02-24T05:10:00+02:00",
+      "id": "m17",
+      "from": "Q1BRV",
+      "to": "Q1NCS",
+      "text": "GREEN. WHOLE BUILDING SHOOK. NEIGHBOURS IN THE STAIRWELL IN PAJAMAS"
+    },
+    {
       "time": "2022-02-24T05:12:00+02:00",
-      "id": "m11",
+      "id": "m18",
       "from": "Q3KHR",
       "to": "Q1NCS",
       "text": "GREEN. LOUD BLASTS KHARKIV. GOING TO BASEMENT"
     },
     {
       "time": "2022-02-24T05:14:00+02:00",
-      "id": "m12",
+      "id": "m19",
       "from": "Q7ODS",
       "to": "Q1NCS",
       "text": "GREEN. BLASTS NEAR ODESA"
     },
     {
       "time": "2022-02-24T05:16:00+02:00",
-      "id": "m13",
+      "id": "m20",
       "from": "Q5KHE",
       "to": "Q1NCS",
       "text": "GREEN. BLASTS SOUTH OF CITY"
     },
     {
       "time": "2022-02-24T05:18:00+02:00",
-      "id": "m14",
+      "id": "m21",
       "from": "Q4CHN",
       "to": "Q1NCS",
       "text": "GREEN. WINDOWS RATTLING"
     },
     {
+      "time": "2022-02-24T05:19:00+02:00",
+      "id": "m22",
+      "from": "Q4ZHY",
+      "to": "Q1NCS",
+      "text": "GREEN. BOOMS FAR OFF. TRYING MY SON ON THE PHONE"
+    },
+    {
       "time": "2022-02-24T05:20:00+02:00",
-      "id": "m15",
+      "id": "m23",
       "from": "Q6LVV",
       "to": "Q1NCS",
       "text": "GREEN. LVIV QUIET"
     },
     {
+      "time": "2022-02-24T05:22:00+02:00",
+      "id": "m24",
+      "from": "Q7DNP",
+      "to": "@RESNET",
+      "text": "BOOMS HERE TOO. TV HAS PUTIN ON. IS THIS IT? IS THIS REALLY IT?"
+    },
+    {
+      "time": "2022-02-24T05:24:00+02:00",
+      "id": "m25",
+      "from": "Q1NCS",
+      "to": "Q7DNP",
+      "text": "LOOKS LIKE IT VASYL. STAY CALM. STATUS?"
+    },
+    {
+      "time": "2022-02-24T05:25:00+02:00",
+      "id": "m26",
+      "from": "Q7DNP",
+      "to": "Q1NCS",
+      "text": "GREEN. WIFE CRYING. ME TOO A LITTLE"
+    },
+    {
+      "time": "2022-02-24T05:28:00+02:00",
+      "id": "m27",
+      "from": "Q5MYK",
+      "to": "Q1NCS",
+      "text": "GREEN. BIG BLASTS. ROOMMATE SAYS ITS JUST EXERCISES. ITS NOT EXERCISES RIGHT?"
+    },
+    {
+      "time": "2022-02-24T05:30:00+02:00",
+      "id": "m28",
+      "from": "Q1NCS",
+      "to": "Q5MYK",
+      "text": "NOT EXERCISES. GET DRESSED. GRAB YOUR BAG. AWAY FROM WINDOWS"
+    },
+    {
       "time": "2022-02-24T05:34:00+02:00",
-      "id": "m16",
+      "id": "m29",
       "from": "Q8SUM",
       "to": "Q1NCS",
       "text": "GREEN. HEAVY VEHICLES ON MAIN ROAD SINCE 0500 HEADING"
     },
     {
       "time": "2022-02-24T05:36:00+02:00",
-      "id": "m17",
+      "id": "m30",
       "from": "Q1NCS",
       "to": "Q8SUM",
       "text": "Q8SUM STOP. NO VEHICLES OR DIRECTIONS ON AIR. STATUS ONLY. STAY INSIDE"
     },
     {
       "time": "2022-02-24T05:38:00+02:00",
-      "id": "m18",
+      "id": "m31",
       "from": "Q8SUM",
       "to": "Q1NCS",
-      "text": "COPY. SORRY. GREEN. STAYING INSIDE"
+      "text": "COPY. SORRY. GREEN. STAYING INSIDE. BABUSIA REFUSES TO GO TO THE CELLAR. SAYS SHE HAS SEEN WORSE"
     },
     {
       "time": "2022-02-24T05:50:00+02:00",
-      "id": "m19",
+      "id": "m32",
       "from": "Q7ODS",
       "to": "@RESNET",
       "text": "TELEGRAM SAYS SEA LANDING AT ODESA. UNCONFIRMED. SEE NOTHING FROM HERE"
     },
     {
       "time": "2022-02-24T06:00:00+02:00",
-      "id": "m20",
+      "id": "m33",
       "from": "Q1NCS",
       "to": "Q7ODS",
       "text": "DO NOT RELAY RUMOURS AS NEWS. HOLD FOR SRC"
     },
     {
       "time": "2022-02-24T06:05:00+02:00",
-      "id": "m21",
+      "id": "m34",
       "from": "Q4CHN",
       "to": "Q1NCS",
       "text": "SAT INTERNET DEAD SINCE ABOUT 0500. MODEM LIGHTS ON NO SERVICE. CELL OK"
     },
     {
       "time": "2022-02-24T06:10:00+02:00",
-      "id": "m22",
+      "id": "m35",
       "from": "Q6LVV",
       "to": "@RESNET",
       "text": "GOV DENIES ANY LANDING AT ODESA. SRC GOV VIA KYIV INDEPENDENT"
     },
     {
+      "time": "2022-02-24T06:12:00+02:00",
+      "id": "m36",
+      "from": "Q7ODS",
+      "to": "Q6LVV",
+      "text": "TNX. TWO GUYS IN MY BUILDING ALREADY PACKED THEIR CARS OVER THAT RUMOUR"
+    },
+    {
       "time": "2022-02-24T06:15:00+02:00",
-      "id": "m23",
+      "id": "m37",
       "from": "Q6LVV",
       "to": "@RESNET",
       "text": "KYIV AIRPORT EVACUATED. SRC INFRASTRUCTURE MINISTRY"
     },
     {
+      "time": "2022-02-24T06:20:00+02:00",
+      "id": "m38",
+      "from": "Q4ZHY",
+      "to": "Q1NCS",
+      "text": "JETS LOW OVER TOWN. OURS OR THEIRS??"
+    },
+    {
+      "time": "2022-02-24T06:22:00+02:00",
+      "id": "m39",
+      "from": "Q1NCS",
+      "to": "Q4ZHY",
+      "text": "NO WAY TO TELL BY EAR. DONT GUESS ON AIR. AWAY FROM WINDOWS"
+    },
+    {
       "time": "2022-02-24T06:35:00+02:00",
-      "id": "m24",
+      "id": "m40",
       "from": "Q6LVV",
       "to": "@RESNET",
       "text": "UKR GOV: RUSSIA HAS LAUNCHED FULL SCALE INVASION. SRC GOV VIA NEWS"
     },
     {
       "time": "2022-02-24T06:45:00+02:00",
-      "id": "m25",
+      "id": "m41",
       "from": "Q1NCS",
       "to": "@RESNET",
       "text": "KYIV MAYOR: STAY HOME. KEEP GO BAGS BY DOOR. KNOW NEAREST SHELTER. SRC MAYOR"
     },
     {
       "time": "2022-02-24T06:50:00+02:00",
-      "id": "m26",
+      "id": "m42",
       "from": "Q6LVV",
       "to": "@RESNET",
       "text": "UKRAINE AIRSPACE CLOSED. NO CIVIL FLIGHTS. SRC GOV VIA NEWS"
     },
     {
       "time": "2022-02-24T07:05:00+02:00",
-      "id": "m27",
+      "id": "m43",
       "from": "Q6LVV",
       "to": "@RESNET",
       "text": "PRESIDENT VIDEO: MARTIAL LAW ALL UKRAINE. STAY HOME IF YOU CAN. SRC PRESIDENT"
     },
     {
       "time": "2022-02-24T07:20:00+02:00",
-      "id": "m28",
+      "id": "m44",
       "from": "Q1NCS",
       "to": "@RESNET",
       "text": "AIR RAID SIRENS KYIV. MOVING TO SHELTER. BACK 0800"
     },
     {
       "time": "2022-02-24T07:30:00+02:00",
-      "id": "m29",
+      "id": "m45",
       "from": "Q3KHR",
       "to": "Q1NCS",
       "text": "HOME INTERNET DOWN. MOBILE DATA SLOW BUT WORKS"
     },
     {
       "time": "2022-02-24T07:45:00+02:00",
-      "id": "m30",
+      "id": "m46",
       "from": "Q2IRP",
       "to": "Q1NCS",
       "text": "ROAD WEST JAMMED. 2 HRS FOR 5 KM. FUEL LINES 40 CARS. ATMS EMPTY OR LONG LINES"
     },
     {
+      "time": "2022-02-24T07:50:00+02:00",
+      "id": "m47",
+      "from": "Q1BRV",
+      "to": "@RESNET",
+      "text": "TELEGRAM SAYS TANKS ALREADY IN KYIV. ANYONE CONFIRM?"
+    },
+    {
       "time": "2022-02-24T08:05:00+02:00",
-      "id": "m31",
+      "id": "m48",
+      "from": "Q1NCS",
+      "to": "@RESNET",
+      "text": "BACK FROM SHELTER. NO OFFICIAL WORD ON TANKS IN KYIV. I CANT SEE THE WHOLE CITY AND NEITHER CAN TELEGRAM. TREAT AS RUMOUR"
+    },
+    {
+      "time": "2022-02-24T08:07:00+02:00",
+      "id": "m49",
       "from": "Q1NCS",
       "to": "@RESNET",
       "text": "IF NOT LEAVING STAY OFF ROADS. CHARGE ALL BATTERIES NOW. FILL WATER"
     },
     {
       "time": "2022-02-24T08:15:00+02:00",
-      "id": "m32",
+      "id": "m50",
       "from": "Q6LVV",
       "to": "@RESNET",
       "text": "SIRENS IN LVIV NOW"
     },
     {
+      "time": "2022-02-24T08:30:00+02:00",
+      "id": "m51",
+      "from": "Q7DNP",
+      "to": "@RESNET",
+      "text": "NEIGHBOUR SAYS THE GOVERNMENT FLED KYIV. TRUE?"
+    },
+    {
+      "time": "2022-02-24T08:33:00+02:00",
+      "id": "m52",
+      "from": "Q6LVV",
+      "to": "Q7DNP",
+      "text": "PRESIDENT STILL POSTING VIDEOS. NOTHING OFFICIAL SAYS ANYONE LEFT. YOUR NEIGHBOUR IS GUESSING"
+    },
+    {
+      "time": "2022-02-24T09:00:00+02:00",
+      "id": "m53",
+      "from": "Q5MYK",
+      "to": "@RESNET",
+      "text": "3 TELEGRAM CHANNELS 3 DIFFERENT STORIES. HOW DO YOU KNOW WHAT TO BELIEVE?"
+    },
+    {
+      "time": "2022-02-24T09:03:00+02:00",
+      "id": "m54",
+      "from": "Q6LVV",
+      "to": "Q5MYK",
+      "text": "I DONT. I ONLY PASS WHAT HAS A NAME ON IT. EVERYTHING ELSE WAITS"
+    },
+    {
       "time": "2022-02-24T09:20:00+02:00",
-      "id": "m33",
+      "id": "m55",
       "from": "Q8SUM",
       "to": "Q1NCS",
       "text": "AMBER. LOCAL ADMIN SAYS STAY INSIDE. MOBILE ON AND OFF"
     },
     {
       "time": "2022-02-24T09:40:00+02:00",
-      "id": "m34",
+      "id": "m56",
       "from": "Q8SUM",
       "to": "Q6LVV",
       "via": [
@@ -445,288 +638,470 @@
     },
     {
       "time": "2022-02-24T09:43:00+02:00",
-      "id": "m34fwd",
+      "id": "m56fwd",
       "from": "Q1NCS",
       "to": "Q6LVV",
       "relay": true,
       "text": "PLS TELL MY SISTER IN LVIV WE ARE OK. NUMBER IN YOUR LOG *DE* Q8SUM"
     },
     {
+      "time": "2022-02-24T10:15:00+02:00",
+      "id": "m57",
+      "from": "Q5MYK",
+      "to": "Q1NCS",
+      "text": "AMBER. MORE BLASTS THIS MORNING. WE ARE IN THE HALLWAY WITH MATTRESSES"
+    },
+    {
       "time": "2022-02-24T10:50:00+02:00",
-      "id": "m35",
+      "id": "m58",
       "from": "Q1NCS",
       "to": "@RESNET",
       "text": "KYIV: ANYONE ABLE MAY JOIN TERRITORIAL DEFENCE. SRC CITY ADMIN"
     },
     {
+      "time": "2022-02-24T10:55:00+02:00",
+      "id": "m59",
+      "from": "Q1BRV",
+      "to": "Q1NCS",
+      "text": "HALF MY TAXI CHAT GOING TO SIGN UP. OTHER HALF DRIVING FAMILIES WEST. I DONT KNOW WHAT TO DO"
+    },
+    {
+      "time": "2022-02-24T10:58:00+02:00",
+      "id": "m60",
+      "from": "Q1NCS",
+      "to": "Q1BRV",
+      "text": "FAMILY FIRST SERHII. DECIDE CALMLY. THE NET IS HERE EITHER WAY"
+    },
+    {
       "time": "2022-02-24T11:05:00+02:00",
-      "id": "m36",
+      "id": "m61",
       "from": "Q2IRP",
       "to": "Q1NCS",
       "text": "RED. MANY HELICOPTERS LOW. HEAVY GUNFIRE CLOSE. FAMILY IN BASEMENT"
     },
     {
       "time": "2022-02-24T11:07:00+02:00",
-      "id": "m37",
+      "id": "m62",
       "from": "Q1NCS",
       "to": "Q2IRP",
       "text": "COPY RED. STAY DOWN. NEXT CHECK 1130. DO NOT GO OUT TO LOOK"
     },
     {
       "time": "2022-02-24T11:30:00+02:00",
-      "id": "m38",
+      "id": "m63",
       "from": "Q2IRP",
       "to": "Q1NCS",
-      "text": "STILL RED. ALL OK. PHONES IN AND OUT"
+      "text": "STILL RED. ALL OK. PHONES IN AND OUT. KIDS THINK THE BASEMENT IS CAMPING"
     },
     {
       "time": "2022-02-24T11:40:00+02:00",
-      "id": "m39",
+      "id": "m64",
       "from": "Q5KHE",
       "to": "Q1NCS",
       "text": "AMBER. HELICOPTERS AND BLASTS TOWARD THE RIVER. RELATIVES IN NOVA KAKHOVKA IN SHELTER"
     },
     {
       "time": "2022-02-24T11:45:00+02:00",
-      "id": "m40",
+      "id": "m65",
       "from": "Q6LVV",
       "to": "@RESNET",
       "text": "PRESIDENT: DIPLOMATIC TIES WITH RUSSIA CUT. CALLS ON CITIZENS TO DEFEND COUNTRY. SRC PRESIDENT"
     },
     {
       "time": "2022-02-24T12:00:00+02:00",
-      "id": "m41",
+      "id": "m66",
       "from": "Q1NCS",
       "to": "@RESNET",
       "text": "SITREP KYIV 1200: POWER ON. WATER ON. MOBILE OK. INTERNET DEGRADED. FUEL LONG LINES. ATMS LIMITED. PHARMACY LINES"
     },
     {
+      "time": "2022-02-24T12:15:00+02:00",
+      "id": "m67",
+      "from": "Q4ZHY",
+      "to": "@RESNET",
+      "text": "MY SON NOT ANSWERING SINCE 0900. KHARKIV. ANYONE?"
+    },
+    {
+      "time": "2022-02-24T12:20:00+02:00",
+      "id": "m68",
+      "from": "Q3KHR",
+      "to": "Q4ZHY",
+      "text": "NATALIA HALF THE CITY CANT GET THROUGH. NETWORKS JAMMED WITH CALLS. NO ANSWER DOES NOT MEAN BAD NEWS"
+    },
+    {
       "time": "2022-02-24T12:30:00+02:00",
-      "id": "m42",
+      "id": "m69",
       "from": "Q6LVV",
       "to": "@RESNET",
       "text": "NBU: CASH LIMIT 100K UAH PER DAY. FX MARKET SUSPENDED. CARDS WORK. SRC NBU"
     },
     {
+      "time": "2022-02-24T13:15:00+02:00",
+      "id": "m70",
+      "from": "Q1BRV",
+      "to": "Q1NCS",
+      "text": "AMBER. BIG HIT IN TOWN. SMOKE. AMBULANCES EVERYWHERE. WE ARE OK. HANDS SHAKING"
+    },
+    {
+      "time": "2022-02-24T13:18:00+02:00",
+      "id": "m71",
+      "from": "Q1NCS",
+      "to": "Q1BRV",
+      "text": "COPY SERHII. BREATHE. STAY IN. CHECK IN 1400"
+    },
+    {
       "time": "2022-02-24T13:30:00+02:00",
-      "id": "m43",
+      "id": "m72",
       "from": "Q3KHR",
       "to": "Q1NCS",
       "text": "AMBER. HEAVY SHELLING SOUNDS. NEIGHBOURS GOING TO METRO"
     },
     {
       "time": "2022-02-24T14:10:00+02:00",
-      "id": "m44",
+      "id": "m73",
       "from": "Q6LVV",
       "to": "@RESNET",
       "text": "HENICHESK AND NOVA KAKHOVKA REPORTED TAKEN. SRC CTR FOR DEFENCE STRATEGIES VIA UKR PRAVDA"
     },
     {
       "time": "2022-02-24T14:15:00+02:00",
-      "id": "m45",
+      "id": "m74",
       "from": "Q5KHE",
       "to": "Q6LVV",
-      "text": "COPY. RELATIVES STAYING IN SHELTER. PHONE STILL WORKS THERE"
+      "text": "COPY. RELATIVES STAYING IN SHELTER. PHONE STILL WORKS THERE. MY SISTER IS SO SCARED"
+    },
+    {
+      "time": "2022-02-24T14:40:00+02:00",
+      "id": "m75",
+      "from": "Q3PLT",
+      "to": "@RESNET",
+      "text": "QRZ RESNET? FOUND YOUR FREQ. I AM ALONE IN POLTAVA. WHAT DO I DO?"
+    },
+    {
+      "time": "2022-02-24T14:44:00+02:00",
+      "id": "m76",
+      "from": "Q1NCS",
+      "to": "Q3PLT",
+      "text": "STAY HOME. FIND YOUR NEAREST SHELTER. WATER CASH MEDS. PERSONAL STATIONS ARE BANNED NOW. LISTEN HERE, DONT TX. YOU ARE NOT ALONE"
+    },
+    {
+      "time": "2022-02-24T14:46:00+02:00",
+      "id": "m77",
+      "from": "Q3PLT",
+      "to": "Q1NCS",
+      "text": "TNX. WILL LISTEN. 73"
+    },
+    {
+      "time": "2022-02-24T15:00:00+02:00",
+      "id": "m78",
+      "from": "Q7DNP",
+      "to": "@RESNET",
+      "text": "TV SAYS WE ARE HOLDING EVERYWHERE. TELEGRAM SAYS KYIV SURROUNDED. WHO DO I BELIEVE"
+    },
+    {
+      "time": "2022-02-24T15:04:00+02:00",
+      "id": "m79",
+      "from": "Q1NCS",
+      "to": "Q7DNP",
+      "text": "NEITHER YET. NOTHING OFFICIAL SAYS SURROUNDED. HONEST ANSWER: NONE OF US KNOWS THE BIG PICTURE TODAY"
     },
     {
       "time": "2022-02-24T15:30:00+02:00",
-      "id": "m46",
+      "id": "m80",
       "from": "Q1NCS",
       "to": "@RESNET",
       "text": "REMINDER: EVERY BULLETIN NEEDS SRC. NO SRC MEANS UNCONFIRMED"
     },
     {
       "time": "2022-02-24T16:00:00+02:00",
-      "id": "m47",
+      "id": "m81",
       "from": "Q1NCS",
       "to": "@RESNET",
       "text": "KYIV: TAKE COVER IN SHELTERS NOW. SRC CITY ADMIN"
     },
     {
       "time": "2022-02-24T16:05:00+02:00",
-      "id": "m48",
+      "id": "m82",
       "from": "Q3KHR",
       "to": "Q1NCS",
       "text": "IN METRO. HUNDREDS HERE. NO SIGNAL UNDERGROUND. CHECKIN FROM SURFACE 1800"
     },
     {
       "time": "2022-02-24T16:40:00+02:00",
-      "id": "m49",
+      "id": "m83",
       "from": "Q6LVV",
       "to": "@RESNET",
       "text": "CNN: HOSTOMEL AIRPORT FALLEN. UKR DISPUTES. UNCONFIRMED"
     },
     {
       "time": "2022-02-24T17:00:00+02:00",
-      "id": "m50",
+      "id": "m84",
       "from": "Q2IRP",
       "to": "Q1NCS",
       "text": "AMBER. GUNFIRE FURTHER OFF. THINKING OF LEAVING AT FIRST LIGHT. ROADS?"
     },
     {
       "time": "2022-02-24T17:05:00+02:00",
-      "id": "m51",
+      "id": "m85",
       "from": "Q1NCS",
       "to": "Q2IRP",
       "text": "ROADS WEST STILL JAMMED PER NET. CURFEW LIKELY. DO NOT TRAVEL AFTER DARK"
     },
     {
+      "time": "2022-02-24T17:20:00+02:00",
+      "id": "m86",
+      "from": "Q2IRP",
+      "to": "Q1NCS",
+      "text": "KIDS ASKED IF THE HELICOPTERS WILL COME BACK. TOLD THEM NO. I DONT KNOW THAT"
+    },
+    {
       "time": "2022-02-24T17:50:00+02:00",
-      "id": "m52",
+      "id": "m87",
       "from": "Q1NCS",
       "to": "@RESNET",
       "text": "KYIV CURFEW 2200-0700. NO PUBLIC TRANSPORT IN CURFEW. METRO OPEN ALL NIGHT AS SHELTER. CARRY ID. SRC MAYOR"
     },
     {
       "time": "2022-02-24T18:00:00+02:00",
-      "id": "m53",
+      "id": "m88",
       "from": "Q4CHN",
       "to": "Q1NCS",
       "text": "AMBER. HEAVY FIGHTING SOUNDS FAR OFF. POWER ON. GEN READY"
     },
     {
       "time": "2022-02-24T18:02:00+02:00",
-      "id": "m54",
+      "id": "m89",
       "from": "Q3KHR",
       "to": "Q1NCS",
-      "text": "AMBER. SURFACE FOR 10 MIN. ALL OK. BACK TO METRO"
+      "text": "AMBER. SURFACE FOR 10 MIN. ALL OK. BACK TO METRO. A GRANDMA DOWN THERE IS HANDING OUT PYRIZHKY TO EVERYONE"
+    },
+    {
+      "time": "2022-02-24T18:04:00+02:00",
+      "id": "m90",
+      "from": "Q7DNP",
+      "to": "Q1NCS",
+      "text": "GREEN. TIRED"
+    },
+    {
+      "time": "2022-02-24T18:05:00+02:00",
+      "id": "m91",
+      "from": "Q1BRV",
+      "to": "Q1NCS",
+      "text": "GREEN. SMOKE GONE. TOWN VERY QUIET"
     },
     {
       "time": "2022-02-24T18:10:00+02:00",
-      "id": "m55",
+      "id": "m92",
       "from": "Q1NCS",
       "to": "@RESNET",
       "text": "Q8SUM NO CHECKIN 1800. RETRY 1830. ANY STATION HEARING Q8SUM RELAY"
     },
     {
       "time": "2022-02-24T18:35:00+02:00",
-      "id": "m56",
+      "id": "m93",
       "from": "Q7ODS",
       "to": "@RESNET",
       "text": "SNAKE ISLAND UNDER ATTACK FROM SEA. SRC UKR MEDIA"
     },
     {
+      "time": "2022-02-24T18:40:00+02:00",
+      "id": "m94",
+      "from": "Q5MYK",
+      "to": "@RESNET",
+      "text": "MOM WANTS ME HOME IN VINNYTSIA. ANYONE KNOW IF TRAINS RUN?"
+    },
+    {
+      "time": "2022-02-24T18:44:00+02:00",
+      "id": "m95",
+      "from": "Q6LVV",
+      "to": "Q5MYK",
+      "text": "NO RELIABLE INFO. LVIV STATION PACKED. CHECK THE RAILWAY OFFICIAL CHANNEL NOT RUMOURS. DONT TRAVEL IN CURFEW"
+    },
+    {
       "time": "2022-02-24T19:05:00+02:00",
-      "id": "m57",
+      "id": "m96",
       "from": "Q6LVV",
       "to": "@RESNET",
       "text": "HEALTH MINISTER: 57 DEAD TODAY. SRC MINISTRY"
     },
     {
       "time": "2022-02-24T19:20:00+02:00",
-      "id": "m58",
+      "id": "m97",
       "from": "Q6LVV",
       "to": "@RESNET",
       "text": "CHORNOBYL PLANT CAPTURED. STAFF HELD. SRC PRESIDENT ADVISER"
     },
     {
       "time": "2022-02-24T19:25:00+02:00",
-      "id": "m59",
+      "id": "m98",
       "from": "Q4CHN",
       "to": "Q1NCS",
       "text": "RADIATION RISK FOR US?"
     },
     {
       "time": "2022-02-24T19:28:00+02:00",
-      "id": "m60",
+      "id": "m99",
       "from": "Q1NCS",
       "to": "Q4CHN",
       "text": "NO OFFICIAL WARNING. DO NOT GUESS ON AIR. WILL RELAY IF ISSUED"
     },
     {
       "time": "2022-02-24T19:35:00+02:00",
-      "id": "m61",
+      "id": "m100",
       "from": "Q6LVV",
       "to": "@RESNET",
       "text": "PRESIDENT ADVISER: HOSTOMEL AIRPORT CAPTURED BY RU FORCES. SRC ADVISER"
     },
     {
       "time": "2022-02-24T19:45:00+02:00",
-      "id": "m62",
+      "id": "m101",
       "from": "Q8SUM",
       "to": "Q1NCS",
       "text": "GREEN. POWER OUT SINCE 1700. ON BATTERY. 30 PCT"
     },
     {
+      "time": "2022-02-24T19:47:00+02:00",
+      "id": "m102",
+      "from": "Q1NCS",
+      "to": "Q8SUM",
+      "text": "GOOD TO HEAR YOU OLENA. SAVE BATTERY. NEXT CHECK 2200 ONLY"
+    },
+    {
       "time": "2022-02-24T20:10:00+02:00",
-      "id": "m63",
+      "id": "m103",
       "from": "Q6LVV",
       "to": "@RESNET",
       "text": "DIGEST: RU MOD CLAIMS 6 AIRCRAFT 67 ARMOUR DESTROYED. UKR CLAIMS 7 AIRCRAFT 7 HELOS DOWN. NEITHER VERIFIED"
     },
     {
       "time": "2022-02-24T20:30:00+02:00",
-      "id": "m64",
+      "id": "m104",
       "from": "Q1NCS",
       "to": "@RESNET",
       "text": "QSY 80M 3.578 AT 2100"
     },
     {
+      "time": "2022-02-24T20:45:00+02:00",
+      "id": "m105",
+      "from": "Q7DNP",
+      "to": "@RESNET",
+      "text": "CANT SLEEP. MADE TEA. 68 YEARS AND I NEVER THOUGHT ID SEE THIS"
+    },
+    {
+      "time": "2022-02-24T20:48:00+02:00",
+      "id": "m106",
+      "from": "Q1NCS",
+      "to": "Q7DNP",
+      "text": "ME NEITHER VASYL. DRINK YOUR TEA. TRY TO REST. WE NEED YOU TOMORROW"
+    },
+    {
       "time": "2022-02-24T21:05:00+02:00",
-      "id": "m65",
+      "id": "m107",
       "from": "Q6LVV",
       "to": "@RESNET",
       "text": "HOSTOMEL: ANOTHER ADVISER SAYS BATTLE ONGOING. REPORTS CONFLICT"
     },
     {
+      "time": "2022-02-24T21:15:00+02:00",
+      "id": "m108",
+      "from": "Q1BRV",
+      "to": "@RESNET",
+      "text": "BIG FLASHES ON THE HORIZON. ANYONE KNOW WHAT?"
+    },
+    {
+      "time": "2022-02-24T21:17:00+02:00",
+      "id": "m109",
+      "from": "Q1NCS",
+      "to": "Q1BRV",
+      "text": "NO. NOBODY DOES TONIGHT. STAY IN"
+    },
+    {
       "time": "2022-02-24T21:30:00+02:00",
-      "id": "m66",
+      "id": "m110",
       "from": "Q7ODS",
       "to": "@RESNET",
       "text": "TELEGRAM SAYS KHERSON CITY FALLEN. UNCONFIRMED"
     },
     {
       "time": "2022-02-24T21:34:00+02:00",
-      "id": "m67",
+      "id": "m111",
       "from": "Q5KHE",
       "to": "@RESNET",
       "text": "NEGATIVE. I AM IN KHERSON. CITY ADMIN STILL POSTING FROM CITY. SHOPS SHUT. QUIET HERE"
     },
     {
       "time": "2022-02-24T22:00:00+02:00",
-      "id": "m68",
+      "id": "m112",
       "from": "Q1NCS",
       "to": "@RESNET",
       "text": "CURFEW CHECKIN. ALL STATIONS STATUS"
     },
     {
       "time": "2022-02-24T22:05:00+02:00",
-      "id": "m69",
+      "id": "m113",
       "from": "Q2IRP",
       "to": "Q1NCS",
       "text": "AMBER. QUIETER. STAYING TONIGHT"
     },
     {
+      "time": "2022-02-24T22:30:00+02:00",
+      "id": "m114",
+      "from": "Q4ZHY",
+      "to": "@RESNET",
+      "text": "MY SON CALLED!!! IN DORM BASEMENT. ALL OK. THANK GOD. TNX IRYNA FOR KEEPING ME SANE"
+    },
+    {
+      "time": "2022-02-24T22:33:00+02:00",
+      "id": "m115",
+      "from": "Q3KHR",
+      "to": "Q4ZHY",
+      "text": "BEST NEWS ALL DAY. 73"
+    },
+    {
       "time": "2022-02-24T23:05:00+02:00",
-      "id": "m70",
+      "id": "m116",
       "from": "Q6LVV",
       "to": "@RESNET",
       "text": "INTERIOR MINISTRY: HOSTOMEL BACK UNDER UKR CONTROL. SOME REPORTS FIGHTING GOES ON. SRC MVS"
     },
     {
       "time": "2022-02-24T23:20:00+02:00",
-      "id": "m71",
+      "id": "m117",
       "from": "Q6LVV",
       "to": "@RESNET",
       "text": "GENERAL MOBILISATION DECREED. MEN 18-60 MAY NOT LEAVE UKRAINE. SRC PRESIDENT"
     },
     {
       "time": "2022-02-24T23:25:00+02:00",
-      "id": "m72",
+      "id": "m118",
       "from": "Q2IRP",
       "to": "Q1NCS",
       "text": "THAT CHANGES OUR PLAN. FAMILY GOES WEST AT FIRST LIGHT. I STAY"
     },
     {
       "time": "2022-02-24T23:40:00+02:00",
-      "id": "m73",
+      "id": "m119",
       "from": "Q7ODS",
       "to": "@RESNET",
       "text": "SNAKE ISLAND: 13 BORDER GUARDS REPORTED KILLED. SRC INTERIOR MINISTRY ADVISER"
     },
     {
+      "time": "2022-02-24T23:50:00+02:00",
+      "id": "m120",
+      "from": "Q5MYK",
+      "to": "@RESNET",
+      "text": "CANT STOP READING NEWS. ANY ADVICE?"
+    },
+    {
+      "time": "2022-02-24T23:53:00+02:00",
+      "id": "m121",
+      "from": "Q1NCS",
+      "to": "Q5MYK",
+      "text": "PUT THE PHONE DOWN. THE 0600 NET WILL HAVE WHAT MATTERS. SLEEP IN YOUR CLOTHES"
+    },
+    {
       "time": "2022-02-25T01:30:00+02:00",
-      "id": "m74",
+      "id": "m122",
       "from": "Q1NCS",
       "to": "@RESNET",
       "text": "PRESIDENT SAYS 137 KILLED 300+ WOUNDED TODAY. SRC PRESIDENT. NET RESUMES 0600. REST. 73"
@@ -747,7 +1122,7 @@
       }
     },
     {
-      "after": "m5",
+      "after": "m9",
       "note": {
         "kind": "History",
         "title": "Cyberattacks came first",
@@ -758,7 +1133,7 @@
       }
     },
     {
-      "after": "m6",
+      "after": "m12",
       "note": {
         "kind": "History",
         "title": "Amateur radio goes silent",
@@ -770,7 +1145,7 @@
       }
     },
     {
-      "after": "m8",
+      "after": "m14",
       "note": {
         "kind": "History",
         "title": "When did it start?",
@@ -782,7 +1157,7 @@
       }
     },
     {
-      "after": "m9",
+      "after": "m15",
       "note": {
         "kind": "History",
         "title": "The announcement",
@@ -794,7 +1169,7 @@
       }
     },
     {
-      "after": "m17",
+      "after": "m30",
       "note": {
         "kind": "Lesson",
         "title": "Why the net does not report troops",
@@ -805,7 +1180,7 @@
       }
     },
     {
-      "after": "m21",
+      "after": "m34",
       "note": {
         "kind": "History",
         "title": "The satellite network goes dark",
@@ -816,11 +1191,11 @@
       }
     },
     {
-      "after": "m22",
+      "after": "m35",
       "note": {
         "kind": "Lesson",
         "title": "Rumour, then denial",
-        "body": "The government denied reports of a sea landing at Odesa early that morning, and ISW later found no landing at Odesa or Mariupol. The rumour still spread for hours. A net that holds unsourced reports until they are confirmed spreads fewer of them.",
+        "body": "The government denied reports of a sea landing at Odesa early that morning, and ISW later found no landing at Odesa or Mariupol. The rumour still spread for hours, and people acted on it. A net that holds unsourced reports until they are confirmed spreads fewer of them.",
         "sources": [
           9,
           4
@@ -828,7 +1203,7 @@
       }
     },
     {
-      "after": "m27",
+      "after": "m43",
       "note": {
         "kind": "History",
         "title": "Martial law",
@@ -840,7 +1215,7 @@
       }
     },
     {
-      "after": "m29",
+      "after": "m45",
       "note": {
         "kind": "History",
         "title": "Fixed lines fail, phones hold",
@@ -851,7 +1226,7 @@
       }
     },
     {
-      "after": "m30",
+      "after": "m46",
       "note": {
         "kind": "History",
         "title": "Everyone at once",
@@ -862,7 +1237,19 @@
       }
     },
     {
-      "after": "m34fwd",
+      "after": "m48",
+      "note": {
+        "kind": "Lesson",
+        "title": "The fog of war",
+        "body": "On day one nobody had the full picture: not civilians, not officials, not foreign analysts, whose own assessment that night contained a major error (see P24). People got one story from TV, another from Telegram and a third from neighbours. The most useful thing a net can say is often “unknown”, followed by what it does know.",
+        "sources": [
+          4,
+          14
+        ]
+      }
+    },
+    {
+      "after": "m56fwd",
       "note": {
         "kind": "Lesson",
         "title": "Health and welfare traffic",
@@ -870,18 +1257,18 @@
       }
     },
     {
-      "after": "m36",
+      "after": "m61",
       "note": {
         "kind": "History",
         "title": "The fight for Hostomel",
         "body": "About 11:00, a Russian helicopter assault reached the Antonov airport at Hostomel, about 20 km from Kyiv, to seize a runway for reinforcements. Ukrainian forces counterattacked through the afternoon and evening. Transport aircraft carrying more troops could not land.",
         "sources": [
-          14
+          15
         ]
       }
     },
     {
-      "after": "m41",
+      "after": "m66",
       "note": {
         "kind": "Lesson",
         "title": "What a civilian sitrep is for",
@@ -889,29 +1276,41 @@
       }
     },
     {
-      "after": "m42",
+      "after": "m69",
       "note": {
         "kind": "History",
         "title": "The banks",
         "body": "The National Bank capped cash withdrawals at UAH 100,000 a day, suspended the currency market and fixed the exchange rate. Card payments kept working.",
-        "sources": [
-          15
-        ]
-      }
-    },
-    {
-      "after": "m46",
-      "note": {
-        "kind": "Lesson",
-        "title": "Source discipline",
-        "body": "Telegram carried both official news and fakes. When hackers posted a fake surrender notice on a regional government website, the security service debunked it on Telegram to about 800,000 followers. A bulletin with no source is a rumour, however official it sounds.",
         "sources": [
           16
         ]
       }
     },
     {
-      "after": "m48",
+      "after": "m76",
+      "note": {
+        "kind": "History",
+        "title": "The stranger on the frequency",
+        "body": "In reality, any private transmission from Ukraine that day broke the emergency decree, and DARC warned it could cost the sender their life: “the best we can do is listen.” A net can still help a frightened outsider with the basics, then tell them to stop transmitting and listen.",
+        "sources": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "after": "m80",
+      "note": {
+        "kind": "Lesson",
+        "title": "Source discipline",
+        "body": "Telegram carried both official news and fakes. When hackers posted a fake surrender notice on a regional government website, the security service debunked it on Telegram to about 800,000 followers. A bulletin with no source is a rumour, however official it sounds.",
+        "sources": [
+          14
+        ]
+      }
+    },
+    {
+      "after": "m82",
       "note": {
         "kind": "Lesson",
         "title": "Planned silence",
@@ -919,7 +1318,7 @@
       }
     },
     {
-      "after": "m49",
+      "after": "m83",
       "note": {
         "kind": "History",
         "title": "One airport, three answers",
@@ -930,7 +1329,7 @@
       }
     },
     {
-      "after": "m52",
+      "after": "m87",
       "note": {
         "kind": "History",
         "title": "Curfew",
@@ -941,7 +1340,7 @@
       }
     },
     {
-      "after": "m55",
+      "after": "m92",
       "note": {
         "kind": "Lesson",
         "title": "Missed check-ins",
@@ -949,7 +1348,7 @@
       }
     },
     {
-      "after": "m60",
+      "after": "m99",
       "note": {
         "kind": "History",
         "title": "Chornobyl",
@@ -961,7 +1360,7 @@
       }
     },
     {
-      "after": "m63",
+      "after": "m103",
       "note": {
         "kind": "Lesson",
         "title": "Both sides’ numbers",
@@ -973,7 +1372,7 @@
       }
     },
     {
-      "after": "m64",
+      "after": "m104",
       "note": {
         "kind": "Lesson",
         "title": "Day and night bands",
@@ -981,7 +1380,15 @@
       }
     },
     {
-      "after": "m67",
+      "after": "m106",
+      "note": {
+        "kind": "Lesson",
+        "title": "Operators are people",
+        "body": "Fear, grief and no sleep wear operators down within hours, and doom-scrolling makes it worse. Routines help: fixed check-in times, short shifts, a few calm words for people who are struggling, and permission to rest. A net that looks after its people lasts longer than one that only passes traffic."
+      }
+    },
+    {
+      "after": "m111",
       "note": {
         "kind": "History",
         "title": "Kherson had not fallen",
@@ -993,7 +1400,7 @@
       }
     },
     {
-      "after": "m71",
+      "after": "m117",
       "note": {
         "kind": "History",
         "title": "Mobilisation",
@@ -1004,7 +1411,7 @@
       }
     },
     {
-      "after": "m73",
+      "after": "m119",
       "note": {
         "kind": "History",
         "title": "Reported killed, found alive",
@@ -1015,7 +1422,7 @@
       }
     },
     {
-      "after": "m74",
+      "after": "m122",
       "note": {
         "kind": "History",
         "title": "Epilogue",
