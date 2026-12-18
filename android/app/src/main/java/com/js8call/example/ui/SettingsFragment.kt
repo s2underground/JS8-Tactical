@@ -32,6 +32,7 @@ import com.js8call.example.R
 import com.js8call.example.atak.AtakBridge
 import com.js8call.example.dashboard.DashboardController
 import com.js8call.example.reports.Geo
+import com.js8call.example.screenshot.ScreenshotMode
 import java.util.Locale
 
 /**
@@ -488,6 +489,11 @@ class SettingsFragment : PreferenceFragmentCompat() {
             true
         }
         updateHistorySummary()
+        findPreference<Preference>(ScreenshotMode.PREF_NEW_ALIASES)?.setOnPreferenceClickListener {
+            ScreenshotMode.newAliases(requireContext())
+            view?.let { v -> Snackbar.make(v, R.string.settings_screenshot_new_aliases_done, Snackbar.LENGTH_SHORT).show() }
+            true
+        }
     }
 
     private fun updateHistorySummary() {

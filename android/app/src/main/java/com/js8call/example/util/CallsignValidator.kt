@@ -14,6 +14,9 @@ object CallsignValidator {
         return token.split('/').any { baseCallsign.matches(it) }
     }
 
+    /** One callsign without prefix or suffix, like "Q1ABC" (not "Q1ABC/P", "P" or "VE3"). Upper case only. */
+    fun isBaseCallsign(value: String): Boolean = baseCallsign.matches(value)
+
     /** An @group the engine can encode, like @ALLCALL or @DX/NA. */
     fun isGroup(value: String): Boolean {
         val token = value.trim().uppercase(Locale.US)

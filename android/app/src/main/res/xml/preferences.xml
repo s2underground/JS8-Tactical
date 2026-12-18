@@ -350,6 +350,26 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+        app:title="@string/settings_category_screenshots"
+        app:iconSpaceReserved="false">
+
+        <SwitchPreferenceCompat
+            app:key="screenshot_mode"
+            app:title="@string/settings_screenshot_mode"
+            app:summary="@string/settings_screenshot_mode_summary"
+            app:defaultValue="false"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            app:key="screenshot_mode_new_aliases"
+            app:title="@string/settings_screenshot_new_aliases"
+            app:summary="@string/settings_screenshot_new_aliases_summary"
+            app:dependency="screenshot_mode"
+            app:iconSpaceReserved="false" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
         app:title="@string/settings_category_map"
         app:iconSpaceReserved="false">
 

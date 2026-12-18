@@ -124,7 +124,11 @@ class MainActivity : AppCompatActivity() {
                 JS8EngineService.ACTION_WARNING -> {
                     val message = intent.getStringExtra(JS8EngineService.EXTRA_ERROR_MESSAGE) ?: return
                     if (intent.getBooleanExtra(JS8EngineService.EXTRA_WARNING_QUIET, false)) {
-                        android.widget.Toast.makeText(this@MainActivity, message, android.widget.Toast.LENGTH_LONG).show()
+                        android.widget.Toast.makeText(
+                            this@MainActivity,
+                            com.js8call.example.screenshot.ScreenshotMode.text(message),
+                            android.widget.Toast.LENGTH_LONG
+                        ).show()
                         return
                     }
                     com.google.android.material.dialog.MaterialAlertDialogBuilder(this@MainActivity)
@@ -148,7 +152,13 @@ class MainActivity : AppCompatActivity() {
                     val device = intent.getStringExtra(JS8EngineService.EXTRA_AUDIO_DEVICE) ?: "Audio device"
                     val message = getString(R.string.monitor_audio_device_lost, device)
                     monitorViewModel.onError(message)
-                    if (!onMonitorTab) Toast.makeText(this@MainActivity, message, Toast.LENGTH_LONG).show()
+                    if (!onMonitorTab) {
+                        Toast.makeText(
+                            this@MainActivity,
+                            com.js8call.example.screenshot.ScreenshotMode.text(message),
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
                 }
 
                 JS8EngineService.ACTION_RADIO_FREQUENCY -> {
@@ -260,6 +270,10 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         CrashReporter.install(this)
+        // Sanitized for screenshots: follow the setting, and watch every window this screen opens
+        // (must come before super.onCreate, which would install AppCompat's own view factory).
+        com.js8call.example.screenshot.ScreenshotMode.init(this)
+        com.js8call.example.screenshot.ScreenshotWindows.install(this)
         super.onCreate(savedInstanceState)
         Log.i("JS8MainActivity", "Opened by: action=${intent?.action} extras=${intent?.extras?.keySet()}")
         // Just after Exit, the radio's USB reconnecting (the rig port was closed) can ask
@@ -272,6 +286,7 @@ class MainActivity : AppCompatActivity() {
             return
         }
         setContentView(R.layout.activity_main)
+        com.js8call.example.screenshot.ScreenshotWindows.watch(window.decorView)
         if (savedInstanceState == null) CrashReporter.showIfPending(this)
         // First run: Listener / Operator / Net control (sets the Start-here guide).
         if (savedInstanceState == null) {

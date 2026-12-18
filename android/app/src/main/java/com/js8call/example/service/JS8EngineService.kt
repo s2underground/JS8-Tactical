@@ -42,6 +42,7 @@ import com.js8call.example.R
 import com.js8call.example.data.MessageRepository
 import com.js8call.example.model.DecodedMessage
 import com.js8call.example.network.PskReporterClient
+import com.js8call.example.screenshot.ScreenshotMode
 import com.js8call.example.ui.AudioDevices
 import com.js8call.example.util.CallsignValidator
 import com.js8call.example.util.Js8Commands
@@ -752,7 +753,7 @@ class JS8EngineService : Service() {
             NOTIFICATION_ID_NET,
             NotificationCompat.Builder(this, CHANNEL_ID_MESSAGES)
                 .setSmallIcon(R.drawable.ic_stat_js8t)
-                .setContentTitle(title).setContentText(text)
+                .setContentTitle(ScreenshotMode.text(title)).setContentText(ScreenshotMode.text(text))
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setContentIntent(open).setAutoCancel(true).build()
         )
@@ -781,6 +782,8 @@ class JS8EngineService : Service() {
         }
         // Make sure Traffic is listening even if Android restarted this service without the app's screen.
         runCatching { com.js8call.example.ui.traffic.TrafficViewModel.of(applicationContext) }
+        // Notifications follow "Sanitized for screenshots" even before the screen opens.
+        ScreenshotMode.init(applicationContext)
         // The send queue must exist (and listen) even when no screen has opened yet.
         runCatching { com.js8call.example.ui.TransmitViewModel.of(applicationContext) }
         createNotificationChannel()
@@ -4193,8 +4196,8 @@ class JS8EngineService : Service() {
 
         val notification = NotificationCompat.Builder(this, CHANNEL_ID_MESSAGES)
             .setSmallIcon(R.drawable.ic_stat_js8t)
-            .setContentTitle(getString(R.string.notification_new_message_title, from))
-            .setContentText(text)
+            .setContentTitle(ScreenshotMode.text(getString(R.string.notification_new_message_title, from)))
+            .setContentText(ScreenshotMode.text(text))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_MESSAGE)
             .setContentIntent(pendingIntent)

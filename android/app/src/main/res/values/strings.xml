@@ -29,6 +29,12 @@
     <!-- Approximate grids from FCC licence data (issue #55) -->
     <string name="map_grid_approx">≈%1$s (from licence address, approximate)</string>
     <string name="settings_category_map">Map</string>
+    <string name="settings_category_screenshots">Screenshots and recordings</string>
+    <string name="settings_screenshot_mode">Sanitized for screenshots</string>
+    <string name="settings_screenshot_mode_summary">Shows a made-up Q callsign for every station (the same station always gets the same one) and hides grid squares (as XX00) and positions in reports, on screen, on the waterfall and map labels, and in notifications. Only what you see changes: what you send, save and export stays real. Map dots stay where the stations are, and text you type in a message box is not hidden.</string>
+    <string name="settings_screenshot_new_aliases">New made-up callsigns</string>
+    <string name="settings_screenshot_new_aliases_summary">Give every station a different made-up callsign from now on.</string>
+    <string name="settings_screenshot_new_aliases_done">Every station has a new made-up callsign.</string>
     <string name="settings_licence_grids">Approximate locations from licence data</string>
     <string name="settings_licence_grids_summary">US stations that send no grid are placed at their FCC licence address\'s grid square, shown as a hollow ring marked ≈. Often right, sometimes not (portable, PO box, old address). Never sent on the air or to ATAK.</string>
     <string name="gps_time_title">Sync clock from GPS</string>
