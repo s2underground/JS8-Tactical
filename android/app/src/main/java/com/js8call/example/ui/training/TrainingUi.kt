@@ -40,6 +40,7 @@ import com.js8call.example.training.ScenarioPlayer
 import com.js8call.example.training.TrainingSession
 import com.js8call.example.ui.MonitorViewModel
 import com.js8call.example.ui.RadioControls
+import java.lang.ref.WeakReference
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -53,9 +54,23 @@ import java.util.Locale
  */
 object TrainingUi {
 
+    // Replaced by each install(), so at most one finished activity is held until the next one.
+    // (Nothing else holds the launcher, so it can't be a weak reference.)
     private var importer: ActivityResultLauncher<Array<String>>? = null
-    private var sheet: BottomSheetDialog? = null
-    private var noteDialog: AlertDialog? = null
+
+    // Weak references: this object outlives the activity, and the dialogs point back to it.
+    private var sheetRef: WeakReference<BottomSheetDialog>? = null
+    private var noteDialogRef: WeakReference<AlertDialog>? = null
+    private var sheet: BottomSheetDialog?
+        get() = sheetRef?.get()
+        set(value) {
+            sheetRef = value?.let { WeakReference(it) }
+        }
+    private var noteDialog: AlertDialog?
+        get() = noteDialogRef?.get()
+        set(value) {
+            noteDialogRef = value?.let { WeakReference(it) }
+        }
 
     fun install(activity: AppCompatActivity, monitor: MonitorViewModel) {
         importer = activity.registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
