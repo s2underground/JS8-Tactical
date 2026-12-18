@@ -5101,14 +5101,34 @@ class JS8EngineService : Service() {
 
         // Run on background thread
         Thread {
+            var readback: DialReadback.Result = DialReadback.Result.Unknown
             val success = when (rigControlMode) {
                 "network" -> rigCtlClient?.setFrequency(frequencyHz) == true
-                "hamlib_usb" -> hamlibRigControl?.setFrequency(frequencyHz) == true
+
+                "hamlib_usb" -> hamlibRigControl?.let { hamlib ->
+                    hamlib.setFrequency(frequencyHz).also { ok ->
+                        // Hamlib reports a set as done even when the radio ignored it (#124)
+                        if (ok) {
+                            readback = DialReadback.check(frequencyHz, hamlib.getFrequency())
+                            if (readback is DialReadback.Result.Elsewhere) {
+                                // A band change can take a moment (relays, filters): ask once more
+                                Thread.sleep(DialReadback.SETTLE_MS)
+                                readback = DialReadback.check(frequencyHz, hamlib.getFrequency())
+                            }
+                        }
+                    }
+                } == true
+
                 "rts_ptt", "cm108_ptt" -> false
+
                 "trusdx_serial" -> trusdxSerialSession?.setFrequency(frequencyHz) == true
+
                 "qmx_serial" -> qmxCatSession?.setFrequency(frequencyHz) == true
+
                 "btech_uvpro" -> false
+
                 "rtl_sdr", "airspy_hf" -> sdrSession?.tune(frequencyHz, sdrSettings()) == true
+
                 else -> false
             }
 
@@ -5118,8 +5138,26 @@ class JS8EngineService : Service() {
                     currentDialHz = frequencyHz
                     broadcastRadioFrequency(frequencyHz)
                 }
-                if (success) {
-                    Log.i(TAG, "Frequency set to $frequencyHz Hz")
+                val elsewhere = readback as? DialReadback.Result.Elsewhere
+                if (success && elsewhere != null) {
+                    Log.w(TAG, "Frequency set to $frequencyHz Hz, but the radio reads ${elsewhere.dialHz} Hz")
+                    // Show and report the dial the radio is really on
+                    currentDialHz = elsewhere.dialHz
+                    broadcastRadioFrequency(elsewhere.dialHz)
+                    // Every time: each pick is the operator's own, and this is why it did nothing
+                    broadcastError(
+                        getString(
+                            R.string.dial_not_followed,
+                            DialReadback.mhz(frequencyHz),
+                            DialReadback.mhz(elsewhere.dialHz)
+                        )
+                    )
+                } else if (success) {
+                    val detail = when (readback) {
+                        is DialReadback.Result.Confirmed -> " (radio reads it back)"
+                        else -> if (rigControlMode == "hamlib_usb") " (the radio didn't report its dial)" else ""
+                    }
+                    Log.i(TAG, "Frequency set to $frequencyHz Hz$detail")
                 } else {
                     val detail = when (rigControlMode) {
                         "hamlib_usb" -> hamlibRigControl?.getLastError().orEmpty()

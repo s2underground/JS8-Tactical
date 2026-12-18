@@ -139,6 +139,34 @@ class UsbRadioServiceTest {
         assertTrue(FakeJS8Engine.sent.any { "HELLO" in it.text })
     }
 
+    @Test fun aFrequencyTheRadioIgnoresIsReportedWithTheDialItIsOn() {
+        // Issue #124: a 7,110 MHz entry was "set" while the radio stayed on 7.078 MHz
+        radio("hamlib_usb") { putString("rig_hamlib_model", "1036") } // Hamlib: FT-891
+        startRunning()
+        assertTrue("opened: ${FakeHamlib.opens}", settle(5_000) { FakeHamlib.opens.isNotEmpty() })
+        FakeHamlib.dialReads = 7_078_000L
+        tune(7_110_000_000)
+        assertTrue(
+            "errors: ${errors()}",
+            settle(5_000) { errors().any { "didn't go to 7110 MHz" in it && "reads 7.078 MHz" in it } }
+        )
+        val dials = heard.filter { it.action == JS8EngineService.ACTION_RADIO_FREQUENCY }
+            .map { it.getLongExtra(JS8EngineService.EXTRA_RADIO_FREQUENCY_HZ, 0L) }
+        assertTrue("dial shown: $dials", 7_078_000L in dials)
+    }
+
+    @Test fun aRadioThatTunesOrCantSayRaisesNoDialError() {
+        radio("hamlib_usb") { putString("rig_hamlib_model", "1036") }
+        startRunning()
+        assertTrue("opened: ${FakeHamlib.opens}", settle(5_000) { FakeHamlib.opens.isNotEmpty() })
+        tune(7_078_000)
+        FakeHamlib.dialReads = -1L
+        tune(14_078_000)
+        assertTrue("tuned: ${FakeHamlib.frequencies}", settle(5_000) { 14_078_000L in FakeHamlib.frequencies })
+        settle(1_000) // let the readback's result reach the main thread
+        assertTrue("errors: ${errors()}", errors().none { "didn't go to" in it })
+    }
+
     @Test fun aRadioSettingsChangeRestartsOnceTheOldRigLinkHasClosed() {
         // 11-30: closing an X6200's link took a second; the restart came first, was refused
         // ("Rig control is still stopping") and the receiver stayed off.

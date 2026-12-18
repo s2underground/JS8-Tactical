@@ -95,6 +95,31 @@ class UiHelpersTest {
         assertEquals(3, changes)
     }
 
+    @Test fun aKhzFigureIsTurnedIntoMhzBeforeItIsSaved() = AppScreens.withApp { s ->
+        // Issue #124: "7110" went in as 7,110 MHz, and picking it never moved the radio
+        onActivity(s) { CustomFrequencies.edit(it, null) {} }
+        val add = latest()
+        fill(add, "7110", "Local Net")
+        AppScreens.press(add, DialogInterface.BUTTON_POSITIVE)
+        assertTrue("stays open to show the change", add.isShowing)
+        assertEquals("7.11", AppScreens.find<TextInputEditText>(add.window!!.decorView)[0].text.toString())
+        assertTrue(AppScreens.find<TextInputLayout>(add.window!!.decorView).first().error.toString().startsWith("7110 looks like kHz"))
+        assertEquals(emptyList<CustomFrequencies.Entry>(), CustomFrequencies.load(app))
+        AppScreens.press(add, DialogInterface.BUTTON_POSITIVE)
+        assertEquals(listOf(CustomFrequencies.Entry(7_110_000L, "Local Net")), CustomFrequencies.load(app))
+    }
+
+    @Test fun aFlaggedFigureTypedAgainIsKeptAsMhz() = AppScreens.withApp { s ->
+        onActivity(s) { CustomFrequencies.edit(it, null) {} }
+        val add = latest()
+        fill(add, "1296.5", "23 cm")
+        AppScreens.press(add, DialogInterface.BUTTON_POSITIVE)
+        assertTrue(add.isShowing)
+        fill(add, "1296.5", "23 cm")
+        AppScreens.press(add, DialogInterface.BUTTON_POSITIVE)
+        assertEquals(listOf(CustomFrequencies.Entry(1_296_500_000L, "23 cm")), CustomFrequencies.load(app))
+    }
+
     @Test fun theOldSingleCustomFrequencyIsCarriedOver() {
         prefs.edit().putString(CustomFrequencies.LEGACY_PREF, "14.0785").commit()
         assertEquals(listOf(CustomFrequencies.Entry(14_078_500L, "")), CustomFrequencies.load(app))

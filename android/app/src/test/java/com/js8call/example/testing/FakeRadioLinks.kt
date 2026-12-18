@@ -151,8 +151,15 @@ class FakeHamlib {
         /** How long closing the rig link takes (a Xiegu over USB: about a second). */
         @Volatile var closeDelayMs = 0L
 
+        /**
+         * What the radio reads back as its dial: null follows the last frequency set (a radio
+         * that tunes); a value is a radio stuck there (issue #124); -1 is a radio that can't say.
+         */
+        @Volatile var dialReads: Long? = null
+
         fun reset() {
             closeDelayMs = 0L
+            dialReads = null
             opens.clear()
             frequencies.clear()
             ptt.clear()
@@ -185,6 +192,8 @@ class FakeHamlib {
         frequencies += frequencyHz
         return true
     }
+
+    @Implementation fun nativeGetFrequency(handle: Long): Long = dialReads ?: frequencies.lastOrNull() ?: -1L
 
     @Implementation fun nativeSetPtt(handle: Long, enabled: Boolean): Boolean {
         ptt += enabled
