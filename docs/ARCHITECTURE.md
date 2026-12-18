@@ -53,6 +53,7 @@ boundaries are. For what each boundary defends against, see [SECURITY_MODEL.md](
 | `prop/`, `interference/` | Propagation model and space weather; interference watch from the spectrum |
 | `ai/` | Optional AI summaries: model download and SHA-256 check, prompts, grounding checks |
 | `atak/`, `network/` | Outputs: CoT to ATAK over UDP, PSK Reporter spots |
+| `screenshot/` | "Sanitized for screenshots": `ScreenMask` (made-up Q callsigns from an on-device key, grids shown as XX00), `ScreenshotWindows` (every window's text views shown through it just before they draw). Display only: nothing sent, stored or exported changes. Map labels, the waterfall's station tags, notifications and toasts call `ScreenshotMode.text` themselves |
 | top level | `MainActivity`, `AppBroadcasts` (in-process event bus), `CrashReporter` and `DiagnosticsPrivacy` (diagnostics with personal details scrubbed) |
 
 ## How a message flows

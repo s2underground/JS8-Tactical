@@ -30,6 +30,7 @@ import com.js8call.example.reports.Geo
 import com.js8call.example.reports.JamReports
 import com.js8call.example.reports.LatLon
 import com.js8call.example.reports.Reports
+import com.js8call.example.screenshot.ScreenshotMode
 import com.js8call.example.ui.traffic.TrafficViewModel
 import com.js8call.example.ui.traffic.ago
 import com.js8call.example.ui.traffic.zuluTime
@@ -76,6 +77,9 @@ class MapFragment : Fragment() {
     private var style: Style? = null
     private lateinit var traffic: TrafficViewModel
     private var data: TrafficViewModel.MapData? = null
+
+    /** Labels are drawn by MapLibre, not text views: draw them again when "Sanitized for screenshots" changes. */
+    private val screenshotModeChanged = Runnable { render() }
     private var windowMs: Long? = 6 * HOUR
     private var fitted = false
     private var selected: Selection? = null
@@ -118,6 +122,7 @@ class MapFragment : Fragment() {
             data = it
             render()
         }
+        ScreenshotMode.addListener(screenshotModeChanged)
 
         fun toggle(chip: Int, vararg layers: String) {
             view.findViewById<Chip>(chip).setOnCheckedChangeListener { _, on ->
@@ -283,7 +288,7 @@ class MapFragment : Fragment() {
                 stations.map { s ->
                     point(s.position).apply {
                         addStringProperty("id", "s:${s.call}")
-                        addStringProperty("label", MapGlyphs.safe(if (s.approx) "${s.call} ~" else s.call))
+                        addStringProperty("label", MapGlyphs.safe(ScreenshotMode.text(if (s.approx) "${s.call} ~" else s.call)))
                         addStringProperty("color", hex(s.color))
                         addBooleanProperty("approx", s.approx)
                     }
@@ -297,7 +302,7 @@ class MapFragment : Fragment() {
                         addStringProperty("id", "r:${r.id}")
                         val jam = r.report.type == Reports.JAM
                         val tag = if (jam) listOfNotNull("JAM", r.report.values["F"]).joinToString(" ") else r.report.type.tag
-                        addStringProperty("label", MapGlyphs.safe(listOfNotNull(tag, r.sender).joinToString(" · ")))
+                        addStringProperty("label", MapGlyphs.safe(ScreenshotMode.text(listOfNotNull(tag, r.sender).joinToString(" · "))))
                         addStringProperty("color", reportColor(r.report))
                         addStringProperty("kind", if (jam) "jam" else "report")
                         addNumberProperty("opacity", JamReports.opacity(now - r.timeMs))
@@ -677,6 +682,7 @@ class MapFragment : Fragment() {
     }
 
     override fun onDestroyView() {
+        ScreenshotMode.removeListener(screenshotModeChanged)
         mapView?.onDestroy()
         mapView = null
         map = null

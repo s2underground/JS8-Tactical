@@ -2,4 +2,8 @@
 <resources>
     <item name="reports_detail" type="id" />
     <item name="map_host_container" type="id" />
+    <!-- Sanitized for screenshots (screenshot/ScreenshotWindows.kt) -->
+    <item name="screenshot_pending" type="id" />
+    <item name="screenshot_root" type="id" />
+    <item name="screenshot_hint" type="id" />
 </resources>

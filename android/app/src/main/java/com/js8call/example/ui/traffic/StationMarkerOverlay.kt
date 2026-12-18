@@ -7,6 +7,7 @@ import android.graphics.RectF
 import android.graphics.Typeface
 import android.util.AttributeSet
 import android.view.View
+import com.js8call.example.screenshot.ScreenshotMode
 import com.js8call.example.ui.WaterfallRenderer
 
 /**
@@ -67,14 +68,15 @@ class StationMarkerOverlay @JvmOverloads constructor(context: Context, attrs: At
             canvas.drawLine(x, 0f, x, height.toFloat(), linePaint)
             // Alternate tag rows so neighbouring stations don't overlap.
             val top = if (i % 2 == 0) 3f * density else height / 2f
-            val w = textPaint.measureText(m.label) + padX * 2
+            val label = ScreenshotMode.text(m.label)
+            val w = textPaint.measureText(label) + padX * 2
             val left = (x + 4f * density).coerceAtMost(width - w - 2f * density)
             rect.set(left, top, left + w, top + tagH)
             canvas.drawRoundRect(rect, 4f * density, 4f * density, tagFill)
             tagStroke.color = m.color
             canvas.drawRoundRect(rect, 4f * density, 4f * density, tagStroke)
             textPaint.color = m.color
-            canvas.drawText(m.label, left + padX, top + tagH - 4.5f * density, textPaint)
+            canvas.drawText(label, left + padX, top + tagH - 4.5f * density, textPaint)
         }
     }
 }
