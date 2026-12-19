@@ -151,4 +151,14 @@ class DiagnosticsPrivacyTest {
         assertTrue(out, out.contains("returned: '[23 chars]'"))
         assertTrue("the lines stay, for timing and flow", out.lines().size == 6 && out.contains("decoded.type=0x03"))
     }
+
+    @Test fun secretSettingValuesAreRedacted() {
+        val key = "q3VfZ2xYb1N0ZXN0S2V5MTIzNDU2Nzg5MGFiY2RlZmc="
+        val report = "dashboard_pin = 4821\ndashboard_pin_enabled = true\nscreenshot_mode_key = $key\nAPI_TOKEN: abc\nrelay_enabled = true"
+        val out = scrub(report)
+        assertFalse(out, "4821" in out || key in out || "abc" in out)
+        assertTrue(out, "dashboard_pin = [REDACTED]" in out && "screenshot_mode_key = [REDACTED]" in out && "API_TOKEN: [REDACTED]" in out)
+        assertTrue("names that only contain the word stay", "dashboard_pin_enabled = true" in out && "relay_enabled = true" in out)
+        assertEquals("settles in one pass", out, scrub(out))
+    }
 }

@@ -328,12 +328,12 @@ object CrashReporter {
         sb.append("== Setup (no callsign)\n")
         // The 4-character grid is what goes out over the air anyway, and helps with propagation and map reports.
         p.getString("grid", "").orEmpty().trim().take(4).takeIf { it.length == 4 }?.let { sb.append("grid (4 characters) = $it\n") }
-        // Every setting except ones that identify the operator or their team.
-        val private = Regex("(?i)call|grid|info|status|group|roster|host|sent_uids|location|lat|lon|token")
+        // Only settings on the allowlist: never a secret (dashboard PIN, screenshot key) or anything
+        // that identifies the operator or their team.
         // Each section is guarded: one that fails says why and the rest of the report still comes out.
         section(sb) {
             p.all.toSortedMap().forEach { (k, v) ->
-                if (private.containsMatchIn(k)) return@forEach
+                if (!DiagnosticSettings.reportable(k)) return@forEach
                 val text = v.toString()
                 if (text.length <= 200) sb.append("$k = $text\n")
             }

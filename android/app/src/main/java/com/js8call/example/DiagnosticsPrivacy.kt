@@ -99,6 +99,14 @@ object DiagnosticsPrivacy {
     /** A value already replaced by its length: left as it is, not measured again. */
     private val MASKED = Regex("\\[[0-9]+ chars\\]")
 
+    /** A "name = value" line whose name looks like a secret. Group 1 is the name, group 2 the separator. */
+    private val SECRET_SETTING = Regex(
+        "^((?:[A-Za-z0-9]+[_.])*(?i:pin|key|secret|password|passcode|token))( ?(?:=|:) ?)[^\\n]*$",
+        RegexOption.MULTILINE
+    )
+
+    const val REDACTED = "[REDACTED]"
+
     /** "Decoded: … (SNR: -12 dB)" and "Sending Heartbeat: … at 1500Hz" style lines. */
     private val DECODED_LINE = Regex("(Decoded: |Auto HB ACK: )([^\\n]*?)( \\(SNR: [^\\n]*\\)|$)", RegexOption.MULTILINE)
 
@@ -111,7 +119,10 @@ object DiagnosticsPrivacy {
             val b = base(call)
             return labels.getOrPut(b) { "STATION-${labels.values.count { it != MY_LABEL } + 1}" }
         }
-        var t = redactMessageText(report)
+        // A backstop for the settings list, which is an allowlist already: a "name = value" line whose
+        // name ends in pin, key, secret, password, passcode or token keeps its name, never its value.
+        var t = SECRET_SETTING.replace(report) { m -> m.groupValues[1] + m.groupValues[2] + REDACTED }
+        t = redactMessageText(t)
         t = LOCAL_DATE.replace(t, "[LOCAL TIME]")
         // Emails first (they contain @ and dots the other patterns would split), keeping the app's own address.
         t = EMAIL.replace(t) { m -> if (m.value.equals("js8tactical@proton.me", true)) m.value else "[EMAIL]" }

@@ -24,7 +24,7 @@ import java.util.concurrent.CopyOnWriteArraySet
 object ScreenshotMode {
     const val PREF_ENABLED = "screenshot_mode"
     const val PREF_NEW_ALIASES = "screenshot_mode_new_aliases"
-    private const val PREF_KEY = "screenshot_mode_key"
+    const val PREF_KEY = "screenshot_mode_key"
 
     @Volatile
     var enabled: Boolean = false
