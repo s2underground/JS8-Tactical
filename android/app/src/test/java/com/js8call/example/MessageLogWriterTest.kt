@@ -153,7 +153,7 @@ class MessageLogWriterTest {
         workers.forEach { it.join(10_000) }
         assertTrue(errors.toString(), errors.isEmpty())
         assertTrue(waitFor(1_000) { logText().lines().count { it.isNotBlank() } == threads * perThread })
-        val stamp = Regex("\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2} [+-]\\d{4} RX FREQ=1000\\.0 MODE=0 TEXT=\"CQ \\d+-\\d+\"")
+        val stamp = Regex("\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2} [+-]\\d{4} RX SNR=0 FREQ=1000\\.0 MODE=0 TEXT=\"CQ \\d+-\\d+\"")
         val lines = logText().lines().filter { it.isNotBlank() }
         lines.forEach { assertTrue(it, stamp.matches(it)) }
         assertEquals(threads * perThread, lines.toSet().map { it.substringAfter("TEXT=") }.toSet().size)
