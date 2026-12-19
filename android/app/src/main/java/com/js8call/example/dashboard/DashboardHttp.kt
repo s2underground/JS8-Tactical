@@ -11,8 +11,9 @@ import java.util.Base64
  * - [assets]: path → file served as is (the page, its script and style).
  * - [feed]: the current feed as JSON, or null while it can't be built (answered 503).
  * - [pin]: the PIN to ask for, or null when anyone on the mesh may look.
- * - [hosts]: Host header values accepted ("10.0.0.5:8380"); a different one is refused, so a web
- *   page loaded from elsewhere can't use DNS tricks to read the feed through a browser on the mesh.
+ * - [hosts]: Host header values accepted ("10.0.0.5:8380"); a different or missing one is refused,
+ *   so a web page loaded from elsewhere can't use DNS tricks to read the feed through a browser on
+ *   the mesh.
  */
 class DashboardHttp(
     private val assets: Map<String, Asset>,
@@ -42,8 +43,10 @@ class DashboardHttp(
         if (request.method != "GET" && !head) {
             return plain(405, "Read-only: only GET and HEAD.", extra = listOf("Allow" to "GET, HEAD"))
         }
-        val host = request.header("host")?.lowercase()
-        if (host != null && host !in hosts().map { it.lowercase() }) return plain(421, "Unknown host.", head)
+        // Every request must name a host on the list. HTTP/1.0 lets a client leave Host out; a browser
+        // always sends it, so a request without one isn't the dashboard page and is refused too.
+        val host = request.header("host")?.lowercase() ?: return plain(400, "Host header required.", head)
+        if (host !in hosts().map { it.lowercase() }) return plain(421, "Unknown host.", head)
 
         val asset = assets[request.path]
         val isFeed = request.path == FEED_PATH
