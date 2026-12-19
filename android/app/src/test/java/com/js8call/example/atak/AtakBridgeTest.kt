@@ -8,8 +8,11 @@ import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.InetAddress
 import java.net.SocketTimeoutException
+import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.CyclicBarrier
 import java.util.concurrent.TimeUnit
+import kotlin.concurrent.thread
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -135,5 +138,64 @@ class AtakBridgeTest {
         assertTrue(done.await(10, TimeUnit.SECONDS))
         assertNotNull(err)
         assertNotNull(AtakBridge.status.lastError)
+    }
+
+    /** Runs [work] on [threads] threads released together; returns what any of them threw. */
+    private fun together(threads: Int, work: (Int) -> Unit): List<Throwable> {
+        val start = CyclicBarrier(threads)
+        val errors = ConcurrentLinkedQueue<Throwable>()
+        (0 until threads).map { t ->
+            thread {
+                try {
+                    start.await()
+                    work(t)
+                } catch (e: Throwable) {
+                    errors += e
+                }
+            }
+        }.forEach { it.join(10_000) }
+        return errors.toList()
+    }
+
+    private fun uidsReceived(): List<String> = generateSequence { receive(1_000) }
+        .mapNotNull { Regex("uid=\"([^\"]+)\"").find(it)?.groupValues?.get(1) }.toList()
+
+    /** The traffic picture is rebuilt on several threads: each new point still goes out exactly once. */
+    @Test fun syncFromManyThreadsAtOnceSendsEachPointOnce() {
+        atak.receiveBufferSize = 1 shl 20
+        val points = (0 until 40).map { point("js8-many-$it") }
+        val errors = together(8) { t ->
+            // Every thread offers every point, in its own order, a few times.
+            repeat(3) { AtakBridge.sync(app, points.shuffled(kotlin.random.Random(t * 10 + it))) }
+        }
+        assertTrue(errors.toString(), errors.isEmpty())
+        val sent = uidsReceived()
+        assertEquals(sent.toString(), points.map { it.uid }.toSet(), sent.toSet())
+        assertEquals("each point once: $sent", points.size, sent.size)
+    }
+
+    /** sync, resendAll and removeAll from different threads at once: nothing throws and all still works. */
+    @Test fun syncResendAndRemoveAllAtOnceKeepWorking() {
+        atak.receiveBufferSize = 1 shl 20
+        val removed = CountDownLatch(4)
+        val errors = together(12) { t ->
+            repeat(20) { i ->
+                when (t % 3) {
+                    0 -> AtakBridge.sync(app, (0 until 30).map { point("js8-mix-${(it + i) % 50}") })
+                    1 -> AtakBridge.resendAll()
+                    else -> if (i % 5 == 0) AtakBridge.removeAll(app) { _, _ -> removed.countDown() }
+                }
+            }
+        }
+        assertTrue(errors.toString(), errors.isEmpty())
+        assertTrue(removed.await(10, TimeUnit.SECONDS))
+        uidsReceived()
+
+        // Afterwards the bridge is in a sane state: a new point is sent once, and not again.
+        val fresh = point("js8-after-mix")
+        AtakBridge.sync(app, listOf(fresh))
+        assertEquals(listOf("js8-after-mix"), uidsReceived())
+        AtakBridge.sync(app, listOf(fresh))
+        assertNull(receive(500))
     }
 }
