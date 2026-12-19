@@ -11,6 +11,8 @@ import androidx.appcompat.app.AlertDialog
 import androidx.preference.PreferenceManager
 import androidx.test.core.app.ApplicationProvider
 import com.google.android.material.button.MaterialButton
+import com.js8call.example.dashboard.DashboardController
+import com.js8call.example.screenshot.ScreenshotMode
 import com.js8call.example.service.JS8EngineService
 import com.js8call.example.testing.AppScreens
 import java.io.File
@@ -90,6 +92,9 @@ class CrashReporterTest {
             .putString("callsign", "N0CALL").putString("grid", "FN31pr")
             .putString("team_roster", "secret people").putString("station_info", "home")
             .putBoolean("autoreply_enabled", true).putString("long_value", "x".repeat(300))
+            .putString(DashboardController.KEY_PIN, "4821").putBoolean(DashboardController.KEY_PIN_ENABLED, true)
+            .putString(ScreenshotMode.PREF_KEY, "q3VfZ2xYb1N0ZXN0S2V5MTIzNDU2Nzg5MGFiY2RlZmc=")
+            .putString("some_new_setting", "unlisted")
             .commit()
         val report = CrashReporter.diagnosticReport(app)
         assertTrue(report, "grid (4 characters) = FN31" in report)
@@ -97,6 +102,10 @@ class CrashReporterTest {
         assertFalse(report, "FN31pr" in report || "N0CALL" in report)
         assertFalse(report, "secret people" in report || "station_info" in report)
         assertFalse("long values left out", "long_value" in report)
+        assertTrue(report, "dashboard_pin_enabled = true" in report)
+        assertFalse("dashboard PIN left out", "4821" in report || "dashboard_pin =" in report)
+        assertFalse("screenshot key left out", "q3VfZ2xYb1N0" in report || "screenshot_mode_key" in report)
+        assertFalse("settings not on the allowlist left out", "some_new_setting" in report)
         for (section in listOf("== Past crash/ANR reports", "== Audio and USB devices", "== Radio USB dropouts", "== Recent app log")) {
             assertTrue(section, section in report)
         }
