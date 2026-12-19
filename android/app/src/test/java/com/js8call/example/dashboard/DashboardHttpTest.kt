@@ -63,6 +63,9 @@ class DashboardHttpTest {
         assertEquals(404, http.handle(req(path = "/../app.js"), "x").status)
         assertEquals(421, http.handle(req(headers = mapOf("host" to "evil.example:8380")), "x").status)
         assertEquals(200, http.handle(req(headers = mapOf("host" to host.uppercase())), "x").status)
+        // HTTP/1.0 lets a client leave Host out; that mustn't get past the host check.
+        assertEquals(400, http.handle(HttpRequest("GET", DashboardHttp.FEED_PATH, "", "HTTP/1.0", emptyMap()), "x").status)
+        assertEquals(400, http.handle(req(headers = emptyMap()), "x").status)
     }
 
     @Test fun feedNotReadyIs503() {

@@ -82,7 +82,11 @@ class DashboardServerTest {
             assertTrue(System.currentTimeMillis() - t0 < 4500)
         }
         // And the server still answers afterwards.
-        assertTrue(exchange("GET / HTTP/1.0\r\n\r\n").startsWith("HTTP/1.1 200"))
+        assertTrue(exchange("GET / HTTP/1.0\r\nHost: 127.0.0.1:$port\r\n\r\n").startsWith("HTTP/1.1 200"))
+    }
+
+    @Test fun anHttp10RequestWithoutHostIsRefused() {
+        assertTrue(exchange("GET ${DashboardHttp.FEED_PATH} HTTP/1.0\r\n\r\n").startsWith("HTTP/1.1 400"))
     }
 
     @Test fun aSecondStartOnTheSamePortFailsCleanly() {

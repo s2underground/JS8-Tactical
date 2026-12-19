@@ -47,6 +47,7 @@ object DashboardHttpFuzz {
                 if (resp.status == 200) {
                     check(r.method == "GET" || r.method == "HEAD") { "200 for ${r.method}" }
                     check(r.path in assets || r.path == DashboardHttp.FEED_PATH) { "200 for unknown path" }
+                    check(r.header("host")?.lowercase() == "192.0.2.5:8380") { "200 without an allowed Host" }
                     if (!pin.isNullOrEmpty()) {
                         check(DashboardHttp.pinMatches(r.header("authorization"), pin)) { "200 without the PIN" }
                     }
