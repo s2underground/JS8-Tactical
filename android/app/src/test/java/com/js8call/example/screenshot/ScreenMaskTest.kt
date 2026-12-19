@@ -1,6 +1,9 @@
 package com.js8call.example.screenshot
 
 import com.js8call.example.util.CallsignValidator
+import java.util.concurrent.CyclicBarrier
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
@@ -80,5 +83,43 @@ class ScreenMaskTest {
         val text = "Q1ABC>Q2XYZ: MSG TO:Q3XYZ/P GRID FN31PR @GHOSTNET Q4QRP SNR -3"
         val masked = mask.mask(text)!!
         assertEquals(text.length, masked.size)
+    }
+
+    /**
+     * The main thread and the engine service mask text at the same time. Every thread must see
+     * the aliases one thread alone would give, and no two stations may end up sharing one.
+     */
+    @Test fun maskingFromManyThreadsAtOnceGivesTheSameAliases() {
+        val key = ByteArray(32) { (it * 7).toByte() }
+        // Six-character calls: their aliases have room enough that none of these collide.
+        val calls = (0 until 300).map {
+            "Q${it % 10}" + "ABCDEFGHIJ"[it / 10 % 10] + "KLMNOPQRST"[it / 100 % 10] + "UVWXY"[it % 5] + "ABCDEFG"[it % 7]
+        }.distinct()
+        val texts = calls.map { "$it: @GHOSTNET GRID FN31 SNR -10" }
+        val expected = ScreenMask(key).let { m -> texts.map { m.maskString(it) } }
+        // The same aliases whichever order stations first appear in, so the threads' order can't matter.
+        assertEquals(expected, ScreenMask(key).let { m -> texts.reversed().map { m.maskString(it) } }.reversed())
+
+        val shared = ScreenMask(key)
+        val threads = 8
+        val start = CyclicBarrier(threads)
+        val pool = Executors.newFixedThreadPool(threads)
+        try {
+            val results = (0 until threads).map { t ->
+                pool.submit<List<String>> {
+                    start.await()
+                    // Each thread walks the stations in its own order, several times over.
+                    val order = texts.indices.shuffled(kotlin.random.Random(t))
+                    val out = arrayOfNulls<String>(texts.size)
+                    repeat(5) { order.forEach { i -> out[i] = shared.maskString(texts[i]) } }
+                    out.map { it!! }
+                }
+            }.map { it.get(30, TimeUnit.SECONDS) }
+            results.forEach { assertEquals(expected, it) }
+        } finally {
+            pool.shutdownNow()
+        }
+        val aliases = calls.map { shared.alias(it) }
+        assertEquals(calls.size, aliases.toSet().size)
     }
 }

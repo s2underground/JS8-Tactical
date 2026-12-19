@@ -11,6 +11,16 @@ import androidx.preference.PreferenceManager
 import androidx.test.core.app.ApplicationProvider
 import java.io.File
 import java.io.FileOutputStream
+import java.text.SimpleDateFormat
+import java.time.ZoneId
+import java.time.ZonedDateTime
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
+import java.util.concurrent.ConcurrentLinkedQueue
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import kotlin.concurrent.thread
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -38,8 +48,8 @@ class MessageLogWriterTest {
         writer.shutdown()
     }
 
-    private fun waitFor(done: () -> Boolean): Boolean {
-        repeat(200) {
+    private fun waitFor(tries: Int = 200, done: () -> Boolean): Boolean {
+        repeat(tries) {
             if (done()) return true
             Thread.sleep(10)
         }
@@ -107,6 +117,78 @@ class MessageLogWriterTest {
         writer.setEnabled(true)
         writer.shutdown()
         writer.logRx("late", 0, 1000f, 0, null)
+        Thread.sleep(200)
+        assertTrue(media.rows.isEmpty())
+    }
+
+    @Test fun timestampsReadAsBefore() {
+        val zone = ZoneId.of("America/New_York")
+        val time = ZonedDateTime.of(2026, 12, 19, 9, 33, 40, 0, zone)
+        assertEquals("2026-12-19 09:33:40 -0500", MessageLogWriter.formatTimestamp(time))
+        // The same text the old SimpleDateFormat pattern gave, in summer time too.
+        val summer = time.withMonth(7)
+        val old = SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.US).apply { timeZone = TimeZone.getTimeZone(zone) }
+        assertEquals(old.format(Date.from(summer.toInstant())), MessageLogWriter.formatTimestamp(summer))
+        assertEquals("2026-07-19 09:33:40 +0000", MessageLogWriter.formatTimestamp(summer.withZoneSameLocal(ZoneId.of("UTC"))))
+    }
+
+    /** The engine logs from its own threads; a shared SimpleDateFormat garbled timestamps then. */
+    @Test fun linesLoggedFromManyThreadsAtOnceAllHaveWholeTimestamps() {
+        writer.setEnabled(true)
+        val threads = 8
+        val perThread = 50
+        val start = CountDownLatch(1)
+        val errors = ConcurrentLinkedQueue<Throwable>()
+        val workers = (0 until threads).map { t ->
+            thread {
+                try {
+                    start.await()
+                    repeat(perThread) { i -> writer.logRx("CQ $t-$i", 0, 1000f, 0, null) }
+                } catch (e: Throwable) {
+                    errors += e
+                }
+            }
+        }
+        start.countDown()
+        workers.forEach { it.join(10_000) }
+        assertTrue(errors.toString(), errors.isEmpty())
+        assertTrue(waitFor(1_000) { logText().lines().count { it.isNotBlank() } == threads * perThread })
+        val stamp = Regex("\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2} [+-]\\d{4} RX FREQ=1000\\.0 MODE=0 TEXT=\"CQ \\d+-\\d+\"")
+        val lines = logText().lines().filter { it.isNotBlank() }
+        lines.forEach { assertTrue(it, stamp.matches(it)) }
+        assertEquals(threads * perThread, lines.toSet().map { it.substringAfter("TEXT=") }.toSet().size)
+    }
+
+    /** shutdown() while other threads are still logging must never throw at them. */
+    @Test fun shuttingDownWhileOtherThreadsLogThrowsNothingAtThem() {
+        writer.setEnabled(true)
+        val running = CountDownLatch(4)
+        val errors = ConcurrentLinkedQueue<Throwable>()
+        val workers = (0 until 4).map { t ->
+            thread {
+                running.countDown()
+                try {
+                    repeat(200) { i ->
+                        writer.logRx("CQ $t-$i", 0, 1000f, 0, null)
+                        if (i % 10 == 0) Thread.yield()
+                    }
+                } catch (e: Throwable) {
+                    errors += e
+                }
+            }
+        }
+        assertTrue(running.await(5, TimeUnit.SECONDS))
+        writer.shutdown()
+        workers.forEach { it.join(5_000) }
+        assertTrue(errors.toString(), errors.isEmpty())
+    }
+
+    /** Switching the log back on after shutdown() (the setting changed late) neither throws nor writes. */
+    @Test fun switchingBackOnAfterShutdownDoesNothing() {
+        writer.shutdown()
+        writer.setEnabled(true)
+        writer.logRx("after", 0, 1000f, 0, null)
+        writer.logTx("after", null, 1000.0, 0)
         Thread.sleep(200)
         assertTrue(media.rows.isEmpty())
     }

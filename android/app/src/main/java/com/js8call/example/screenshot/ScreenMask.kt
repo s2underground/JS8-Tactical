@@ -1,6 +1,7 @@
 package com.js8call.example.screenshot
 
 import com.js8call.example.util.CallsignValidator
+import java.util.concurrent.ConcurrentHashMap
 import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
 
@@ -19,10 +20,23 @@ import javax.crypto.spec.SecretKeySpec
  *
  * Every replacement has exactly the length of what it replaces, so text keeps its layout, and
  * styled or clickable text keeps its spans where they were.
+ *
+ * Thread-safe: [ScreenshotMode.text] calls [mask] from the main thread and from the engine
+ * service (notifications) at once. [mask] keeps no state of its own; the only shared state is
+ * the alias tables and the [Mac], which keeps state between calls. A station already seen is
+ * looked up without locking; a new one is worked out under [lock], which guards [owners] and
+ * [mac] and is the only place [aliases] is written.
  */
 class ScreenMask(key: ByteArray) {
+    private val lock = Any()
+
+    // Guarded by [lock].
     private val mac = Mac.getInstance(HMAC).apply { init(SecretKeySpec(key, HMAC)) }
-    private val aliases = HashMap<String, String>()
+
+    // Read anywhere, written only under [lock].
+    private val aliases = ConcurrentHashMap<String, String>()
+
+    // Guarded by [lock]: alias -> the callsign it was given to.
     private val owners = HashMap<String, String>()
 
     /**
@@ -64,17 +78,20 @@ class ScreenMask(key: ByteArray) {
     fun maskString(text: String): String = mask(text)?.let { String(it) } ?: text
 
     /** The alias for one callsign without prefix or suffix ([CallsignValidator.isBaseCallsign]). */
-    @Synchronized
     fun alias(base: String): String {
         aliases[base]?.let { return it }
-        var attempt = 0
-        var candidate: String
-        do {
-            candidate = candidate(base, attempt++)
-        } while (owners[candidate].let { it != null && it != base } && attempt < MAX_ATTEMPTS)
-        aliases[base] = candidate
-        owners[candidate] = base
-        return candidate
+        synchronized(lock) {
+            // Another thread may have given this station its alias while this one waited.
+            aliases[base]?.let { return it }
+            var attempt = 0
+            var candidate: String
+            do {
+                candidate = candidate(base, attempt++)
+            } while (owners[candidate].let { it != null && it != base } && attempt < MAX_ATTEMPTS)
+            owners[candidate] = base
+            aliases[base] = candidate
+            return candidate
+        }
     }
 
     private fun replacementFor(token: String): String? {
@@ -90,9 +107,8 @@ class ScreenMask(key: ByteArray) {
      * A Q callsign as long as [base]: "Q" + digit + letters, with one or two more letters after the
      * Q for 7 and 8 characters, and a leading digit for the rare 9-character call.
      */
-    @Synchronized
     private fun candidate(base: String, attempt: Int): String {
-        val hash = mac.doFinal("$attempt:$base".toByteArray(Charsets.UTF_8))
+        val hash = synchronized(lock) { mac.doFinal("$attempt:$base".toByteArray(Charsets.UTF_8)) }
         var next = 0
         fun letter() = 'A' + (hash[next++].toInt() and 0xFF) % 26
         fun digit() = '0' + (hash[next++].toInt() and 0xFF) % 10

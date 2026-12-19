@@ -13,29 +13,35 @@ import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
 import java.io.File
 import java.io.FileOutputStream
-import java.text.SimpleDateFormat
-import java.util.Date
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
 import java.util.Locale
-import java.util.TimeZone
 import java.util.concurrent.Executors
+import java.util.concurrent.RejectedExecutionException
 
+/**
+ * The optional message log. [logRx] and [logTx] may be called from any thread; every file and
+ * MediaStore access happens on one background thread, so [logTarget] is only touched there.
+ */
 class MessageLogWriter(private val context: Context) {
 
     private val resolver = context.applicationContext.contentResolver
     private val executor = Executors.newSingleThreadExecutor()
-    private val timeFormatter = SimpleDateFormat(TIMESTAMP_FORMAT, Locale.US).apply {
-        timeZone = TimeZone.getDefault()
-    }
 
     @Volatile
     private var enabled = false
+
+    @Volatile
+    private var closed = false
     private var logTarget: LogTarget? = null
 
     fun setEnabled(isEnabled: Boolean) {
-        enabled = isEnabled
+        enabled = isEnabled && !closed
     }
 
+    /** Stops logging for good: lines already queued are still written, later ones are dropped. */
     fun shutdown() {
+        closed = true
         enabled = false
         executor.shutdown()
     }
@@ -58,12 +64,17 @@ class MessageLogWriter(private val context: Context) {
 
     private fun enqueue(line: String) {
         if (!enabled) return
-        executor.execute {
-            try {
-                appendLine(line)
-            } catch (e: Exception) {
-                Log.w(TAG, "Failed writing log line", e)
+        try {
+            executor.execute {
+                try {
+                    appendLine(line)
+                } catch (e: Exception) {
+                    Log.w(TAG, "Failed writing log line", e)
+                }
             }
+        } catch (_: RejectedExecutionException) {
+            // shutdown() ran between the check above and here: the line is dropped, as it would
+            // have been a moment later. Never let it reach the caller (the engine service).
         }
     }
 
@@ -104,7 +115,7 @@ class MessageLogWriter(private val context: Context) {
         val name = prefs.getString(PREF_LOG_NAME, null) ?: LOG_NAME
         var uri = findMediaStoreEntry(name) ?: createMediaStoreEntry(name)
         if (uri == null) {
-            val dated = "js8call-log-" + SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date()) + ".txt"
+            val dated = "js8call-log-" + DATED_NAME_FORMAT.format(ZonedDateTime.now()) + ".txt"
             uri = createMediaStoreEntry(dated)
             if (uri != null) {
                 prefs.edit().putString(PREF_LOG_NAME, dated).apply()
@@ -221,7 +232,7 @@ class MessageLogWriter(private val context: Context) {
         null
     )?.use { cursor -> if (cursor.moveToFirst()) cursor.getLong(0) else null } ?: 0L
 
-    private fun formatTimestamp(): String = timeFormatter.format(Date())
+    private fun formatTimestamp(): String = formatTimestamp(ZonedDateTime.now())
 
     private fun formatFrequency(freqHz: Double): String = String.format(Locale.US, "%.1f", freqHz)
 
@@ -235,14 +246,22 @@ class MessageLogWriter(private val context: Context) {
         data class FileTarget(val file: File) : LogTarget()
     }
 
-    private companion object {
+    internal companion object {
         private const val TAG = "MessageLogWriter"
         private const val LOG_DIR = "JS8CallLogs"
         private const val LOG_NAME = "js8call-log.txt"
         private const val PREF_LOG_NAME = "message_log_file_name"
         private const val LOG_BACKUP_NAME = "js8call-log.1.txt"
         private const val LOG_MAX_BYTES = 10L * 1024L * 1024L
-        private const val TIMESTAMP_FORMAT = "yyyy-MM-dd HH:mm:ss Z"
         private val RELATIVE_PATH = Environment.DIRECTORY_DOWNLOADS + "/JS8CallLogs/"
+
+        // DateTimeFormatter is immutable and safe to share between threads (SimpleDateFormat is
+        // not, and log lines are formatted on whichever thread calls logRx/logTx). ZonedDateTime.now()
+        // uses the device's time zone at that moment, so a zone change shows from the next line.
+        private val TIMESTAMP_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss Z", Locale.US)
+        private val DATED_NAME_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss", Locale.US)
+
+        /** "2026-12-19 09:33:40 -0500": the same text SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z") gave. */
+        internal fun formatTimestamp(time: ZonedDateTime): String = TIMESTAMP_FORMAT.format(time)
     }
 }

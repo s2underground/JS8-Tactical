@@ -23,6 +23,10 @@ import java.util.concurrent.Executors
  *
  * Points are sent when they appear or change, and again every [RESEND_MS] while
  * not stale, so an ATAK that was restarted picks them up.
+ *
+ * Threads: callers (the traffic view model, the settings screen) may be on any thread.
+ * [lastSent] and the remembered uid set are only read and changed on [io], one task at a
+ * time, so sync, removeAll and resendAll can't interleave halfway through each other.
  */
 object AtakBridge {
 
@@ -42,9 +46,10 @@ object AtakBridge {
     data class Status(val sentPackets: Int, val lastSentMs: Long, val lastError: String?, val target: String)
 
     private val io = Executors.newSingleThreadExecutor { r -> Thread(r, "atak-cot").apply { isDaemon = true } }
+
+    // uid -> (signature, sentMs). Only touched on [io].
     private val lastSent = HashMap<String, Pair<String, Long>>()
 
-    // uid -> (signature, sentMs)
     @Volatile var status = Status(0, 0L, null, "")
         private set
 
@@ -75,19 +80,21 @@ object AtakBridge {
      */
     fun sync(ctx: Context, points: List<Cot.Point>, nowMs: Long = System.currentTimeMillis()) {
         if (!enabled(ctx)) return
-        // Forget points that are gone (pruned history), so this map can't grow for days.
-        if (lastSent.size > points.size + 200) lastSent.keys.retainAll(points.mapTo(HashSet()) { it.uid })
-        val due = points.filter { p ->
-            if (p.staleMs <= nowMs) return@filter false
-            val prev = lastSent[p.uid]
-            prev == null || prev.first != p.signature || nowMs - prev.second >= RESEND_MS
+        val app = ctx.applicationContext
+        val snapshot = points.toList()
+        io.execute {
+            // Forget points that are gone (pruned history), so this map can't grow for days.
+            if (lastSent.size > snapshot.size + 200) lastSent.keys.retainAll(snapshot.mapTo(HashSet()) { it.uid })
+            val due = snapshot.filter { p ->
+                if (p.staleMs <= nowMs) return@filter false
+                val prev = lastSent[p.uid]
+                prev == null || prev.first != p.signature || nowMs - prev.second >= RESEND_MS
+            }
+            if (due.isEmpty()) return@execute
+            due.forEach { lastSent[it.uid] = it.signature to nowMs }
+            rememberUids(app, due.map { it.uid })
+            sendAll(target(app), due.map { Cot.xml(it, nowMs) })
         }
-        if (due.isEmpty()) return
-        due.forEach { lastSent[it.uid] = it.signature to nowMs }
-        rememberUids(ctx, due.map { it.uid })
-        val target = target(ctx)
-        val payloads = due.map { Cot.xml(it, nowMs) }
-        io.execute { sendAll(target, payloads) }
     }
 
     /** One short-lived point at [where] so the user can check ATAK is receiving. */
@@ -99,21 +106,23 @@ object AtakBridge {
 
     /** Remove every point this app has sent from ATAK (and from anyone else who received them). */
     fun removeAll(ctx: Context, done: (Int, String?) -> Unit) {
-        val p = prefs(ctx)
-        val uids = p.getStringSet(KEY_SENT_UIDS, emptySet()).orEmpty() + "JS8-Tactical.test"
-        val now = System.currentTimeMillis()
-        val target = target(ctx)
-        val payloads = uids.map { Cot.deleteXml(it, now) }
-        lastSent.clear()
-        p.edit().remove(KEY_SENT_UIDS).apply()
+        val app = ctx.applicationContext
         io.execute {
-            val err = sendAll(target, payloads)
+            val p = prefs(app)
+            val uids = p.getStringSet(KEY_SENT_UIDS, emptySet()).orEmpty() + "JS8-Tactical.test"
+            val now = System.currentTimeMillis()
+            val payloads = uids.map { Cot.deleteXml(it, now) }
+            lastSent.clear()
+            p.edit().remove(KEY_SENT_UIDS).apply()
+            val err = sendAll(target(app), payloads)
             done(uids.size - 1, err)
         }
     }
 
     /** Forget what was sent, so everything is sent again (e.g. after the target changes). */
-    fun resendAll() = lastSent.clear()
+    fun resendAll() {
+        io.execute { lastSent.clear() }
+    }
 
     private fun rememberUids(ctx: Context, uids: List<String>) {
         val p = prefs(ctx)
