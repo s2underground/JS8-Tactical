@@ -95,9 +95,7 @@ class LibraryScreensTest {
                 val (label, wantDest, wantGuide) = when (b) {
                     is GuideText.Block.GuideLink -> Triple(b.label, R.id.navigation_guide, b.guideId)
 
-                    is GuideText.Block.AppLink -> if (b.target ==
-                        "gps-time"
-                    ) {
+                    is GuideText.Block.AppLink -> if (b.target == "gps-time" || b.target == "wwv-time") {
                         return@forEach
                     } else {
                         Triple(b.label, appTargets.getValue(b.target), null)

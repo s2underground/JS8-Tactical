@@ -48,6 +48,13 @@ import com.js8call.example.ui.AudioDevices
 import com.js8call.example.util.CallsignValidator
 import com.js8call.example.util.Js8Commands
 import com.js8call.example.util.TxMessageClassifier
+import com.js8call.example.wwv.WwvFamily
+import com.js8call.example.wwv.WwvFormat
+import com.js8call.example.wwv.WwvListener
+import com.js8call.example.wwv.WwvResult
+import com.js8call.example.wwv.WwvSignal
+import com.js8call.example.wwv.WwvSync
+import com.js8call.example.wwv.WwvSyncState
 import java.util.Calendar
 import java.util.Locale
 import java.util.TimeZone
@@ -621,6 +628,11 @@ class JS8EngineService : Service() {
             store.waiting = null
             return
         }
+        if (wwvState != null) {
+            // Never retune under a WWV sync: it puts the radio back itself, then the next tick switches.
+            store.waiting = "the WWV clock sync to finish"
+            return
+        }
         val now = System.currentTimeMillis()
         val receiving = runCatching {
             com.js8call.example.ui.traffic.TrafficViewModel.of(applicationContext).messageInProgress(now)
@@ -715,6 +727,8 @@ class JS8EngineService : Service() {
     private fun noteDialChange(hz: Long, fromRig: Boolean = false) {
         val store = com.js8call.example.nets.NetStore.of(this)
         if (!store.enabled || hz <= 0) return
+        // The WWV sync's own retuning (and the radio's reports of it) isn't the operator's doing either.
+        if (wwvState != null || System.currentTimeMillis() < wwvDialQuietUntilMs) return
         // A frequency report the rig made before it finished retuning isn't the operator's doing.
         if (fromRig && System.currentTimeMillis() - netSwitchedAtMs < 15_000L) return
         // Messages queued for the net we're now on can go.
@@ -930,6 +944,17 @@ class JS8EngineService : Service() {
                 lastAppliedDriftMs = driftMs
                 applyTimeDrift(driftMs)
             }
+
+            ACTION_WWV_SYNC_START -> startWwvSync(
+                intent.getLongExtra(EXTRA_WWV_FREQUENCY_HZ, 0L),
+                runCatching { WwvFamily.valueOf(intent.getStringExtra(EXTRA_WWV_FAMILY).orEmpty()) }.getOrDefault(WwvFamily.ANY)
+            )
+
+            ACTION_WWV_SYNC_STOP -> stopWwvSync(intent.getBooleanExtra(EXTRA_WWV_USE_NOW, false))
+
+            ACTION_WWV_SYNC_FINISH -> finishWwvSync()
+
+            ACTION_WWV_SYNC_QUERY -> publishWwv()
 
             ACTION_DEBUG_INJECT_DECODE -> {
                 if (BuildConfig.DEBUG) injectDecode(intent)
@@ -1504,6 +1529,7 @@ class JS8EngineService : Service() {
             object : SdrSession.Listener {
                 override fun onRxAudio(samples: ShortArray, count: Int, sampleRateHz: Int) {
                     engine?.submitAudioRaw(samples, count, sampleRateHz, System.nanoTime())
+                    wwvListener?.let { it.offer(samples, count, sampleRateHz, bufferStartWallUs(count, sampleRateHz)) }
                 }
 
                 override fun onLost(message: String) {
@@ -2533,6 +2559,7 @@ class JS8EngineService : Service() {
             return
         }
         com.js8call.example.interference.Interference.stop()
+        abortWwvSync()
         try {
             engineStartGeneration++
             engineStartInProgress = false
@@ -3448,6 +3475,10 @@ class JS8EngineService : Service() {
                     inputSampleRateHz = TRUSDX_RX_SAMPLE_RATE_HZ,
                     timestampNs = System.nanoTime()
                 )
+                // Queued on the serial link: only roughly timed, which the WWV decoder's fit absorbs
+                wwvListener?.let {
+                    it.offer(pcm, pcm.size, TRUSDX_RX_SAMPLE_RATE_HZ, bufferStartWallUs(pcm.size, TRUSDX_RX_SAMPLE_RATE_HZ))
+                }
                 if (!ok) {
                     trusdxRxSubmitDrops += 1
                     if (trusdxRxSubmitDrops <= 10L) {
@@ -3609,7 +3640,7 @@ class JS8EngineService : Service() {
         } else {
             -1
         }
-        return JS8AudioHelper(engine, 12000, deviceId, applicationContext, overrideSource)
+        return JS8AudioHelper(engine, 12000, deviceId, applicationContext, overrideSource).also { it.rxTap = wwvRxTap }
     }
 
     private fun applyInputRouting(inputDeviceId: Int) {
@@ -3867,6 +3898,11 @@ class JS8EngineService : Service() {
             scheduleHeartbeat(false)
             return
         }
+        if (wwvHoldsTx()) {
+            Log.i(TAG, "Skipping heartbeat: WWV clock sync in progress")
+            scheduleHeartbeat(false)
+            return
+        }
         if (isTransmitActive()) {
             Log.i(TAG, "Skipping heartbeat due to active transmission, rescheduling")
             scheduleHeartbeat(false)
@@ -3959,6 +3995,8 @@ class JS8EngineService : Service() {
         val activeEngine = engine ?: return handBack("because monitoring stopped")
         // A heartbeat or relay the service started can be waiting for its slot
         if (activeEngine.isTransmitting()) return handBack("until the current transmission ends")
+
+        if (wwvHoldsTx()) return handBack("until the WWV clock sync is finished")
 
         val text = intent.getStringExtra(EXTRA_TX_TEXT)?.trim().orEmpty()
         if (text.isEmpty()) {
@@ -5142,7 +5180,8 @@ class JS8EngineService : Service() {
     private fun transmitIfIdle(activeEngine: JS8Engine, submit: () -> Boolean): Boolean? = synchronized(txSubmitLock) {
         if (transmitBlockedForTraining("transmission")) {
             false
-        } else if (activeEngine.isTransmitting()) {
+        } else if (activeEngine.isTransmitting() || wwvHoldsTx()) {
+            // wwvHoldsTx: the radio may be on a time station, so nothing goes out until the WWV sync is finished.
             null
         } else {
             prepareEngineForTransmit(activeEngine)
@@ -5205,6 +5244,253 @@ class JS8EngineService : Service() {
             Log.w(TAG, "RTS PTT toggle failed (transport=$transport)")
         }
         return result
+    }
+
+    // ------------------------------------------------------------ WWV / CHU clock sync (issue #141)
+
+    /** Listening for a time station; null when no sync is listening. */
+    @Volatile private var wwvListener: WwvListener? = null
+
+    /** A sync stopped while its tune was still under way: the tune's completion puts the radio back. */
+    private var wwvAbortedTune: WwvListener? = null
+
+    /** The operator closed the sync while the radio was still going back: clear it once it's back. */
+    private var wwvCloseAfterRestore = false
+
+    /** Frequency reports until then come from the sync's own retuning, not the operator. */
+    @Volatile private var wwvDialQuietUntilMs = 0L
+
+    /** Copies of the receiver audio for the sync (capture thread). */
+    private val wwvRxTap = JS8AudioHelper.RxTap { samples, count, rate, wallUs -> wwvListener?.offer(samples, count, rate, wallUs) }
+
+    private fun wwvHoldsTx(): Boolean = wwvState?.holdsTx == true
+
+    /** Wall-clock time (µs) of the first sample of a buffer that just arrived, for sources with no hardware timestamp. */
+    private fun bufferStartWallUs(count: Int, sampleRateHz: Int): Long =
+        System.currentTimeMillis() * 1000L - count * 1_000_000L / sampleRateHz.coerceAtLeast(1)
+
+    private fun wwvCanTuneNow(): Boolean = wwvCanTune(rigControlMode) && isRigControlConnected()
+
+    private fun setWwvState(next: WwvSyncState?) {
+        val heldBefore = wwvHoldsTx()
+        wwvState = next
+        publishWwv()
+        // Released: whatever waited goes now (heartbeats come back at their next slot).
+        if (heldBefore && !wwvHoldsTx()) broadcastProcessTxQueue()
+    }
+
+    private fun publishWwv(refused: String? = null) {
+        AppBroadcasts.send(
+            this,
+            Intent(ACTION_WWV_SYNC_STATE)
+                .putExtra(EXTRA_WWV_CAN_TUNE, wwvCanTuneNow())
+                .putExtra(EXTRA_WWV_DIAL_HZ, currentDialHz)
+                .apply { if (refused != null) putExtra(EXTRA_WWV_REFUSED, refused) }
+        )
+    }
+
+    /**
+     * Starts listening for a time station: on [frequencyHz], tuning the radio there first (and back
+     * afterwards), or, with 0, on whatever the operator tuned by hand. Sends wait meanwhile.
+     */
+    private fun startWwvSync(frequencyHz: Long, requested: WwvFamily) {
+        // Measuring again replaces a finished sync in place, so sends stay held throughout.
+        val previous = wwvState
+        if (previous != null && (previous.listening || previous.restoring || previous.restoreFailed)) return publishWwv()
+        val refused = when {
+            TrainingSession.enabled -> getString(R.string.wwv_refused_training)
+            engine == null || !engineRunning -> getString(R.string.wwv_refused_not_running)
+            rigControlMode == "btech_uvpro" -> getString(R.string.wwv_refused_uvpro)
+            isTransmitActive() || engine?.isTransmitting() == true -> getString(R.string.wwv_refused_sending)
+            frequencyHz > 0 && !wwvCanTuneNow() -> getString(R.string.wwv_refused_no_cat)
+            else -> null
+        }
+        if (refused != null) {
+            Log.i(TAG, "WWV sync refused: $refused")
+            return publishWwv(refused)
+        }
+        val prefs = PreferenceManager.getDefaultSharedPreferences(this)
+        val family = if (frequencyHz > 0) WwvSignal.familyOf(frequencyHz) ?: requested else requested
+        val restore = previous?.restoreDialHz?.takeIf { it > 0 } ?: currentDialHz.takeIf { it > 0 }
+            ?: prefs.getString("last_frequency", "")?.trim()?.toLongOrNull() ?: 0L
+        // The grid only sets the signal's travel time; it stays on this device.
+        val grid = prefs.getString("grid", "").orEmpty()
+        lateinit var listener: WwvListener
+        listener = WwvListener(
+            family,
+            grid,
+            object : WwvListener.Listener {
+                override fun onProgress(progress: WwvListener.Progress) {
+                    mainHandler.post {
+                        val st = wwvState
+                        if (wwvListener === listener &&
+                            st != null
+                        ) {
+                            setWwvState(st.copy(phase = WwvSyncState.Phase.LISTENING, progress = progress))
+                        }
+                    }
+                }
+
+                override fun onFinished(result: WwvResult?, failure: String?) {
+                    mainHandler.post { if (wwvListener === listener) onWwvFinished(result, failure) }
+                }
+            }
+        )
+        wwvListener = listener
+        wwvCloseAfterRestore = false
+        val tuned = frequencyHz > 0
+        Log.i(TAG, "WWV sync started: " + if (tuned) "tuning the radio to $frequencyHz Hz" else "radio tuned by hand ($family)")
+        setWwvState(
+            WwvSyncState(
+                phase = if (tuned) WwvSyncState.Phase.TUNING else WwvSyncState.Phase.LISTENING,
+                frequencyHz = frequencyHz,
+                family = family,
+                restoreDialHz = restore
+            )
+        )
+        if (!tuned) {
+            listener.start()
+            return
+        }
+        Thread {
+            val ok = rigSetFrequencyBlocking(frequencyHz)
+            mainHandler.post {
+                if (wwvListener !== listener) {
+                    // Stopped while tuning: put the radio back now the tune is done.
+                    if (wwvAbortedTune === listener) {
+                        wwvAbortedTune = null
+                        restoreWwvRadio()
+                    }
+                    return@post
+                }
+                if (!ok) {
+                    Log.w(TAG, "WWV sync: the radio wouldn't tune to $frequencyHz Hz")
+                    wwvListener = null
+                    wwvDialQuietUntilMs = System.currentTimeMillis() + WWV_DIAL_QUIET_MS
+                    // It didn't move, so there is nothing to put back.
+                    setWwvState(
+                        wwvState?.copy(phase = WwvSyncState.Phase.FAILED, failure = getString(R.string.wwv_failed_tune), tuneFailed = true)
+                    )
+                    return@post
+                }
+                if (isSdrMode()) broadcastRadioFrequency(frequencyHz)
+                listener.ignoreUntilMs = System.nanoTime() / 1_000_000L + (WwvSync.SETTLE_S * 1000).toLong()
+                listener.start()
+                wwvState?.let { setWwvState(it.copy(phase = WwvSyncState.Phase.LISTENING)) }
+            }
+        }.start()
+    }
+
+    private fun onWwvFinished(result: WwvResult?, failure: String?) {
+        wwvListener = null
+        val st = wwvState ?: return
+        val next = if (failure != null || result == null || !result.ok) {
+            st.copy(phase = WwvSyncState.Phase.FAILED, result = result, failure = failure ?: result?.reason)
+        } else {
+            st.copy(phase = WwvSyncState.Phase.DONE, result = result)
+        }
+        // Quality only: no grid, no position.
+        Log.i(
+            TAG,
+            "WWV sync finished: ${next.phase} station=${result?.station} check=${result?.check} " +
+                "errorMs=${result?.clockErrorS?.let { (it * 1000).toLong() }} snr=${result?.snr?.toInt()} " +
+                "spreadMs=${result?.spreadMs} heard=${result?.secondsHeard?.toInt()}s ${failure.orEmpty()}"
+        )
+        setWwvState(next.copy(restoring = st.tunedByApp))
+        if (st.tunedByApp) restoreWwvRadio()
+    }
+
+    /** Puts the radio back on the dial it was on before the sync. */
+    private fun restoreWwvRadio() {
+        val hz = wwvState?.restoreDialHz ?: return
+        if (hz <= 0) {
+            wwvState?.let { setWwvState(it.copy(restoring = false, restoreFailed = true)) }
+            return
+        }
+        Thread {
+            val ok = rigSetFrequencyBlocking(hz)
+            mainHandler.post {
+                wwvDialQuietUntilMs = System.currentTimeMillis() + WWV_DIAL_QUIET_MS
+                if (ok) {
+                    currentDialHz = hz
+                    if (isSdrMode()) broadcastRadioFrequency(hz)
+                    Log.i(TAG, "WWV sync: radio put back on $hz Hz")
+                } else {
+                    Log.w(TAG, "WWV sync: couldn't put the radio back on $hz Hz")
+                }
+                val st = wwvState ?: return@post
+                if (ok && wwvCloseAfterRestore) {
+                    wwvCloseAfterRestore = false
+                    setWwvState(null)
+                } else {
+                    setWwvState(st.copy(restoring = false, restoreFailed = !ok))
+                }
+            }
+        }.start()
+    }
+
+    /** Stop listening: with [useNow], finish with what has been heard; otherwise abandon it. */
+    private fun stopWwvSync(useNow: Boolean) {
+        val listener = wwvListener ?: return publishWwv()
+        if (useNow) {
+            listener.stop(useWhatWasHeard = true)
+            return
+        }
+        listener.stop(useWhatWasHeard = false)
+        if (wwvState?.phase == WwvSyncState.Phase.TUNING) {
+            // The tune is still under way: the radio goes back once it is done, not over it.
+            wwvListener = null
+            wwvAbortedTune = listener
+            val st = wwvState ?: return
+            setWwvState(st.copy(phase = WwvSyncState.Phase.FAILED, failure = getString(R.string.wwv_failed_stopped), restoring = true))
+            return
+        }
+        onWwvFinished(null, getString(R.string.wwv_failed_stopped))
+    }
+
+    /** The operator closed the result (after applying it or not; the radio is back): sends may go again. */
+    private fun finishWwvSync() {
+        val st = wwvState ?: return publishWwv()
+        when {
+            wwvListener != null -> {
+                wwvCloseAfterRestore = st.tunedByApp
+                stopWwvSync(useNow = false)
+                if (!st.tunedByApp) setWwvState(null)
+            }
+
+            st.restoring -> wwvCloseAfterRestore = true
+
+            else -> setWwvState(null)
+        }
+    }
+
+    /** The receiver is stopping: end any sync, and put the radio back while the rig link is still up. */
+    private fun abortWwvSync() {
+        val st = wwvState ?: return
+        wwvListener?.stop(useWhatWasHeard = false)
+        wwvListener = null
+        wwvAbortedTune = null
+        wwvCloseAfterRestore = false
+        val radioMoved = st.tunedByApp && !st.tuneFailed && (st.listening || st.restoring || st.restoreFailed)
+        if (radioMoved && st.restoreDialHz > 0) {
+            val hz = st.restoreDialHz
+            Thread { rigSetFrequencyBlocking(hz) }.start()
+            broadcastWarning(getString(R.string.wwv_aborted_check_radio, WwvFormat.mhz(hz)))
+        }
+        Log.i(TAG, "WWV sync ended: the receiver stopped")
+        setWwvState(null)
+    }
+
+    /** Tells the rig to tune to [frequencyHz] and waits for its answer; call off the main thread. */
+    private fun rigSetFrequencyBlocking(frequencyHz: Long): Boolean = when (rigControlMode) {
+        "network" -> rigCtlClient?.setFrequency(frequencyHz) == true
+        "hamlib_usb" -> hamlibRigControl?.setFrequency(frequencyHz) == true
+        "rts_ptt", "cm108_ptt" -> false
+        "trusdx_serial" -> trusdxSerialSession?.setFrequency(frequencyHz) == true
+        "qmx_serial" -> qmxCatSession?.setFrequency(frequencyHz) == true
+        "btech_uvpro" -> false
+        "rtl_sdr", "airspy_hf" -> sdrSession?.tune(frequencyHz, sdrSettings()) == true
+        else -> false
     }
 
     private fun setFrequency(frequencyHz: Long) {
@@ -5313,6 +5599,13 @@ class JS8EngineService : Service() {
         /** True while the engine is running (process-wide; read by the send queue). */
         @Volatile var engineRunning: Boolean = false
             private set
+
+        /** The WWV / CHU clock sync in progress, if any (the screen reads it on [ACTION_WWV_SYNC_STATE]). */
+        @Volatile var wwvState: WwvSyncState? = null
+            private set
+
+        /** Whether this rig type can tune the radio for a WWV sync. */
+        fun wwvCanTune(rigControlMode: String): Boolean = rigControlMode !in setOf("none", "rts_ptt", "cm108_ptt", "btech_uvpro")
 
         @Volatile private var emergencyUnkeyHook: (() -> Boolean)? = null
 
@@ -5440,6 +5733,24 @@ class JS8EngineService : Service() {
         const val ACTION_QUEUE_TX = "com.js8call.example.ACTION_QUEUE_TX"
         const val ACTION_TIME_SYNC_ONCE = "com.js8call.example.ACTION_TIME_SYNC_ONCE"
         const val ACTION_SET_TIME_DRIFT = "com.js8call.example.ACTION_SET_TIME_DRIFT"
+
+        // WWV / CHU clock sync (issue #141)
+        const val ACTION_WWV_SYNC_START = "com.js8call.example.ACTION_WWV_SYNC_START"
+        const val ACTION_WWV_SYNC_STOP = "com.js8call.example.ACTION_WWV_SYNC_STOP"
+        const val ACTION_WWV_SYNC_FINISH = "com.js8call.example.ACTION_WWV_SYNC_FINISH"
+        const val ACTION_WWV_SYNC_QUERY = "com.js8call.example.ACTION_WWV_SYNC_QUERY"
+
+        /** Broadcast whenever [wwvState] changes, or a start was refused ([EXTRA_WWV_REFUSED]). */
+        const val ACTION_WWV_SYNC_STATE = "com.js8call.example.ACTION_WWV_SYNC_STATE"
+        const val EXTRA_WWV_FREQUENCY_HZ = "wwv_frequency_hz"
+        const val EXTRA_WWV_FAMILY = "wwv_family"
+        const val EXTRA_WWV_USE_NOW = "wwv_use_now"
+        const val EXTRA_WWV_REFUSED = "wwv_refused"
+        const val EXTRA_WWV_CAN_TUNE = "wwv_can_tune"
+        const val EXTRA_WWV_DIAL_HZ = "wwv_dial_hz"
+
+        /** Frequency reports this long after the sync retuned are its own doing, not the operator's. */
+        private const val WWV_DIAL_QUIET_MS = 15_000L
         const val ACTION_TIME_DRIFT = "com.js8call.example.ACTION_TIME_DRIFT"
         const val ACTION_RIG_STATUS = "com.js8call.example.ACTION_RIG_STATUS"
         const val ACTION_DEBUG_INJECT_DECODE = "com.js8call.example.ACTION_DEBUG_INJECT_DECODE"

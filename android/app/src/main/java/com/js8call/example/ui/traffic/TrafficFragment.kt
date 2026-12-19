@@ -288,6 +288,7 @@ class TrafficFragment : Fragment() {
             m.add(0, 11, 4, "Outbox (messages you sent)")
             m.add(0, 12, 4, "Mark all as read")
             m.add(0, 13, 4, getString(R.string.gps_time_menu))
+            m.add(0, 14, 4, getString(R.string.wwv_menu))
             m.add(0, 7, 5, "Reports (saved and scheduled)")
             m.add(0, 10, 5, "Nets (Net Switcher schedule)")
             m.add(0, 9, 6, "Library (guides)")
@@ -321,6 +322,8 @@ class TrafficFragment : Fragment() {
                     12 -> markAllRead()
 
                     13 -> com.js8call.example.ui.GpsTimeSyncDialog.show(childFragmentManager)
+
+                    14 -> com.js8call.example.ui.WwvTimeSyncDialog.show(childFragmentManager)
                 }
                 renderToggles()
                 true

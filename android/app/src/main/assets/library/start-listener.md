@@ -45,6 +45,7 @@ JS8 stations take turns in fixed time slots (every 15 seconds in Normal speed). 
 
 - With internet, Android keeps the clock right by itself.
 - Off-grid, use **Sync clock from GPS** (Traffic's ⋮ menu): it reads the time from a GPS fix, no internet needed. Most tablets don't set their own clock from GPS.
+- No GPS fix either? **Sync clock from WWV/CHU** (same menu) listens to the time stations through the radio.
 - Once you hear stations, **Settings, Timing, Auto time sync** keeps the app in step with them (it waits until it hears three or more).
 - Traffic's ⋮ menu → **Raw decodes, clock and audio details** has **Sync clock to next decode** and **Adjust time drift** for doing it by hand.
 

@@ -632,6 +632,12 @@
             app:summary="@string/settings_time_sync_gps_summary"
             app:iconSpaceReserved="false" />
 
+        <Preference
+            app:key="time_sync_wwv"
+            app:title="@string/wwv_menu"
+            app:summary="@string/settings_time_sync_wwv_summary"
+            app:iconSpaceReserved="false" />
+
     </PreferenceCategory>
 
     <!-- Diagnostics: a report to send when something goes wrong -->
