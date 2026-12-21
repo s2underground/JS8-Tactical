@@ -150,7 +150,32 @@ class CrashReporterTest {
         )
         val report = CrashReporter.diagnosticReport(app)
         assertTrue(report, "Closed by Android: low memory" in report)
-        assertTrue(report, "Receiver switched on at the time: yes" in report)
+        // No state in the record (older build): say the setting is from now, not from the time.
+        assertTrue(report, "Receiver at the time: not recorded (older build); switched on when this report was made: yes" in report)
+    }
+
+    private fun cachedLowMemoryExit(state: ReceiverStateRecord.State, sinceMs: Long) =
+        shadowOf(app.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).addApplicationExitInfo(
+            ApplicationExitInfoBuilder.newBuilder().setProcessName(app.packageName).setReason(ApplicationExitInfo.REASON_LOW_MEMORY)
+                .setTimestamp(System.currentTimeMillis()).setImportance(ActivityManager.RunningAppProcessInfo.IMPORTANCE_CACHED)
+                .setProcessStateSummary(ReceiverStateRecord.encode(state, sinceMs)).build()
+        )
+
+    @Test fun lowMemoryAfterTheReceiverGaveUpIsHousekeepingEvenIfStillSwitchedOn() {
+        // Field report (build 326): the setting stayed on after the receiver had stopped, so a
+        // routine trim of the idle app read as the receiver being killed.
+        prefs.edit().putBoolean(JS8EngineService.PREF_RECEIVER_WANTED, true).commit()
+        cachedLowMemoryExit(ReceiverStateRecord.State.GAVE_UP, System.currentTimeMillis() - 60_000)
+        val report = CrashReporter.diagnosticReport(app)
+        assertFalse(report, "Closed by Android: low memory" in report)
+    }
+
+    @Test fun lowMemoryWhileTheReceiverRanWithNoServiceIsReportedAsSuch() {
+        cachedLowMemoryExit(ReceiverStateRecord.State.ON, 0L)
+        val report = CrashReporter.diagnosticReport(app)
+        assertTrue(report, "Closed by Android: low memory" in report)
+        assertTrue(report, "Receiver at the time: running (since 1970-01-01 00:00:00Z)" in report)
+        assertTrue(report, "Android saw no receiver service" in report)
     }
 
     private fun reportDialog(): AlertDialog? = ShadowDialog.getShownDialogs().filterIsInstance<AlertDialog>().lastOrNull { d ->

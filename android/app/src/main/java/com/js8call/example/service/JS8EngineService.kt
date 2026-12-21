@@ -39,6 +39,7 @@ import com.js8call.example.BuildConfig
 import com.js8call.example.MainActivity
 import com.js8call.example.MessageLogWriter
 import com.js8call.example.R
+import com.js8call.example.ReceiverStateRecord
 import com.js8call.example.data.MessageRepository
 import com.js8call.example.model.DecodedMessage
 import com.js8call.example.network.PskReporterClient
@@ -177,6 +178,7 @@ class JS8EngineService : Service() {
             holdTxUntilMs = Long.MAX_VALUE
             mainHandler.removeCallbacks(reconnectGiveUp)
             mainHandler.postDelayed(reconnectGiveUp, RECONNECT_WINDOW_MS)
+            ReceiverStateRecord.note(this@JS8EngineService, ReceiverStateRecord.State.WAITING)
             UsbDropouts.rfHint(this@JS8EngineService, now)?.let { broadcastWarning(it) }
         }
 
@@ -300,6 +302,9 @@ class JS8EngineService : Service() {
         )
         reconnectName = null
         holdTxUntilMs = 0L
+        // Off for good now: no longer switched on (see refuseStart).
+        PreferenceManager.getDefaultSharedPreferences(this).edit().putBoolean(PREF_RECEIVER_WANTED, false).apply()
+        ReceiverStateRecord.note(this, ReceiverStateRecord.State.GAVE_UP)
         stopSelf()
     }
 
@@ -816,6 +821,7 @@ class JS8EngineService : Service() {
             if (PreferenceManager.getDefaultSharedPreferences(this).getBoolean(PREF_RECEIVER_WANTED, false)) {
                 Log.w(TAG, "Restarted by Android after the app was closed; offering a receiver restart")
                 showReceiverRestartNotification()
+                ReceiverStateRecord.note(this, ReceiverStateRecord.State.RESTART_OFFERED)
             }
             stopSelfResult(startId)
             return START_NOT_STICKY
@@ -945,6 +951,7 @@ class JS8EngineService : Service() {
         emergencyUnkeyHook = null
         com.js8call.example.ai.RadioGate.sending = false
         Log.i(TAG, "Service destroyed")
+        ReceiverStateRecord.closed(this)
         (getSystemService(AUDIO_SERVICE) as AudioManager)
             .unregisterAudioDeviceCallback(audioDeviceCallback)
 
@@ -1144,45 +1151,39 @@ class JS8EngineService : Service() {
             }
             val stoppingFor = engineStoppingSinceMs.let { if (it > 0) System.currentTimeMillis() - it else -1L }
             if (stoppingFor in 0..ENGINE_STOP_WAIT_MS) {
-                Log.w(TAG, "Ignoring engine start while the previous engine is still releasing audio")
-                broadcastError("The receiver is still shutting down. Please try again in a few seconds.")
-                broadcastEngineState(STATE_STOPPED)
-                stopSelf()
+                refuseStart(
+                    "Ignoring engine start while the previous engine is still releasing audio",
+                    "The receiver is still shutting down. Please try again in a few seconds."
+                )
                 return
             }
             if (rigTeardownBlocks()) {
-                Log.w(TAG, "Ignoring engine start while rig teardown is still active")
-                broadcastError("Rig control is still stopping. Please try again.")
-                broadcastEngineState(STATE_STOPPED)
-                stopSelf()
+                refuseStart("Ignoring engine start while rig teardown is still active", "Rig control is still stopping. Please try again.")
                 return
             }
             if (trusdxStartupWorkerActive) {
-                Log.w(TAG, "Ignoring engine start while TruSDX cleanup is still active")
-                broadcastError("TruSDX serial initialization is still stopping. Please try again.")
-                broadcastEngineState(STATE_STOPPED)
-                stopSelf()
+                refuseStart(
+                    "Ignoring engine start while TruSDX cleanup is still active",
+                    "TruSDX serial initialization is still stopping. Please try again."
+                )
                 return
             }
             if (qmxStartupWorkerActive) {
-                Log.w(TAG, "Ignoring engine start while QMX cleanup is still active")
-                broadcastError("QMX CAT initialization is still stopping. Please try again.")
-                broadcastEngineState(STATE_STOPPED)
-                stopSelf()
+                refuseStart(
+                    "Ignoring engine start while QMX cleanup is still active",
+                    "QMX CAT initialization is still stopping. Please try again."
+                )
                 return
             }
             if (sdrWorkersActive.get() > 0) {
-                Log.w(TAG, "Ignoring engine start while the SDR is still closing")
-                broadcastError("The SDR is still closing. Please try again.")
-                broadcastEngineState(STATE_STOPPED)
-                stopSelf()
+                refuseStart("Ignoring engine start while the SDR is still closing", "The SDR is still closing. Please try again.")
                 return
             }
             if (uvproWorkersActive.get() > 0) {
-                Log.w(TAG, "Ignoring engine start while UV-Pro cleanup is still active")
-                broadcastError("UV-Pro Bluetooth is still disconnecting. Please try again.")
-                broadcastEngineState(STATE_STOPPED)
-                stopSelf()
+                refuseStart(
+                    "Ignoring engine start while UV-Pro cleanup is still active",
+                    "UV-Pro Bluetooth is still disconnecting. Please try again."
+                )
                 return
             }
 
@@ -1385,6 +1386,20 @@ class JS8EngineService : Service() {
     }
 
     private fun isCurrentEngineStart(generation: Int): Boolean = engineStartInProgress && engineStartGeneration == generation
+
+    /**
+     * A start that can't go ahead because the last run is still closing: say so and close the
+     * service. The receiver is off now, so it no longer counts as switched on; left on, a later
+     * routine trim of the idle app showed up in the problem report as the receiver being killed.
+     */
+    private fun refuseStart(logLine: String, message: String) {
+        Log.w(TAG, logLine)
+        PreferenceManager.getDefaultSharedPreferences(this).edit().putBoolean(PREF_RECEIVER_WANTED, false).apply()
+        broadcastError(message)
+        broadcastEngineState(STATE_STOPPED)
+        ReceiverStateRecord.note(this, ReceiverStateRecord.State.REFUSED)
+        stopSelf()
+    }
 
     private fun failEngineStart(generation: Int, message: String) {
         if (!isCurrentEngineStart(generation)) return
@@ -2841,6 +2856,19 @@ class JS8EngineService : Service() {
         }
         holdCpu(state == STATE_RUNNING || state == STATE_STARTING)
         engineRunning = state == STATE_RUNNING
+        // Left with Android, so a later exit record says whether the receiver was really running.
+        // While waiting for the radio to come back the engine is stopped, but the receiver is not off.
+        if (state != STATE_STOPPED || reconnectName == null) {
+            ReceiverStateRecord.note(
+                this,
+                when (state) {
+                    STATE_RUNNING -> ReceiverStateRecord.State.ON
+                    STATE_STARTING -> ReceiverStateRecord.State.STARTING
+                    STATE_ERROR -> ReceiverStateRecord.State.ERROR
+                    else -> ReceiverStateRecord.State.OFF
+                }
+            )
+        }
         val intent = Intent(ACTION_ENGINE_STATE).apply {
             putExtra(EXTRA_STATE, state)
         }
