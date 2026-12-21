@@ -303,7 +303,7 @@ class JS8EngineService : Service() {
         reconnectName = null
         holdTxUntilMs = 0L
         // Off for good now: no longer switched on (see refuseStart).
-        PreferenceManager.getDefaultSharedPreferences(this).edit().putBoolean(PREF_RECEIVER_WANTED, false).apply()
+        PreferenceManager.getDefaultSharedPreferences(this).edit { putBoolean(PREF_RECEIVER_WANTED, false) }
         ReceiverStateRecord.note(this, ReceiverStateRecord.State.GAVE_UP)
         stopSelf()
     }
@@ -1394,7 +1394,7 @@ class JS8EngineService : Service() {
      */
     private fun refuseStart(logLine: String, message: String) {
         Log.w(TAG, logLine)
-        PreferenceManager.getDefaultSharedPreferences(this).edit().putBoolean(PREF_RECEIVER_WANTED, false).apply()
+        PreferenceManager.getDefaultSharedPreferences(this).edit { putBoolean(PREF_RECEIVER_WANTED, false) }
         broadcastError(message)
         broadcastEngineState(STATE_STOPPED)
         ReceiverStateRecord.note(this, ReceiverStateRecord.State.REFUSED)
