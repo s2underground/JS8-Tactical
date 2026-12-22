@@ -597,6 +597,7 @@
 
     <!-- Heartbeat Category -->
     <PreferenceCategory
+        app:key="heartbeat_category"
         app:title="@string/settings_category_heartbeat"
         app:iconSpaceReserved="false">
 

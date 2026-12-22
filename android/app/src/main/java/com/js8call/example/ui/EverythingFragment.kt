@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.appbar.MaterialToolbar
@@ -29,6 +30,10 @@ class EverythingFragment : Fragment() {
                 ?.confirmClearDecodes()
         }
         SpeedChip.bind(view.findViewById(R.id.speed_chip))
+        if (RadioControls.receiveOnly(requireContext())) {
+            view.findViewById<View>(R.id.speed_chip).isVisible = false
+            view.findViewById<View>(R.id.compose_container).isVisible = false
+        }
 
         ComposeBarController(
             fragment = this,

@@ -93,7 +93,9 @@ object StoreForwardUi {
             text(ctx, ctx.getString(R.string.sf_waiting_title), 13f, R.color.tac_text_dim, bold = true),
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
         )
-        head.addView(button(ctx, ctx.getString(R.string.sf_ask), outlined = false) { askForMessages(f) })
+        // Asking for messages, or sending one on, takes a transmitter.
+        val canSend = !RadioControls.receiveOnly(ctx)
+        if (canSend) head.addView(button(ctx, ctx.getString(R.string.sf_ask), outlined = false) { askForMessages(f) })
         box.addView(head)
         val list = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
@@ -124,13 +126,17 @@ object StoreForwardUi {
                 )
             )
             r.addView(label, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            r.addView(
-                button(ctx, ctx.getString(if (w.askedMs != null) R.string.sf_get_again else R.string.sf_get), outlined = false) {
-                    TransmitViewModel.of(ctx).queueThreadMessage(w.station, "QUERY MSG ${w.id}")
-                    store.markAsked(w.station, w.id, System.currentTimeMillis())
-                    f.view?.let { Snackbar.make(it, ctx.getString(R.string.sf_get_queued, w.id, w.station), Snackbar.LENGTH_SHORT).show() }
-                }
-            )
+            if (canSend) {
+                r.addView(
+                    button(ctx, ctx.getString(if (w.askedMs != null) R.string.sf_get_again else R.string.sf_get), outlined = false) {
+                        TransmitViewModel.of(ctx).queueThreadMessage(w.station, "QUERY MSG ${w.id}")
+                        store.markAsked(w.station, w.id, System.currentTimeMillis())
+                        f.view?.let {
+                            Snackbar.make(it, ctx.getString(R.string.sf_get_queued, w.id, w.station), Snackbar.LENGTH_SHORT).show()
+                        }
+                    }
+                )
+            }
             r.addView(
                 button(ctx, "✕", outlined = false) { store.dismissWaiting(w.station, w.id) }.apply {
                     contentDescription = ctx.getString(R.string.sf_dismiss)
@@ -293,7 +299,7 @@ object StoreForwardUi {
                 MaterialAlertDialogBuilder(ctx).setTitle(title).setMessage(h.text).setPositiveButton(android.R.string.ok, null).show()
             }
         )
-        if (h.kind == Held.Kind.RELAY && !h.isGroup) {
+        if (h.kind == Held.Kind.RELAY && !h.isGroup && !RadioControls.receiveOnly(ctx)) {
             actions.addView(
                 button(ctx, ctx.getString(R.string.sf_send_now), outlined = false) {
                     TransmitViewModel.of(ctx).queueThreadMessage(h.to, "MSG ${h.text} FROM ${h.from}")

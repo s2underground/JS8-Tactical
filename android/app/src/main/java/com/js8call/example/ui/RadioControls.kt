@@ -66,6 +66,12 @@ object RadioControls {
         return prefs.getString("rig_type", "none") in setOf("network", "hamlib_usb", "trusdx_serial", "qmx_serial")
     }
 
+    /**
+     * An SDR dongle is the receiver, so nothing can be sent (the service refuses every send).
+     * Screens leave out what only a transmitter needs, and bring it back with the radio.
+     */
+    fun receiveOnly(context: Context): Boolean = AudioDevices.usesRtlSdr(context)
+
     /** "20m - 14.078 MHz" → "20m · 14.078". */
     fun shortLabel(entry: String): String = entry.removeSuffix(" MHz").replace(" - ", " · ")
 

@@ -45,6 +45,7 @@ import com.js8call.example.prop.WeightedObservation
 import com.js8call.example.reports.Geo
 import com.js8call.example.reports.LatLon
 import com.js8call.example.reports.Reports
+import com.js8call.example.ui.RadioControls
 import com.js8call.example.ui.map.myPosition
 import com.js8call.example.ui.narrow
 import com.js8call.example.ui.traffic.TrafficViewModel
@@ -938,7 +939,10 @@ class PropagationFragment : Fragment() {
             .setMessage(getString(R.string.prop_solar_body2, wx.sfi.roundToInt(), fmtK(wx.kIndex), sourceText(wx), forecastDays))
             .setPositiveButton(R.string.prop_solar_refresh) { _, _ -> refresh(announce = true) }
             .setNegativeButton(R.string.prop_solar_manual) { _, _ -> showManualDialog(wx) }
-            .setNeutralButton(R.string.prop_solar_share) { _, _ -> shareSolar(wx) }
+            .apply {
+                // Goes to the Traffic message box, which an SDR dongle doesn't have.
+                if (!RadioControls.receiveOnly(context)) setNeutralButton(R.string.prop_solar_share) { _, _ -> shareSolar(wx) }
+            }
             .show()
     }
 

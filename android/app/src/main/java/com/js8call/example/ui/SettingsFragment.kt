@@ -920,7 +920,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
         const val LOCATION_MAX_AGE_MS = 15 * 60 * 1000L
         const val LOCATION_TIMEOUT_MS = 20 * 1000L
 
-        /** Settings for keying, controlling or feeding audio to a radio: nothing an SDR dongle has. */
+        /** Settings for controlling a radio or sending with it: nothing an SDR dongle does. */
         val RADIO_ONLY = listOf(
             "tx_boost_enabled",
             "tx_volume_reminder",
@@ -930,7 +930,14 @@ class SettingsFragment : PreferenceFragmentCompat() {
             "rigctld_port",
             "hamlib_usb_category",
             "cm108_category",
-            "qmx_category"
+            "qmx_category",
+            "autoreply_enabled",
+            "auto_reply_safeguard",
+            "relay_enabled",
+            "sf_hold_enabled",
+            "sf_serve_enabled",
+            "interference_warn_tx",
+            "heartbeat_category"
         )
     }
 }

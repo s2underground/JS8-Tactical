@@ -30,6 +30,7 @@ import com.js8call.example.model.TransmitState
 import com.js8call.example.ui.ComposeBarController
 import com.js8call.example.ui.FollowNewest
 import com.js8call.example.ui.MonitorViewModel
+import com.js8call.example.ui.RadioControls
 import com.js8call.example.ui.TransmitViewModel
 import com.js8call.example.ui.WaterfallView
 import com.js8call.example.ui.narrow
@@ -108,22 +109,44 @@ class TrafficFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         clockHandler.post(clockTick)
-        applyRole()
+        applyRig()
+        PreferenceManager.getDefaultSharedPreferences(requireContext()).registerOnSharedPreferenceChangeListener(rigListener)
     }
 
     override fun onPause() {
         super.onPause()
+        PreferenceManager.getDefaultSharedPreferences(requireContext()).unregisterOnSharedPreferenceChangeListener(rigListener)
         clockHandler.removeCallbacks(clockTick)
+    }
+
+    /** Plugging in an SDR dongle, or going back to the radio, happens in a dialog over this screen. */
+    private val rigListener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == "rig_type" || key == "rig_control_enabled") applyRig()
+    }
+
+    /** An SDR dongle as the receiver: everything here that only a transmitter needs is hidden. */
+    private fun applyRig() {
+        val v = view ?: return
+        val receiveOnly = RadioControls.receiveOnly(requireContext())
+        v.findViewById<WaterfallView>(R.id.traffic_waterfall).receiveOnly = receiveOnly
+        // The pills show on tablets only: the Nets pill says whether there are any.
+        v.findViewById<View>(R.id.toggle_autoreply).isVisible = v.findViewById<View>(R.id.toggle_nets).isVisible && !receiveOnly
+        v.findViewById<RecyclerView>(R.id.thread_list).adapter?.notifyDataSetChanged()
+        renderRelay()
+        applyRole()
     }
 
     /** Listener role: send controls hidden (a banner says how to bring them back). */
     private fun applyRole() {
         val v = view ?: return
-        val listener = com.js8call.example.ui.onboarding.RoleChooser.isListener(requireContext())
+        // With an SDR dongle there is nothing to bring back, so no banner either.
+        val receiveOnly = RadioControls.receiveOnly(requireContext())
+        val listener = !receiveOnly && com.js8call.example.ui.onboarding.RoleChooser.isListener(requireContext())
+        val showSend = !listener && !receiveOnly && !inboxOpen
         // Also hidden while the Inbox is open: it's a read pane, and Send there would go to everyone.
         val compose = v.findViewById<View>(R.id.compose_container)
-        compose?.isVisible = !listener && !inboxOpen
-        v.findViewById<View>(R.id.tpl_row)?.isVisible = !listener && !inboxOpen
+        compose?.isVisible = showSend
+        v.findViewById<View>(R.id.tpl_row)?.isVisible = showSend
         val parent = compose?.parent as? ViewGroup ?: return
         var banner = parent.findViewWithTag<TextView>("listener_banner")
         if (listener && banner == null) {
@@ -270,8 +293,8 @@ class TrafficFragment : Fragment() {
         // Net Switcher: shows the net it has the radio on; tap for the Nets page.
         val netsPill: TextView = view.findViewById(R.id.toggle_nets)
         val netStore = com.js8call.example.nets.NetStore.of(requireContext())
+        netsPill.visibility = autoPill.visibility
         fun renderNets() {
-            netsPill.visibility = autoPill.visibility
             val on = netStore.enabled
             val now = System.currentTimeMillis()
             val t = if (on) com.js8call.example.nets.NetSchedule.target(netStore.nets(), netStore.home(), now) else null
@@ -300,16 +323,21 @@ class TrafficFragment : Fragment() {
         view.findViewById<View>(R.id.status_more).setOnClickListener { anchor ->
             val popup = android.widget.PopupMenu(requireContext(), anchor)
             val m = popup.menu
-            m.add(0, 1, 0, "Auto-reply").apply {
-                isCheckable = true
-                isChecked = prefs.getBoolean(KEY_AUTOREPLY, false)
+            val receiveOnly = RadioControls.receiveOnly(requireContext())
+            if (!receiveOnly) {
+                m.add(0, 1, 0, "Auto-reply").apply {
+                    isCheckable = true
+                    isChecked = prefs.getBoolean(KEY_AUTOREPLY, false)
+                }
             }
             m.add(0, 2, 1, "Keep screen on").apply {
                 isCheckable = true
                 isChecked = prefs.getBoolean(KEY_SCREEN_ON, false)
             }
             m.add(0, 3, 2, "Audio input…")
-            m.add(0, 6, 2, "Heartbeat offset… (${com.js8call.example.ui.HeartbeatOffsetDialog.summary(requireContext())})")
+            if (!receiveOnly) {
+                m.add(0, 6, 2, "Heartbeat offset… (${com.js8call.example.ui.HeartbeatOffsetDialog.summary(requireContext())})")
+            }
             m.add(0, 4, 3, "Raw decodes, clock and audio details")
             m.add(0, 5, 4, "Inbox (stored messages)")
             m.add(0, 11, 4, "Outbox (messages you sent)")
@@ -665,7 +693,8 @@ class TrafficFragment : Fragment() {
             showSender = { traffic.selected.value.let { it == TrafficViewModel.ALL || it?.startsWith("@") == true } },
             onRequestResend = { sender -> requestResend(sender) },
             onShowRaw = { item -> showRaw(item) },
-            onOutgoing = { item -> showSentActions(item) }
+            onOutgoing = { item -> showSentActions(item) },
+            canSend = { context?.let { RadioControls.receiveOnly(it) } == false }
         )
         threadList.layoutManager = LinearLayoutManager(requireContext()).apply { stackFromEnd = true }
         threadList.adapter = thread
@@ -853,15 +882,9 @@ class TrafficFragment : Fragment() {
         if (text.isEmpty()) return
         val stopped = OutboxText.wasStopped(item.raw)
         val message = if (stopped) "$text\n\n${getString(R.string.traffic_outbox_stopped)}" else text
-        MaterialAlertDialogBuilder(requireContext())
+        val dialog = MaterialAlertDialogBuilder(requireContext())
             .setTitle(getString(R.string.traffic_outbox_title, zuluTime(item.sentMs)))
             .setMessage(message)
-            .setPositiveButton(R.string.traffic_outbox_send_again) { _, _ ->
-                if (!readyToSend()) return@setPositiveButton
-                // The text as it was queued already carries its address (or relay path).
-                transmit.queueManualMessage(text)
-                requireView().notice(getString(R.string.traffic_queued), Snackbar.LENGTH_SHORT)
-            }
             .setNeutralButton(R.string.traffic_outbox_copy) { _, _ ->
                 val cm = requireContext().getSystemService(android.content.ClipboardManager::class.java)
                 cm?.setPrimaryClip(android.content.ClipData.newPlainText("JS8 message", text))
@@ -871,6 +894,17 @@ class TrafficFragment : Fragment() {
                 ) {
                     requireView().notice(R.string.traffic_outbox_copied, Snackbar.LENGTH_SHORT)
                 }
+            }
+        if (RadioControls.receiveOnly(requireContext())) {
+            dialog.setPositiveButton(android.R.string.ok, null).show()
+            return
+        }
+        dialog
+            .setPositiveButton(R.string.traffic_outbox_send_again) { _, _ ->
+                if (!readyToSend()) return@setPositiveButton
+                // The text as it was queued already carries its address (or relay path).
+                transmit.queueManualMessage(text)
+                requireView().notice(getString(R.string.traffic_queued), Snackbar.LENGTH_SHORT)
             }
             .setNegativeButton(R.string.traffic_outbox_edit) { _, _ ->
                 // Edit in All traffic, where the text keeps its own address instead of gaining another.
@@ -992,7 +1026,8 @@ class TrafficFragment : Fragment() {
         val button = v.findViewById<com.google.android.material.button.MaterialButton>(R.id.thread_relay)
         val sel = traffic.selected.value ?: TrafficViewModel.ALL
         val isGroup = sel.startsWith("@")
-        button.isVisible = station != null || isGroup
+        // The relay finder plans a send; a group's button opens its net, which is worth reading either way.
+        button.isVisible = isGroup || (station != null && !RadioControls.receiveOnly(requireContext()))
         button.text = when {
             isGroup -> getString(R.string.net_open_button)
             else -> relayVia?.let { getString(R.string.relay_via, it) } ?: getString(R.string.relay_find)

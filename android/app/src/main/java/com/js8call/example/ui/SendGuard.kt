@@ -8,9 +8,13 @@ import com.js8call.example.R
 import com.js8call.example.util.CallsignValidator
 
 /**
- * False, with a snackbar, when no callsign is set.
+ * False, with a snackbar, when nothing can be sent: an SDR dongle is the receiver, or no callsign is set.
  */
 internal fun Fragment.readyToSend(): Boolean {
+    if (RadioControls.receiveOnly(requireContext())) {
+        requireView().notice(R.string.rtlsdr_receive_only, Snackbar.LENGTH_LONG)
+        return false
+    }
     val prefs = PreferenceManager.getDefaultSharedPreferences(requireContext())
     if (prefs.getString("callsign", "")?.isNotBlank() != true) {
         requireView().notice(R.string.error_callsign_required, Snackbar.LENGTH_LONG)

@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.LinearLayout
 import androidx.appcompat.app.AlertDialog
+import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
@@ -88,6 +89,8 @@ class MessagesFragment : Fragment() {
         }
         recyclerView.adapter = adapter
 
+        // It points at the + button, which an SDR dongle doesn't have a use for.
+        view.findViewById<View>(R.id.empty_hint).isVisible = !RadioControls.receiveOnly(requireContext())
         newMessageFab.setOnClickListener {
             showNewMessageDialog()
         }
@@ -191,7 +194,7 @@ class MessagesFragment : Fragment() {
             com.js8call.example.ui.StoreForwardUi.renderWaiting(this, waitingBox)
         }
         heldScroll.visibility = if (sfTab == 0) View.GONE else View.VISIBLE
-        newMessageFab.visibility = if (sfTab == 0) View.VISIBLE else View.GONE
+        newMessageFab.visibility = if (sfTab == 0 && !RadioControls.receiveOnly(requireContext())) View.VISIBLE else View.GONE
         if (sfTab != 0) {
             com.js8call.example.ui.StoreForwardUi.renderHeld(
                 this,

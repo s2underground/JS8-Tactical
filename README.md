@@ -177,6 +177,7 @@ with an OTG adapter, connect an HF antenna, and choose Settings → Radio → Ri
 dongle*. An RTL-SDR Blog V3 receives HF through direct sampling (best below 14.4 MHz; the bands
 above work as mirrored signals, with more interference); a V4 through its built-in upconverter.
 An **Airspy HF+** (Discovery or Dual Port) works the same way: Rig Type → *Airspy HF+*.
+With either one the app tunes the dongle itself and hides the send controls.
 Suggested by doodlecomms ([issue #54](https://github.com/s2underground/JS8-Tactical/issues/54)).
 
 **Xiegu X6100 / X6200:** use the radio's DEV port with a USB-A to USB-C cable and the OTG
