@@ -32,7 +32,7 @@ class LlmService : Service() {
                 if (h != 0L) synchronized(live) { live += h }
                 h
             } finally {
-                runCatching { model.close() } // the engine keeps its own duplicate
+                quietly { model.close() } // the engine keeps its own duplicate
             }
         }
 
@@ -111,7 +111,7 @@ class LlmService : Service() {
 
     override fun onDestroy() {
         synchronized(engine) {
-            synchronized(live) { live.toList().also { live.clear() } }.forEach { runCatching { LlamaNative.nativeFree(it) } }
+            synchronized(live) { live.toList().also { live.clear() } }.forEach { quietly { LlamaNative.nativeFree(it) } }
         }
         Log.i("LlmService", "isolated AI engine stopped")
         super.onDestroy()

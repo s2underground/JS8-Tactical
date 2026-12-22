@@ -1,7 +1,6 @@
 package com.js8call.example.ui
 
 import android.os.Looper
-import androidx.core.os.bundleOf
 import androidx.navigation.fragment.NavHostFragment
 import androidx.test.core.app.ActivityScenario
 import com.js8call.example.MainActivity
@@ -9,6 +8,7 @@ import com.js8call.example.R
 import com.js8call.example.testing.ShadowMapLibre
 import com.js8call.example.testing.ShadowMapView
 import com.js8call.example.testing.ShadowOfflineManager
+import com.js8call.example.util.argBundle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Test
@@ -50,7 +50,7 @@ class ScreensSmokeTest(@Suppress("unused") private val name: String, private val
 
     @Test fun opens() {
         ActivityScenario.launch(MainActivity::class.java).use { s ->
-            s.onActivity { a -> host(a).navController.navigate(dest, callsign?.let { bundleOf("callsign" to it) }) }
+            s.onActivity { a -> host(a).navController.navigate(dest, callsign?.let { argBundle("callsign", it) }) }
             shadowOf(Looper.getMainLooper()).idle()
             s.onActivity { a ->
                 val host = host(a)

@@ -10,6 +10,7 @@ import androidx.navigation.fragment.NavHostFragment
 import androidx.test.core.app.ActivityScenario
 import com.js8call.example.MainActivity
 import com.js8call.example.R
+import com.js8call.example.util.quietly
 import org.robolectric.Shadows.shadowOf
 
 /** Opens screens inside the real app under Robolectric and finds things in them. */
@@ -33,7 +34,7 @@ object AppScreens {
             com.js8call.example.reports.ReportStore::class.java,
             com.js8call.example.nets.NetStore::class.java
         )) {
-            runCatching { cls.getDeclaredField("instance").apply { isAccessible = true }.set(null, null) }
+            quietly { cls.getDeclaredField("instance").apply { isAccessible = true }.set(null, null) }
         }
     }
 

@@ -1,5 +1,7 @@
 package com.js8call.example.nets
 
+import com.js8call.example.util.quietly
+
 /**
  * Net Switcher schedule: named nets with a dial frequency, UTC days and times, and optional
  * speed and heartbeat settings, plus what to do between nets ("home"). Pure Kotlin: which net is
@@ -181,7 +183,7 @@ object NetSchedule {
             when {
                 f[0] == "home" -> home = Home(f.getOrNull(1)?.toLongOrNull(), f.getOrNull(2)?.toIntOrNull(), f.getOrNull(3)?.toIntOrNull())
 
-                f[0] == VERSION && f.size >= 10 -> runCatching {
+                f[0] == VERSION && f.size >= 10 -> quietly {
                     nets += Net(
                         id = f[1], name = unesc(f[2]), dialHz = f[3].toLong(), days = f[4].toInt(),
                         startMin = f[5].toInt(), endMin = f[6].toInt(),

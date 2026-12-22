@@ -26,6 +26,7 @@ import com.js8call.example.service.JS8EngineService
 import com.js8call.example.team.TeamBoard
 import com.js8call.example.team.TeamMember
 import com.js8call.example.team.TeamRoster
+import com.js8call.example.util.quietly
 import java.io.File
 
 /**
@@ -985,7 +986,7 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
             block()
         } catch (e: Exception) {
             android.util.Log.e("TrafficViewModel", "rollup engine error", e)
-            runCatching { com.js8call.example.CrashReporter.recordNonFatal("rollup engine", e) }
+            quietly { com.js8call.example.CrashReporter.recordNonFatal("rollup engine", e) }
         }
     }
 

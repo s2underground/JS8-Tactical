@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.preference.PreferenceManager
+import com.js8call.example.util.quietly
 import java.io.File
 import java.util.concurrent.Executors
 
@@ -84,7 +85,7 @@ object Interference {
         val filesDir = dir ?: return
         val text = BaselineText.write(d.baselines)
         io.execute {
-            runCatching {
+            quietly {
                 val tmp = File(filesDir, "$FILE.tmp")
                 tmp.writeText(text)
                 tmp.renameTo(File(filesDir, FILE))

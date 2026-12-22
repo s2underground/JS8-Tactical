@@ -19,7 +19,6 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
-import androidx.core.os.bundleOf
 import androidx.fragment.app.setFragmentResult
 import androidx.preference.PreferenceManager
 import com.google.android.material.bottomsheet.BottomSheetBehavior
@@ -111,7 +110,11 @@ class ReportWriterSheet : BottomSheetDialogFragment() {
             Snackbar.make(requireView(), R.string.report_empty, Snackbar.LENGTH_SHORT).show()
             return
         }
-        setFragmentResult(RESULT_KEY, bundleOf(ARG_LINE to line, ARG_SEND to send))
+        val result = Bundle().apply {
+            putString(ARG_LINE, line)
+            putBoolean(ARG_SEND, send)
+        }
+        setFragmentResult(RESULT_KEY, result)
         dismiss()
     }
 
@@ -349,7 +352,11 @@ class ReportWriterSheet : BottomSheetDialogFragment() {
         private const val PREF_PRECISION = "report_location_precision"
 
         fun newInstance(typeTag: String, target: String?, prefill: Map<String, String> = emptyMap()) = ReportWriterSheet().apply {
-            arguments = bundleOf(ARG_TYPE to typeTag, ARG_TARGET to target, ARG_PREFILL to bundleOf(*prefill.toList().toTypedArray()))
+            arguments = Bundle().apply {
+                putString(ARG_TYPE, typeTag)
+                putString(ARG_TARGET, target)
+                putBundle(ARG_PREFILL, Bundle().apply { prefill.forEach { (key, value) -> putString(key, value) } })
+            }
         }
     }
 }

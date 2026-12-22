@@ -13,6 +13,7 @@ import com.js8call.example.AppBroadcasts
 import com.js8call.example.testing.AppScreens
 import com.js8call.example.testing.FakeJS8Engine
 import com.js8call.example.testing.ShadowJS8Native
+import com.js8call.example.util.quietly
 import java.time.Duration
 import java.util.concurrent.CopyOnWriteArrayList
 import org.junit.After
@@ -71,7 +72,7 @@ class EngineServiceTest {
 
     @After fun tearDown() {
         AppBroadcasts.unregister(receiver)
-        runCatching { service.destroy() }
+        quietly { service.destroy() }
     }
 
     private fun command(action: String, extras: Intent.() -> Unit = {}) {
@@ -165,11 +166,11 @@ class EngineServiceTest {
         @Volatile var holdRelease: java.util.concurrent.CountDownLatch? = null
         init {
             kotlin.concurrent.thread(isDaemon = true) {
-                runCatching {
+                quietly {
                     while (!server.isClosed) {
                         val sock = server.accept()
                         kotlin.concurrent.thread(isDaemon = true) {
-                            runCatching {
+                            quietly {
                                 sock.use {
                                     val r = it.getInputStream().bufferedReader()
                                     val w = it.getOutputStream()

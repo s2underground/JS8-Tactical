@@ -5,7 +5,6 @@ import android.graphics.Canvas
 import android.view.View
 import android.widget.EditText
 import android.widget.TextView
-import androidx.core.os.bundleOf
 import androidx.test.core.app.ApplicationProvider
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
@@ -21,6 +20,7 @@ import com.js8call.example.testing.AppScreens.idle
 import com.js8call.example.testing.ShadowMapLibre
 import com.js8call.example.testing.ShadowMapView
 import com.js8call.example.testing.ShadowOfflineManager
+import com.js8call.example.util.argBundle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -67,7 +67,7 @@ class LibraryScreensTest {
 
     @Test fun everyGuideOpensAndDrawsEveryBlock() = AppScreens.withApp { s ->
         guides.forEach { g ->
-            val v = AppScreens.open(s, R.id.navigation_guide, bundleOf(GuideFragment.ARG_ID to g.meta.id)).requireView()
+            val v = AppScreens.open(s, R.id.navigation_guide, argBundle(GuideFragment.ARG_ID, g.meta.id)).requireView()
             assertTrue("${g.meta.id} title", hasText(v, g.meta.title))
             g.blocks.filterIsInstance<GuideText.Block.Heading>().forEach { assertTrue("${g.meta.id}: ${it.text}", hasText(v, it.text)) }
             val diagrams = find<DiagramView>(v)
@@ -77,7 +77,7 @@ class LibraryScreensTest {
     }
 
     @Test fun unknownGuideSaysSo() = AppScreens.withApp { s ->
-        val v = AppScreens.open(s, R.id.navigation_guide, bundleOf(GuideFragment.ARG_ID to "no-such-guide")).requireView()
+        val v = AppScreens.open(s, R.id.navigation_guide, argBundle(GuideFragment.ARG_ID, "no-such-guide")).requireView()
         assertTrue(hasText(v, "isn't in this version"))
     }
 
@@ -103,7 +103,7 @@ class LibraryScreensTest {
 
                     else -> return@forEach
                 }
-                val v = AppScreens.open(s, R.id.navigation_guide, bundleOf(GuideFragment.ARG_ID to g.meta.id)).requireView()
+                val v = AppScreens.open(s, R.id.navigation_guide, argBundle(GuideFragment.ARG_ID, g.meta.id)).requireView()
                 find<MaterialButton>(v).first { it.text.toString().endsWith(" $label") }.performClick()
                 idle()
                 assertEquals("${g.meta.id}: \"$label\"", name(wantDest), name(AppScreens.currentDestination(s)))
@@ -123,7 +123,7 @@ class LibraryScreensTest {
 
     @Test fun backButtonLeavesTheGuide() = AppScreens.withApp { s ->
         AppScreens.open(s, R.id.navigation_library)
-        val v = AppScreens.open(s, R.id.navigation_guide, bundleOf(GuideFragment.ARG_ID to guides.first().meta.id)).requireView()
+        val v = AppScreens.open(s, R.id.navigation_guide, argBundle(GuideFragment.ARG_ID, guides.first().meta.id)).requireView()
         find<MaterialButton>(v).first { "Library" in it.text.toString() }.performClick()
         idle()
         assertEquals(R.id.navigation_library, AppScreens.currentDestination(s))

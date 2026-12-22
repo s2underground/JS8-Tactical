@@ -17,7 +17,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
-import androidx.core.os.bundleOf
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
@@ -34,6 +33,8 @@ import com.js8call.example.ui.MessagesViewModel
 import com.js8call.example.ui.MonitorViewModel
 import com.js8call.example.ui.TransmitViewModel
 import com.js8call.example.ui.traffic.TrafficViewModel
+import com.js8call.example.util.argBundle
+import com.js8call.example.util.quietly
 
 class MainActivity : AppCompatActivity() {
 
@@ -419,11 +420,11 @@ class MainActivity : AppCompatActivity() {
         if (intent.getBooleanExtra("open_messages", false)) {
             intent.removeExtra("open_messages")
             val call = intent.getStringExtra("callsign")
-            runCatching {
+            quietly {
                 if (call.isNullOrBlank()) {
                     navController.navigate(R.id.navigation_messages)
                 } else {
-                    navController.navigate(R.id.navigation_conversation, bundleOf("callsign" to call))
+                    navController.navigate(R.id.navigation_conversation, argBundle("callsign", call))
                 }
             }
         }
@@ -501,7 +502,7 @@ class MainActivity : AppCompatActivity() {
             bottomNav.selectedItemId = R.id.navigation_messages
             navController.popBackStack(R.id.navigation_messages, false)
         }
-        navController.navigate(R.id.navigation_conversation, bundleOf("callsign" to callsign))
+        navController.navigate(R.id.navigation_conversation, argBundle("callsign", callsign))
     }
 
     private fun checkPermissions() {
@@ -657,7 +658,7 @@ class MainActivity : AppCompatActivity() {
         exiting = true
         stopEngineService()
         // Every window of the app, not just this one (a second copy may have been opened by the radio's USB).
-        runCatching { (getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager).appTasks.forEach { it.finishAndRemoveTask() } }
+        quietly { (getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager).appTasks.forEach { it.finishAndRemoveTask() } }
         finishAndRemoveTask()
     }
 

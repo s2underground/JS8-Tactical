@@ -13,6 +13,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.js8call.example.util.quietly
 import java.io.File
 import java.io.PrintWriter
 import java.io.StringWriter
@@ -70,9 +71,9 @@ object CrashReporter {
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
             // First, before anything that could fail: don't leave the radio keyed.
-            runCatching { com.js8call.example.service.JS8EngineService.emergencyUnkey(2_000L) }
-            runCatching { noteCrashTime(context.applicationContext) }
-            runCatching { append("CRASH on thread '${thread.name}'", error) }
+            quietly { com.js8call.example.service.JS8EngineService.emergencyUnkey(2_000L) }
+            quietly { noteCrashTime(context.applicationContext) }
+            quietly { append("CRASH on thread '${thread.name}'", error) }
             previous?.uncaughtException(thread, error)
         }
     }
@@ -105,12 +106,12 @@ object CrashReporter {
     /** An error the app recovered from; kept so it can be reported. */
     fun recordNonFatal(where: String, error: Throwable) {
         Log.w(TAG, "Non-fatal in $where", error)
-        runCatching { append("Caught error in $where (app kept running)", error) }
+        quietly { append("Caught error in $where (app kept running)", error) }
     }
 
     /** On launch: add any crash Android recorded since last time, then offer the report if there is one. */
     fun showIfPending(activity: AppCompatActivity) {
-        runCatching { collectExitReasons(activity) }
+        quietly { collectExitReasons(activity) }
         val f = file(activity)
         if (!f.exists() || f.length() == 0L) return
         val text = f.readText()
@@ -266,7 +267,7 @@ object CrashReporter {
             }
             // ANR traces are plain text; native tombstones are binary (protobuf), so their readable strings are kept.
             if (e.reason == ApplicationExitInfo.REASON_ANR) {
-                runCatching { e.traceInputStream?.bufferedReader()?.use { r -> sb.append(r.readText().take(12_000)) } }
+                quietly { e.traceInputStream?.bufferedReader()?.use { r -> sb.append(r.readText().take(12_000)) } }
             }
             if (e.reason == ApplicationExitInfo.REASON_CRASH_NATIVE) sb.append(nativeStrings(e))
             appendRaw(sb.toString())
@@ -315,7 +316,7 @@ object CrashReporter {
     private fun file(ctx: Context) = File(ctx.filesDir, FILE)
 
     private fun archive(ctx: Context, text: String) {
-        runCatching {
+        quietly {
             val a = File(ctx.filesDir, ARCHIVE)
             a.appendText("\n##### Report shown ${stamp(System.currentTimeMillis())}\n$text\n")
             if (a.length() > ARCHIVE_MAX_BYTES) a.writeText(a.readText().takeLast(ARCHIVE_MAX_BYTES))
@@ -329,7 +330,7 @@ object CrashReporter {
      * app read its own). Shared only when the user chooses to.
      */
     fun diagnosticReport(ctx: Context): String {
-        runCatching { collectExitReasons(ctx) }
+        quietly { collectExitReasons(ctx) }
         val p = androidx.preference.PreferenceManager.getDefaultSharedPreferences(ctx)
         val sb = StringBuilder()
         sb.append(

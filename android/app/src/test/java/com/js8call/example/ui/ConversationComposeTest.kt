@@ -7,7 +7,6 @@ import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.PopupMenu
-import androidx.core.os.bundleOf
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ActivityScenario
@@ -20,6 +19,7 @@ import com.js8call.example.testing.AppScreens.idle
 import com.js8call.example.testing.ShadowMapLibre
 import com.js8call.example.testing.ShadowMapView
 import com.js8call.example.testing.ShadowOfflineManager
+import com.js8call.example.util.argBundle
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -49,7 +49,7 @@ class ConversationComposeTest {
     }
 
     private fun thread(block: (ActivityScenario<MainActivity>, View) -> Unit) = AppScreens.withApp { s ->
-        block(s, AppScreens.open(s, R.id.navigation_conversation, bundleOf("callsign" to "KN4XYZ")).requireView())
+        block(s, AppScreens.open(s, R.id.navigation_conversation, argBundle("callsign", "KN4XYZ")).requireView())
     }
 
     private fun waitQueued(n: Int) = AppScreens.idleUntil(3_000) { queued.size >= n }

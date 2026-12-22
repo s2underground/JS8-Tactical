@@ -8,6 +8,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.preference.PreferenceManager
 import com.js8call.example.digest.DigestBuilder
+import com.js8call.example.util.quietly
 import com.js8call.llm.LlamaBridge
 import java.io.File
 import java.util.concurrent.Executors
@@ -332,7 +333,7 @@ object AiWork {
     private fun cache(ctx: Context): LinkedHashMap<String, String> {
         cache?.let { return it }
         val map = LinkedHashMap<String, String>()
-        runCatching {
+        quietly {
             File(ctx.filesDir, CACHE_FILE).takeIf { it.exists() }?.readLines()?.forEach { l ->
                 val i = l.indexOf('\t')
                 if (i > 0) map[l.substring(0, i)] = l.substring(i + 1)
@@ -348,7 +349,7 @@ object AiWork {
         val map = cache(ctx)
         map[key] = line.replace('\t', ' ').replace('\n', ' ')
         while (map.size > CACHE_MAX) map.remove(map.keys.first())
-        runCatching { File(ctx.filesDir, CACHE_FILE).writeText(map.entries.joinToString("\n") { "${it.key}\t${it.value}" }) }
+        quietly { File(ctx.filesDir, CACHE_FILE).writeText(map.entries.joinToString("\n") { "${it.key}\t${it.value}" }) }
         _bulletins.postValue(HashMap(map))
     }
 
@@ -356,7 +357,7 @@ object AiWork {
     private fun checks(ctx: Context): LinkedHashMap<String, String> {
         checkCache?.let { return it }
         val map = LinkedHashMap<String, String>()
-        runCatching {
+        quietly {
             File(ctx.filesDir, CHECK_FILE).takeIf { it.exists() }?.readLines()?.forEach { l ->
                 val i = l.indexOf('\t')
                 if (i > 0) map[l.substring(0, i)] = l.substring(i + 1)
@@ -371,7 +372,7 @@ object AiWork {
         val map = checks(ctx)
         map[key] = v
         while (map.size > CACHE_MAX * 2) map.remove(map.keys.first())
-        runCatching { File(ctx.filesDir, CHECK_FILE).writeText(map.entries.joinToString("\n") { "${it.key}\t${it.value}" }) }
+        quietly { File(ctx.filesDir, CHECK_FILE).writeText(map.entries.joinToString("\n") { "${it.key}\t${it.value}" }) }
         _checks.postValue((_checks.value ?: 0) + 1)
     }
 }

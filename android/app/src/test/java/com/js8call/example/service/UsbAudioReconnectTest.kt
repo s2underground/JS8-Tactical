@@ -16,6 +16,7 @@ import com.js8call.example.AppBroadcasts
 import com.js8call.example.testing.AppScreens
 import com.js8call.example.testing.FakeJS8Engine
 import com.js8call.example.testing.ShadowJS8Native
+import com.js8call.example.util.quietly
 import java.io.File
 import java.time.Duration
 import java.util.concurrent.CopyOnWriteArrayList
@@ -78,7 +79,7 @@ class UsbAudioReconnectTest {
     @After fun tearDown() {
         FakeJS8Engine.reset()
         AppBroadcasts.unregister(receiver)
-        runCatching { service.destroy() }
+        quietly { service.destroy() }
     }
 
     private fun command(action: String, extras: Intent.() -> Unit = {}) {

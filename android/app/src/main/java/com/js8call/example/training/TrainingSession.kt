@@ -9,6 +9,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.preference.PreferenceManager
 import com.js8call.example.BuildConfig
+import com.js8call.example.util.quietly
 import java.util.Locale
 
 /**
@@ -108,7 +109,7 @@ object TrainingSession {
         setUpStation(context, scenario)
         scenario.dialHz?.let { sink?.tune(it) }
         // A fresh start: last run's traffic would muddle this one.
-        runCatching { com.js8call.example.ui.traffic.TrafficViewModel.of(context).clear() }
+        quietly { com.js8call.example.ui.traffic.TrafficViewModel.of(context).clear() }
         publish()
     }
 

@@ -32,6 +32,7 @@ import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.js8call.example.R
 import com.js8call.example.service.JS8EngineService
 import com.js8call.example.util.GpsTime
+import com.js8call.example.util.quietly
 import java.util.Locale
 import kotlin.math.abs
 
@@ -160,7 +161,7 @@ class GpsTimeSyncDialog : DialogFragment() {
         try {
             // The GPS provider itself: not fused, not network, not a last-known fix.
             lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1_000L, 0f, listener, Looper.getMainLooper())
-            runCatching { lm.registerGnssStatusCallback(gnssCallback, handler) }
+            quietly { lm.registerGnssStatusCallback(gnssCallback, handler) }
             listening = true
         } catch (e: SecurityException) {
             show(Stage.PERMISSION)
@@ -178,8 +179,8 @@ class GpsTimeSyncDialog : DialogFragment() {
         if (!listening) return
         listening = false
         locationManager?.let { lm ->
-            runCatching { lm.removeUpdates(listener) }
-            runCatching { lm.unregisterGnssStatusCallback(gnssCallback) }
+            quietly { lm.removeUpdates(listener) }
+            quietly { lm.unregisterGnssStatusCallback(gnssCallback) }
         }
     }
 

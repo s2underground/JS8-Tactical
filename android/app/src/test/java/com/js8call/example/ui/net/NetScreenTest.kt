@@ -6,7 +6,6 @@ import android.content.Intent
 import android.view.View
 import android.widget.EditText
 import android.widget.TextView
-import androidx.core.os.bundleOf
 import androidx.preference.PreferenceManager
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -23,6 +22,7 @@ import com.js8call.example.testing.ShadowMapView
 import com.js8call.example.testing.ShadowOfflineManager
 import com.js8call.example.ui.TransmitViewModel
 import com.js8call.example.ui.traffic.TrafficViewModel
+import com.js8call.example.util.argBundle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -52,7 +52,7 @@ class NetScreenTest {
             AppScreens.idleUntil(5_000) { traffic.historyLoaded.value == true }
             traffic.loadDemo()
             idle()
-            block(s, AppScreens.open(s, R.id.navigation_net, bundleOf(NetFragment.ARG_GROUP to "@team")).requireView())
+            block(s, AppScreens.open(s, R.id.navigation_net, argBundle(NetFragment.ARG_GROUP, "@team")).requireView())
         }
     }
 
