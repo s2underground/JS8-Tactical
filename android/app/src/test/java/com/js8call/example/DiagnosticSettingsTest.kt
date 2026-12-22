@@ -51,7 +51,7 @@ class DiagnosticSettingsTest {
             "custom_frequencies_manage", "radio_profiles_manage", "dashboard_address", "dashboard_category",
             "hamlib_usb_category", "cm108_category", "qmx_category", "heartbeat_category",
             "diagnostics_last_error", "diagnostics_share", "history_clear", "hb_offset", "open_ai", "open_library",
-            "screenshot_mode_new_aliases"
+            "screenshot_mode_new_aliases", "time_sync_wwv"
         )
         val res = listOf(File("src/main/res"), File("app/src/main/res")).first { it.isDirectory }
         val xml = File(res, "xml/preferences.xml").readText().replace(Regex("<!--.*?-->", RegexOption.DOT_MATCHES_ALL), "")
