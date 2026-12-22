@@ -168,14 +168,8 @@ class DashboardController(private val context: Context) {
         return MeshAddress.choose(candidates)
     }
 
-    private fun loadAssets(): Map<String, DashboardHttp.Asset> {
-        fun read(name: String) = context.assets.open("dashboard/$name").use { it.readBytes() }
-        return mapOf(
-            "/" to DashboardHttp.Asset("text/html; charset=utf-8", read("index.html")),
-            "/app.js" to DashboardHttp.Asset("text/javascript; charset=utf-8", read("app.js")),
-            "/style.css" to DashboardHttp.Asset("text/css; charset=utf-8", read("style.css"))
-        )
-    }
+    private fun loadAssets(): Map<String, DashboardHttp.Asset> =
+        DashboardAssets.load { name -> context.assets.open("dashboard/$name").use { it.readBytes() } }
 
     private fun setStatus(url: String?, text: String) {
         currentUrl = url
