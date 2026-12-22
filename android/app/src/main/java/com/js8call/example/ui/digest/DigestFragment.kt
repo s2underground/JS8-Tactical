@@ -24,6 +24,7 @@ import com.google.android.material.chip.ChipGroup
 import com.js8call.example.R
 import com.js8call.example.digest.DigestBuilder
 import com.js8call.example.digest.DigestBuilder.Tone
+import com.js8call.example.ui.chipHeader
 import com.js8call.example.ui.traffic.TrafficViewModel
 
 /**
@@ -53,20 +54,12 @@ class DigestFragment : Fragment() {
         }
 
         // Header: title, window chips, share.
-        val header = LinearLayout(ctx).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setBackgroundColor(color(R.color.tac_panel))
-            setPadding(dp(16), dp(6), dp(8), dp(6))
+        val title = TextView(ctx).apply {
+            text = getString(R.string.nav_digest)
+            setTextColor(color(R.color.tac_text))
+            textSize = 17f
+            setTypeface(typeface, Typeface.BOLD)
         }
-        header.addView(
-            TextView(ctx).apply {
-                text = getString(R.string.nav_digest)
-                setTextColor(color(R.color.tac_text))
-                textSize = 17f
-                setTypeface(typeface, Typeface.BOLD)
-            }
-        )
         val chips = ChipGroup(ctx).apply {
             isSingleSelection = true
             isSelectionRequired = true
@@ -86,15 +79,9 @@ class DigestFragment : Fragment() {
                 }
             )
         }
-        header.addView(
-            HorizontalScrollView(ctx).apply {
-                isHorizontalScrollBarEnabled = false
-                addView(chips)
-            },
-            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(12) }
-        )
+        val buttons = mutableListOf<View>()
         if (com.js8call.example.ai.AiModels.enabled(ctx)) {
-            header.addView(
+            buttons.add(
                 MaterialButton(ctx, null, androidx.appcompat.R.attr.borderlessButtonStyle).apply {
                     text = getString(R.string.ai_button)
                     setOnClickListener {
@@ -103,19 +90,19 @@ class DigestFragment : Fragment() {
                 }
             )
         }
-        header.addView(
+        buttons.add(
             MaterialButton(ctx, null, androidx.appcompat.R.attr.borderlessButtonStyle).apply {
                 text = getString(R.string.export_button)
                 setOnClickListener { showExport() }
             }
         )
-        header.addView(
+        buttons.add(
             MaterialButton(ctx, null, androidx.appcompat.R.attr.borderlessButtonStyle).apply {
                 text = "Share"
                 setOnClickListener { share() }
             }
         )
-        root.addView(header)
+        root.addView(chipHeader(title, chips, buttons))
 
         body = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL

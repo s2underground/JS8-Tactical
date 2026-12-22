@@ -47,7 +47,9 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
         val lastHeardMs: Long,
         val unread: Int,
         val selected: Boolean,
-        val receiving: Boolean
+        val receiving: Boolean,
+        /** Something unread here is addressed to this station. */
+        val forYou: Boolean = false
     )
 
     sealed class ThreadItem(val timeMs: Long) {
@@ -1165,7 +1167,8 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
                     lastHeardMs = h.lastHeardMs,
                     unread = fromThem.count { it.lastHeardMs > (lastViewedMs[call] ?: viewedBaselineMs) },
                     selected = call == selectedKey,
-                    receiving = live.any { it.sender == call }
+                    receiving = live.any { it.sender == call },
+                    forYou = unreadForMe > 0
                 )
             }
 
@@ -1175,7 +1178,8 @@ class TrafficViewModel(application: Application) : AndroidViewModel(application)
         val inboxRow = StationRow(
             key = INBOX, label = "Inbox", isGroup = true, color = ACCENT,
             detail = "Stored messages (MSG) sent to you or your groups",
-            lastHeardMs = 0L, unread = inboxUnread, selected = selectedKey == INBOX, receiving = false
+            lastHeardMs = 0L, unread = inboxUnread, selected = selectedKey == INBOX, receiving = false,
+            forYou = inboxUnread > 0
         )
         val sent = outgoing.filterNot { OutboxText.isHeartbeat(it.raw) }
         val outboxRow = StationRow(

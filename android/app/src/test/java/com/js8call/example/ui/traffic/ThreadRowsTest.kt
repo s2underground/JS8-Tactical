@@ -102,7 +102,11 @@ class ThreadRowsTest {
         assertEquals(target.message.id, adapter.highlightId)
         assertEquals("the focus is used once", null, traffic.focusMessageId)
         idle()
-        val idx = adapter.currentList.indexOf(target)
+        // By id: every refresh of the thread makes new row objects.
+        val idx = adapter.currentList.indexOfFirst {
+            it is TrafficViewModel.ThreadItem.Incoming && it.message.id == target.message.id
+        }
+        assertTrue("still in the thread", idx >= 0)
         assertTrue(
             "$idx in ${lm.findFirstVisibleItemPosition()}..${lm.findLastVisibleItemPosition()}",
             idx in lm.findFirstVisibleItemPosition()..lm.findLastVisibleItemPosition()

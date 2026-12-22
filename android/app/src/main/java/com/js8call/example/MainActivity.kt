@@ -516,7 +516,7 @@ class MainActivity : AppCompatActivity() {
             shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO) -> {
                 // Show explanation
                 Snackbar.make(
-                    findViewById(android.R.id.content),
+                    findViewById(R.id.nav_host_fragment),
                     R.string.permission_audio_message,
                     Snackbar.LENGTH_LONG
                 ).setAction("Grant") {
@@ -547,7 +547,7 @@ class MainActivity : AppCompatActivity() {
                 shouldShowRequestPermissionRationale(Manifest.permission.BLUETOOTH_CONNECT) ||
                     shouldShowRequestPermissionRationale(Manifest.permission.BLUETOOTH_SCAN) -> {
                     Snackbar.make(
-                        findViewById(android.R.id.content),
+                        findViewById(R.id.nav_host_fragment),
                         "Bluetooth permission needed for device access",
                         Snackbar.LENGTH_LONG
                     ).setAction("Grant") {
@@ -592,14 +592,14 @@ class MainActivity : AppCompatActivity() {
                 ) {
                     // Permission granted
                     Snackbar.make(
-                        findViewById(android.R.id.content),
+                        findViewById(R.id.nav_host_fragment),
                         "Microphone permission granted",
                         Snackbar.LENGTH_SHORT
                     ).show()
                 } else {
                     // Permission denied
                     Snackbar.make(
-                        findViewById(android.R.id.content),
+                        findViewById(R.id.nav_host_fragment),
                         R.string.permission_audio_denied,
                         Snackbar.LENGTH_LONG
                     ).show()
@@ -611,13 +611,13 @@ class MainActivity : AppCompatActivity() {
                     grantResults.all { it == PackageManager.PERMISSION_GRANTED }
                 if (granted) {
                     Snackbar.make(
-                        findViewById(android.R.id.content),
+                        findViewById(R.id.nav_host_fragment),
                         "Bluetooth permission granted",
                         Snackbar.LENGTH_SHORT
                     ).show()
                 } else {
                     Snackbar.make(
-                        findViewById(android.R.id.content),
+                        findViewById(R.id.nav_host_fragment),
                         "Bluetooth permission denied; Bluetooth devices may not work",
                         Snackbar.LENGTH_LONG
                     ).show()

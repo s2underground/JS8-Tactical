@@ -7,12 +7,14 @@
     android:background="@color/tac_ground"
     android:orientation="vertical">
 
+    <!-- On phones this line also shows and hides the station list above it. -->
     <LinearLayout
+        android:id="@+id/thread_header"
         android:layout_width="match_parent"
-        android:layout_height="56dp"
+        android:layout_height="@dimen/thread_header_height"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="20dp">
+        android:paddingHorizontal="@dimen/thread_header_padding">
 
         <TextView
             android:id="@+id/thread_title"
@@ -20,9 +22,33 @@
             android:layout_height="wrap_content"
             android:fontFamily="monospace"
             android:textColor="@color/tac_text"
-            android:textSize="20sp"
+            android:textSize="@dimen/thread_title_size"
             android:textStyle="bold"
             tools:text="KN4XYZ" />
+
+        <ImageView
+            android:id="@+id/thread_list_arrow"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_arrow_drop_down"
+            android:visibility="gone"
+            app:tint="@color/tac_text_dim" />
+
+        <!-- Something in the folded list is addressed to this station. -->
+        <TextView
+            android:id="@+id/thread_for_you"
+            android:layout_width="wrap_content"
+            android:layout_height="22dp"
+            android:layout_marginStart="4dp"
+            android:background="@drawable/bg_unread"
+            android:gravity="center"
+            android:paddingHorizontal="8dp"
+            android:text="@string/traffic_for_you"
+            android:textColor="@color/tac_ground"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
 
         <TextView
             android:id="@+id/thread_subtitle"

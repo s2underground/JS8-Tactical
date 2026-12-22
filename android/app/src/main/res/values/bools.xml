@@ -2,4 +2,7 @@
 <resources>
     <!-- Propagation band chart open by default only where there is room for it. -->
     <bool name="prop_chart_open_default">false</bool>
+    <!-- Phones: Traffic's waterfall shrinks to a strip and its station list folds away, leaving
+         the screen to the messages. -->
+    <bool name="traffic_folds">true</bool>
 </resources>

@@ -4,6 +4,16 @@
     <item name="monitor_waterfall_weight" format="float" type="dimen">1.1</item>
     <item name="monitor_decodes_weight" format="float" type="dimen">1</item>
     <dimen name="traffic_waterfall_height">88dp</dimen>
+    <dimen name="traffic_waterfall_strip_height">32dp</dimen>
+    <dimen name="traffic_list_height">180dp</dimen>
+    <dimen name="traffic_waterfall_padding">6dp</dimen>
+    <dimen name="traffic_waterfall_strip_padding">2dp</dimen>
+    <!-- Traffic: the "All traffic" / station line above the messages -->
+    <dimen name="thread_header_height">48dp</dimen>
+    <dimen name="thread_header_padding">16dp</dimen>
+    <dimen name="thread_title_size">17sp</dimen>
     <!-- Space left above a message brought into view from the Digest -->
     <dimen name="thread_focus_offset">16dp</dimen>
+    <!-- Propagation legend text beside the Band chart button -->
+    <dimen name="prop_legend_text_phone">160dp</dimen>
 </resources>

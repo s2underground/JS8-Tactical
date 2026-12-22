@@ -46,6 +46,7 @@ import com.js8call.example.reports.Geo
 import com.js8call.example.reports.LatLon
 import com.js8call.example.reports.Reports
 import com.js8call.example.ui.map.myPosition
+import com.js8call.example.ui.narrow
 import com.js8call.example.ui.traffic.TrafficViewModel
 import com.js8call.example.ui.traffic.zuluTime
 import java.util.Locale
@@ -173,10 +174,23 @@ class PropagationFragment : Fragment() {
         view.findViewById<Chip>(R.id.prop_station).setOnClickListener { showStationDialog() }
         view.findViewById<Chip>(R.id.prop_model).setOnClickListener { showModelDialog() }
 
+        // On a phone the legend and the Band chart button share the bottom edge: keep the legend's
+        // text narrow enough to leave the button clear of it.
+        if (narrow) {
+            view.findViewById<TextView>(R.id.prop_learning).maxWidth =
+                resources.getDimensionPixelSize(R.dimen.prop_legend_text_phone)
+        }
+
         val chartCard = view.findViewById<View>(R.id.prop_chart_card)
-        chartCard.isVisible = prefs.getBoolean(PREF_CHART, resources.getBoolean(R.bool.prop_chart_open_default))
+
+        // An open chart covers a phone's legend: hide it meanwhile rather than show it through.
+        fun showChart(open: Boolean) {
+            chartCard.isVisible = open
+            view.findViewById<View>(R.id.prop_legend).isVisible = !open || !narrow
+        }
+        showChart(prefs.getBoolean(PREF_CHART, resources.getBoolean(R.bool.prop_chart_open_default)))
         view.findViewById<MaterialButton>(R.id.prop_chart_toggle).setOnClickListener {
-            chartCard.isVisible = !chartCard.isVisible
+            showChart(!chartCard.isVisible)
             prefs.edit().putBoolean(PREF_CHART, chartCard.isVisible).apply()
         }
         view.findViewById<StoplightView>(R.id.prop_chart).onBandTapped = { selectBand(it) }

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="thread_header_height">56dp</dimen>
+    <dimen name="thread_header_padding">20dp</dimen>
+    <dimen name="thread_title_size">20sp</dimen>
+</resources>

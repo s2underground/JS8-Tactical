@@ -32,6 +32,7 @@ import com.js8call.example.nets.NetSchedule.Net
 import com.js8call.example.nets.NetStore
 import com.js8call.example.service.JS8EngineService
 import com.js8call.example.ui.RadioControls
+import com.js8call.example.ui.narrow
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -95,7 +96,8 @@ class NetsFragment : Fragment() {
         val home = store.home()
         val now = System.currentTimeMillis()
 
-        // Header: title, the switch, add.
+        // Header: title, the switch, add. On a phone the switch goes on a line of its own under the
+        // title (all on one line, the title was left one letter wide).
         val header = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -110,7 +112,16 @@ class NetsFragment : Fragment() {
             },
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
         )
-        header.addView(
+        val switchLine = if (narrow) {
+            LinearLayout(ctx).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(0, 0, 0, dp(8))
+            }
+        } else {
+            header
+        }
+        switchLine.addView(
             TextView(ctx).apply {
                 text = getString(R.string.nets_switcher)
                 textSize = 14f
@@ -119,8 +130,8 @@ class NetsFragment : Fragment() {
             }
         )
         val switcherState = onOffLabel(store.enabled)
-        header.addView(switcherState)
-        header.addView(
+        switchLine.addView(switcherState)
+        switchLine.addView(
             MaterialSwitch(ctx).apply {
                 isChecked = store.enabled
                 setOnCheckedChangeListener { _, on ->
@@ -146,6 +157,7 @@ class NetsFragment : Fragment() {
             }
         )
         body.addView(header)
+        if (switchLine !== header) body.addView(switchLine)
 
         val left = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         val right = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }

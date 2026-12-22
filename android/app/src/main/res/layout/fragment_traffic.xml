@@ -13,7 +13,7 @@
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/station_list"
         android:layout_width="match_parent"
-        android:layout_height="132dp"
+        android:layout_height="@dimen/traffic_list_height"
         android:background="@color/tac_panel"
         android:paddingVertical="4dp" />
 
