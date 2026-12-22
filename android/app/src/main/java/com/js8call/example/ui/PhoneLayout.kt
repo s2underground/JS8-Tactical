@@ -71,6 +71,9 @@ internal fun View.notice(text: CharSequence, duration: Int) {
     listOf(R.id.tpl_row, R.id.compose_container)
         .firstNotNullOfOrNull { id -> rootView.findViewById<View>(id)?.takeIf { it.isShown } }
         ?.let { bar.anchorView = it }
+    // Material holds a waiting Snackbar only weakly: one shown while another is still up could be
+    // garbage collected before its turn, and the notice was lost.
+    rootView.setTag(R.id.latest_notice, bar)
     bar.show()
 }
 
