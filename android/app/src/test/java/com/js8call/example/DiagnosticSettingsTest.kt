@@ -49,6 +49,7 @@ class DiagnosticSettingsTest {
             // Buttons, headings and read-only rows: they store nothing
             "about_licences", "app_version", "atak_help", "atak_legend", "atak_remove", "atak_test",
             "custom_frequencies_manage", "radio_profiles_manage", "dashboard_address", "dashboard_category",
+            "hamlib_usb_category", "cm108_category", "qmx_category",
             "diagnostics_last_error", "diagnostics_share", "history_clear", "hb_offset", "open_ai", "open_library",
             "screenshot_mode_new_aliases"
         )

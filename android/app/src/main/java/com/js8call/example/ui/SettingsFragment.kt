@@ -250,13 +250,16 @@ class SettingsFragment : PreferenceFragmentCompat() {
         audioDevicePreference?.setOnPreferenceClickListener {
             val engineRunning = ViewModelProvider(requireActivity())[MonitorViewModel::class.java]
                 .isRunning.value == true
-            AudioDevices.showPicker(requireContext(), engineRunning) { updateAudioDeviceSummary() }
+            AudioDevices.showPicker(requireContext(), engineRunning) {
+                // The list also switches between the radio and an SDR dongle: show the new Rig Type.
+                if (isAdded) refreshFromPrefs(preferenceScreen)
+            }
             true
         }
         // Some rigs(e.g. TruSDX) replace the device list
         // The new val is stored after this returns so read it next pass
         findPreference<ListPreference>("rig_type")?.setOnPreferenceChangeListener { _, newValue ->
-            view?.post { updateAudioDeviceSummary() }
+            view?.post { updateForRig() }
             if (newValue == "btech_uvpro") {
                 view?.let { Snackbar.make(it, R.string.settings_btech_uvpro_squelch_hint, Snackbar.LENGTH_LONG).show() }
             }
@@ -279,7 +282,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
         }
         // The UV-Pro input is offered only while rig control is on
         findPreference<SwitchPreferenceCompat>("rig_control_enabled")?.setOnPreferenceChangeListener { _, newValue ->
-            view?.post { updateAudioDeviceSummary() }
+            view?.post { updateForRig() }
             updateVoxPreambleEnabled(rigEnabled = newValue as? Boolean ?: false)
             true
         }
@@ -591,7 +594,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
                 }
             }
         }
-        updateAudioDeviceSummary()
+        updateForRig()
     }
 
     // ---------------------------------------------------------------- mesh dashboard
@@ -672,6 +675,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
         super.onStart()
         view?.post(dashboardTick)
         updateVoxPreambleEnabled()
+        updateForRig()
         audioManager().registerAudioDeviceCallback(audioDeviceCallback, null)
     }
 
@@ -679,6 +683,13 @@ class SettingsFragment : PreferenceFragmentCompat() {
 
     private fun updateAudioDeviceSummary() {
         audioDevicePreference?.summary = AudioDevices.selectedName(requireContext())
+    }
+
+    /** The rig settings changed. With an SDR dongle as the receiver, the settings only a radio uses are left out. */
+    private fun updateForRig() {
+        updateAudioDeviceSummary()
+        val sdr = AudioDevices.usesRtlSdr(requireContext())
+        RADIO_ONLY.forEach { findPreference<Preference>(it)?.isVisible = !sdr }
     }
 
     private fun updateVoxPreambleEnabled(
@@ -908,5 +919,18 @@ class SettingsFragment : PreferenceFragmentCompat() {
     private companion object {
         const val LOCATION_MAX_AGE_MS = 15 * 60 * 1000L
         const val LOCATION_TIMEOUT_MS = 20 * 1000L
+
+        /** Settings for keying, controlling or feeding audio to a radio: nothing an SDR dongle has. */
+        val RADIO_ONLY = listOf(
+            "tx_boost_enabled",
+            "tx_volume_reminder",
+            "vox_lead_seconds",
+            "transmit_mode",
+            "rigctld_host",
+            "rigctld_port",
+            "hamlib_usb_category",
+            "cm108_category",
+            "qmx_category"
+        )
     }
 }

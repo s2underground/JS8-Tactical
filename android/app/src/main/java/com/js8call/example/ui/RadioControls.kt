@@ -56,12 +56,13 @@ object RadioControls {
     )
 
     /**
-     * Whether the app can change the radio's frequency (CAT control). With no rig or
-     * PTT-only control, picking a band only tells the app which dial you're on.
+     * Whether the app sets the frequency itself: CAT control, or an SDR dongle it tunes. With no
+     * rig or PTT-only control, picking a band only tells the app which dial you're on.
      */
     fun canTuneRadio(context: Context): Boolean {
         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
         if (!prefs.getBoolean("rig_control_enabled", false)) return false
+        if (AudioDevices.usesRtlSdr(context)) return true
         return prefs.getString("rig_type", "none") in setOf("network", "hamlib_usb", "trusdx_serial", "qmx_serial")
     }
 
