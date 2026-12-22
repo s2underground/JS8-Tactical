@@ -447,6 +447,11 @@
     <string name="traffic_state_off">OFF</string>
     <string name="traffic_open_radio">Receive status. While sending, tap to stop.</string>
     <string name="traffic_waterfall_desc">Waterfall with markers for active stations</string>
+    <string name="traffic_waterfall_expand">Expand the waterfall</string>
+    <string name="traffic_waterfall_collapse">Shrink the waterfall</string>
+    <string name="traffic_list_show">Show stations and folders</string>
+    <string name="traffic_list_hide">Hide stations and folders</string>
+    <string name="traffic_for_you">For you</string>
     <string name="traffic_hint_all">Message to everyone…</string>
     <string name="traffic_hint_to">Message to %1$s…</string>
     <string name="traffic_receiving_from">Receiving from %1$s</string>
@@ -525,7 +530,7 @@
     <string name="audio_missing_retry">Retry</string>
     <string name="audio_missing_use_mic">Use tablet mic</string>
     <string name="band_pick_title_manual">Frequency (set the radio to match)</string>
-    <string name="band_pick_set_radio">Now set your radio to %1$s. With PTT-only control the app can\'t change the radio\'s frequency; it uses this to label what you hear.</string>
+    <string name="band_pick_set_radio">Now set your radio to %1$s. With PTT-only control the app can\'t change the frequency; it uses this to label what you hear.</string>
     <string name="map_band_all">All bands</string>
     <string name="map_band_one">Band: %1$s</string>
     <string name="map_heard_on">Heard on %1$s</string>
@@ -560,6 +565,7 @@
     <string name="map_24h">24 h</string>
     <string name="map_all">All</string>
     <string name="map_fit">Fit all</string>
+    <string name="map_legend">Legend</string>
     <string name="map_legend_paths">PATH SIGNAL</string>
     <string name="map_legend_strong">Strong (−10 dB and up)</string>
     <string name="map_legend_ok">Fair (−11 to −18 dB)</string>

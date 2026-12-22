@@ -43,7 +43,10 @@ class StoplightView @JvmOverloads constructor(context: Context, attrs: Attribute
 
     private val d = resources.displayMetrics.density
     private val labelW = 52 * d
-    private val cellW = 58 * d
+    private val fullCellW = 58 * d
+
+    /** Narrower than [fullCellW] on a phone, so every distance column fits. */
+    private var cellW = fullCellW
     private val rowH = 26 * d
     private val headH = 20 * d
     private val gap = 2 * d
@@ -72,6 +75,12 @@ class StoplightView @JvmOverloads constructor(context: Context, attrs: Attribute
     private val rect = RectF()
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val room = if (MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.UNSPECIFIED) {
+            Float.MAX_VALUE
+        } else {
+            (MeasureSpec.getSize(widthMeasureSpec) - 1 - labelW) / headers.size
+        }
+        cellW = fullCellW.coerceAtMost(room).coerceAtLeast(1f)
         val w = labelW + headers.size * cellW
         val h = headH + rows.size * rowH
         setMeasuredDimension(w.toInt() + 1, h.toInt() + 1)

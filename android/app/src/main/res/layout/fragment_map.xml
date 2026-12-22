@@ -24,6 +24,7 @@
         android:padding="8dp">
 
         <com.google.android.material.chip.ChipGroup
+            android:id="@+id/map_layers"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             app:singleLine="true">
@@ -111,8 +112,10 @@
         </com.google.android.material.chip.ChipGroup>
     </LinearLayout>
 
-    <!-- Fit and legend -->
+    <!-- Fit and legend. On a phone MapFragment moves these to the bottom, clear of the filters,
+         and folds the legend away behind its button. -->
     <LinearLayout
+        android:id="@+id/map_side"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="top|end"
@@ -120,12 +123,28 @@
         android:gravity="end"
         android:orientation="vertical">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/map_fit"
-            style="@style/Widget.Material3.Button.TonalButton"
+        <LinearLayout
+            android:id="@+id/map_buttons"
             android:layout_width="wrap_content"
-            android:layout_height="52dp"
-            android:text="@string/map_fit" />
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/map_legend_toggle"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="wrap_content"
+                android:layout_height="52dp"
+                android:layout_marginEnd="8dp"
+                android:text="@string/map_legend"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/map_fit"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="wrap_content"
+                android:layout_height="52dp"
+                android:text="@string/map_fit" />
+        </LinearLayout>
 
         <LinearLayout
             android:id="@+id/map_legend"

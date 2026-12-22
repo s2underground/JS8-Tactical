@@ -65,7 +65,7 @@ class ComposeBarController(
         val text = input.text?.toString()?.trim().orEmpty()
         if (text.isEmpty()) return
         if (!TxMessageClassifier.isEncodable(text)) {
-            Snackbar.make(input, R.string.compose_not_encodable, Snackbar.LENGTH_LONG).show()
+            input.notice(R.string.compose_not_encodable, Snackbar.LENGTH_LONG)
             return
         }
         if (onSend(text)) input.text?.clear()
@@ -98,7 +98,7 @@ class ComposeBarController(
                     // Store-and-forward: the station keeps it in its inbox until read.
                     val typed = input.text?.toString()?.trim().orEmpty()
                     if (typed.isEmpty()) {
-                        Snackbar.make(input, R.string.compose_msg_needs_text, Snackbar.LENGTH_LONG).show()
+                        input.notice(R.string.compose_msg_needs_text, Snackbar.LENGTH_LONG)
                         return@setOnMenuItemClickListener true
                     }
                     if (onSend("MSG $typed")) input.text?.clear()

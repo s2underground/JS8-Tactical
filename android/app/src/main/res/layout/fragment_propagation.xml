@@ -120,6 +120,7 @@
                 style="@style/Widget.Material3.Chip.Assist"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:ellipsize="end"
                 android:fontFamily="monospace"
                 app:chipIcon="@drawable/ic_cell_tower"
                 tools:text="20 W · Normal · Low dipole (NVIS)" />

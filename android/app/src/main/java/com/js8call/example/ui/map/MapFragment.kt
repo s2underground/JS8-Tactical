@@ -11,13 +11,18 @@ import android.graphics.Path
 import android.graphics.PointF
 import android.graphics.RectF
 import android.os.Bundle
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.createBitmap
 import androidx.core.view.isVisible
+import androidx.core.view.marginBottom
+import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.preference.PreferenceManager
@@ -31,6 +36,7 @@ import com.js8call.example.reports.JamReports
 import com.js8call.example.reports.LatLon
 import com.js8call.example.reports.Reports
 import com.js8call.example.screenshot.ScreenshotMode
+import com.js8call.example.ui.narrow
 import com.js8call.example.ui.traffic.TrafficViewModel
 import com.js8call.example.ui.traffic.ago
 import com.js8call.example.ui.traffic.zuluTime
@@ -84,6 +90,9 @@ class MapFragment : Fragment() {
     private var fitted = false
     private var selected: Selection? = null
 
+    /** Phones only: the legend starts folded away behind its button. */
+    private var legendOpen = false
+
     private sealed class Selection {
         data class Station(val s: TrafficViewModel.MapStation) : Selection()
         data class ReportPoint(val r: TrafficViewModel.MapReport) : Selection()
@@ -100,6 +109,7 @@ class MapFragment : Fragment() {
         OfflineManager.getInstance(requireContext()).setMaximumAmbientCacheSize(AMBIENT_CACHE_BYTES, null)
 
         MapHostFragment.addToggle(this, view.findViewById(R.id.map_controls), MapHostFragment.STATIONS)
+        if (narrow) arrangeForPhone(view)
         val mv: MapView = view.findViewById(R.id.map_view)
         mapView = mv
         mv.onCreate(savedInstanceState)
@@ -153,11 +163,50 @@ class MapFragment : Fragment() {
         view.findViewById<MaterialButton>(R.id.map_card_open).setOnClickListener { openThread() }
     }
 
+    /**
+     * On a phone the filters fill the top of the map: the filter chips wrap instead of running off
+     * the edge, Fit all and the legend move to the bottom, and the station card takes the full width.
+     */
+    private fun arrangeForPhone(view: View) {
+        view.findViewById<ChipGroup>(R.id.map_layers).isSingleLine = false
+        view.findViewById<ChipGroup>(R.id.map_window).isSingleLine = false
+
+        val side: LinearLayout = view.findViewById(R.id.map_side)
+        side.updateLayoutParams<FrameLayout.LayoutParams> {
+            gravity = Gravity.BOTTOM or Gravity.END
+        }
+        val legend: View = view.findViewById(R.id.map_legend)
+        side.removeView(legend)
+        side.addView(legend, 0)
+        legend.updateLayoutParams<LinearLayout.LayoutParams> {
+            topMargin = 0
+            bottomMargin = dp(8)
+        }
+        view.findViewById<View>(R.id.map_legend_toggle).setOnClickListener {
+            legendOpen = !legendOpen
+            updateLegend()
+        }
+        view.findViewById<View>(R.id.map_card).updateLayoutParams<FrameLayout.LayoutParams> {
+            width = ViewGroup.LayoutParams.MATCH_PARENT
+        }
+        // Both stay clear of the map credits, which take two lines at a large text size.
+        val credits: View = view.findViewById(R.id.map_attribution)
+        credits.addOnLayoutChangeListener { _, _, top, _, bottom, _, _, _, _ ->
+            val margin = bottom - top + dp(14)
+            for (id in listOf(R.id.map_side, R.id.map_card)) {
+                val v = view.findViewById<View>(id)
+                if (v.marginBottom != margin) v.post { v.updateLayoutParams<FrameLayout.LayoutParams> { bottomMargin = margin } }
+            }
+        }
+        updateLegend()
+    }
+
     private fun updateLegend() {
         val v = view ?: return
         val paths = v.findViewById<Chip>(R.id.map_show_paths).isChecked
         val links = v.findViewById<Chip>(R.id.map_show_links).isChecked
-        v.findViewById<View>(R.id.map_legend).isVisible = paths || links
+        v.findViewById<View>(R.id.map_legend_toggle).isVisible = narrow && (paths || links)
+        v.findViewById<View>(R.id.map_legend).isVisible = (paths || links) && (!narrow || legendOpen)
         v.findViewById<View>(R.id.map_legend_links).isVisible = links
     }
 
@@ -404,6 +453,8 @@ class MapFragment : Fragment() {
         val v = view ?: return
         val card = v.findViewById<View>(R.id.map_card)
         card.isVisible = sel != null
+        // On a phone the card takes the place of the buttons under it.
+        v.findViewById<View>(R.id.map_side).isVisible = sel == null || !narrow
         if (sel == null) return
         val badge = v.findViewById<TextView>(R.id.map_card_badge)
         val title = v.findViewById<TextView>(R.id.map_card_title)

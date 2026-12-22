@@ -28,6 +28,13 @@ class StationMarkerOverlay @JvmOverloads constructor(context: Context, attrs: At
             invalidate()
         }
 
+    /** Lines only, no callsign tags: the waterfall is shrunk to a strip too thin for them. */
+    var compact: Boolean = false
+        set(value) {
+            field = value
+            invalidate()
+        }
+
     private val density = resources.displayMetrics.density
     private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeWidth = 3f * density }
     private val tagFill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xE60B0E12.toInt() }
@@ -66,6 +73,7 @@ class StationMarkerOverlay @JvmOverloads constructor(context: Context, attrs: At
             val x = xFor(m.hz) ?: return@forEachIndexed
             linePaint.color = (m.color and 0x00FFFFFF) or 0xD9000000.toInt()
             canvas.drawLine(x, 0f, x, height.toFloat(), linePaint)
+            if (compact) return@forEachIndexed
             // Alternate tag rows so neighbouring stations don't overlap.
             val top = if (i % 2 == 0) 3f * density else height / 2f
             val label = ScreenshotMode.text(m.label)

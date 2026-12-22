@@ -137,6 +137,18 @@ class WaterfallView @JvmOverloads constructor(context: Context, attrs: Attribute
         }
     }
 
+    /**
+     * Shrunk to a strip (phones): signals and marker lines only, no scale or labels, except while
+     * sending. A tap goes to the click listener instead of moving the TX offset, which would be
+     * easy to do by accident on a strip this thin.
+     */
+    var compact: Boolean = false
+        set(value) {
+            field = value
+            dragHz = null
+            postInvalidate()
+        }
+
     // Callback for offset changes
     var onOffsetChanged: ((Float) -> Unit)? = null
 
@@ -180,7 +192,7 @@ class WaterfallView @JvmOverloads constructor(context: Context, attrs: Attribute
         val currentBinHz = renderer?.getCurrentBinHz() ?: 0f
         val displayStartBin = renderer?.getDisplayStartBin() ?: 0
         val displayEndBin = renderer?.getDisplayEndBin() ?: -1
-        if (currentBinHz > 0 && displayEndBin > displayStartBin) {
+        if (!compact && currentBinHz > 0 && displayEndBin > displayStartBin) {
             drawScale(canvas, currentBinHz, displayStartBin, displayEndBin)
         }
         if (currentBinHz > 0 && displayEndBin > displayStartBin) {
@@ -190,7 +202,7 @@ class WaterfallView @JvmOverloads constructor(context: Context, attrs: Attribute
             val hbMode = TxOffsets.hbMode(context)
 
             // Heartbeat zone (500–1,000 Hz) as a thin strip along the bottom, when heartbeats use it.
-            if (hbMode == TxOffsets.HB_ZONE) {
+            if (!compact && hbMode == TxOffsets.HB_ZONE) {
                 val strip = 4f * density
                 canvas.drawRect(hzToPx(TxOffsets.ZONE_LOW_HZ), height - strip, hzToPx(TxOffsets.ZONE_HIGH_HZ), height.toFloat(), zonePaint)
             }
@@ -290,12 +302,13 @@ class WaterfallView @JvmOverloads constructor(context: Context, attrs: Attribute
         canvas.drawRect(left, 0f, right, height.toFloat(), fill)
         canvas.drawLine(left, 0f, left, height.toFloat(), edge)
         canvas.drawLine(right, 0f, right, height.toFloat(), edge)
+        if (compact && labelBackground !== onAirLabelBg) return
         val pad = 4f * density
         val w = text.measureText(label) + pad * 2
         val h = text.textSize + pad * 1.5f
         val x = (left + right) / 2f
         val l = (x - w / 2f).coerceIn(0f, (width - w).coerceAtLeast(0f))
-        val top = labelTopPx
+        val top = if (compact) (height - h) / 2f else labelTopPx
         canvas.drawRoundRect(l, top, l + w, top + h, pad, pad, labelBackground)
         canvas.drawText(label, l + pad, top + h - pad, text)
     }
@@ -333,6 +346,7 @@ class WaterfallView @JvmOverloads constructor(context: Context, attrs: Attribute
     }
 
     override fun onTouchEvent(event: android.view.MotionEvent): Boolean {
+        if (compact) return super.onTouchEvent(event)
         when (event.actionMasked) {
             android.view.MotionEvent.ACTION_DOWN, android.view.MotionEvent.ACTION_MOVE -> {
                 parent?.requestDisallowInterceptTouchEvent(true)

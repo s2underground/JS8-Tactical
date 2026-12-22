@@ -9,7 +9,12 @@ import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.core.content.edit
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
+import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
@@ -27,6 +32,8 @@ import com.js8call.example.ui.FollowNewest
 import com.js8call.example.ui.MonitorViewModel
 import com.js8call.example.ui.TransmitViewModel
 import com.js8call.example.ui.WaterfallView
+import com.js8call.example.ui.narrow
+import com.js8call.example.ui.notice
 import com.js8call.example.ui.queueBroadcast
 import com.js8call.example.ui.readyToSend
 import java.text.SimpleDateFormat
@@ -54,6 +61,15 @@ class TrafficFragment : Fragment() {
         var echoMismatchShown = false
         const val KEY_AUTOREPLY = "autoreply_enabled"
         const val KEY_SCREEN_ON = "keep_screen_on"
+
+        /** Phones: waterfall at full height, station list showing. Both start folded. */
+        const val KEY_WATERFALL_OPEN = "traffic_waterfall_open"
+        const val KEY_LIST_OPEN = "traffic_list_open"
+
+        /** Longest "band · frequency" that fits on one line of a phone's top bar ("20m · 14.078"). */
+        const val ONE_LINE_BAND_CHARS = 13
+        const val BAND_TEXT_SP = 14f
+        const val BAND_TEXT_TWO_LINES_SP = 12f
 
         /** JS8 queries that only mean something when addressed. */
         val ALLCALL_QUERY = Regex("""^(?:SNR|GRID|INFO|STATUS|HEARING)\?$|^QUERY MSGS\??$""")
@@ -85,6 +101,7 @@ class TrafficFragment : Fragment() {
         setUpStatusStrip(view)
         setUpWaterfall(view)
         setUpLists(view)
+        setUpListFold(view)
         setUpCompose(view)
     }
 
@@ -144,6 +161,7 @@ class TrafficFragment : Fragment() {
     override fun onDestroyView() {
         super.onDestroyView()
         clockView = null
+        foldList = null
     }
 
     // ------------------------------------------------------------- status
@@ -154,7 +172,7 @@ class TrafficFragment : Fragment() {
             // Test builds: long-press the title to load sample traffic.
             view.findViewById<TextView>(R.id.status_title).setOnLongClickListener {
                 traffic.loadDemo()
-                Snackbar.make(requireView(), R.string.traffic_demo_loaded, Snackbar.LENGTH_SHORT).show()
+                requireView().notice(R.string.traffic_demo_loaded, Snackbar.LENGTH_SHORT)
                 true
             }
         }
@@ -166,7 +184,7 @@ class TrafficFragment : Fragment() {
             val (bands, index) = com.js8call.example.ui.RadioControls.bands(requireContext())
             val preset = bands.getOrNull(index)
             val dial = monitor.radioFrequency.value
-            freq.text = when {
+            val label = when {
                 dial != null && dial > 0 && (preset == null || kotlin.math.abs(dial - preset.hz) > 1_000) ->
                     String.format(Locale.US, "%.3f", dial / 1_000_000.0)
 
@@ -174,6 +192,10 @@ class TrafficFragment : Fragment() {
 
                 else -> getString(R.string.traffic_no_rig)
             }
+            // A net name and its frequency go on two lines on a phone, so neither is cut off.
+            val twoLines = narrow && label.length > ONE_LINE_BAND_CHARS && " · " in label
+            freq.text = if (twoLines) label.replaceFirst(" · ", "\n") else label
+            freq.textSize = if (twoLines) BAND_TEXT_TWO_LINES_SP else BAND_TEXT_SP
         }
         renderBand()
         monitor.radioFrequency.observe(viewLifecycleOwner) { renderBand() }
@@ -188,11 +210,10 @@ class TrafficFragment : Fragment() {
                     renderBand()
                     if (!canTune) {
                         // The app can't turn the radio's dial: say so, or stations get logged on the wrong band.
-                        com.google.android.material.snackbar.Snackbar.make(
-                            requireView(),
+                        requireView().notice(
                             getString(R.string.band_pick_set_radio, com.js8call.example.ui.RadioControls.shortLabel(bands[which].label)),
-                            com.google.android.material.snackbar.Snackbar.LENGTH_LONG
-                        ).setDuration(8_000).show()
+                            8_000
+                        )
                     }
                 }
                 // The operator's own named frequencies (issue #65).
@@ -204,6 +225,12 @@ class TrafficFragment : Fragment() {
 
         // Receiver on/off, right on the main screen.
         val receiver: com.google.android.material.materialswitch.MaterialSwitch = view.findViewById(R.id.receiver_switch)
+        // On a phone the word "Receiver" would push the frequency off the bar; the RX / OFF pill beside
+        // the switch says what it does, and TalkBack still reads its description.
+        if (narrow) {
+            receiver.text = null
+            freq.updateLayoutParams<ViewGroup.MarginLayoutParams> { marginStart = 0 }
+        }
         var settingSwitch = false
         fun renderSwitch() {
             val st = monitor.status.value?.state
@@ -299,7 +326,7 @@ class TrafficFragment : Fragment() {
                     2 -> setScreenOn(!prefs.getBoolean(KEY_SCREEN_ON, false))
 
                     3 -> com.js8call.example.ui.AudioDevices.showPicker(requireContext(), monitor.isRunning.value == true) { d ->
-                        Snackbar.make(requireView(), "Audio input: ${d.name}", Snackbar.LENGTH_SHORT).show()
+                        requireView().notice("Audio input: ${d.name}", Snackbar.LENGTH_SHORT)
                     }
 
                     4 -> androidx.navigation.fragment.NavHostFragment.findNavController(this).navigate(R.id.navigation_monitor)
@@ -351,16 +378,17 @@ class TrafficFragment : Fragment() {
                     android.content.Intent(requireContext(), com.js8call.example.service.JS8EngineService::class.java)
                         .setAction(com.js8call.example.service.JS8EngineService.ACTION_HALT_TX)
                 )
-                Snackbar.make(requireView(), "Transmit stopped", Snackbar.LENGTH_SHORT).show()
+                requireView().notice("Transmit stopped", Snackbar.LENGTH_SHORT)
                 return@setOnClickListener
             }
             if (monitor.isRunning.value != true) {
-                Snackbar.make(requireView(), "Turn the Receiver switch on to start listening", Snackbar.LENGTH_SHORT).show()
+                requireView().notice("Turn the Receiver switch on to start listening", Snackbar.LENGTH_SHORT)
             }
         }
 
         // Digest: a tab on the side rail; on phones in portrait (five tabs max) this button is the way in.
         val digest: TextView = view.findViewById(R.id.status_digest)
+        if (narrow) digest.minWidth = 0
         digest.setOnClickListener {
             val bar = requireActivity().findViewById<NavigationBarView>(R.id.bottom_navigation)
             if (bar?.menu?.findItem(R.id.navigation_digest) != null) {
@@ -426,6 +454,7 @@ class TrafficFragment : Fragment() {
         val renderer = monitor.getWaterfallRenderer()
         waterfall.bindRenderer(renderer)
         overlay.renderer = renderer
+        setUpWaterfallFold(view, waterfall, overlay)
         waterfall.txOffsetHz = monitor.getTxOffset()
         waterfall.onOffsetChanged = { hz ->
             monitor.setTxOffset(hz)
@@ -476,7 +505,85 @@ class TrafficFragment : Fragment() {
         }
     }
 
+    /** Phones: the waterfall is a thin strip until opened with a tap or its arrow. The choice is remembered. */
+    private fun setUpWaterfallFold(view: View, waterfall: WaterfallView, overlay: StationMarkerOverlay) {
+        if (!resources.getBoolean(R.bool.traffic_folds)) return
+        val prefs = PreferenceManager.getDefaultSharedPreferences(requireContext())
+        val box: View = view.findViewById(R.id.traffic_waterfall_box)
+        val fold: View = view.findViewById(R.id.traffic_waterfall_fold)
+        fun apply(open: Boolean) {
+            waterfall.compact = !open
+            overlay.compact = !open
+            box.updateLayoutParams {
+                height = resources.getDimensionPixelSize(
+                    if (open) R.dimen.traffic_waterfall_height else R.dimen.traffic_waterfall_strip_height
+                )
+            }
+            val pad = resources.getDimensionPixelSize(
+                if (open) R.dimen.traffic_waterfall_padding else R.dimen.traffic_waterfall_strip_padding
+            )
+            box.updatePadding(top = pad, bottom = pad)
+            fold.rotation = if (open) 180f else 0f // down = open me, up = fold away
+            fold.contentDescription = getString(if (open) R.string.traffic_waterfall_collapse else R.string.traffic_waterfall_expand)
+        }
+        fun set(open: Boolean) {
+            prefs.edit { putBoolean(KEY_WATERFALL_OPEN, open) }
+            apply(open)
+        }
+        fold.isVisible = true
+        fold.setOnClickListener { set(waterfall.compact) }
+        // Open, a touch on the waterfall sets the TX offset and never reaches this.
+        waterfall.setOnClickListener { if (waterfall.compact) set(true) }
+        apply(prefs.getBoolean(KEY_WATERFALL_OPEN, false))
+    }
+
     // ------------------------------------------------------------- lists
+
+    /**
+     * Phones: the station list folds away behind the line that names the open thread, leaving its
+     * room to the messages. Tap that line to show or hide it; the choice is remembered. A phone on
+     * its side has no room for both, so there it always starts folded and closes on a pick.
+     */
+    private fun setUpListFold(view: View) {
+        if (!resources.getBoolean(R.bool.traffic_folds)) return
+        val prefs = PreferenceManager.getDefaultSharedPreferences(requireContext())
+        val list: View = view.findViewById(R.id.station_list)
+        val header: View = view.findViewById(R.id.thread_header)
+        val arrow: View = view.findViewById(R.id.thread_list_arrow)
+        val sideways = resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+        fun apply(open: Boolean) {
+            list.isVisible = open
+            arrow.rotation = if (open) 180f else 0f
+            ViewCompat.replaceAccessibilityAction(
+                header,
+                AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK,
+                getString(if (open) R.string.traffic_list_hide else R.string.traffic_list_show),
+                null
+            )
+            renderForYou(traffic.stations.value.orEmpty())
+        }
+        arrow.isVisible = true
+        val ripple = android.util.TypedValue()
+        requireContext().theme.resolveAttribute(android.R.attr.selectableItemBackground, ripple, true)
+        header.setBackgroundResource(ripple.resourceId)
+        header.setOnClickListener {
+            val open = !list.isVisible
+            if (!sideways) prefs.edit { putBoolean(KEY_LIST_OPEN, open) }
+            apply(open)
+        }
+        if (sideways) foldList = { apply(false) }
+        apply(!sideways && prefs.getBoolean(KEY_LIST_OPEN, false))
+    }
+
+    /** Set where picking a row closes the station list. */
+    private var foldList: (() -> Unit)? = null
+
+    /** While the list is folded away, says so when something unread in it is addressed to this station. */
+    private fun renderForYou(rows: List<TrafficViewModel.StationRow>) {
+        val v = view ?: return
+        val folded = !v.findViewById<View>(R.id.station_list).isVisible
+        v.findViewById<View>(R.id.thread_for_you).isVisible = folded && rows.any { it.forYou && !it.selected }
+    }
 
     private fun setUpLists(view: View) {
         val stationList: RecyclerView = view.findViewById(R.id.station_list)
@@ -492,6 +599,7 @@ class TrafficFragment : Fragment() {
         val txText: TextView = view.findViewById(R.id.tx_text)
 
         val stations = StationAdapter(onLongClick = { stationLongPress(it) }) { row ->
+            foldList?.invoke()
             when {
                 row.key == TrafficViewModel.TEAM -> openTeam()
 
@@ -565,6 +673,7 @@ class TrafficFragment : Fragment() {
 
         traffic.stations.observe(viewLifecycleOwner) { rows ->
             stations.submitList(rows)
+            renderForYou(rows)
             val sel = rows.firstOrNull { it.selected }
             title.text = sel?.label ?: getString(R.string.traffic_all)
             subtitle.text = sel?.detail.orEmpty()
@@ -727,7 +836,7 @@ class TrafficFragment : Fragment() {
         if (!readyToSend()) return
         // AGN? asks the sender to repeat their last message.
         transmit.queueThreadMessage(sender, "AGN?")
-        Snackbar.make(requireView(), getString(R.string.traffic_resend_queued, sender), Snackbar.LENGTH_SHORT).show()
+        requireView().notice(getString(R.string.traffic_resend_queued, sender), Snackbar.LENGTH_SHORT)
     }
 
     /** Every unread count in the list, and every stored message in the inbox, marked read. */
@@ -735,7 +844,7 @@ class TrafficFragment : Fragment() {
         traffic.markAllRead()
         val repo = com.js8call.example.data.MessageRepository.getInstance(requireContext().applicationContext)
         viewLifecycleOwner.lifecycleScope.launch { runCatching { repo.markAllAsRead() } }
-        Snackbar.make(requireView(), R.string.traffic_marked_read, Snackbar.LENGTH_SHORT).show()
+        requireView().notice(R.string.traffic_marked_read, Snackbar.LENGTH_SHORT)
     }
 
     /** A sent message (Outbox or any thread): send it again, edit it first, or copy it. */
@@ -751,7 +860,7 @@ class TrafficFragment : Fragment() {
                 if (!readyToSend()) return@setPositiveButton
                 // The text as it was queued already carries its address (or relay path).
                 transmit.queueManualMessage(text)
-                Snackbar.make(requireView(), getString(R.string.traffic_queued), Snackbar.LENGTH_SHORT).show()
+                requireView().notice(getString(R.string.traffic_queued), Snackbar.LENGTH_SHORT)
             }
             .setNeutralButton(R.string.traffic_outbox_copy) { _, _ ->
                 val cm = requireContext().getSystemService(android.content.ClipboardManager::class.java)
@@ -760,7 +869,7 @@ class TrafficFragment : Fragment() {
                 if (android.os.Build.VERSION.SDK_INT <
                     33
                 ) {
-                    Snackbar.make(requireView(), R.string.traffic_outbox_copied, Snackbar.LENGTH_SHORT).show()
+                    requireView().notice(R.string.traffic_outbox_copied, Snackbar.LENGTH_SHORT)
                 }
             }
             .setNegativeButton(R.string.traffic_outbox_edit) { _, _ ->
@@ -1034,27 +1143,26 @@ class TrafficFragment : Fragment() {
             if (granted) {
                 startReceiverChecked()
             } else {
-                Snackbar.make(requireView(), R.string.permission_audio_denied, Snackbar.LENGTH_LONG).show()
+                requireView().notice(R.string.permission_audio_denied, Snackbar.LENGTH_LONG)
             }
         }
 
     private fun setAutoReply(on: Boolean) {
         PreferenceManager.getDefaultSharedPreferences(requireContext()).edit().putBoolean(KEY_AUTOREPLY, on).apply()
-        Snackbar.make(
-            requireView(),
+        requireView().notice(
             if (on) {
                 "Auto-reply on: your station answers SNR?, GRID?, heartbeats and stored-message queries while the app is open."
             } else {
                 "Auto-reply off"
             },
             Snackbar.LENGTH_LONG
-        ).show()
+        )
     }
 
     private fun setScreenOn(on: Boolean) {
         // MainActivity applies keep_screen_on to the window when it changes.
         PreferenceManager.getDefaultSharedPreferences(requireContext()).edit().putBoolean(KEY_SCREEN_ON, on).apply()
-        Snackbar.make(requireView(), if (on) "Screen stays on" else "Screen turns off normally", Snackbar.LENGTH_SHORT).show()
+        requireView().notice(if (on) "Screen stays on" else "Screen turns off normally", Snackbar.LENGTH_SHORT)
     }
 
     /** "+ Watch a group or #tag": add an @group (traffic to it) or #tag (any message carrying it). */
@@ -1080,7 +1188,7 @@ class TrafficFragment : Fragment() {
                 if (added ==
                     null
                 ) {
-                    Snackbar.make(requireView(), "Type a group like @GHOSTNET or a tag like #SITREP", Snackbar.LENGTH_LONG).show()
+                    requireView().notice("Type a group like @GHOSTNET or a tag like #SITREP", Snackbar.LENGTH_LONG)
                 }
             }
             .setNegativeButton(android.R.string.cancel, null)
@@ -1104,15 +1212,14 @@ class TrafficFragment : Fragment() {
         val via = relayVia
         if (via != null && target != null && target == relayFor) {
             repeat(copies) { transmit.queueRelayMessage(via, target, text) }
-            Snackbar.make(requireView(), getString(R.string.relay_queued, target, via), Snackbar.LENGTH_SHORT).show()
+            requireView().notice(getString(R.string.relay_queued, target, via), Snackbar.LENGTH_SHORT)
             return true
         }
         if (target == null && text.trim().uppercase().startsWith("MSG ")) {
-            Snackbar.make(
-                requireView(),
+            requireView().notice(
                 "A stored message (MSG) goes to one station: pick it in the list first.",
                 Snackbar.LENGTH_LONG
-            ).show()
+            )
             return false
         }
         // A query typed to everyone ("STATUS?", "GRID?") needs an address or no one's software
@@ -1122,7 +1229,7 @@ class TrafficFragment : Fragment() {
             if (effective == null) transmit.queueManualMessage(text) else transmit.queueThreadMessage(effective, text)
         }
         val msg = if (copies > 1) getString(R.string.traffic_queued_n, copies) else getString(R.string.traffic_queued)
-        Snackbar.make(requireView(), msg, Snackbar.LENGTH_SHORT).show()
+        requireView().notice(msg, Snackbar.LENGTH_SHORT)
         return true
     }
 }

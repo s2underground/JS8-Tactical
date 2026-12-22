@@ -27,6 +27,7 @@ import com.js8call.example.R
 import com.js8call.example.net.NetRoster
 import com.js8call.example.team.TeamRoster
 import com.js8call.example.ui.TransmitViewModel
+import com.js8call.example.ui.chipHeader
 import com.js8call.example.ui.traffic.TrafficViewModel
 
 /**
@@ -53,20 +54,12 @@ class NetFragment : Fragment() {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(color(R.color.tac_ground))
         }
-        val header = LinearLayout(ctx).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setBackgroundColor(color(R.color.tac_panel))
-            setPadding(dp(16), dp(6), dp(8), dp(6))
+        val title = TextView(ctx).apply {
+            text = getString(R.string.net_title, group)
+            setTextColor(color(R.color.tac_text))
+            textSize = 17f
+            setTypeface(typeface, Typeface.BOLD)
         }
-        header.addView(
-            TextView(ctx).apply {
-                text = getString(R.string.net_title, group)
-                setTextColor(color(R.color.tac_text))
-                textSize = 17f
-                setTypeface(typeface, Typeface.BOLD)
-            }
-        )
         val chips = ChipGroup(ctx).apply {
             isSingleSelection = true
             isSelectionRequired = true
@@ -93,20 +86,11 @@ class NetFragment : Fragment() {
                 setOnClickListener { setSince(System.currentTimeMillis()) }
             }
         )
-        header.addView(
-            HorizontalScrollView(ctx).apply {
-                isHorizontalScrollBarEnabled = false
-                addView(chips)
-            },
-            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(12) }
-        )
-        header.addView(
-            MaterialButton(ctx, null, androidx.appcompat.R.attr.borderlessButtonStyle).apply {
-                text = getString(R.string.net_share)
-                setOnClickListener { share() }
-            }
-        )
-        root.addView(header)
+        val share = MaterialButton(ctx, null, androidx.appcompat.R.attr.borderlessButtonStyle).apply {
+            text = getString(R.string.net_share)
+            setOnClickListener { share() }
+        }
+        root.addView(chipHeader(title, chips, listOf(share)))
 
         body = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL

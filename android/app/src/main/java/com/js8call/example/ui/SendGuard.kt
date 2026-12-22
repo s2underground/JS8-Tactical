@@ -13,7 +13,7 @@ import com.js8call.example.util.CallsignValidator
 internal fun Fragment.readyToSend(): Boolean {
     val prefs = PreferenceManager.getDefaultSharedPreferences(requireContext())
     if (prefs.getString("callsign", "")?.isNotBlank() != true) {
-        Snackbar.make(requireView(), R.string.error_callsign_required, Snackbar.LENGTH_LONG).show()
+        requireView().notice(R.string.error_callsign_required, Snackbar.LENGTH_LONG)
         return false
     }
     return true
@@ -25,7 +25,7 @@ internal fun Fragment.queueBroadcast(text: String): Boolean {
     TransmitViewModel.of(requireContext()).queueManualMessage(text)
     val running = ViewModelProvider(requireActivity())[MonitorViewModel::class.java].isRunning.value == true
     val queued = if (running) R.string.decodes_queued else R.string.decodes_queued_offline
-    Snackbar.make(requireView(), getString(queued, text), Snackbar.LENGTH_SHORT).show()
+    requireView().notice(getString(queued, text), Snackbar.LENGTH_SHORT)
     return true
 }
 
