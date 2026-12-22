@@ -15,9 +15,9 @@ One HF station can keep a whole camp informed. Turn on the mesh dashboard and ev
 
 The page has three views, refreshed every 10 seconds:
 
-- **Traffic**: messages heard (and your own sends), newest first, with a filter. Incomplete messages are marked with how many parts are missing.
-- **Digest**: the same 24-hour roll-up as the Digest screen: needs, bulletins, check-ins.
-- **Map**: stations placed by the grid squares they sent, lines to the stations you worked, and contacts between other stations. There are no map tiles, so it works with no internet. Distances and bearings are listed underneath.
+- **Traffic**: messages heard (and your own sends), newest first and grouped by day, with a filter. Incomplete messages are marked with how many parts are missing. Heartbeats are hidden until you turn them on.
+- **Digest**: the same 24-hour roll-up as the Digest screen: needs, bulletins, check-ins. Anything that needs attention comes first.
+- **Map**: stations placed by the grid squares they sent, on coastlines, borders and state lines, with lines to the stations you worked. Drag to move and scroll or pinch to zoom. Tap a station, on the map or in the list, for its distance, bearing, signal and who it was working. A number in a dot means that many stations share the square. **1 h / 6 h / 24 h** show only stations heard that recently, **Contacts** adds the lines between other stations, and **Grid** adds grid squares. The map comes from the tablet, so it needs no internet.
 
 The dashboard runs while the receiver is on. It shows only what was on the air. Nothing can be sent, queued or changed from the page, so a visitor can't make your radio transmit.
 

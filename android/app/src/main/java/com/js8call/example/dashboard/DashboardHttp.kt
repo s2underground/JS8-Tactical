@@ -23,7 +23,8 @@ class DashboardHttp(
     private val guard: PinGuard = PinGuard(),
     private val clock: () -> Long = System::currentTimeMillis
 ) {
-    class Asset(val contentType: String, val body: ByteArray)
+    /** A file of the page. [maxAgeS]: how long a browser may keep it; 0 for never. */
+    class Asset(val contentType: String, val body: ByteArray, val maxAgeS: Int = 0)
 
     class Response(val status: Int, val headers: List<Pair<String, String>>, val body: ByteArray, val headOnly: Boolean = false) {
         fun header(name: String): String? = headers.firstOrNull { it.first.equals(name, ignoreCase = true) }?.second
@@ -68,7 +69,7 @@ class DashboardHttp(
 
         if (asset != null) {
             val extra = if (asset.contentType.startsWith("text/html")) listOf("Content-Security-Policy" to CSP) else emptyList()
-            return Response(200, common(asset.contentType, asset.body.size) + extra, asset.body, head)
+            return Response(200, common(asset.contentType, asset.body.size, asset.maxAgeS) + extra, asset.body, head)
         }
         val json = feed() ?: return plain(503, "The feed isn't ready yet.", head, listOf("Retry-After" to "5"))
         val body = json.toByteArray(Charsets.UTF_8)
@@ -83,10 +84,10 @@ class DashboardHttp(
         return Response(status, common("text/plain; charset=utf-8", body.size) + extra, body, headOnly)
     }
 
-    private fun common(type: String, length: Int): List<Pair<String, String>> = listOf(
+    private fun common(type: String, length: Int, maxAgeS: Int = 0): List<Pair<String, String>> = listOf(
         "Content-Type" to type,
         "Content-Length" to length.toString(),
-        "Cache-Control" to "no-store",
+        "Cache-Control" to if (maxAgeS > 0) "private, max-age=$maxAgeS" else "no-store",
         "X-Content-Type-Options" to "nosniff",
         "Referrer-Policy" to "no-referrer",
         "X-Frame-Options" to "DENY",

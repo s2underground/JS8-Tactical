@@ -45,6 +45,22 @@ class DashboardHttpTest {
         assertNull("no CORS: other origins can't read the feed", f.header("Access-Control-Allow-Origin"))
     }
 
+    @Test fun onlyAFileThatSaysSoMayBeKept() {
+        val server = DashboardHttp(
+            assets = mapOf("/map.json" to DashboardHttp.Asset("application/json; charset=utf-8", "{}".toByteArray(), maxAgeS = 60)),
+            feed = { feed },
+            pin = { pin },
+            hosts = { setOf(host) }
+        )
+        assertEquals("private, max-age=60", server.handle(req(path = "/map.json"), "x").header("Cache-Control"))
+        assertEquals("no-store", server.handle(req(path = DashboardHttp.FEED_PATH), "x").header("Cache-Control"))
+        // Behind the PIN like everything else, and the refusal isn't kept.
+        pin = "2468"
+        val refused = server.handle(req(path = "/map.json"), "x")
+        assertEquals(401, refused.status)
+        assertEquals("no-store", refused.header("Cache-Control"))
+    }
+
     @Test fun onlyGetAndHeadExist() {
         for (m in listOf("POST", "PUT", "DELETE", "PATCH", "OPTIONS", "CONNECT", "TRACE")) {
             val r = http.handle(req(method = m, path = DashboardHttp.FEED_PATH), "10.0.0.9")
