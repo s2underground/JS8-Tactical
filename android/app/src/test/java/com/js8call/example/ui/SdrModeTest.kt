@@ -71,16 +71,20 @@ class SdrModeTest {
 
     private fun View.shows(id: Int) = findViewById<View>(id).isShown
 
-    private fun pickBand(s: ActivityScenario<MainActivity>, v: View): Pair<List<String>, String?> {
+    private fun notice(s: ActivityScenario<MainActivity>): String {
+        var text = ""
+        s.onActivity { text = it.findViewById<TextView>(com.google.android.material.R.id.snackbar_text)?.text?.toString().orEmpty() }
+        return text
+    }
+
+    /** Picks a band; returns the picker's texts. */
+    private fun pickBand(v: View): List<String> {
         v.findViewById<View>(R.id.status_frequency).performClick()
         idle()
         val d = AppScreens.dialog()
         val title = AppScreens.texts(d.window!!.decorView)
         AppScreens.choose(d, 1)
-        AppScreens.idleUntil(500) { false }
-        var notice: String? = null
-        s.onActivity { notice = it.findViewById<TextView>(com.google.android.material.R.id.snackbar_text)?.text?.toString() }
-        return title to notice
+        return title
     }
 
     @Test fun pickingABandDoesNotAskToSetARadio() {
@@ -89,9 +93,9 @@ class SdrModeTest {
             rig(sdr)
             assertTrue(RadioControls.canTuneRadio(app))
             screen(R.id.navigation_traffic) { s, v ->
-                val (title, notice) = pickBand(s, v)
+                val title = pickBand(v)
                 assertTrue(title.toString(), app.getString(R.string.monitor_radio_frequency) in title)
-                assertFalse("$notice", notice.orEmpty().startsWith("Now set your radio to"))
+                assertFalse(AppScreens.idleUntil(1_000) { notice(s).startsWith("Now set your radio to") })
             }
         }
     }
@@ -100,9 +104,9 @@ class SdrModeTest {
         rig("rts_ptt")
         assertFalse(RadioControls.canTuneRadio(app))
         screen(R.id.navigation_traffic) { s, v ->
-            val (title, notice) = pickBand(s, v)
+            val title = pickBand(v)
             assertTrue(title.toString(), app.getString(R.string.band_pick_title_manual) in title)
-            assertTrue("$notice", notice!!.startsWith("Now set your radio to"))
+            assertTrue(notice(s), AppScreens.idleUntil { notice(s).startsWith("Now set your radio to") })
         }
     }
 
@@ -219,11 +223,8 @@ class SdrModeTest {
         var ready = true
         s.onActivity { ready = AppScreens.host(it).childFragmentManager.primaryNavigationFragment!!.readyToSend() }
         assertFalse(ready)
-        idle()
-        s.onActivity {
-            val shown = it.findViewById<TextView>(com.google.android.material.R.id.snackbar_text)?.text?.toString()
-            assertEquals(app.getString(R.string.rtlsdr_receive_only), shown)
-        }
+        // Notices queue: a permission one from the start of the app can come first
+        assertTrue(notice(s), AppScreens.idleUntil { notice(s) == app.getString(R.string.rtlsdr_receive_only) })
     }
 
     @Test fun settingsLeaveOutWhatOnlyARadioUses() = AppScreens.withApp { s ->

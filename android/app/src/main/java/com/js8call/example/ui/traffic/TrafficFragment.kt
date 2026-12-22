@@ -131,7 +131,8 @@ class TrafficFragment : Fragment() {
         v.findViewById<WaterfallView>(R.id.traffic_waterfall).receiveOnly = receiveOnly
         // The pills show on tablets only: the Nets pill says whether there are any.
         v.findViewById<View>(R.id.toggle_autoreply).isVisible = v.findViewById<View>(R.id.toggle_nets).isVisible && !receiveOnly
-        v.findViewById<RecyclerView>(R.id.thread_list).adapter?.notifyDataSetChanged()
+        // "Ask to resend" on the cards comes and goes with the transmitter.
+        v.findViewById<RecyclerView>(R.id.thread_list).adapter?.let { it.notifyItemRangeChanged(0, it.itemCount) }
         renderRelay()
         applyRole()
     }
