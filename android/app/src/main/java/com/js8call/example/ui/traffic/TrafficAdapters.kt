@@ -87,7 +87,8 @@ class ThreadAdapter(
     private val showSender: () -> Boolean,
     private val onRequestResend: (sender: String) -> Unit,
     private val onShowRaw: (TrafficViewModel.ThreadItem.Incoming) -> Unit,
-    private val onOutgoing: (TrafficViewModel.ThreadItem.Outgoing) -> Unit = {}
+    private val onOutgoing: (TrafficViewModel.ThreadItem.Outgoing) -> Unit = {},
+    private val canSend: () -> Boolean = { true }
 ) : ListAdapter<TrafficViewModel.ThreadItem, RecyclerView.ViewHolder>(Diff) {
 
     /** A message brought into view from the Digest, outlined until the screen clears it. */
@@ -211,7 +212,7 @@ class ThreadAdapter(
                 else -> R.drawable.bg_card_warn
             }
         )
-        h.actions.isVisible = !m.isComplete && sender != null
+        h.actions.isVisible = !m.isComplete && sender != null && canSend()
         h.resend.setOnClickListener { sender?.let(onRequestResend) }
         h.itemView.setOnLongClickListener {
             onShowRaw(item)

@@ -104,7 +104,11 @@ object InterferenceUi {
                 }
             )
             .setMessage(details(ctx, a))
-            .apply { if (onReport != null) setPositiveButton(R.string.interference_report) { _, _ -> onReport() } }
+            .apply {
+                if (onReport != null && !RadioControls.receiveOnly(ctx)) {
+                    setPositiveButton(R.string.interference_report) { _, _ -> onReport() }
+                }
+            }
             .setNegativeButton(R.string.interference_close, null)
             .show()
     }

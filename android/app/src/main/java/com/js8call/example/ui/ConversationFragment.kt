@@ -6,6 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.PopupMenu
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
@@ -49,6 +50,10 @@ class ConversationFragment : Fragment() {
         toolbar.title = callsign
         toolbar.setNavigationOnClickListener { findNavController().navigateUp() }
         SpeedChip.bind(view.findViewById(R.id.speed_chip))
+        if (RadioControls.receiveOnly(requireContext())) {
+            view.findViewById<View>(R.id.speed_chip).isVisible = false
+            view.findViewById<View>(R.id.compose_container).isVisible = false
+        }
 
         // Find views
         recyclerView = view.findViewById(R.id.messages_recycler_view)

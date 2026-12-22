@@ -8,6 +8,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
@@ -83,6 +84,9 @@ open class DecodeFragment : Fragment() {
         view.findViewById<View>(R.id.clear_button)?.setOnClickListener {
             confirmClearDecodes()
         }
+        val receiveOnly = RadioControls.receiveOnly(requireContext())
+        view.findViewById<View>(R.id.cq_button)?.isVisible = !receiveOnly
+        view.findViewById<View>(R.id.heartbeat_button)?.isVisible = !receiveOnly
         view.findViewById<View>(R.id.cq_button)?.setOnClickListener {
             queueBroadcast("CQ CQ CQ")
         }
@@ -122,21 +126,17 @@ open class DecodeFragment : Fragment() {
     }
 
     private fun showDecodeOptions(decode: com.js8call.example.model.DecodedMessage) {
-        val options = listOfNotNull(
-            getString(R.string.decodes_copy),
-            if (decode.outgoing) null else getString(R.string.decodes_reply),
-            if (decode.outgoing) null else getString(R.string.decodes_sync_time, decode.driftMs)
-        ).toTypedArray()
+        val options = buildList {
+            add(getString(R.string.decodes_copy) to { copyToClipboard(decode.text) })
+            if (!decode.outgoing) {
+                if (!RadioControls.receiveOnly(requireContext())) add(getString(R.string.decodes_reply) to { replyToMessage(decode) })
+                add(getString(R.string.decodes_sync_time, decode.driftMs) to { syncTimeToSignal(decode) })
+            }
+        }
 
         MaterialAlertDialogBuilder(requireContext())
             .setTitle(decode.formattedTime())
-            .setItems(options) { _, which ->
-                when (which) {
-                    0 -> copyToClipboard(decode.text)
-                    1 -> replyToMessage(decode)
-                    2 -> syncTimeToSignal(decode)
-                }
-            }
+            .setItems(options.map { it.first }.toTypedArray()) { _, which -> options[which].second() }
             .show()
     }
 

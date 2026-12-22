@@ -149,6 +149,15 @@ class WaterfallView @JvmOverloads constructor(context: Context, attrs: Attribute
             postInvalidate()
         }
 
+    /** An SDR dongle is the receiver: no TX or heartbeat markers, and a touch sets no TX offset. */
+    var receiveOnly: Boolean = false
+        set(value) {
+            if (field == value) return
+            field = value
+            dragHz = null
+            postInvalidate()
+        }
+
     // Callback for offset changes
     var onOffsetChanged: ((Float) -> Unit)? = null
 
@@ -195,7 +204,7 @@ class WaterfallView @JvmOverloads constructor(context: Context, attrs: Attribute
         if (!compact && currentBinHz > 0 && displayEndBin > displayStartBin) {
             drawScale(canvas, currentBinHz, displayStartBin, displayEndBin)
         }
-        if (currentBinHz > 0 && displayEndBin > displayStartBin) {
+        if (!receiveOnly && currentBinHz > 0 && displayEndBin > displayStartBin) {
             val hzToPx = { hz: Float -> hzToX(hz, currentBinHz, displayStartBin, displayEndBin) }
             val bw = TxOffsets.bandwidthHz(TxOffsets.submode(context))
             val txHz = dragHz ?: txOffsetHz
@@ -346,7 +355,7 @@ class WaterfallView @JvmOverloads constructor(context: Context, attrs: Attribute
     }
 
     override fun onTouchEvent(event: android.view.MotionEvent): Boolean {
-        if (compact) return super.onTouchEvent(event)
+        if (compact || receiveOnly) return super.onTouchEvent(event)
         when (event.actionMasked) {
             android.view.MotionEvent.ACTION_DOWN, android.view.MotionEvent.ACTION_MOVE -> {
                 parent?.requestDisallowInterceptTouchEvent(true)

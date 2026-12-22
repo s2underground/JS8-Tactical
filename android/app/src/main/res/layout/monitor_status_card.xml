@@ -102,6 +102,7 @@
             tools:text="-18.0 dB · TX 1500 Hz" />
 
         <TextView
+            android:id="@+id/telemetry_separator"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/monitor_telemetry_separator"

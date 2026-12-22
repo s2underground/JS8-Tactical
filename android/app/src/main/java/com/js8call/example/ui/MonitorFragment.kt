@@ -14,6 +14,7 @@ import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import androidx.core.widget.ImageViewCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
@@ -92,6 +93,7 @@ class MonitorFragment : Fragment() {
 
         // Set up waterfall offset callback
         waterfallView.bindRenderer(viewModel.getWaterfallRenderer())
+        waterfallView.receiveOnly = RadioControls.receiveOnly(requireContext())
         waterfallView.onOffsetChanged = { offsetHz ->
             viewModel.setTxOffset(offsetHz)
             waterfallView.txOffsetHz = offsetHz
@@ -233,11 +235,15 @@ class MonitorFragment : Fragment() {
     private fun renderTelemetry(status: MonitorStatus) {
         val offset = getString(R.string.monitor_telemetry, status.txOffsetHz.toInt())
         // A stopped engine reads no power, and a leading placeholder just adds noise
-        telemetryText.text = if (status.powerDb != 0f) {
-            getString(R.string.monitor_telemetry_power, status.powerDb, offset)
-        } else {
-            offset
+        telemetryText.text = when {
+            // No TX offset to show with an SDR dongle
+            waterfallView.receiveOnly -> if (status.powerDb != 0f) getString(R.string.monitor_telemetry_rx, status.powerDb) else ""
+
+            status.powerDb != 0f -> getString(R.string.monitor_telemetry_power, status.powerDb, offset)
+
+            else -> offset
         }
+        requireView().findViewById<View>(R.id.telemetry_separator).isVisible = telemetryText.text.isNotEmpty()
         driftText.text = if (status.timeDriftMs != 0L) {
             String.format(java.util.Locale.US, "%+d ms", status.timeDriftMs)
         } else {

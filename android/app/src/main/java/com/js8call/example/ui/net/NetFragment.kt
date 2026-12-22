@@ -26,6 +26,7 @@ import com.google.android.material.snackbar.Snackbar
 import com.js8call.example.R
 import com.js8call.example.net.NetRoster
 import com.js8call.example.team.TeamRoster
+import com.js8call.example.ui.RadioControls
 import com.js8call.example.ui.TransmitViewModel
 import com.js8call.example.ui.chipHeader
 import com.js8call.example.ui.traffic.TrafficViewModel
@@ -131,6 +132,7 @@ class NetFragment : Fragment() {
     private fun render(r: NetRoster.Roster) {
         val ctx = requireContext()
         body.removeAllViews()
+        val canSend = !RadioControls.receiveOnly(ctx)
 
         // Summary and net-control actions.
         body.addView(
@@ -143,17 +145,19 @@ class NetFragment : Fragment() {
                         bold = true
                     )
                 )
-                addView(text(getString(R.string.net_explain), 12.5f, color(R.color.tac_text_quiet)))
+                if (canSend) addView(text(getString(R.string.net_explain), 12.5f, color(R.color.tac_text_quiet)))
                 val actions = LinearLayout(ctx).apply {
                     orientation = LinearLayout.HORIZONTAL
                     setPadding(0, dp(8), 0, 0)
                 }
-                actions.addView(
-                    button(getString(R.string.net_call_net)) {
-                        confirmSend(group, getString(R.string.net_call_text))
-                    }
-                )
-                if (r.missing.isNotEmpty()) {
+                if (canSend) {
+                    actions.addView(
+                        button(getString(R.string.net_call_net)) {
+                            confirmSend(group, getString(R.string.net_call_text))
+                        }
+                    )
+                }
+                if (canSend && r.missing.isNotEmpty()) {
                     actions.addView(
                         button(getString(R.string.net_roll_call)) {
                             confirmSend(group, NetRoster.rollCallText(r.missing))
@@ -212,7 +216,7 @@ class NetFragment : Fragment() {
                         orientation = LinearLayout.HORIZONTAL
                         setPadding(0, dp(4), 0, 0)
                     }
-                    row.addView(button(getString(R.string.net_ack)) { confirmSend(c.call, "ACK") })
+                    if (canSend) row.addView(button(getString(R.string.net_ack)) { confirmSend(c.call, "ACK") })
                     row.addView(button(getString(R.string.net_open)) { openStation(c.call) })
                     addView(row)
                 }
@@ -237,7 +241,7 @@ class NetFragment : Fragment() {
                             orientation = LinearLayout.HORIZONTAL
                             setPadding(0, dp(4), 0, 0)
                         }
-                        row.addView(button(getString(R.string.net_ping)) { confirmSend(m.call, "SNR?") })
+                        if (canSend) row.addView(button(getString(R.string.net_ping)) { confirmSend(m.call, "SNR?") })
                         row.addView(button(getString(R.string.net_open)) { openStation(m.call) })
                         addView(row)
                     }
