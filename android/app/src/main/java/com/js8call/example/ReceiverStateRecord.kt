@@ -3,6 +3,7 @@ package com.js8call.example
 import android.app.ActivityManager
 import android.content.Context
 import android.os.Build
+import com.js8call.example.util.quietly
 
 /**
  * What the receiver was doing, left with Android so it comes back in the app's
@@ -52,7 +53,7 @@ object ReceiverStateRecord {
     fun note(context: Context, state: State) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || last == state) return
         last = state
-        runCatching {
+        quietly {
             val am = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
             am.setProcessStateSummary(encode(state, System.currentTimeMillis()))
         }

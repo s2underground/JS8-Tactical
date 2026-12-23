@@ -2,6 +2,7 @@ package com.js8call.example.prop
 
 import com.js8call.example.reports.Geo
 import com.js8call.example.reports.LatLon
+import com.js8call.example.util.quietly
 import java.io.File
 import java.util.Calendar
 import java.util.TimeZone
@@ -84,14 +85,14 @@ class ObservationStore(private val file: File, private val keepMs: Long = 30 * D
         }
         if (dup) return false
         items += o
-        if (persist) runCatching { file.appendText(o.encode() + "\n") }
+        if (persist) quietly { file.appendText(o.encode() + "\n") }
         return true
     }
 
     @Synchronized
     fun clear() {
         items.clear()
-        runCatching { file.delete() }
+        quietly { file.delete() }
     }
 
     private fun load() {
@@ -101,7 +102,7 @@ class ObservationStore(private val file: File, private val keepMs: Long = 30 * D
         val lines = runCatching { file.readLines() }.getOrDefault(emptyList())
         val kept = lines.mapNotNull { Observation.decode(it) }.filter { it.timeMs >= cutoff }
         items += kept
-        if (kept.size != lines.size) runCatching { file.writeText(kept.joinToString("") { it.encode() + "\n" }) }
+        if (kept.size != lines.size) quietly { file.writeText(kept.joinToString("") { it.encode() + "\n" }) }
     }
 
     companion object {

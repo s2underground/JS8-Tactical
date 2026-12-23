@@ -6,7 +6,6 @@ import android.os.Looper
 import android.view.View
 import android.widget.EditText
 import android.widget.TextView
-import androidx.core.os.bundleOf
 import androidx.preference.PreferenceManager
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -26,6 +25,7 @@ import com.js8call.example.testing.ShadowMapLibre
 import com.js8call.example.testing.ShadowMapView
 import com.js8call.example.testing.ShadowOfflineManager
 import com.js8call.example.ui.TransmitViewModel
+import com.js8call.example.util.argBundle
 import java.time.Duration
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -57,7 +57,7 @@ class ReportsScreenTest {
     private fun saveSettles() = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
 
     private fun editor(s: ActivityScenario<MainActivity>, id: String? = null): View =
-        AppScreens.open(s, R.id.navigation_report_edit, id?.let { bundleOf("id" to it) }).requireView()
+        AppScreens.open(s, R.id.navigation_report_edit, id?.let { argBundle("id", it) }).requireView()
 
     private fun chip(v: View, text: String) = find<Chip>(v).first { it.text.toString() == text }
     private fun preview(v: View) =

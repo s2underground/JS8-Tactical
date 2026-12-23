@@ -7,7 +7,6 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
-import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
 import androidx.navigation.fragment.NavHostFragment
@@ -16,6 +15,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.js8call.example.R
 import com.js8call.example.library.Library
 import com.js8call.example.ui.library.GuideFragment
+import com.js8call.example.util.argBundle
 
 /**
  * First-run question: Listener, Operator or Net control. It only changes what
@@ -134,7 +134,7 @@ object RoleChooser {
     private fun openStartGuide(activity: FragmentActivity, role: String) {
         try {
             val host = activity.supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as? NavHostFragment ?: return
-            host.navController.navigate(R.id.navigation_guide, bundleOf(GuideFragment.ARG_ID to Library.startGuideFor(role)))
+            host.navController.navigate(R.id.navigation_guide, argBundle(GuideFragment.ARG_ID, Library.startGuideFor(role)))
         } catch (e: Exception) {
             android.util.Log.w("RoleChooser", "could not open start guide", e)
         }

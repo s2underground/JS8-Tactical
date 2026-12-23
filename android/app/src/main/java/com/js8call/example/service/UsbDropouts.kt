@@ -1,6 +1,7 @@
 package com.js8call.example.service
 
 import android.content.Context
+import com.js8call.example.util.quietly
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -84,7 +85,7 @@ object UsbDropouts {
     fun text(ctx: Context): String = File(ctx.filesDir, FILE).takeIf { it.exists() }?.readText().orEmpty()
 
     private fun append(ctx: Context, line: String) {
-        runCatching {
+        quietly {
             val f = File(ctx.filesDir, FILE)
             f.appendText(line + "\n")
             if (f.length() > MAX_BYTES) f.writeText(f.readText().takeLast(MAX_BYTES / 2))

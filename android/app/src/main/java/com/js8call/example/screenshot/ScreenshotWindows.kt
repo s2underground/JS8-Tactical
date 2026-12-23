@@ -12,6 +12,7 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.LayoutInflaterCompat
 import com.js8call.example.R
+import com.js8call.example.util.quietly
 import java.util.Collections
 import java.util.WeakHashMap
 
@@ -58,7 +59,7 @@ object ScreenshotWindows {
                 override fun onCreateView(parent: View?, name: String, context: Context, attrs: AttributeSet): View? {
                     // AppCompat makes the view as it would have with its own factory installed.
                     val view = delegate.createView(parent, name, context, attrs)
-                    (parent ?: view)?.let { runCatching { watch(it) } }
+                    (parent ?: view)?.let { quietly { watch(it) } }
                     return view
                 }
 

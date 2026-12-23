@@ -5,6 +5,7 @@ import android.content.Context
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.preference.PreferenceManager
+import com.js8call.example.util.quietly
 import java.io.File
 import org.json.JSONArray
 import org.json.JSONObject
@@ -73,7 +74,7 @@ class HeldStore private constructor(private val ctx: Context) {
         val text = o.toString()
         io.execute {
             // Whole file or nothing: a crash mid-write leaves the previous version.
-            runCatching {
+            quietly {
                 val tmp = File(file.path + ".tmp")
                 tmp.writeText(text)
                 if (!tmp.renameTo(file)) {

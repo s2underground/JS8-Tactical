@@ -135,7 +135,7 @@ dependencies {
     implementation("com.google.oboe:oboe:1.11.2") // 1.11.2: prebuilt library is 16 KB aligned
 
     // AndroidX core
-    implementation("androidx.core:core-ktx:1.12.0")
+    implementation("androidx.core:core-ktx:1.18.0")
 
     // USB serial bridge (Hamlib Android adapter)
     implementation("com.github.mik3y:usb-serial-for-android:3.7.3")

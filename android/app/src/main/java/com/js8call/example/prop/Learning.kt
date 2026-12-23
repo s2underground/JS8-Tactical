@@ -2,6 +2,7 @@ package com.js8call.example.prop
 
 import com.js8call.example.reports.Geo
 import com.js8call.example.reports.LatLon
+import com.js8call.example.util.quietly
 import java.io.File
 import kotlin.math.abs
 import kotlin.math.exp
@@ -32,7 +33,7 @@ class ListeningLog(private val file: File, private val keepMs: Long = 30 * Obser
         if (pending.isEmpty()) return
         val text = pending.entries.joinToString("") { (k, v) -> "${k.first},${k.second.name},${"%.2f".format(java.util.Locale.US, v)}\n" }
         pending = HashMap()
-        runCatching { file.appendText(text) }
+        quietly { file.appendText(text) }
     }
 
     /** (hour start, band) → minutes listened, for hours with at least [minMinutes]. */
@@ -52,7 +53,7 @@ class ListeningLog(private val file: File, private val keepMs: Long = 30 * Obser
     fun clear() {
         minutes.clear()
         pending.clear()
-        runCatching { file.delete() }
+        quietly { file.delete() }
     }
 
     private fun load() {
@@ -70,7 +71,7 @@ class ListeningLog(private val file: File, private val keepMs: Long = 30 * Obser
             minutes[t to b] = (minutes[t to b] ?: 0.0) + m
         }
         // Compact: one line per hour and band.
-        runCatching {
+        quietly {
             file.writeText(
                 minutes.entries.joinToString("") { (k, v) ->
                     "${k.first},${k.second.name},${"%.2f".format(java.util.Locale.US, v)}\n"

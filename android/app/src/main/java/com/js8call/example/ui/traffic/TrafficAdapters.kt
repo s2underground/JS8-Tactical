@@ -138,7 +138,7 @@ class ThreadAdapter(
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-        when (val item = getItem(position)) {
+        when (val item: TrafficViewModel.ThreadItem = getItem(position)) {
             is TrafficViewModel.ThreadItem.Incoming -> bindIn(holder as InHolder, item)
             is TrafficViewModel.ThreadItem.Outgoing -> bindOut(holder as OutHolder, item)
         }

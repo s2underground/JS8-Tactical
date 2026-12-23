@@ -1,5 +1,6 @@
 package com.js8call.example.ui.map
 
+import com.js8call.example.util.quietly
 import java.io.File
 
 /**
@@ -199,7 +200,7 @@ class MapMemory {
             val m = MapMemory()
             text.lineSequence().forEach { line ->
                 val p = line.split('\t')
-                runCatching {
+                quietly {
                     when (p.firstOrNull()) {
                         "S" -> if (p.size >= 5 && gridOk.matches(p[2])) {
                             m.stations[p[1]] = Station(p[1], p[2], p[3].toLong(), p[4].toInt(), bandsOf(p.getOrNull(5)))
@@ -227,7 +228,7 @@ class MapMemory {
 
         /** Write [text] to [file] all at once (a crash mid-write leaves the old file). */
         fun save(file: File, text: String) {
-            runCatching {
+            quietly {
                 val tmp = File(file.parentFile, file.name + ".tmp")
                 tmp.writeText(text)
                 if (!tmp.renameTo(file)) {

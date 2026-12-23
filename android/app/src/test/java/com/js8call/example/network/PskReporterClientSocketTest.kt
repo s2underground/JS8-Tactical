@@ -1,5 +1,6 @@
 package com.js8call.example.network
 
+import com.js8call.example.util.quietly
 import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.InetAddress
@@ -24,7 +25,7 @@ class PskReporterClientSocketTest {
     }
 
     @After fun tearDown() {
-        runCatching { client.stop(flush = false) }
+        quietly { client.stop(flush = false) }
         server.close()
     }
 

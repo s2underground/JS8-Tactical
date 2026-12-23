@@ -5,6 +5,7 @@ import android.content.Context
 import androidx.core.content.edit
 import androidx.core.net.toUri
 import androidx.preference.PreferenceManager
+import com.js8call.example.util.quietly
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
@@ -224,7 +225,7 @@ object AiModels {
     fun settle(ctx: Context) {
         ALL.forEach { m ->
             val unchecked = (file(ctx, m).isFile || legacyExternal(ctx, m) != null) && !ready(ctx, m)
-            if (downloadId(ctx, m) != null || unchecked) runCatching { state(ctx, m) }
+            if (downloadId(ctx, m) != null || unchecked) quietly { state(ctx, m) }
         }
     }
 

@@ -49,6 +49,7 @@ import com.js8call.example.ui.AudioDevices
 import com.js8call.example.util.CallsignValidator
 import com.js8call.example.util.Js8Commands
 import com.js8call.example.util.TxMessageClassifier
+import com.js8call.example.util.quietly
 import com.js8call.example.wwv.WwvFamily
 import com.js8call.example.wwv.WwvFormat
 import com.js8call.example.wwv.WwvListener
@@ -725,7 +726,7 @@ class JS8EngineService : Service() {
         store.log(now, line)
         Log.i(TAG, "Net Switcher: $line")
         // Messages queued for this net can go out now.
-        mainHandler.post { runCatching { com.js8call.example.ui.TransmitViewModel.of(applicationContext).processNext() } }
+        mainHandler.post { quietly { com.js8call.example.ui.TransmitViewModel.of(applicationContext).processNext() } }
     }
 
     /** The dial changed: if not by the switcher, the operator did it, so step back until the next change. */
@@ -737,7 +738,7 @@ class JS8EngineService : Service() {
         // A frequency report the rig made before it finished retuning isn't the operator's doing.
         if (fromRig && System.currentTimeMillis() - netSwitchedAtMs < 15_000L) return
         // Messages queued for the net we're now on can go.
-        mainHandler.post { runCatching { com.js8call.example.ui.TransmitViewModel.of(applicationContext).processNext() } }
+        mainHandler.post { quietly { com.js8call.example.ui.TransmitViewModel.of(applicationContext).processNext() } }
         if (com.js8call.example.nets.NetSwitcher.sameDial(hz, store.lastSetDialHz)) return
         val now = System.currentTimeMillis()
         val target = com.js8call.example.nets.NetSchedule.target(store.nets(), store.home(), now)
@@ -798,14 +799,14 @@ class JS8EngineService : Service() {
         // If the app crashes while the radio may be keyed, try once to unkey it (CrashReporter).
         emergencyUnkeyHook = {
             val keyed = synchronized(pttStateLock) { rigPttAsserted || rigPttMaybeKeyed }
-            !keyed || setRigPtt(false)
+            if (keyed) setRigPtt(false)
         }
         // Make sure Traffic is listening even if Android restarted this service without the app's screen.
-        runCatching { com.js8call.example.ui.traffic.TrafficViewModel.of(applicationContext) }
+        quietly { com.js8call.example.ui.traffic.TrafficViewModel.of(applicationContext) }
         // Notifications follow "Sanitized for screenshots" even before the screen opens.
         ScreenshotMode.init(applicationContext)
         // The send queue must exist (and listen) even when no screen has opened yet.
-        runCatching { com.js8call.example.ui.TransmitViewModel.of(applicationContext) }
+        quietly { com.js8call.example.ui.TransmitViewModel.of(applicationContext) }
         createNotificationChannel()
         createRigTransports()
         txHandlerThread.start()
@@ -884,9 +885,9 @@ class JS8EngineService : Service() {
                 PreferenceManager.getDefaultSharedPreferences(
                     this
                 ).edit().putLong(com.js8call.example.MainActivity.PREF_EXITED_AT, System.currentTimeMillis()).apply()
-                runCatching { com.js8call.example.ui.TransmitViewModel.of(applicationContext).cancelAll() }
+                quietly { com.js8call.example.ui.TransmitViewModel.of(applicationContext).cancelAll() }
                 stopEngine()
-                runCatching {
+                quietly {
                     (getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager).appTasks.forEach { it.finishAndRemoveTask() }
                 }
                 stopForeground(STOP_FOREGROUND_REMOVE)
@@ -5635,7 +5636,7 @@ class JS8EngineService : Service() {
         /** Whether this rig type can tune the radio for a WWV sync. */
         fun wwvCanTune(rigControlMode: String): Boolean = rigControlMode !in setOf("none", "rts_ptt", "cm108_ptt", "btech_uvpro")
 
-        @Volatile private var emergencyUnkeyHook: (() -> Boolean)? = null
+        @Volatile private var emergencyUnkeyHook: (() -> Unit)? = null
 
         /**
          * Last resort from the crash handler: if the radio may be keyed, try once to unkey it,
@@ -5644,9 +5645,9 @@ class JS8EngineService : Service() {
          */
         fun emergencyUnkey(timeoutMs: Long) {
             val hook = emergencyUnkeyHook ?: return
-            val t = Thread({ runCatching { hook() } }, "emergency-unkey").apply { isDaemon = true }
+            val t = Thread({ quietly { hook() } }, "emergency-unkey").apply { isDaemon = true }
             t.start()
-            runCatching { t.join(timeoutMs) }
+            quietly { t.join(timeoutMs) }
         }
 
         // Shared by service instances: stopping monitoring destroys the service

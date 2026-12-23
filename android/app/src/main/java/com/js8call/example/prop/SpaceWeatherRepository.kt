@@ -3,6 +3,7 @@ package com.js8call.example.prop
 import android.content.Context
 import androidx.core.content.edit
 import androidx.preference.PreferenceManager
+import com.js8call.example.util.quietly
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.concurrent.Executors
@@ -58,8 +59,8 @@ class SpaceWeatherRepository(context: Context) {
                 val sfi = parseFlux(fluxJson)
                 val k = parseKp(get(KP_URL))
                 saveHistory(parseFluxHistory(fluxJson))
-                runCatching { saveForecast(parseOutlook(get(OUTLOOK_URL))) }
-                runCatching { saveSsnForecast(SsnForecast.parse(get(SSN_FORECAST_URL))) }
+                quietly { saveForecast(parseOutlook(get(OUTLOOK_URL))) }
+                quietly { saveSsnForecast(SsnForecast.parse(get(SSN_FORECAST_URL))) }
                 if (sfi != null) save(sfi, k ?: current().kIndex, SOURCE_NOAA) else null
             }.getOrNull()
             done(result)

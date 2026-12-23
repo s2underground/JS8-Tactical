@@ -20,6 +20,8 @@ import com.js8call.example.testing.ShadowMapLibre
 import com.js8call.example.testing.ShadowMapView
 import com.js8call.example.testing.ShadowOfflineManager
 import com.js8call.example.ui.traffic.TrafficViewModel
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.concurrent.thread
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -147,6 +149,34 @@ class PhoneLayoutTest {
         val shown = checkNotNull(text)
         assertEquals("nothing cut off the end", 0, shown.layout.getEllipsisCount(shown.lineCount - 1))
         assertTrue(place(shown).bottom <= place(v.at(R.id.tpl_row)).top)
+    }
+
+    /** Material holds a Snackbar that waits for another to leave only weakly, so memory is reclaimed here all along. */
+    @Test fun aNoticeWaitingBehindAnotherIsNotLost() = screen(R.id.navigation_traffic) { s, v ->
+        val done = AtomicBoolean()
+        val collector = thread(isDaemon = true) {
+            while (!done.get()) {
+                System.gc()
+                Thread.sleep(20)
+            }
+        }
+        try {
+            for (notice in listOf("first", "second", "third")) {
+                v.notice(notice, Snackbar.LENGTH_INDEFINITE)
+                var text = ""
+                val shown = AppScreens.idleUntil(3_000) {
+                    s.onActivity {
+                        text =
+                            it.findViewById<TextView>(com.google.android.material.R.id.snackbar_text)?.text?.toString().orEmpty()
+                    }
+                    text == notice
+                }
+                assertTrue("waiting for '$notice', showing '$text'", shown)
+            }
+        } finally {
+            done.set(true)
+            collector.join()
+        }
     }
 
     @Test fun netsTitleAndSwitchHaveRoom() = screen(R.id.navigation_nets) { _, v ->

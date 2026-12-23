@@ -1,11 +1,11 @@
 package com.js8call.example.ui.library
 
 import androidx.core.content.edit
-import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.NavHostFragment
 import com.google.android.material.navigation.NavigationBarView
 import com.js8call.example.R
+import com.js8call.example.util.argBundle
 
 /** Buttons in guides that open part of the app: `[[app:target|Label]]`. */
 object AppLinks {
@@ -64,6 +64,6 @@ object AppLinks {
     }
 
     fun openGuide(f: Fragment, guideId: String) {
-        NavHostFragment.findNavController(f).navigate(R.id.navigation_guide, bundleOf(GuideFragment.ARG_ID to guideId))
+        NavHostFragment.findNavController(f).navigate(R.id.navigation_guide, argBundle(GuideFragment.ARG_ID, guideId))
     }
 }

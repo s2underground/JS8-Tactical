@@ -33,6 +33,7 @@ import com.js8call.example.atak.AtakBridge
 import com.js8call.example.dashboard.DashboardController
 import com.js8call.example.reports.Geo
 import com.js8call.example.screenshot.ScreenshotMode
+import com.js8call.example.util.quietly
 import java.util.Locale
 
 /**
@@ -462,7 +463,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
                 val text = runCatching { com.js8call.example.CrashReporter.diagnosticReport(ctx) }
                     .getOrElse { "Could not build the report: ${com.js8call.example.CrashReporter.failure(it)}" }
                 val file = java.io.File(ctx.cacheDir, "diagnostics").apply { mkdirs() }.resolve("js8-tactical-diagnostics.txt")
-                runCatching { file.writeText(text) }
+                quietly { file.writeText(text) }
                 Handler(Looper.getMainLooper()).post {
                     if (!isAdded) return@post
                     val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
@@ -589,7 +590,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
                 key == null || !p.isPersistent -> Unit
 
                 // A value stored under another type than the widget's is left as shown
-                else -> runCatching {
+                else -> quietly {
                     when (p) {
                         is androidx.preference.TwoStatePreference -> p.isChecked = prefs.getBoolean(key, p.isChecked)
                         is ListPreference -> prefs.getString(key, null)?.let { p.value = it }

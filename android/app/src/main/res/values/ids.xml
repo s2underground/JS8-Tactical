@@ -6,4 +6,6 @@
     <item name="screenshot_pending" type="id" />
     <item name="screenshot_root" type="id" />
     <item name="screenshot_hint" type="id" />
+    <!-- The last notice shown in a window, kept until the next one (PhoneLayout.kt) -->
+    <item name="latest_notice" type="id" />
 </resources>

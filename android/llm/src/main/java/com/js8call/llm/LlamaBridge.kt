@@ -91,7 +91,7 @@ object LlamaBridge {
         override fun close() {
             if (handle != 0L) call(Unit) { engine.free(handle) }
             handle = 0L
-            runCatching { app.unbindService(conn) }
+            quietly { app.unbindService(conn) }
         }
     }
 
@@ -128,7 +128,7 @@ object LlamaBridge {
         }
         if (!ready.await(BIND_TIMEOUT_S, TimeUnit.SECONDS) || binder == null) {
             loadError = "the isolated AI process did not answer"
-            runCatching { app.unbindService(conn) }
+            quietly { app.unbindService(conn) }
             return null
         }
         val engine = ILlmEngine.Stub.asInterface(binder)
@@ -152,7 +152,7 @@ object LlamaBridge {
             }
         } catch (e: Exception) {
             loadError = "${e.javaClass.simpleName}: ${e.message}"
-            runCatching { app.unbindService(conn) }
+            quietly { app.unbindService(conn) }
             null
         }
     }

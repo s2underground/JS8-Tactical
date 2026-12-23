@@ -5,6 +5,7 @@ import android.hardware.usb.UsbDevice
 import android.hardware.usb.UsbDeviceConnection
 import android.hardware.usb.UsbInterface
 import android.hardware.usb.UsbManager
+import com.js8call.example.util.quietly
 import java.util.Locale
 
 /**
@@ -108,7 +109,7 @@ internal class Cm108Ptt(private val out: HidOutput, val gpio: Int) {
     @Synchronized
     fun close() {
         setPtt(false)
-        runCatching { out.close() }
+        quietly { out.close() }
     }
 }
 
@@ -125,8 +126,8 @@ internal class UsbHidOutput private constructor(private val connection: UsbDevic
     ) == report.size
 
     override fun close() {
-        runCatching { connection.releaseInterface(hid) }
-        runCatching { connection.close() }
+        quietly { connection.releaseInterface(hid) }
+        quietly { connection.close() }
     }
 
     companion object {

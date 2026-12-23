@@ -4,7 +4,6 @@ import android.app.Application
 import android.view.View
 import android.widget.EditText
 import android.widget.TextView
-import androidx.core.os.bundleOf
 import androidx.lifecycle.Lifecycle
 import androidx.preference.PreferenceManager
 import androidx.test.core.app.ApplicationProvider
@@ -20,6 +19,7 @@ import com.js8call.example.testing.ShadowOfflineManager
 import com.js8call.example.ui.reports.ReportEditorFragment
 import com.js8call.example.ui.reports.ReportsFragment
 import com.js8call.example.ui.traffic.TrafficViewModel
+import com.js8call.example.util.argBundle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -61,7 +61,7 @@ class TabletLayoutTest {
             val f = AppScreens.open(s, dest)
             assertTrue("$dest", f.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))
         }
-        val c = AppScreens.open(s, R.id.navigation_conversation, bundleOf("callsign" to "KN4XYZ"))
+        val c = AppScreens.open(s, R.id.navigation_conversation, argBundle("callsign", "KN4XYZ"))
         assertTrue(c.isAdded)
     }
 

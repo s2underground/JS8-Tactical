@@ -18,6 +18,7 @@ import com.js8call.example.model.TransmitState
 import com.js8call.example.service.JS8EngineService
 import com.js8call.example.util.CallsignValidator
 import com.js8call.example.util.Js8Commands
+import com.js8call.example.util.quietly
 import java.util.Locale
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -68,7 +69,7 @@ class TransmitViewModel internal constructor(application: Application) : Android
 
     init {
         // runCatching: plain JVM unit tests have no main looper.
-        runCatching { listen(application) }
+        quietly { listen(application) }
     }
 
     private fun listen(application: Application) {

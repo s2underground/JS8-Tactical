@@ -5,6 +5,7 @@ import android.content.Context
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.preference.PreferenceManager
+import com.js8call.example.util.quietly
 import java.io.File
 
 /**
@@ -79,7 +80,7 @@ class NetStore private constructor(private val ctx: Context) {
     @Synchronized
     fun save(nets: List<NetSchedule.Net>, home: NetSchedule.Home = home()) {
         cache = nets to home
-        runCatching { file.writeText(NetSchedule.encode(nets, home)) }
+        quietly { file.writeText(NetSchedule.encode(nets, home)) }
         // A changed schedule is applied fresh (and ends a hand-made pause).
         prefs.edit().remove(KEY_APPLIED).putLong(KEY_OVERRIDE, 0L).apply()
         bump()
@@ -145,7 +146,7 @@ class NetStore private constructor(private val ctx: Context) {
     @Synchronized
     fun log(ms: Long, text: String) {
         val lines = (readLog() + LogLine(ms, text)).takeLast(60)
-        runCatching { logFile.writeText(lines.joinToString("\n") { "${it.ms}\t${it.text.replace('\n', ' ')}" }) }
+        quietly { logFile.writeText(lines.joinToString("\n") { "${it.ms}\t${it.text.replace('\n', ' ')}" }) }
         bump()
     }
 

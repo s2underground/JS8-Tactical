@@ -37,6 +37,7 @@ import com.js8call.example.ui.narrow
 import com.js8call.example.ui.notice
 import com.js8call.example.ui.queueBroadcast
 import com.js8call.example.ui.readyToSend
+import com.js8call.example.util.quietly
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -876,7 +877,7 @@ class TrafficFragment : Fragment() {
     private fun markAllRead() {
         traffic.markAllRead()
         val repo = com.js8call.example.data.MessageRepository.getInstance(requireContext().applicationContext)
-        viewLifecycleOwner.lifecycleScope.launch { runCatching { repo.markAllAsRead() } }
+        viewLifecycleOwner.lifecycleScope.launch { quietly { repo.markAllAsRead() } }
         requireView().notice(R.string.traffic_marked_read, Snackbar.LENGTH_SHORT)
     }
 

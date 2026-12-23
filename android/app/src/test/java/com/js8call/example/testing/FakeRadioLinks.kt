@@ -10,6 +10,7 @@ import com.js8call.core.HamlibRigControl
 import com.js8call.core.QmxDirectSerial
 import com.js8call.core.TruSdxDirectSerial
 import com.js8call.core.UsbSerialBridge
+import com.js8call.example.util.quietly
 import java.io.ByteArrayOutputStream
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.LinkedBlockingQueue
@@ -262,7 +263,7 @@ class FakeDirectSerial {
             if (cmd in
                 text
             ) {
-                kotlin.concurrent.thread(isDaemon = true) { runCatching { listener?.onData(reply.toByteArray(Charsets.ISO_8859_1)) } }
+                kotlin.concurrent.thread(isDaemon = true) { quietly { listener?.onData(reply.toByteArray(Charsets.ISO_8859_1)) } }
             }
         }
         return length
@@ -320,7 +321,7 @@ class FakeQmxSerial {
             if (cmd in
                 text
             ) {
-                kotlin.concurrent.thread(isDaemon = true) { runCatching { listener?.onData(reply.toByteArray(Charsets.ISO_8859_1)) } }
+                kotlin.concurrent.thread(isDaemon = true) { quietly { listener?.onData(reply.toByteArray(Charsets.ISO_8859_1)) } }
             }
         }
         return true

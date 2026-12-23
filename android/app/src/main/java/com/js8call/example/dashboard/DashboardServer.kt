@@ -1,5 +1,6 @@
 package com.js8call.example.dashboard
 
+import com.js8call.example.util.quietly
 import java.io.IOException
 import java.net.Inet4Address
 import java.net.InetAddress
@@ -67,7 +68,7 @@ class DashboardServer(
     fun stop() {
         val s = socket ?: return
         socket = null
-        runCatching { s.close() }
+        quietly { s.close() }
         pool?.shutdownNow()
         pool = null
         acceptor = null
@@ -84,7 +85,7 @@ class DashboardServer(
             try {
                 p.execute { serve(c) }
             } catch (e: RejectedExecutionException) {
-                runCatching { c.close() }
+                quietly { c.close() }
             }
         }
     }

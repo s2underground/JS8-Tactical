@@ -18,6 +18,7 @@ import com.js8call.example.testing.FakeQmxSerial
 import com.js8call.example.testing.FakeUsbRadio
 import com.js8call.example.testing.FakeUsbSerial
 import com.js8call.example.testing.ShadowJS8Native
+import com.js8call.example.util.quietly
 import java.time.Duration
 import java.util.concurrent.CopyOnWriteArrayList
 import org.junit.After
@@ -81,7 +82,7 @@ class UsbRadioServiceTest {
 
     @After fun tearDown() {
         AppBroadcasts.unregister(receiver)
-        runCatching { service.destroy() }
+        quietly { service.destroy() }
     }
 
     private fun command(action: String, extras: Intent.() -> Unit = {}) {

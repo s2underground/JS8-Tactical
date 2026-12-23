@@ -108,7 +108,6 @@ class ComposeBarController(
                 else -> return@setOnMenuItemClickListener false
             }
             onSend(command)
-            true
         }
         popup.show()
     }

@@ -6,6 +6,7 @@ import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothSocket
 import androidx.test.core.app.ApplicationProvider
 import com.js8call.example.testing.FakeBluetoothDevice
+import com.js8call.example.util.quietly
 import java.io.ByteArrayOutputStream
 import java.util.UUID
 import java.util.concurrent.CopyOnWriteArrayList
@@ -55,7 +56,7 @@ class UvProSessionTest {
     }
 
     @After fun tearDown() {
-        runCatching { session.stop() }
+        quietly { session.stop() }
     }
 
     private val adapter get() = app.getSystemService(BluetoothManager::class.java).adapter
@@ -73,7 +74,7 @@ class UvProSessionTest {
         val sink = shadowOf(sock).outputStreamSink
         drains += thread(isDaemon = true) {
             val buf = ByteArray(4096)
-            runCatching {
+            quietly {
                 while (true) {
                     val n = sink.read(buf)
                     if (n < 0) break
