@@ -772,7 +772,7 @@ class JS8EngineService : Service() {
         )
         nm.notify(
             NOTIFICATION_ID_NET,
-            NotificationCompat.Builder(this, CHANNEL_ID_MESSAGES)
+            NotificationCompat.Builder(this, AlertChannels.ALERTS)
                 .setSmallIcon(R.drawable.ic_stat_js8t)
                 .setContentTitle(ScreenshotMode.text(title)).setContentText(ScreenshotMode.text(text))
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -1068,6 +1068,7 @@ class JS8EngineService : Service() {
 
         val notificationManager = getSystemService(NotificationManager::class.java)
         notificationManager.createNotificationChannel(channel)
+        AlertChannels.create(this)
     }
 
     /**
@@ -4277,14 +4278,6 @@ class JS8EngineService : Service() {
 
     private fun showReceiverRestartNotification() {
         val nm = getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(
-            NotificationChannel(
-                CHANNEL_ID_MESSAGES,
-                getString(R.string.notification_message_channel_name),
-                NotificationManager.IMPORTANCE_HIGH
-            )
-                .apply { description = getString(R.string.notification_message_channel_desc) }
-        )
         val open = PendingIntent.getActivity(
             this,
             NOTIFICATION_ID_RECEIVER_RESTART,
@@ -4297,7 +4290,7 @@ class JS8EngineService : Service() {
         )
         nm.notify(
             NOTIFICATION_ID_RECEIVER_RESTART,
-            NotificationCompat.Builder(this, CHANNEL_ID_MESSAGES)
+            NotificationCompat.Builder(this, AlertChannels.ALERTS)
                 .setSmallIcon(R.drawable.ic_stat_js8t)
                 .setContentTitle(getString(R.string.notification_receiver_closed_title))
                 .setContentText(getString(R.string.notification_receiver_closed_text))
@@ -4312,16 +4305,6 @@ class JS8EngineService : Service() {
     private fun showMessageNotification(from: String, text: String) {
         val notificationManager = getSystemService(NotificationManager::class.java)
 
-        // Create message notification channel if it doesn't exist
-        val channel = NotificationChannel(
-            CHANNEL_ID_MESSAGES,
-            getString(R.string.notification_message_channel_name),
-            NotificationManager.IMPORTANCE_HIGH
-        ).apply {
-            description = getString(R.string.notification_message_channel_desc)
-        }
-        notificationManager.createNotificationChannel(channel)
-
         // Create intent to open the app
         val intent = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -4335,7 +4318,7 @@ class JS8EngineService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val notification = NotificationCompat.Builder(this, CHANNEL_ID_MESSAGES)
+        val notification = NotificationCompat.Builder(this, AlertChannels.MESSAGES)
             .setSmallIcon(R.drawable.ic_stat_js8t)
             .setContentTitle(ScreenshotMode.text(getString(R.string.notification_new_message_title, from)))
             .setContentText(ScreenshotMode.text(text))
@@ -4591,14 +4574,6 @@ class JS8EngineService : Service() {
         pttStuckWarningShown = true
         broadcastError(text)
         val nm = getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(
-            NotificationChannel(
-                CHANNEL_ID_MESSAGES,
-                getString(R.string.notification_message_channel_name),
-                NotificationManager.IMPORTANCE_HIGH
-            )
-                .apply { description = getString(R.string.notification_message_channel_desc) }
-        )
         val open = PendingIntent.getActivity(
             this,
             NOTIFICATION_ID_PTT_STUCK,
@@ -4607,7 +4582,7 @@ class JS8EngineService : Service() {
         )
         nm.notify(
             NOTIFICATION_ID_PTT_STUCK,
-            NotificationCompat.Builder(this, CHANNEL_ID_MESSAGES)
+            NotificationCompat.Builder(this, AlertChannels.ALERTS)
                 .setSmallIcon(R.drawable.ic_stat_js8t)
                 .setContentTitle(getString(R.string.ptt_stuck_title))
                 .setContentText(text)
@@ -5917,7 +5892,6 @@ class JS8EngineService : Service() {
         private const val SCO_MAX_RESTARTS = 3
 
         private const val CHANNEL_ID = "js8call_service"
-        private const val CHANNEL_ID_MESSAGES = "js8call_messages"
         private const val NOTIFICATION_ID = 1
         private const val NOTIFICATION_ID_MESSAGE_BASE = 1000
         private const val NOTIFICATION_ID_NET = 990

@@ -226,6 +226,10 @@ class MainActivity : AppCompatActivity() {
         private const val REQUEST_RECORD_AUDIO = 1
         private const val REQUEST_BLUETOOTH_CONNECT = 3
         private const val REQUEST_LOCATION = 2
+        private const val REQUEST_NOTIFICATIONS = 4
+
+        /** The operator has answered the notification question, either way. */
+        private const val PREF_NOTIFICATIONS_ASKED = "notifications_asked"
         private const val PREF_KEEP_SCREEN_ON = "keep_screen_on"
         const val ACTION_PROCESS_TX_QUEUE = "com.js8call.example.ACTION_PROCESS_TX_QUEUE"
 
@@ -353,7 +357,10 @@ class MainActivity : AppCompatActivity() {
         // Propagation observations are tagged with the band in use.
         monitorViewModel.radioFrequency.observe(this) { hz -> trafficViewModel.setDialFrequency(hz) }
         // Listening time per band lets the propagation model learn from what was *not* heard.
-        monitorViewModel.isRunning.observe(this) { running -> trafficViewModel.setListening(running == true) }
+        monitorViewModel.isRunning.observe(this) { running ->
+            trafficViewModel.setListening(running == true)
+            if (running == true) askForNotifications()
+        }
 
         // Observe unread count for badge on Messages tab
         messagesViewModel.totalUnreadCount.observe(this) { count -> trafficViewModel.setInboxUnread(count ?: 0) }
@@ -563,6 +570,23 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Android 13 and later show none of the app's notifications (new messages, "the radio may still
+     * be transmitting") until the operator allows them. Asked once, when the receiver first runs:
+     * that is when they start to matter, and the microphone question is out of the way by then.
+     * After a no, Settings has a row that opens the phone's notification settings.
+     */
+    private fun askForNotifications() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || askingForNotifications) return
+        if (com.js8call.example.training.TrainingSession.enabled) return
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return
+        if (PreferenceManager.getDefaultSharedPreferences(this).getBoolean(PREF_NOTIFICATIONS_ASKED, false)) return
+        askingForNotifications = true
+        ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQUEST_NOTIFICATIONS)
+    }
+
+    private var askingForNotifications = false
+
     private fun requestAudioPermission() {
         ActivityCompat.requestPermissions(
             this,
@@ -587,6 +611,20 @@ class MainActivity : AppCompatActivity() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
 
         when (requestCode) {
+            REQUEST_NOTIFICATIONS -> {
+                askingForNotifications = false
+                // Empty: cut short (another question was on screen), so it can be asked again.
+                if (grantResults.isEmpty()) return
+                PreferenceManager.getDefaultSharedPreferences(this).edit { putBoolean(PREF_NOTIFICATIONS_ASKED, true) }
+                if (grantResults[0] != PackageManager.PERMISSION_GRANTED) {
+                    Snackbar.make(
+                        findViewById(R.id.nav_host_fragment),
+                        R.string.permission_notifications_denied,
+                        Snackbar.LENGTH_LONG
+                    ).show()
+                }
+            }
+
             REQUEST_RECORD_AUDIO -> {
                 if (grantResults.isNotEmpty() &&
                     grantResults[0] == PackageManager.PERMISSION_GRANTED

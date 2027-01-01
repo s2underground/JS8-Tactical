@@ -164,4 +164,22 @@ class SettingsActionsTest {
         assertTrue(settings(s).findPreference<Preference>("log_messages_to_file")!!.callChangeListener(true))
         ShadowToast.reset()
     }
+
+    @Test fun theNotificationsRowSaysWhetherTheyAreOnAndOpensThePhonesSettings() = AppScreens.withApp { s ->
+        val nm = shadowOf(app.getSystemService(android.app.NotificationManager::class.java))
+        nm.setNotificationsEnabled(false)
+        val f = settings(s)
+        val row = f.findPreference<Preference>("notification_settings")!!
+        assertEquals(app.getString(R.string.settings_notifications_off), row.summary)
+        nm.setNotificationsEnabled(true)
+        s.moveToState(androidx.lifecycle.Lifecycle.State.STARTED)
+        s.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED)
+        assertEquals(app.getString(R.string.settings_notifications_on), row.summary)
+        row.performClick()
+        s.onActivity { a ->
+            val open = shadowOf(a).nextStartedActivity
+            assertEquals(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS, open.action)
+            assertEquals(app.packageName, open.getStringExtra(android.provider.Settings.EXTRA_APP_PACKAGE))
+        }
+    }
 }
