@@ -34,7 +34,7 @@ object DiagnosticSettings {
         "last_frequency", "custom_frequencies", "custom_frequency_mhz",
         "autoreply_enabled", "auto_reply_safeguard", "relay_enabled", "psk_reporter",
         // Receiver, clock and app behaviour
-        "receiver_wanted", "keep_receiving_when_closed", "keep_screen_on", "exited_at_ms",
+        "receiver_wanted", "keep_receiving_when_closed", "keep_screen_on", "exited_at_ms", "notifications_asked",
         "traffic_waterfall_open", "traffic_list_open",
         "time_sync_auto", "time_sync_gps", "time_drift_ms",
         "log_messages_to_file", "persist_decodes", "history_keep_hours",

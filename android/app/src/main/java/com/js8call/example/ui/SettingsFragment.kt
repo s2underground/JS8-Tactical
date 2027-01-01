@@ -2,6 +2,7 @@ package com.js8call.example.ui
 
 import android.Manifest
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.location.Location
 import android.location.LocationListener
@@ -100,6 +101,18 @@ class SettingsFragment : PreferenceFragmentCompat() {
         preferenceScreen.addPreference(entry)
     }
 
+    /** Also after coming back from the phone's notification settings. */
+    override fun onResume() {
+        super.onResume()
+        findPreference<Preference>("notification_settings")?.setSummary(
+            if (androidx.core.app.NotificationManagerCompat.from(requireContext()).areNotificationsEnabled()) {
+                R.string.settings_notifications_on
+            } else {
+                R.string.settings_notifications_off
+            }
+        )
+    }
+
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.preferences, rootKey)
 
@@ -111,6 +124,14 @@ class SettingsFragment : PreferenceFragmentCompat() {
                 .setMessage(R.string.about_text)
                 .setPositiveButton(android.R.string.ok, null)
                 .show()
+            true
+        }
+
+        findPreference<Preference>("notification_settings")?.setOnPreferenceClickListener {
+            startActivity(
+                Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, requireContext().packageName)
+            )
             true
         }
 

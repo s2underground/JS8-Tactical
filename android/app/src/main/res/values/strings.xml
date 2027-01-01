@@ -470,7 +470,13 @@
 
     <!-- Message notifications -->
     <string name="notification_message_channel_name">Messages</string>
-    <string name="notification_message_channel_desc">JS8 directed message notifications</string>
+    <string name="notification_message_channel_desc">Stored messages (MSG) sent to you or your groups</string>
+    <string name="notification_alert_channel_name">Radio and receiver alerts</string>
+    <string name="notification_alert_channel_desc">The radio may still be transmitting, Android closed the receiver, or a net needs a frequency change</string>
+    <string name="permission_notifications_denied">You won\'t be told about new messages or radio problems while the app is in the background. To change that: Settings → Notifications.</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_notifications_on">On. Tap to change sound, vibration and lock screen, separately for messages and for radio alerts.</string>
+    <string name="settings_notifications_off">Off: new messages and radio warnings don\'t show while the app is in the background. Tap to turn them on.</string>
     <string name="notification_new_message_title">New message from %s</string>
     <string name="notification_new_message_group">%d new messages</string>
     <!-- Traffic screen -->

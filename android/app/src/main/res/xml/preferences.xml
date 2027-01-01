@@ -522,6 +522,11 @@
             app:defaultValue="true"
             app:iconSpaceReserved="false" />
 
+        <Preference
+            app:key="notification_settings"
+            app:title="@string/settings_notifications"
+            app:iconSpaceReserved="false" />
+
         <SwitchPreferenceCompat
             app:key="autoreply_enabled"
             app:title="@string/settings_autoreply"

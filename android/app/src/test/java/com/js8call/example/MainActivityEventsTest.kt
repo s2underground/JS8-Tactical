@@ -3,6 +3,7 @@ package com.js8call.example
 import android.Manifest
 import android.app.Application
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.hardware.usb.UsbDevice
 import android.hardware.usb.UsbManager
 import androidx.lifecycle.ViewModelProvider
@@ -100,6 +101,41 @@ class MainActivityEventsTest {
         assertEquals(EngineState.ERROR, monitor.status.value!!.state)
         send(JS8EngineService.ACTION_ENGINE_STATE) { putExtra(JS8EngineService.EXTRA_STATE, JS8EngineService.STATE_STOPPED) }
         assertEquals(false, monitor.isRunning.value)
+    }
+
+    private fun engine(state: String) = send(JS8EngineService.ACTION_ENGINE_STATE) { putExtra(JS8EngineService.EXTRA_STATE, state) }
+
+    private fun notificationsAskedFor(a: MainActivity) =
+        shadowOf(a).lastRequestedPermission?.requestedPermissions?.contains(Manifest.permission.POST_NOTIFICATIONS) == true
+
+    @Test fun notificationsAreAskedForOnceWhenTheReceiverRuns() = AppScreens.withApp { s ->
+        s.onActivity { assertFalse("not before the receiver runs", notificationsAskedFor(it)) }
+        engine(JS8EngineService.STATE_RUNNING)
+        s.onActivity { a ->
+            assertTrue(notificationsAskedFor(a))
+            val asked = shadowOf(a).lastRequestedPermission
+            // Cut short by another question: no answer, so it may be asked again.
+            a.onRequestPermissionsResult(asked.requestCode, emptyArray(), intArrayOf())
+            assertFalse(prefs.getBoolean("notifications_asked", false))
+            a.onRequestPermissionsResult(asked.requestCode, asked.requestedPermissions, intArrayOf(PackageManager.PERMISSION_DENIED))
+            assertTrue(prefs.getBoolean("notifications_asked", false))
+        }
+    }
+
+    @Test fun aNoToNotificationsIsNotAskedAgain() {
+        prefs.edit().putBoolean("notifications_asked", true).commit()
+        AppScreens.withApp { s ->
+            engine(JS8EngineService.STATE_RUNNING)
+            s.onActivity { assertFalse(notificationsAskedFor(it)) }
+        }
+    }
+
+    @Test fun notificationsAlreadyAllowedAreNotAskedFor() {
+        shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        AppScreens.withApp { s ->
+            engine(JS8EngineService.STATE_RUNNING)
+            s.onActivity { assertFalse(notificationsAskedFor(it)) }
+        }
     }
 
     @Test fun warningsAndALostSoundCard() = AppScreens.withApp { _ ->

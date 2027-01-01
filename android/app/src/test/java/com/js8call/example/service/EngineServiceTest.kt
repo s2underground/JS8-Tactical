@@ -410,6 +410,7 @@ class EngineServiceTest {
                 }
             }
         )
+        assertTrue("on the messages channel", nm.allNotifications.any { it.channelId == AlertChannels.MESSAGES })
     }
 
     @Test fun exitStopsTheEngineAndTheService() {
@@ -508,7 +509,9 @@ class EngineServiceTest {
         assertTrue("switched: ${netLog()}", settle(20_000) { netLog().any { it.startsWith("On Test net") } })
         assertTrue(netLog().toString(), netLog().any { "asked you to change it" in it })
         val nm = app.getSystemService(android.app.NotificationManager::class.java)
-        assertTrue(shadowOf(nm).allNotifications.any { shadowOf(it).contentTitle?.toString()?.contains("7.078") == true })
+        val ask = shadowOf(nm).allNotifications.single { shadowOf(it).contentTitle?.toString()?.contains("7.078") == true }
+        assertEquals(AlertChannels.ALERTS, ask.channelId)
+        assertNotNull("its channel exists, or Android drops it", nm.getNotificationChannel(ask.channelId))
     }
 
     @Test fun withTheNetSwitcherOffNothingChanges() {
