@@ -59,6 +59,8 @@ class TransmitViewModel internal constructor(application: Application) : Android
 
                 MainActivity.ACTION_PROCESS_TX_QUEUE -> processNext()
 
+                JS8EngineService.ACTION_DECODE -> intent.getStringExtra(JS8EngineService.EXTRA_TEXT)?.let { onHeard(it) }
+
                 JS8EngineService.ACTION_ENGINE_STATE -> when (intent.getStringExtra(JS8EngineService.EXTRA_STATE)) {
                     JS8EngineService.STATE_RUNNING -> processNext()
                     JS8EngineService.STATE_STOPPED, JS8EngineService.STATE_ERROR -> engineStopped()
@@ -79,10 +81,20 @@ class TransmitViewModel internal constructor(application: Application) : Android
             android.content.IntentFilter().apply {
                 addAction(JS8EngineService.ACTION_QUEUE_TX)
                 addAction(JS8EngineService.ACTION_TX_STATE)
+                addAction(JS8EngineService.ACTION_DECODE)
                 addAction(JS8EngineService.ACTION_ENGINE_STATE)
                 addAction(MainActivity.ACTION_PROCESS_TX_QUEUE)
             }
         )
+    }
+
+    private val acks = AckMatcher()
+
+    /** A station acknowledged a message we sent it: its thread shows the double tick. */
+    private fun onHeard(frame: String) {
+        val me = PreferenceManager.getDefaultSharedPreferences(getApplication()).getString("callsign", null) ?: return
+        val id = acks.heard(frame, me, System.currentTimeMillis()) ?: return
+        viewModelScope.launch { repository.updateMessageStatus(id, MessageEntity.STATUS_ACKED) }
     }
 
     private fun onTxState(intent: Intent) {
@@ -422,6 +434,7 @@ class TransmitViewModel internal constructor(application: Application) : Android
     fun transmissionComplete() {
         val completed = activeMessage
         updateStatus(completed, MessageEntity.STATUS_SENT)
+        completed?.messageId?.let { acks.sent(it, completed.text, completed.directed, System.currentTimeMillis()) }
         activeMessage = null
         if (completed != null) txQueue.removeAll { it === completed }
         settleState()

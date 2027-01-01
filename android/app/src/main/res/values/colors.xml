@@ -94,7 +94,7 @@
     <!-- Message status colors -->
     <color name="message_pending">#9E9E9E</color>
     <color name="message_sent">#757575</color>
-    <color name="message_acked">#4CAF50</color>
+    <color name="message_acked">#9CF5A8</color>
     <color name="message_failed">#F44336</color>
 
     <!-- Unread badge -->

@@ -1400,39 +1400,6 @@
 
     <issue
         id="UnusedResources"
-        message="The resource `R.string.messages_sending` appears to be unused"
-        errorLine1="    &lt;string name=&quot;messages_sending&quot;>Sending...&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="259"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="UnusedResources"
-        message="The resource `R.string.messages_sent` appears to be unused"
-        errorLine1="    &lt;string name=&quot;messages_sent&quot;>Sent&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="260"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="UnusedResources"
-        message="The resource `R.string.messages_acked` appears to be unused"
-        errorLine1="    &lt;string name=&quot;messages_acked&quot;>Acknowledged&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="261"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="UnusedResources"
         message="The resource `R.string.messages_today` appears to be unused"
         errorLine1="    &lt;string name=&quot;messages_today&quot;>Today&lt;/string>"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~">

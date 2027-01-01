@@ -138,6 +138,18 @@ class MessageBubbleAdapter :
             }
 
             statusIcon.setImageResource(iconRes)
+            // The double tick stands out; the others stay as quiet as the time next to them.
+            statusIcon.alpha = if (message.isAcked()) 1f else 0.7f
+            statusIcon.contentDescription = when (message.status) {
+                MessageEntity.STATUS_PENDING -> itemView.context.getString(R.string.messages_sending)
+
+                MessageEntity.STATUS_ACKED -> itemView.context.getString(R.string.messages_acked)
+
+                MessageEntity.STATUS_FAILED -> null
+
+                // the "not sent" text beside it says so
+                else -> itemView.context.getString(R.string.messages_sent)
+            }
             statusIcon.setColorFilter(
                 ContextCompat.getColor(itemView.context, tintColor),
                 android.graphics.PorterDuff.Mode.SRC_IN
