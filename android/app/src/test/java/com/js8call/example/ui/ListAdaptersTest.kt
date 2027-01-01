@@ -117,6 +117,8 @@ class ListAdaptersTest {
         assertFalse(rows[1].shown(R.id.snr_text))
         assertTrue("failed says so", rows[5].shown(R.id.status_text))
         assertFalse(rows[3].shown(R.id.status_text))
+        assertEquals("Sent", rows[3].findViewById<View>(R.id.status_icon).contentDescription)
+        assertEquals("Acknowledged", rows[4].findViewById<View>(R.id.status_icon).contentDescription)
 
         rows[2].findViewById<View>(R.id.bubble_container).performClick()
         rows[5].findViewById<View>(R.id.bubble_container).performClick()

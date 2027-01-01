@@ -1,19 +1,23 @@
 package com.js8call.example.ui
 
 import android.app.Application
+import android.content.Intent
 import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.PopupMenu
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
+import com.js8call.example.AppBroadcasts
 import com.js8call.example.MainActivity
 import com.js8call.example.R
 import com.js8call.example.data.MessageRepository
+import com.js8call.example.service.JS8EngineService
 import com.js8call.example.testing.AppScreens
 import com.js8call.example.testing.AppScreens.idle
 import com.js8call.example.testing.ShadowMapLibre
@@ -22,6 +26,7 @@ import com.js8call.example.testing.ShadowOfflineManager
 import com.js8call.example.util.argBundle
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -101,6 +106,24 @@ class ConversationComposeTest {
         pickCommand(v, R.id.cmd_msg)
         waitQueued(1)
         assertTrue(queued.toString(), queued.any { "MSG CALL ME AT 1800" in it.uppercase() })
+    }
+
+    @Test fun anAckFromTheStationGivesTheMessageItsDoubleTick() = thread { _, v ->
+        fun ticks() = AppScreens.find<ImageView>(v).filter { it.id == R.id.status_icon }.map { it.contentDescription?.toString() }
+        v.findViewById<EditText>(R.id.compose_input).setText("call me at 1800")
+        pickCommand(v, R.id.cmd_msg)
+        waitQueued(1)
+        // On the air and finished.
+        tx.beginTransmission(tx.getNextMessage()!!)
+        tx.transmissionComplete()
+        assertTrue("one tick: ${ticks()}", AppScreens.idleUntil(3_000) { ticks() == listOf(app.getString(R.string.messages_sent)) })
+
+        fun hear(text: String) = AppBroadcasts.send(app, Intent(JS8EngineService.ACTION_DECODE).putExtra(JS8EngineService.EXTRA_TEXT, text))
+        hear("W4QRP: N0CALL ACK")
+        hear("KN4XYZ: W4QRP ACK")
+        assertFalse(AppScreens.idleUntil(500) { ticks() != listOf(app.getString(R.string.messages_sent)) })
+        hear("KN4XYZ: N0CALL ACK")
+        assertTrue("two ticks: ${ticks()}", AppScreens.idleUntil(3_000) { ticks() == listOf(app.getString(R.string.messages_acked)) })
     }
 
     @Test fun theQueueChipOpensTheQueueAndAnUnsentBubbleCanBeCancelled() = thread { s, v ->
